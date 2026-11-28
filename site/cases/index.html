@@ -10,9 +10,9 @@
     <link rel="icon" type="image/svg+xml" href="../assets/dhow.svg">
     <link rel="stylesheet" href="../assets/styles.css?v=027eba2478b8">
     <script src="../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../assets/research.css?v=29821538327d">
-    <script src="../assets/research-demos.js?v=989c6822b8ff" defer></script>
-    <script src="../assets/research.js?v=91f606c15219" defer></script>
+    <link rel="stylesheet" href="../assets/research.css?v=f2bc8e7638df">
+    <script src="../assets/research-demos.js?v=d6ba4a18e0a7" defer></script>
+    <script src="../assets/research.js?v=e751b5bd071d" defer></script>
   </head>
   <body class="landing-page">
     <a class="skip-link" href="#main">跳到正文</a>
@@ -40,7 +40,6 @@
       </nav>
       <section class="research-gallery" aria-label="科研视频">
         <div class="demo-discovery">
-          <p class="research-intro">论文作者与项目团队公开发布的演示视频。</p>
           <form class="demo-search" role="search" aria-label="搜任务、论文或标签" hidden>
             <input type="search" aria-label="搜任务、论文或标签" placeholder="搜任务、论文或标签" maxlength="120" autocomplete="off" enterkeyhint="search">
             <select aria-label="按测试场景筛选">
@@ -63,10 +62,19 @@
             <button type="button" class="demo-reset" hidden>清除筛选</button>
           </div>
         </div>
-        <p class="demo-empty" hidden>没有匹配的视频。试试换个关键词，或清除筛选。</p>
-        <div class="demo-grid"></div>
+        <p class="demo-empty" hidden>没有匹配的场景。试试换个关键词，或清除筛选。</p>
+        <div class="demo-sections"></div>
         <noscript><p>请启用 JavaScript 浏览视频。</p></noscript>
       </section>
+      <dialog class="demo-dialog" aria-labelledby="demo-dialog-title">
+        <div class="demo-dialog-heading">
+          <h2 id="demo-dialog-title"></h2>
+          <form method="dialog">
+            <button type="submit" autofocus>关闭</button>
+          </form>
+        </div>
+        <div class="demo-dialog-body"></div>
+      </dialog>
     </main>
   </body>
 </html>

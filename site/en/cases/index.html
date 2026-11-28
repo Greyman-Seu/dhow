@@ -10,9 +10,9 @@
     <link rel="icon" type="image/svg+xml" href="../../assets/dhow.svg">
     <link rel="stylesheet" href="../../assets/styles.css?v=027eba2478b8">
     <script src="../../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../../assets/research.css?v=29821538327d">
-    <script src="../../assets/research-demos.js?v=989c6822b8ff" defer></script>
-    <script src="../../assets/research.js?v=91f606c15219" defer></script>
+    <link rel="stylesheet" href="../../assets/research.css?v=f2bc8e7638df">
+    <script src="../../assets/research-demos.js?v=d6ba4a18e0a7" defer></script>
+    <script src="../../assets/research.js?v=e751b5bd071d" defer></script>
   </head>
   <body class="landing-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -40,7 +40,6 @@
       </nav>
       <section class="research-gallery" aria-label="Research videos">
         <div class="demo-discovery">
-          <p class="research-intro">Demo videos released by the authors and their research teams.</p>
           <form class="demo-search" role="search" aria-label="Search tasks, papers, or tags" hidden>
             <input type="search" aria-label="Search tasks, papers, or tags" placeholder="Search tasks, papers, or tags" maxlength="120" autocomplete="off" enterkeyhint="search">
             <select aria-label="Filter by test scenario">
@@ -63,10 +62,19 @@
             <button type="button" class="demo-reset" hidden>Clear filters</button>
           </div>
         </div>
-        <p class="demo-empty" hidden>No videos match these filters. Try a different keyword or clear the filters.</p>
-        <div class="demo-grid"></div>
+        <p class="demo-empty" hidden>No scenarios match these filters. Try a different keyword or clear the filters.</p>
+        <div class="demo-sections"></div>
         <noscript><p>Enable JavaScript to browse the videos.</p></noscript>
       </section>
+      <dialog class="demo-dialog" aria-labelledby="demo-dialog-title">
+        <div class="demo-dialog-heading">
+          <h2 id="demo-dialog-title"></h2>
+          <form method="dialog">
+            <button type="submit" autofocus>Close</button>
+          </form>
+        </div>
+        <div class="demo-dialog-body"></div>
+      </dialog>
     </main>
   </body>
 </html>

@@ -1,5 +1,5 @@
 const gallery = document.querySelector(".research-gallery");
-const grid = gallery.querySelector(".demo-grid");
+const sectionRoot = gallery.querySelector(".demo-sections");
 const filters = gallery.querySelector(".filters");
 const count = gallery.querySelector(".demo-count");
 const searchForm = gallery.querySelector(".demo-search");
@@ -8,9 +8,13 @@ const scenarioSelect = searchForm.querySelector("select");
 const activeTagButton = gallery.querySelector(".demo-active-tag");
 const reset = gallery.querySelector(".demo-reset");
 const empty = gallery.querySelector(".demo-empty");
+const dialog = document.querySelector(".demo-dialog");
+const dialogTitle = dialog.querySelector("h2");
+const dialogBody = dialog.querySelector(".demo-dialog-body");
 const categoryButtons = [...filters.querySelectorAll("[data-filter]")];
 const languageLinks = [...document.querySelectorAll(".language-nav a")];
 const isEnglish = document.documentElement.lang === "en";
+const localize = labels => labels[isEnglish ? 1 : 0];
 const copy = isEnglish ? {
   paper: "Paper",
   site: "Project",
@@ -19,7 +23,11 @@ const copy = isEnglish ? {
   play: "Play",
   removeTag: "Remove tag",
   test: "Test idea",
-  error: "Playback unavailable. Try the original video.",
+  details: "Details",
+  representative: "Featured demonstration",
+  related: "Other work on this scenario",
+  relatedCount: total => `+${total} related`,
+  error: "Playback unavailable. Open the original video.",
 } : {
   paper: "论文",
   site: "项目",
@@ -28,7 +36,11 @@ const copy = isEnglish ? {
   play: "播放",
   removeTag: "取消标签",
   test: "可测要点",
-  error: "暂时无法播放，请尝试打开原视频。",
+  details: "详情",
+  representative: "代表视频",
+  related: "同场景的其他工作",
+  relatedCount: total => `另有 ${total} 项`,
+  error: "暂时无法播放，请打开原视频。",
 };
 
 const testScenarios = [
@@ -63,9 +75,7 @@ function searchTerms(text) {
     .map(term => term.replace(/[.-]/g, ""));
 }
 
-function tagLabel(tag) {
-  return researchTags[tag][isEnglish ? 1 : 0];
-}
+const tagLabel = tag => localize(researchTags[tag]);
 
 for (const tag of testScenarios) {
   scenarioSelect.add(new Option(tagLabel(tag), tag));
@@ -79,32 +89,63 @@ const mediaObserver = new IntersectionObserver((entries, observer) => {
   }
 }, { rootMargin: "260px 0px" });
 
+function textElement(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
 function demoLink(label, href) {
-  const link = document.createElement("a");
-  link.textContent = label;
+  const link = textElement("a", label);
   link.href = href;
   link.target = "_blank";
   link.rel = "noopener";
   return link;
 }
 
-function demoCard(demo) {
+function createWork(demo) {
   const project = researchProjects[demo.project];
-  const title = isEnglish ? demo.en : demo.zh;
+  const robot = demo.robot || project.robot;
+  const mode = demoModes[demo.mode];
+  const scene = researchScenes[demo.scene];
+  const words = [
+    demo.zh, demo.en, ...scene.title, ...(scene.description || []), ...researchSections[scene.section],
+    project.name, project.credit, project.paperTitle || "", project.paper || "",
+    ...(project.aliases || []), ...(demo.keywords || []),
+    ...(robot || []), ...(mode || []), ...(demo.test || []),
+    ...demo.categories.flatMap(key => categoryKeywords[key]),
+    ...demo.tags.flatMap(key => researchTags[key]),
+  ].flatMap(searchTerms);
+
   const drive = demo.drive && `https://drive.google.com/file/d/${demo.drive}`;
   const mux = demo.mux && `https://player.mux.com/${demo.mux}`;
-  const original = demo.video || mux || `${drive}/view`;
-  const card = document.createElement("article");
-  card.className = "demo-card";
+  return {
+    demo,
+    project,
+    title: isEnglish ? demo.en : demo.zh,
+    attribution: `${project.name} · ${project.credit}`,
+    hardware: [robot, mode].filter(Boolean).map(localize).join(" · "),
+    original: demo.video || mux || `${drive}/view`,
+    embed: mux || (drive && `${drive}/preview`),
+    matches(terms) {
+      return (category === "all" || demo.categories.includes(category))
+        && (!activeTag || demo.tags.includes(activeTag))
+        && terms.every(term => {
+          const shortIdentifier = /^[a-z0-9]{1,2}$/.test(term);
+          return words.some(word => shortIdentifier ? word === term : word.includes(term));
+        });
+    },
+  };
+}
 
+function createPlayer(work) {
+  const { demo, title, original } = work;
   const player = document.createElement("div");
   player.className = "demo-player";
-  let video;
-  let embed;
-  let launch;
 
   if (demo.video) {
-    video = document.createElement("video");
+    const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
     video.preload = demo.poster ? "none" : "metadata";
@@ -118,110 +159,166 @@ function demoCard(demo) {
     }, { once: true });
     player.append(video);
     mediaObserver.observe(video);
-  } else {
-    launch = document.createElement("button");
-    launch.className = "demo-launch";
-    launch.type = "button";
-    launch.setAttribute("aria-label", `${copy.play} ${title}`);
-
-    const poster = document.createElement("img");
-    poster.alt = "";
-    poster.loading = "lazy";
-    poster.src = demo.poster || `https://drive.google.com/thumbnail?id=${demo.drive}&sz=w640`;
-    launch.append(poster);
-    launch.addEventListener("click", () => {
-      embed = document.createElement("iframe");
-      embed.title = title;
-      embed.src = mux || `${drive}/preview`;
-      embed.allow = "autoplay; fullscreen";
-      embed.allowFullscreen = true;
-      launch.hidden = true;
-      player.append(embed);
-      embed.focus();
-    });
-    player.append(launch);
+    return {
+      player,
+      stop: () => video.pause(),
+      remove() {
+        video.pause();
+        mediaObserver.unobserve(video);
+        player.remove();
+      },
+    };
   }
 
-  const heading = document.createElement("h2");
-  heading.textContent = title;
+  const launch = document.createElement("button");
+  launch.className = "demo-launch";
+  launch.type = "button";
+  launch.setAttribute("aria-label", `${copy.play} ${title}`);
+  const poster = document.createElement("img");
+  poster.alt = "";
+  poster.loading = "lazy";
+  poster.src = demo.poster || `https://drive.google.com/thumbnail?id=${demo.drive}&sz=w640`;
+  launch.append(poster);
+  player.append(launch);
 
-  const attribution = document.createElement("p");
-  attribution.className = "demo-credit";
-  attribution.textContent = `${project.name} · ${project.credit}`;
-
-  const robot = demo.robot || project.robot;
-  const mode = demoModes[demo.mode];
-  const details = [robot, mode].filter(Boolean).map(values => values[isEnglish ? 1 : 0]);
-  const tags = demo.tags || [];
-  const tagRow = document.createElement("div");
-  tagRow.className = "demo-tags";
-  const tagButtons = tags.map(tag => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.tag = tag;
-    button.textContent = tagLabel(tag);
-    return button;
+  let iframe;
+  launch.addEventListener("click", () => {
+    iframe = document.createElement("iframe");
+    iframe.title = title;
+    iframe.src = work.embed;
+    iframe.allow = "autoplay; fullscreen";
+    iframe.allowFullscreen = true;
+    launch.hidden = true;
+    player.append(iframe);
+    iframe.focus();
   });
-  tagRow.append(...tagButtons);
+
+  return {
+    player,
+    stop() {
+      iframe?.remove();
+      iframe = null;
+      launch.hidden = false;
+    },
+    remove: () => player.remove(),
+  };
+}
+
+function detailWork(work, representative) {
+  const item = document.createElement("div");
+  item.className = "demo-detail-work";
+  item.append(textElement("h4", work.title), textElement("p", work.attribution, "demo-credit"));
+  if (work.hardware) item.append(textElement("p", work.hardware, "demo-hardware"));
+  if (work.demo.test) {
+    const test = textElement("p", "", "demo-test");
+    test.append(textElement("strong", copy.test), localize(work.demo.test));
+    item.append(test);
+  }
+
+  if (representative) {
+    const tags = document.createElement("div");
+    tags.className = "demo-tags";
+    for (const tag of work.demo.tags) {
+      const button = textElement("button", tagLabel(tag));
+      button.type = "button";
+      button.dataset.tag = tag;
+      button.setAttribute("aria-pressed", String(tag === activeTag));
+      tags.append(button);
+    }
+    item.append(tags);
+  }
 
   const links = document.createElement("div");
   links.className = "demo-links";
-  if (project.paper) links.append(demoLink(copy.paper, project.paper));
-  links.append(demoLink(copy.site, demo.site || project.site));
-  if (project.code) links.append(demoLink(copy.code, project.code));
-  links.append(demoLink(copy.original, original));
+  if (work.project.paper) links.append(demoLink(copy.paper, work.project.paper));
+  links.append(demoLink(copy.site, work.demo.site || work.project.site));
+  if (work.project.code) links.append(demoLink(copy.code, work.project.code));
+  if (representative) links.append(demoLink(copy.original, work.original));
+  item.append(links);
+  return item;
+}
 
-  card.append(player, heading, attribution);
-  if (details.length) {
-    const hardware = document.createElement("p");
-    hardware.className = "demo-hardware";
-    hardware.textContent = details.join(" · ");
-    card.append(hardware);
+function openDetails(scene, featured, works) {
+  dialogTitle.textContent = localize(scene.title);
+  dialogBody.replaceChildren();
+  if (scene.description) {
+    dialogBody.append(textElement("p", localize(scene.description), "demo-scene-description"));
   }
-  if (tags.length) card.append(tagRow);
-  if (demo.test) {
-    const test = document.createElement("p");
-    test.className = "demo-test";
-    const label = document.createElement("strong");
-    label.textContent = copy.test;
-    test.append(label, demo.test[isEnglish ? 1 : 0]);
-    card.append(test);
+  dialogBody.append(textElement("h3", copy.representative), detailWork(featured, true));
+  if (works.length > 1) {
+    const related = document.createElement("div");
+    related.className = "demo-related";
+    related.append(textElement("h3", copy.related));
+    for (const work of works) {
+      if (work !== featured) related.append(detailWork(work, false));
+    }
+    dialogBody.append(related);
   }
-  card.append(links);
+  dialog.showModal();
+}
 
-  const searchIndex = [
-    demo.zh, demo.en, project.name, project.credit, project.paperTitle || "", project.paper || "",
-    ...(project.aliases || []),
-    ...(demo.keywords || []),
-    ...(robot || []), ...(mode || []), ...(demo.test || []),
-    ...demo.categories.flatMap(key => categoryKeywords[key] || []),
-    ...tags.flatMap(key => researchTags[key]),
-  ].flatMap(searchTerms);
+function sceneCard(scene, works) {
+  const title = localize(scene.title);
+  const card = document.createElement("article");
+  card.className = "demo-card";
+  const heading = textElement("h3", title);
+  const meta = document.createElement("div");
+  meta.className = "demo-card-meta";
+  const source = textElement("p", "", "demo-card-source");
+  const details = textElement("button", copy.details, "demo-details");
+  details.type = "button";
+  details.setAttribute("aria-label", `${title} · ${copy.details}`);
+  meta.append(source, details);
+  card.append(heading, meta);
+
+  let featured;
+  let media;
+  details.addEventListener("click", () => openDetails(scene, featured, works));
 
   return {
     card,
-    categories: demo.categories,
-    tags,
-    tagButtons,
-    matches(terms) {
-      return terms.every(term => {
-        const shortIdentifier = /^[a-z0-9]{1,2}$/.test(term);
-        return searchIndex.some(word => shortIdentifier ? word === term : word.includes(term));
-      });
-    },
-    pause() {
-      video?.pause();
-      if (embed) {
-        embed.remove();
-        embed = null;
-        launch.hidden = false;
+    update(terms) {
+      const match = works.find(work => work.matches(terms));
+      if (!match) {
+        if (!card.hidden) media?.stop();
+        card.hidden = true;
+        return false;
       }
+
+      if (match !== featured) {
+        media?.remove();
+        featured = match;
+        media = createPlayer(featured);
+        card.prepend(media.player);
+        source.textContent = [featured.project.name, works.length > 1 ? copy.relatedCount(works.length - 1) : ""]
+          .filter(Boolean).join(" · ");
+      }
+      card.hidden = false;
+      return true;
     },
   };
 }
 
-const cards = researchDemos.map(demoCard);
-grid.append(...cards.map(({ card }) => card));
+const worksByScene = new Map();
+for (const demo of researchDemos) {
+  if (!worksByScene.has(demo.scene)) worksByScene.set(demo.scene, []);
+  worksByScene.get(demo.scene).push(createWork(demo));
+}
+
+const sections = Object.entries(researchSections).map(([key, label]) => {
+  const section = document.createElement("section");
+  section.className = "demo-section";
+  section.append(textElement("h2", localize(label)));
+  const grid = document.createElement("div");
+  grid.className = "demo-grid";
+  const cards = Object.entries(researchScenes)
+    .filter(([, scene]) => scene.section === key)
+    .map(([sceneKey, scene]) => sceneCard(scene, worksByScene.get(sceneKey)));
+  grid.append(...cards.map(({ card }) => card));
+  section.append(grid);
+  sectionRoot.append(section);
+  return { section, cards };
+});
 
 function filterUrl(url) {
   const fields = { q: searchInput.value.trim(), category: category === "all" ? "" : category, tag: activeTag };
@@ -246,18 +343,12 @@ function filterDemos() {
   reset.hidden = category === "all" && !activeTag && !searchInput.value;
 
   let visible = 0;
-  for (const item of cards) {
-    const matches = (category === "all" || item.categories.includes(category))
-      && (!activeTag || item.tags.includes(activeTag))
-      && item.matches(terms);
-    if (!matches && !item.card.hidden) item.pause();
-    item.card.hidden = !matches;
-    for (const button of item.tagButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.tag === activeTag));
-    }
-    if (matches) visible++;
+  for (const { section, cards } of sections) {
+    const sectionCount = cards.filter(card => card.update(terms)).length;
+    section.hidden = sectionCount === 0;
+    visible += sectionCount;
   }
-  count.textContent = isEnglish ? `${visible} ${visible === 1 ? "video" : "videos"}` : `${visible} 个视频`;
+  count.textContent = isEnglish ? `${visible} ${visible === 1 ? "scenario" : "scenarios"}` : `${visible} 个场景`;
   empty.hidden = visible > 0;
 
   for (const link of languageLinks) link.href = filterUrl(new URL(link.href));
@@ -269,18 +360,20 @@ function filterDemos() {
   }, 200);
 }
 
-filters.addEventListener("click", (event) => {
+filters.addEventListener("click", event => {
   const selected = event.target.closest("button[data-filter]");
   if (!selected) return;
   category = selected.dataset.filter;
   filterDemos();
 });
 
-grid.addEventListener("click", (event) => {
+dialogBody.addEventListener("click", event => {
   const selected = event.target.closest("button[data-tag]");
   if (!selected) return;
   activeTag = activeTag === selected.dataset.tag ? "" : selected.dataset.tag;
+  dialog.close();
   filterDemos();
+  searchInput.focus();
 });
 
 searchInput.addEventListener("input", event => {

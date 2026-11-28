@@ -22,15 +22,6 @@
   align-items: center;
 }
 
-.demo-discovery {
-  justify-content: space-between;
-  gap: 0.75rem 1.15rem;
-}
-
-.research-intro {
-  color: var(--muted);
-}
-
 .demo-search {
   display: flex;
   flex: 0 1 33rem;
@@ -108,6 +99,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.demo-section:not([hidden]) ~ .demo-section:not([hidden]) {
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+
+.demo-section > h2 {
+  margin-bottom: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--rule);
+  font-size: clamp(1.08rem, 2.15vw, 1.4rem);
+  font-weight: 690;
+}
+
 .demo-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -183,11 +186,106 @@
   color: white;
 }
 
-.demo-card h2 {
+.demo-card h3 {
   margin-top: 0.68rem;
   font-size: 1.04rem;
   font-weight: 670;
   line-height: 1.4;
+}
+
+.demo-card-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.28rem;
+}
+
+.demo-card-source {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.demo-details,
+.demo-dialog-heading button {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.28rem;
+  background: var(--paper);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.83rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.demo-details:hover,
+.demo-dialog-heading button:hover {
+  border-color: var(--accent);
+}
+
+.demo-dialog {
+  inset: 0;
+  width: min(42rem, calc(100% - 1.5rem));
+  max-height: min(82vh, 52rem);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.48rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.demo-dialog::backdrop {
+  background: rgb(19 32 49 / 0.58);
+}
+
+.demo-dialog-heading {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 1rem clamp(1rem, 4vw, 1.5rem);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.demo-dialog-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.demo-dialog-body {
+  padding: 1rem clamp(1rem, 4vw, 1.5rem) 1.5rem;
+}
+
+.demo-dialog-body h3 {
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.demo-scene-description {
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.demo-detail-work h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.demo-related {
+  margin-top: 1.15rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--rule);
+}
+
+.demo-related .demo-detail-work + .demo-detail-work {
+  margin-top: 0.85rem;
 }
 
 .demo-credit,

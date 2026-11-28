@@ -164,6 +164,330 @@ const researchTags = {
   tableware: ["餐具整理", "Tableware handling", "洗碗机", "收餐具", "餐盘", "dishwasher", "clearing dishes"],
 };
 
+const researchSections = {
+  precision: ["精密插接与装配", "Precision and assembly"],
+  household: ["餐厨与家务", "Kitchen and household"],
+  deformable: ["织物与柔性物体", "Fabric and deformable objects"],
+  industrial: ["包装与物流", "Packing and logistics"],
+  tabletop: ["桌面与工具操作", "Tabletop tasks and tool use"],
+  mobile: ["全身与移动操作", "Whole-body and mobile tasks"],
+};
+
+const researchScenes = {
+  keyLock: {
+    section: "precision",
+    title: ["用钥匙开锁", "Unlocking with a key"],
+    description: [
+      "对准钥匙和锁孔、插到底，再转动钥匙解锁。可把插入与转动作为两个独立阶段。",
+      "Align the key with the lock, seat it fully, and turn it. Insertion and turning can be scored separately.",
+    ],
+  },
+  connector: {
+    section: "precision",
+    title: ["连接器插接", "Connecting plugs and USB drives"],
+    description: [
+      "把接头对准端口并完全插入。这里可对照 USB 与电源插头对孔位和接头姿态的要求。",
+      "Align and fully seat a connector. USB and power plugs provide different alignment and pose constraints.",
+    ],
+  },
+  partInsertion: {
+    section: "precision",
+    title: ["工件对孔插接", "Aligning and inserting parts"],
+    description: [
+      "机器人需要在放置前调整工件姿态，再把工件送入匹配的孔位。",
+      "The robot must orient the part before seating it in a matching opening.",
+    ],
+  },
+  applianceRepair: {
+    section: "precision",
+    title: ["拆装家用设备", "Disassembling and reassembling an appliance"],
+    description: [
+      "拆开设备的可维护部件并复装，检查卡扣和部件位置是否恢复。",
+      "Remove and reinstall serviceable parts, checking the final fit and latch positions.",
+    ],
+  },
+  sdCard: {
+    section: "precision",
+    title: ["按压弹出 SD 卡", "Ejecting an SD card"],
+    description: [
+      "按压插槽里的卡片，触发弹簧机构，然后控制弹出后的卡片。",
+      "Press the card to release the spring mechanism, then control the card after ejection.",
+    ],
+  },
+  bulb: {
+    section: "precision",
+    title: ["旋拧安装灯泡", "Installing a light bulb"],
+    description: [
+      "固定灯座，把灯泡送入螺纹并旋紧。观察是否从正确角度开始咬合。",
+      "Stabilize the socket, start the bulb on the thread, and tighten it. Watch for correct initial engagement.",
+    ],
+  },
+  gears: {
+    section: "precision",
+    title: ["齿轮装配", "Assembling gears"],
+    description: [
+      "定位齿轮与轴或相邻齿轮并完成装配。可以逐步核对对齐、就位和啮合。",
+      "Align the gear with a shaft or a neighboring gear. Alignment, seating, and meshing can be checked separately.",
+    ],
+  },
+  vase: {
+    section: "precision",
+    title: ["透明花瓶插花", "Arranging flowers in a clear vase"],
+    description: [
+      "识别透明花瓶的开口，引导花茎穿过开口，避免碰倒花瓶。",
+      "Locate the opening of a clear vase and guide the stems through it without tipping it.",
+    ],
+  },
+  wineGlass: {
+    section: "precision",
+    title: ["高脚杯放入洗碗机", "Placing a wine glass in a dishwasher"],
+    description: [
+      "抓取易碎高脚杯，并将其放入洗碗机的窄槽。接触和最终稳定性适合单独记录。",
+      "Grasp a fragile wine glass and place it in a narrow dishwasher slot. Track contact and final stability separately.",
+    ],
+  },
+  tableware: {
+    section: "household",
+    title: ["清台与餐具归位", "Clearing a table and putting dishes away"],
+    description: [
+      "从桌面识别并收集餐具，再放到指定位置。完整流程可包含移动、清理残渣和装入洗碗机。",
+      "Identify and collect tableware, then put it in the designated location. Longer versions add navigation, waste disposal, and dishwasher loading.",
+    ],
+  },
+  espresso: {
+    section: "household",
+    title: ["制作意式浓缩咖啡", "Making an espresso"],
+    description: [
+      "使用带手柄的滤杯操作咖啡机，过程涉及双手配合、旋转锁定和按钮操作。",
+      "Operate an espresso machine with a portafilter, including bimanual handling, twisting to lock it, and pressing the control.",
+    ],
+  },
+  fridge: {
+    section: "household",
+    title: ["开合冰箱并存放物品", "Storing items in a refrigerator"],
+    description: [
+      "打开铰接门，把物品放到可用层架，再关门。初始门角度和层架占用可作为变化条件。",
+      "Open a hinged door, place the item on an available shelf, and close the door. Starting angle and shelf occupancy are useful variations.",
+    ],
+  },
+  airFryer: {
+    section: "household",
+    title: ["操作空气炸锅", "Operating an air fryer"],
+    description: [
+      "抓住抽屉把手，拉开并放入物品，再将抽屉关到位。",
+      "Grasp the handle, open the drawer, load the item, and close the drawer fully.",
+    ],
+  },
+  breakfast: {
+    section: "household",
+    title: ["制备与装盘早餐", "Preparing and plating breakfast"],
+    description: [
+      "在多个食材和容器之间完成连续操作。可以按取料、转运和最终摆放划分步骤。",
+      "Handle multiple ingredients and containers in sequence. Ingredient collection, transfer, and final placement can be scored separately.",
+    ],
+  },
+  eggs: {
+    section: "household",
+    title: ["易碎鸡蛋取放", "Picking up and placing eggs"],
+    description: [
+      "抓住易碎鸡蛋并在目标位置稳定放下，可用破损、滑落和放置姿态区分失败原因。",
+      "Grasp and place a fragile egg. Breakage, drops, and final pose distinguish different failure modes.",
+    ],
+  },
+  grapes: {
+    section: "household",
+    title: ["易损水果取放", "Picking up and plating soft fruit"],
+    description: [
+      "在扎堆或遮挡的状态下抓取易压坏的水果，并放到盘中。",
+      "Pick easily crushed fruit from a cluster or occlusion and place it on a plate.",
+    ],
+  },
+  peel: {
+    section: "household",
+    title: ["给蔬菜削皮", "Peeling a vegetable"],
+    description: [
+      "持续引导削皮工具沿蔬菜表面移动，同时控制接触并保持刀具方向。",
+      "Guide a peeler along the vegetable surface while maintaining contact and tool orientation.",
+    ],
+  },
+  wiping: {
+    section: "household",
+    title: ["表面接触擦拭", "Wiping a surface in contact"],
+    description: [
+      "工具需要与目标表面维持接触并覆盖指定区域。变体包括灶台、白板、盘子和花瓶。",
+      "Keep a tool in contact with the target and cover the marked area. Variants use stovetops, whiteboards, plates, and vases.",
+    ],
+  },
+  fabricFold: {
+    section: "deformable",
+    title: ["织物折叠与整理", "Folding and organizing textiles"],
+    description: [
+      "在初始形状不固定的情况下抓取、展开或折叠织物。可对照 T 恤、袜子和毛巾的差异。",
+      "Grasp, spread, or fold textiles with variable starting shapes. The examples cover shirts, socks, and towels.",
+    ],
+  },
+  zipper: {
+    section: "deformable",
+    title: ["拉开织物拉链", "Unzipping fabric"],
+    description: [
+      "定位小型拉片、稳定拉链另一侧，并在织物发生形变时拉开。",
+      "Locate the zipper pull, stabilize the other side, and unzip while the fabric deforms.",
+    ],
+  },
+  sealBag: {
+    section: "deformable",
+    title: ["闭合柔性密封袋", "Sealing a flexible bag"],
+    description: [
+      "两手稳定密封袋，再沿封条逐段压合。可检查两端和褶皱处是否连续闭合。",
+      "Stabilize the bag and press along its seal. Check for gaps at the ends and where the bag wrinkles.",
+    ],
+  },
+  pageTurn: {
+    section: "deformable",
+    title: ["单页翻书", "Turning a single page"],
+    description: [
+      "用指尖分离一页并翻到另一侧，区分漏翻、带起多页和正确翻页。",
+      "Use a fingertip to separate and turn exactly one page. Distinguish missed, multiple, and correct page turns.",
+    ],
+  },
+  kitting: {
+    section: "industrial",
+    title: ["零件配套与装盒", "Kitting and packing items"],
+    description: [
+      "按照目标布局把物品逐个放入盒内或内托。产线评测可区分漏件、错位和节拍。",
+      "Place items into a box or tray according to a target layout. Track missing items, misplacement, and cycle time separately.",
+    ],
+  },
+  boxFold: {
+    section: "industrial",
+    title: ["折叠与成形纸箱", "Folding and forming cardboard boxes"],
+    description: [
+      "沿折线把平放纸板变成箱体，再把插舌或折片固定到位。",
+      "Form a box from flat cardboard along its creases, then secure the tabs or flaps.",
+    ],
+  },
+  parcelSorting: {
+    section: "industrial",
+    title: ["传送带包裹分拣", "Sorting parcels on a conveyor"],
+    description: [
+      "从传送带选取包裹并送到正确目的位，可保持规则相同而改变场地或包裹组合。",
+      "Pick parcels from a conveyor and route them to the right destination. The routing rule can stay fixed across sites or parcel mixes.",
+    ],
+  },
+  sweep: {
+    section: "tabletop",
+    title: ["用工具扫取物体", "Sweeping objects with a tool"],
+    description: [
+      "通过工具间接推动小件进入目标容器，改变工具或障碍位置可检验适应性。",
+      "Move a small object indirectly with a tool. Change the tool or obstacle placement to test adaptation.",
+    ],
+  },
+  gripRecovery: {
+    section: "tabletop",
+    title: ["夹爪卡滞恢复", "Recovering from a jammed gripper"],
+    description: [
+      "夹爪被物体卡住后，观察是否解除卡滞并回到原先的任务。",
+      "After a gripper becomes obstructed, observe whether the robot clears it and resumes the original task.",
+    ],
+  },
+  pouring: {
+    section: "tabletop",
+    title: ["颗粒定量倾倒", "Pouring dry material into a container"],
+    description: [
+      "把颗粒物从源容器倒入目标容器，可用到达目标容器的比例或洒出量打分。",
+      "Transfer dry material between containers and score the fraction delivered or the amount spilled.",
+    ],
+  },
+  dropper: {
+    section: "tabletop",
+    title: ["滴管吸取与滴加", "Dispensing with a dropper"],
+    description: [
+      "用滴管吸取和滴加液体。可分别观察抓持姿态和滴加位置。",
+      "Pick up and dispense liquid with a dropper. Examine grip pose and dispensing position separately.",
+    ],
+  },
+  mahjong: {
+    section: "tabletop",
+    title: ["麻将牌翻转与分类", "Turning and sorting mahjong tiles"],
+    description: [
+      "在牌面朝向不确定时翻牌、识别，再按类别放到对应位置。",
+      "Turn over tiles with unknown starting orientations, identify them, and place them in the corresponding groups.",
+    ],
+  },
+  actuator: {
+    section: "tabletop",
+    title: ["按压触发机构", "Pressing an actuator"],
+    description: [
+      "稳定抓持后按压触发件，观察是否真正触发与是否发生滑移。",
+      "Stabilize the grasp and press an actuator, checking for successful activation and slip.",
+    ],
+  },
+  hammer: {
+    section: "tabletop",
+    title: ["用锤子敲钉子", "Hammering a nail"],
+    description: [
+      "握持锤子，把敲击动作对准钉头。可记录有效命中次数和钉入深度。",
+      "Hold the hammer and aim at the nail head. Track successful strikes and insertion depth.",
+    ],
+  },
+  match: {
+    section: "tabletop",
+    title: ["划火柴点灯", "Striking a match to light a lamp"],
+    description: [
+      "用双手协调取放和划擦，观察火柴是否成功点燃以及任务能否继续。",
+      "Coordinate pickup and striking, then observe ignition and whether the rest of the task succeeds.",
+    ],
+  },
+  toothpaste: {
+    section: "tabletop",
+    title: ["挤牙膏到牙刷上", "Dispensing toothpaste onto a toothbrush"],
+    description: [
+      "双手保持牙刷和牙膏管对准，通过挤压把牙膏送到刷头上。",
+      "Keep the toothbrush and tube aligned and squeeze toothpaste onto the brush head.",
+    ],
+  },
+  cups: {
+    section: "tabletop",
+    title: ["分离叠放的杯子", "Separating nested cups"],
+    description: [
+      "从叠放的一组杯子里取出单个杯子，同时避免提起或打翻下面的杯子。",
+      "Remove just one cup from a stack while avoiding lifting or knocking over the remaining cups.",
+    ],
+  },
+  extractCard: {
+    section: "tabletop",
+    title: ["从卡套抽取单张卡", "Extracting one card from a case"],
+    description: [
+      "固定卡套并抽出一张目标卡。检查是否抽错或带出多张。",
+      "Stabilize the case and pull out one target card. Check for wrong or multiple cards.",
+    ],
+  },
+  longHorizon: {
+    section: "tabletop",
+    title: ["双手长程操作集锦", "Long-horizon bimanual tasks"],
+    description: [
+      "连续完成多个操作步骤。可按中间步骤与整段任务分别记录完成情况。",
+      "Complete a sequence of manipulation steps and score intermediate milestones separately from the full task.",
+    ],
+  },
+  tidyHome: {
+    section: "mobile",
+    title: ["室内物品整理", "Tidying objects around a room"],
+    description: [
+      "在室内识别散落物品并归位，可以更换房间、初始摆放或加入人为干扰。",
+      "Identify and put away scattered objects. Room layout, initial arrangement, and human interruptions can vary.",
+    ],
+  },
+  popcorn: {
+    section: "mobile",
+    title: ["人形机器人分装与递送", "Humanoid serving and delivery"],
+    description: [
+      "人形机器人将物品分装后移动递送，可分别评估取料、移动和交付。",
+      "A humanoid serves an item and moves to deliver it. Score serving, mobility, and delivery separately.",
+    ],
+  },
+};
+
 const piMedia = "https://website.pi-asset.com/pi0_5/";
 const trexMedia = "https://huggingface.co/datasets/Beakerman0101/trex-visualizer/resolve/main/task_demos_speed/";
 const grootMedia = "https://research.nvidia.com/labs/gear/gr00t-2/assets/";
@@ -172,7 +496,7 @@ const vitacMedia = "https://binghao-huang.github.io/3D-ViTac/video/";
 
 const researchDemos = [
   {
-    project: "gen1", categories: ["gripper"],
+    project: "gen1", scene: "kitting", categories: ["gripper"],
     tags: ["packaging", "sorting", "bimanual"],
     zh: "汽车零件配套装盒",
     en: "Kitting automotive parts",
@@ -181,7 +505,7 @@ const researchDemos = [
     test: ["随机更换零件摆放，记录漏件、错槽和每盒耗时。", "Randomize starting poses and track omissions, wrong slots, and per-kit time."],
   },
   {
-    project: "sunday", categories: ["gripper"],
+    project: "sunday", scene: "tableware", categories: ["gripper"],
     tags: ["mobile", "longHorizon", "tableware", "fragile"],
     zh: "从餐桌收拾到洗碗机",
     en: "Clearing a table and loading the dishwasher",
@@ -191,7 +515,7 @@ const researchDemos = [
     test: ["拆分导航、抓取、丢弃残渣和摆放餐具，分别记录完成率与人工介入。", "Score navigation, grasping, waste disposal, and dish placement separately, including interventions."],
   },
   {
-    project: "lingTouch", categories: ["tactile", "dexterous"],
+    project: "lingTouch", scene: "keyLock", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "insertion", "bimanual"],
     zh: "用触觉反馈对准钥匙并开锁",
     en: "Aligning a key and unlocking with tactile feedback",
@@ -201,7 +525,7 @@ const researchDemos = [
     test: ["给锁孔姿态加入小偏差，记录找到孔位、完全插入和转动解锁。", "Perturb lock orientation and score localization, full insertion, and unlocking."],
   },
   {
-    project: "gen1", categories: ["gripper"],
+    project: "gen1", scene: "fabricFold", categories: ["gripper"],
     tags: ["fabric", "deformable", "bimanual"],
     zh: "双臂折 T 恤",
     en: "Folding a T-shirt",
@@ -210,7 +534,7 @@ const researchDemos = [
     test: ["改变衣物尺寸和初始皱褶，比较成品对齐误差。", "Vary shirt size and initial wrinkles, then measure alignment error."],
   },
   {
-    project: "gen1", categories: ["gripper"],
+    project: "gen1", scene: "applianceRepair", categories: ["gripper"],
     tags: ["assembly", "longHorizon", "bimanual"],
     zh: "维护扫地机器人",
     en: "Servicing a robot vacuum",
@@ -219,7 +543,7 @@ const researchDemos = [
     test: ["逐步记录拆装完成率、重试次数和复装后的配合。", "Record step completion, retries, and the fit after reassembly."],
   },
   {
-    project: "gen1", categories: ["gripper"],
+    project: "gen1", scene: "boxFold", categories: ["gripper"],
     tags: ["packaging", "deformable", "bimanual"],
     zh: "连续折叠纸箱",
     en: "Repeated cardboard box folding",
@@ -228,7 +552,7 @@ const researchDemos = [
     test: ["比较连续批次的折线偏差、锁扣到位率和中断间隔。", "Compare crease error, tab engagement, and intervals between interruptions across runs."],
   },
   {
-    project: "gen1", categories: ["gripper"],
+    project: "gen1", scene: "kitting", categories: ["gripper"],
     tags: ["packaging", "insertion", "bimanual"],
     zh: "连续装盒手机",
     en: "Repeated phone packing",
@@ -237,7 +561,7 @@ const researchDemos = [
     test: ["改变手机与内托初始姿态，记录对齐、损伤和每次用时。", "Vary phone and tray pose and track alignment, damage, and cycle time."],
   },
   {
-    project: "gen15", categories: ["gripper"],
+    project: "gen15", scene: "zipper", categories: ["gripper"],
     tags: ["fewShot", "fabric", "deformable"],
     zh: "单次示例后拉开拉链",
     en: "Unzipping after a single example",
@@ -246,7 +570,7 @@ const researchDemos = [
     test: ["换拉链尺寸和起始位置，比较零示例、单示例和多示例表现。", "Vary zipper size and start position, then compare zero, one, and multiple examples."],
   },
   {
-    project: "gen15", categories: ["gripper"],
+    project: "gen15", scene: "sweep", categories: ["gripper"],
     tags: ["toolUse", "generalization"],
     zh: "用香蕉替代刷子把积木扫入碗",
     en: "Using a banana as a substitute brush",
@@ -255,7 +579,7 @@ const researchDemos = [
     test: ["替换熟悉工具，观察是否仍能把目标物体送入指定容器。", "Substitute an unfamiliar tool and check whether the object still reaches its receptacle."],
   },
   {
-    project: "gen15", categories: ["gripper"],
+    project: "gen15", scene: "gripRecovery", categories: ["gripper"],
     tags: ["recovery", "bimanual"],
     zh: "移除卡在夹爪上的积木",
     en: "Removing a block stuck on a gripper",
@@ -264,7 +588,7 @@ const researchDemos = [
     test: ["人为引入轻微卡滞，记录恢复所需动作及是否继续原任务。", "Introduce a mild obstruction and record recovery actions and task continuation."],
   },
   {
-    project: "sunday", categories: ["gripper"],
+    project: "sunday", scene: "tableware", categories: ["gripper"],
     tags: ["mobile", "generalization", "tableware"],
     zh: "在陌生住宅收拾餐具",
     en: "Clearing dishes in an unseen home",
@@ -274,7 +598,7 @@ const researchDemos = [
     test: ["提供同等质量的地图，改变家具布局和餐具分布，分别记录导航和操作失败。", "Supply maps of comparable quality, vary layout and dish positions, and separate navigation from manipulation failures."],
   },
   {
-    project: "sunday", categories: ["gripper"],
+    project: "sunday", scene: "wineGlass", categories: ["gripper"],
     tags: ["insertion", "fragile", "tableware"],
     zh: "把高脚杯放入洗碗机",
     en: "Placing a wine glass in the dishwasher",
@@ -284,7 +608,7 @@ const researchDemos = [
     test: ["改变杯柄和碗架槽位，记录对齐偏差、碰撞次数和放置稳定性。", "Vary glass and rack positions and log alignment error, contacts, and stable placement."],
   },
   {
-    project: "sunday", categories: ["gripper"],
+    project: "sunday", scene: "fabricFold", categories: ["gripper"],
     tags: ["fabric", "deformable", "sorting"],
     zh: "从散乱袜子中配对并折叠",
     en: "Pairing and folding socks",
@@ -295,7 +619,7 @@ const researchDemos = [
     test: ["混入不同款式和遮挡，分开评估配对正确率与折叠完成率。", "Mix styles and add occlusions, then score pairing and folding separately."],
   },
   {
-    project: "sunday", categories: ["gripper"],
+    project: "sunday", scene: "espresso", categories: ["gripper"],
     tags: ["toolUse", "insertion", "longHorizon"],
     zh: "操作咖啡机制作意式浓缩",
     en: "Making an espresso",
@@ -306,7 +630,7 @@ const researchDemos = [
     test: ["分步评估手柄压粉、插入锁紧和启动，记录接触失误与重试。", "Score tamping, insertion and locking, and starting the machine, with contact errors and retries."],
   },
   {
-    project: "ling", categories: ["gripper"],
+    project: "ling", scene: "vase", categories: ["gripper"],
     tags: ["depth", "fragile", "insertion"],
     zh: "借助深度信息向透明花瓶插花",
     en: "Using depth cues to arrange flowers in a clear vase",
@@ -316,7 +640,7 @@ const researchDemos = [
     test: ["用同形状的透明和不透明花瓶，比较定位误差与插入完成率。", "Use clear and opaque vases of the same shape and compare localization error and insertion completion."],
   },
   {
-    project: "ling2", categories: ["gripper"],
+    project: "ling2", scene: "pouring", categories: ["gripper"],
     tags: ["pouring", "bimanual"],
     zh: "将红豆倒进容器",
     en: "Pouring red beans into a container",
@@ -326,7 +650,7 @@ const researchDemos = [
     test: ["改变容器开口和初始豆量，称量进入容器与洒出的重量。", "Vary the opening and starting amount, then weigh beans delivered and spilled."],
   },
   {
-    project: "ling2", categories: ["gripper"],
+    project: "ling2", scene: "fridge", categories: ["gripper"],
     tags: ["articulated", "longHorizon"],
     zh: "把食物放入冰箱",
     en: "Storing food in a refrigerator",
@@ -336,7 +660,7 @@ const researchDemos = [
     test: ["改变门的起始角度和层架占用情况，分开统计开门、放置和关门。", "Vary starting door angle and shelf occupancy, then score opening, placement, and closing separately."],
   },
   {
-    project: "ling2", categories: ["gripper"],
+    project: "ling2", scene: "wiping", categories: ["gripper"],
     tags: ["surface", "toolUse"],
     zh: "清理灶台",
     en: "Cleaning a stovetop",
@@ -346,7 +670,7 @@ const researchDemos = [
     test: ["规定污渍区域并改变位置，比较清洁面积、残留和不必要碰撞。", "Vary a marked stain region and score cleared area, residue, and unintended contacts."],
   },
   {
-    project: "lingTouch", categories: ["tactile", "dexterous"],
+    project: "lingTouch", scene: "sdCard", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "contact", "inHand"],
     zh: "按压弹出 SD 卡",
     en: "Ejecting an SD card",
@@ -356,7 +680,7 @@ const researchDemos = [
     test: ["改变卡槽角度，区分按压不到位、弹出成功和弹出后掉落。", "Vary slot angle and distinguish a missed press, successful ejection, and drops."],
   },
   {
-    project: "lingTouch", categories: ["tactile", "dexterous"],
+    project: "lingTouch", scene: "sealBag", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "deformable", "bimanual"],
     zh: "沿封口闭合密封袋",
     en: "Sealing a resealable bag",
@@ -366,7 +690,7 @@ const researchDemos = [
     test: ["随机改变袋口褶皱，检查封线闭合比例与两端是否漏封。", "Randomize wrinkles and check the sealed fraction and missed ends."],
   },
   {
-    project: "lingTouch", categories: ["tactile", "dexterous"],
+    project: "lingTouch", scene: "mahjong", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "sorting", "inHand"],
     zh: "翻转并分类麻将牌",
     en: "Turning and sorting mahjong tiles",
@@ -376,7 +700,7 @@ const researchDemos = [
     test: ["随机牌面朝向，分别记录翻正、识别和放入正确位置的比例。", "Randomize tile orientation and score turning, recognition, and correct placement separately."],
   },
   {
-    project: "lingTouch", categories: ["tactile", "dexterous"],
+    project: "lingTouch", scene: "actuator", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "toolUse", "contact"],
     zh: "按压喷壶扳机",
     en: "Actuating a spray trigger",
@@ -386,7 +710,7 @@ const researchDemos = [
     test: ["改变手柄和扳机位置，记录有效按压、重复触发和抓持滑移。", "Vary handle and trigger pose and score effective presses, repeat activation, and grip slip."],
   },
   {
-    project: "galaxea05", categories: ["gripper"],
+    project: "galaxea05", scene: "airFryer", categories: ["gripper"],
     tags: ["articulated", "longHorizon", "toolUse"],
     zh: "操作空气炸锅",
     en: "Operating an air fryer",
@@ -397,7 +721,7 @@ const researchDemos = [
     test: ["改变抽屉开合状态与物品位置，分步比较对准、放入和关合。", "Vary the drawer state and object pose, and score alignment, loading, and closing separately."],
   },
   {
-    project: "galaxea05", categories: ["gripper"],
+    project: "galaxea05", scene: "hammer", categories: ["gripper"],
     tags: ["toolUse", "contact"],
     zh: "用锤子敲钉子",
     en: "Hammering a nail",
@@ -408,7 +732,7 @@ const researchDemos = [
     test: ["改变钉子位置，记录命中率、钉入深度和无效敲击。", "Vary nail position and log strike accuracy, insertion depth, and missed strikes."],
   },
   {
-    project: "galaxea05", categories: ["gripper"],
+    project: "galaxea05", scene: "wiping", categories: ["gripper"],
     tags: ["surface", "toolUse"],
     zh: "擦去表面污渍",
     en: "Wiping away stains",
@@ -419,7 +743,7 @@ const researchDemos = [
     test: ["固定污渍面积和清洁工具，比较清除比例与擦拭路径覆盖。", "Standardize stain size and tools, then compare removal fraction and path coverage."],
   },
   {
-    project: "galaxea05", categories: ["gripper"],
+    project: "galaxea05", scene: "tidyHome", categories: ["gripper"],
     tags: ["sorting", "longHorizon"],
     zh: "整理盥洗台",
     en: "Tidying a vanity",
@@ -430,7 +754,7 @@ const researchDemos = [
     test: ["改变物体摆放密度和遮挡，记录分类放置错误与完整任务耗时。", "Vary clutter and occlusion, then record placement errors and end-to-end time."],
   },
   {
-    project: "wall1", categories: ["gripper"],
+    project: "wall1", scene: "parcelSorting", categories: ["gripper"],
     tags: ["logistics", "sorting"],
     zh: "传送带包裹分拣",
     en: "Sorting parcels on a conveyor",
@@ -441,7 +765,7 @@ const researchDemos = [
     test: ["控制输送速度并改变包裹外形，记录分拣准确率、吞吐量和漏拣。", "Control belt speed, vary parcel shape, and log accuracy, throughput, and misses."],
   },
   {
-    project: "wall1", categories: ["gripper"],
+    project: "wall1", scene: "parcelSorting", categories: ["gripper"],
     tags: ["logistics", "sorting", "generalization"],
     zh: "在不同产线场地分拣包裹",
     en: "Sorting parcels across production sites",
@@ -452,181 +776,181 @@ const researchDemos = [
     test: ["更换光照、输送带和包裹组合，比较各场地误分率及最差场地表现。", "Change lighting, belt, and parcel mix, then compare error rates and the worst-performing site."],
   },
   {
-    project: "trex", categories: ["tactile"],
+    project: "trex", scene: "pageTurn", categories: ["tactile"],
     tags: ["fingertip", "contact"],
     zh: "用指尖翻书", en: "Turning a page with a fingertip",
     keywords: ["翻页", "书页", "page turning", "book"],
     video: trexMedia + "flip_page_3_final_5x.mp4",
   },
   {
-    project: "pi05", categories: ["gripper"],
+    project: "pi05", scene: "tidyHome", categories: ["gripper"],
     tags: ["mobile", "generalization", "longHorizon"],
     zh: "整理陌生卧室", en: "Tidying an unseen bedroom",
     keywords: ["整理卧室", "卧室清洁", "bedroom cleanup"],
     video: piMedia + "long_horizon/processed_5xspeed_maybe_best_fully_autonomous_bedroom_lowres.mp4",
   },
   {
-    project: "force", categories: ["force"],
+    project: "force", scene: "connector", categories: ["force"],
     tags: ["sixAxis", "insertion"],
     zh: "插入 USB 闪存盘", en: "Inserting a USB drive",
     keywords: ["U盘", "优盘", "USB stick", "USB insertion"],
     drive: "15thmviR25xZu9ku2HFsngUzZjB-ryaMM",
   },
   {
-    project: "pi05", categories: ["gripper"],
+    project: "pi05", scene: "tableware", categories: ["gripper"],
     tags: ["mobile", "generalization", "longHorizon"],
     zh: "整理厨房餐具", en: "Putting away dishes in a new kitchen",
     keywords: ["收拾餐具", "厨房整理", "kitchen cleanup"],
     video: piMedia + "long_horizon/processed_10xspeed_warehouse_fullkitchen_item_dishes_item_subtask_lowres.mp4",
   },
   {
-    project: "pi05", categories: ["gripper"],
+    project: "pi05", scene: "tidyHome", categories: ["gripper"],
     tags: ["mobile", "recovery", "fabric"],
     zh: "应对人为干扰的衣物整理", en: "Handling interruptions during laundry cleanup",
     keywords: ["捡衣服", "衣物收纳", "laundry basket"],
     video: piMedia + "processed_messing_with_robot/processed_10xspeed_2xmessing_long_laundry_human_perturbation_lowres.mp4",
   },
   {
-    project: "grDexter", categories: ["dexterous"],
+    project: "grDexter", scene: "longHorizon", categories: ["dexterous"],
     tags: ["bimanual", "longHorizon"],
     zh: "双灵巧手长程操作集锦", en: "Long-horizon bimanual dexterity reel",
     video: "https://byte-dexter.github.io/gr-dexter/_astro/tech_report_1080p.e65BwwQ2.mp4",
   },
   {
-    project: "groot", categories: ["dexterous"],
+    project: "groot", scene: "breakfast", categories: ["dexterous"],
     tags: ["bimanual", "dexumi", "toolUse"],
     zh: "双手制备早餐", en: "Preparing breakfast with two dexterous hands",
     video: grootMedia + "video/dexumi_breakfast_robot.mp4",
     poster: grootMedia + "poster/dexumi_breakfast_robot.jpg",
   },
   {
-    project: "groot", categories: ["dexterous"],
+    project: "groot", scene: "match", categories: ["dexterous"],
     tags: ["dexumi", "bimanual", "toolUse"],
     zh: "划火柴点灯", en: "Striking a match to light a lamp",
     video: grootMedia + "video/dexumi_strike_robot.mp4",
     poster: grootMedia + "poster/dexumi_strike_robot.jpg",
   },
   {
-    project: "trex", categories: ["tactile"],
+    project: "trex", scene: "eggs", categories: ["tactile"],
     tags: ["fingertip", "fragile"],
     zh: "夹取并转移鸡蛋", en: "Picking up and transferring an egg",
     keywords: ["搬运鸡蛋", "抓鸡蛋", "egg transfer"],
     video: trexMedia + "transfer_egg_1_final_5x.mp4",
   },
   {
-    project: "trex", categories: ["tactile"],
+    project: "trex", scene: "wiping", categories: ["tactile"],
     tags: ["fingertip", "surface", "bimanual"],
     zh: "双手配合擦盘子", en: "Holding and wiping a plate",
     video: trexMedia + "wipe_plate_2_final_5x.mp4",
   },
   {
-    project: "trex", categories: ["tactile"],
+    project: "trex", scene: "toothpaste", categories: ["tactile"],
     tags: ["fingertip", "deformable", "bimanual"],
     zh: "把牙膏挤到牙刷上", en: "Applying toothpaste to a toothbrush",
     video: trexMedia + "apply_toothpaste_2_final_5x.mp4",
   },
   {
-    project: "trex", categories: ["tactile"],
+    project: "trex", scene: "cups", categories: ["tactile"],
     tags: ["fingertip", "contact"],
     zh: "分离叠放的杯子", en: "Separating nested cups",
     video: trexMedia + "split_cup_2_final_5x.mp4",
   },
   {
-    project: "trex", categories: ["tactile", "dexterous"],
+    project: "trex", scene: "mahjong", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "sorting"],
     zh: "翻看并分类麻将牌", en: "Turning over and sorting a mahjong tile",
     video: trexMedia + "sort_mahjong_1_final_5x.mp4",
   },
   {
-    project: "trex", categories: ["tactile", "dexterous"],
+    project: "trex", scene: "keyLock", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "bimanual", "toolUse"],
     zh: "双手配合用钥匙开锁", en: "Unlocking a lock with two hands",
     video: trexMedia + "open_lock_1_final_5x.mp4",
   },
   {
-    project: "trex", categories: ["tactile"],
+    project: "trex", scene: "dropper", categories: ["tactile"],
     tags: ["fingertip", "bimanual", "toolUse"],
     zh: "双手操作滴管与烧杯", en: "Handling a dropper and beaker",
     video: trexMedia + "acid_base_1_final_5x.mp4",
   },
   {
-    project: "trex", categories: ["tactile", "dexterous"],
+    project: "trex", scene: "extractCard", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "bimanual", "contact"],
     zh: "从卡套中抽出一张卡", en: "Extracting a single card from a case",
     video: trexMedia + "extract_card_1_final_5x.mp4",
   },
   {
-    project: "trex", categories: ["tactile", "dexterous"],
+    project: "trex", scene: "bulb", categories: ["tactile", "dexterous"],
     tags: ["fingertip", "bimanual", "assembly"],
     zh: "双手安装灯泡", en: "Screwing in a light bulb",
     video: trexMedia + "screw_lightbulb_1_final_5x.mp4",
   },
   {
-    project: "vitac", categories: ["tactile"],
+    project: "vitac", scene: "eggs", categories: ["tactile"],
     tags: ["denseTouch", "fragile", "bimanual"],
     zh: "抓取鸡蛋放入蒸蛋器", en: "Grasping an egg for steaming",
     video: vitacMedia + "egg%20merge%20demo2.mp4",
   },
   {
-    project: "vitac", categories: ["tactile"],
+    project: "vitac", scene: "grapes", categories: ["tactile"],
     tags: ["denseTouch", "fragile", "deformable"],
     zh: "抓取葡萄并装盘", en: "Grasping and plating grapes",
     video: vitacMedia + "fruit%20merge.mp4",
   },
   {
-    project: "vitac", categories: ["tactile"],
+    project: "vitac", scene: "partInsertion", categories: ["tactile"],
     tags: ["denseTouch", "insertion", "inHand"],
     zh: "调整并插入内六角扳手", en: "Reorienting and inserting a hex key",
     keywords: ["六角扳手", "Allen wrench"],
     video: vitacMedia + "hex%20merge.mp4",
   },
   {
-    project: "vitac", categories: ["tactile"],
+    project: "vitac", scene: "breakfast", categories: ["tactile"],
     tags: ["denseTouch", "bimanual", "toolUse"],
     zh: "用勺子把煎蛋盛到面包上", en: "Serving a fried egg onto bread",
     video: vitacMedia + "serving%20merge.mp4",
   },
   {
-    project: "force", categories: ["force"],
+    project: "force", scene: "connector", categories: ["force"],
     tags: ["sixAxis", "insertion"],
     zh: "插入电源插头", en: "Inserting a power plug",
     keywords: ["插插头", "插电源", "power plug insertion"],
     drive: "1tWyUzHDIAzM0hiPxgw3WH9k5gAIPcAG1",
   },
   {
-    project: "force", categories: ["force"],
+    project: "force", scene: "peel", categories: ["force"],
     tags: ["sixAxis", "toolUse", "contact"],
     zh: "给黄瓜削皮", en: "Peeling a cucumber",
     drive: "1FB5etPM8dOFLlqYQWb9pF33wtQbiqOY0",
   },
   {
-    project: "force", categories: ["force"],
+    project: "force", scene: "wiping", categories: ["force"],
     tags: ["sixAxis", "surface"],
     zh: "保持接触擦白板", en: "Wiping a whiteboard while maintaining contact",
     keywords: ["擦板", "擦白板", "board wiping"],
     drive: "12QzHkRto6nYcx9wF3gh2LpDugJeEpczV",
   },
   {
-    project: "force", categories: ["force"],
+    project: "force", scene: "actuator", categories: ["force"],
     tags: ["sixAxis", "contact"],
     zh: "按压泵瓶", en: "Pressing a pump bottle",
     keywords: ["按压瓶", "压泵", "pump dispenser"],
     drive: "1DtT40LObfNLzOq9l0swfE5c5jMjMDhnZ",
   },
   {
-    project: "force2", categories: ["force"],
+    project: "force2", scene: "wiping", categories: ["force"],
     tags: ["hybridData", "surface"],
     zh: "擦拭花瓶（数据集示范）", en: "Wiping a vase (dataset demonstration)",
     drive: "1dgWpqAIRQyxqWRtFumNQbg1OASLTepRh",
   },
   {
-    project: "force2", categories: ["force"],
+    project: "force2", scene: "gears", categories: ["force"],
     tags: ["hybridData", "assembly"],
     zh: "组装齿轮（数据集示范）", en: "Assembling gears (dataset demonstration)",
     drive: "17f54pSWSN7SwH06_jYsaWq2Sc8SAmLRT",
   },
   {
-    project: "groot", categories: ["humanoid"],
+    project: "groot", scene: "popcorn", categories: ["humanoid"],
     tags: ["g1", "wholeBody", "mobile"],
     zh: "Unitree G1 盛取并递送爆米花", en: "Unitree G1 serving and delivering popcorn",
     keywords: ["递送", "loco-manipulation", "GR00T 2 Turbo", "SONIC"],
@@ -634,14 +958,14 @@ const researchDemos = [
     poster: grootMedia + "poster/g1_popcorn_delivery.jpg",
   },
   {
-    project: "htd", categories: ["humanoid", "tactile"],
+    project: "htd", scene: "fabricFold", categories: ["humanoid", "tactile"],
     tags: ["wholeBody", "fabric", "deformable"],
     zh: "人形机器人折毛巾", en: "Humanoid towel folding",
     keywords: ["叠毛巾", "毛巾折叠", "folding a towel"],
     video: htdMedia + "towel/towel_normal.mp4",
   },
   {
-    project: "htd", categories: ["humanoid", "tactile"],
+    project: "htd", scene: "partInsertion", categories: ["humanoid", "tactile"],
     tags: ["wholeBody", "insertion", "contact"],
     zh: "人形机器人插接 T 形工件", en: "Humanoid T-shaped peg insertion",
     keywords: ["T形插接", "T型工件", "Insert-T"],
