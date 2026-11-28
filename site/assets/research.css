@@ -127,6 +127,20 @@
   background: #152338;
 }
 
+.demo-protocol {
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.demo-protocol a {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.28rem;
+  background: var(--paper);
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
 .demo-player video,
 .demo-player iframe,
 .demo-launch {

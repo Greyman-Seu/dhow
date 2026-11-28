@@ -20,11 +20,15 @@ const copy = isEnglish ? {
   site: "Project",
   code: "Code",
   original: "Original video",
+  protocol: "Task protocol",
+  sections: "Scenario groups",
+  conditions: "Test conditions",
   play: "Play",
   removeTag: "Remove tag",
   test: "Test idea",
   details: "Details",
   representative: "Featured demonstration",
+  reference: "Featured source",
   related: "Other work on this scenario",
   relatedCount: total => `+${total} related`,
   error: "Playback unavailable. Open the original video.",
@@ -33,11 +37,15 @@ const copy = isEnglish ? {
   site: "项目",
   code: "代码",
   original: "原视频",
+  protocol: "任务规范",
+  sections: "场景大类",
+  conditions: "测试条件",
   play: "播放",
   removeTag: "取消标签",
   test: "可测要点",
   details: "详情",
   representative: "代表视频",
+  reference: "任务来源",
   related: "同场景的其他工作",
   relatedCount: total => `另有 ${total} 项`,
   error: "暂时无法播放，请打开原视频。",
@@ -53,6 +61,9 @@ const demoModes = {
   autonomous: ["自主运行（来源标注）", "Autonomous per source"],
   evaluation: ["实机评测", "Real-robot evaluation"],
   demo: ["团队实机演示", "Team real-robot demo"],
+  dataset: ["数据集示范", "Dataset demonstration"],
+  simulation: ["仿真评测", "Simulation evaluation"],
+  protocol: ["任务规范", "Task protocol"],
 };
 
 const categoryKeywords = {
@@ -66,6 +77,7 @@ const categoryKeywords = {
 const params = new URLSearchParams(location.search);
 let category = categoryButtons.find(button => button.dataset.filter === params.get("category"))?.dataset.filter || "all";
 let activeTag = Object.hasOwn(researchTags, params.get("tag")) ? params.get("tag") : "";
+let activeSection = Object.hasOwn(researchSections, params.get("section")) ? params.get("section") : "";
 let urlUpdate;
 searchInput.value = (params.get("q") || "").slice(0, searchInput.maxLength);
 
@@ -77,9 +89,15 @@ function searchTerms(text) {
 
 const tagLabel = tag => localize(researchTags[tag]);
 
-for (const tag of testScenarios) {
-  scenarioSelect.add(new Option(tagLabel(tag), tag));
+const regionOptions = document.createElement("optgroup");
+regionOptions.label = copy.sections;
+for (const [key, labels] of Object.entries(researchSections)) {
+  regionOptions.append(new Option(localize(labels), `section:${key}`));
 }
+const conditionOptions = document.createElement("optgroup");
+conditionOptions.label = copy.conditions;
+for (const tag of testScenarios) conditionOptions.append(new Option(tagLabel(tag), tag));
+scenarioSelect.append(regionOptions, conditionOptions);
 
 const mediaObserver = new IntersectionObserver((entries, observer) => {
   for (const { target, isIntersecting } of entries) {
@@ -120,14 +138,19 @@ function createWork(demo) {
 
   const drive = demo.drive && `https://drive.google.com/file/d/${demo.drive}`;
   const mux = demo.mux && `https://player.mux.com/${demo.mux}`;
+  const youtube = demo.youtube && `https://www.youtube.com/watch?v=${demo.youtube}`;
+  const original = demo.video || mux || youtube || (drive && `${drive}/view`);
   return {
     demo,
     project,
     title: isEnglish ? demo.en : demo.zh,
     attribution: `${project.name} · ${project.credit}`,
     hardware: [robot, mode].filter(Boolean).map(localize).join(" · "),
-    original: demo.video || mux || `${drive}/view`,
-    embed: mux || (drive && `${drive}/preview`),
+    original,
+    evidence: !original ? (demo.mode === "protocol" ? copy.protocol : copy.reference)
+      : (["dataset", "simulation"].includes(demo.mode) ? localize(mode) : ""),
+    embed: mux || (youtube && `https://www.youtube-nocookie.com/embed/${demo.youtube}?autoplay=1`)
+      || (drive && `${drive}/preview`),
     matches(terms) {
       return (category === "all" || demo.categories.includes(category))
         && (!activeTag || demo.tags.includes(activeTag))
@@ -143,6 +166,12 @@ function createPlayer(work) {
   const { demo, title, original } = work;
   const player = document.createElement("div");
   player.className = "demo-player";
+
+  if (!original) {
+    player.classList.add("demo-protocol");
+    player.append(demoLink(work.evidence, demo.site || work.project.site));
+    return { player, remove: () => player.remove() };
+  }
 
   if (demo.video) {
     const video = document.createElement("video");
@@ -177,7 +206,9 @@ function createPlayer(work) {
   const poster = document.createElement("img");
   poster.alt = "";
   poster.loading = "lazy";
-  poster.src = demo.poster || `https://drive.google.com/thumbnail?id=${demo.drive}&sz=w640`;
+  poster.src = demo.poster || (demo.youtube
+    ? `https://i.ytimg.com/vi/${demo.youtube}/hqdefault.jpg`
+    : `https://drive.google.com/thumbnail?id=${demo.drive}&sz=w640`);
   launch.append(poster);
   player.append(launch);
 
@@ -186,7 +217,7 @@ function createPlayer(work) {
     iframe = document.createElement("iframe");
     iframe.title = title;
     iframe.src = work.embed;
-    iframe.allow = "autoplay; fullscreen";
+    iframe.allow = "autoplay; fullscreen; picture-in-picture";
     iframe.allowFullscreen = true;
     launch.hidden = true;
     player.append(iframe);
@@ -204,14 +235,15 @@ function createPlayer(work) {
   };
 }
 
-function detailWork(work, representative) {
+function detailWork(work, representative, description) {
   const item = document.createElement("div");
   item.className = "demo-detail-work";
   item.append(textElement("h4", work.title), textElement("p", work.attribution, "demo-credit"));
   if (work.hardware) item.append(textElement("p", work.hardware, "demo-hardware"));
-  if (work.demo.test) {
+  const testText = work.demo.test && localize(work.demo.test);
+  if (testText && testText !== description) {
     const test = textElement("p", "", "demo-test");
-    test.append(textElement("strong", copy.test), localize(work.demo.test));
+    test.append(textElement("strong", copy.test), testText);
     item.append(test);
   }
 
@@ -233,7 +265,7 @@ function detailWork(work, representative) {
   if (work.project.paper) links.append(demoLink(copy.paper, work.project.paper));
   links.append(demoLink(copy.site, work.demo.site || work.project.site));
   if (work.project.code) links.append(demoLink(copy.code, work.project.code));
-  if (representative) links.append(demoLink(copy.original, work.original));
+  if (representative && work.original) links.append(demoLink(copy.original, work.original));
   item.append(links);
   return item;
 }
@@ -241,16 +273,20 @@ function detailWork(work, representative) {
 function openDetails(scene, featured, works) {
   dialogTitle.textContent = localize(scene.title);
   dialogBody.replaceChildren();
-  if (scene.description) {
-    dialogBody.append(textElement("p", localize(scene.description), "demo-scene-description"));
+  const description = scene.description && localize(scene.description);
+  if (description) {
+    dialogBody.append(textElement("p", description, "demo-scene-description"));
   }
-  dialogBody.append(textElement("h3", copy.representative), detailWork(featured, true));
+  dialogBody.append(
+    textElement("h3", featured.original ? copy.representative : copy.reference),
+    detailWork(featured, true, description),
+  );
   if (works.length > 1) {
     const related = document.createElement("div");
     related.className = "demo-related";
     related.append(textElement("h3", copy.related));
     for (const work of works) {
-      if (work !== featured) related.append(detailWork(work, false));
+      if (work !== featured) related.append(detailWork(work, false, description));
     }
     dialogBody.append(related);
   }
@@ -277,10 +313,15 @@ function sceneCard(scene, works) {
 
   return {
     card,
-    update(terms) {
-      const match = works.find(work => work.matches(terms));
+    update(terms, excluded) {
+      const matching = excluded ? [] : works.filter(work => work.matches(terms));
+      const match = matching.find(work => work.demo.video && work.demo.mode === "evaluation")
+        || matching.find(work => work.demo.video && !["dataset", "simulation"].includes(work.demo.mode))
+        || matching.find(work => work.original && work.demo.mode === "evaluation")
+        || matching.find(work => work.original && work.demo.mode !== "simulation")
+        || matching.find(work => work.original) || matching[0];
       if (!match) {
-        if (!card.hidden) media?.stop();
+        if (!card.hidden) media?.stop?.();
         card.hidden = true;
         return false;
       }
@@ -290,7 +331,7 @@ function sceneCard(scene, works) {
         featured = match;
         media = createPlayer(featured);
         card.prepend(media.player);
-        source.textContent = [featured.project.name, works.length > 1 ? copy.relatedCount(works.length - 1) : ""]
+        source.textContent = [featured.project.name, featured.evidence, works.length > 1 ? copy.relatedCount(works.length - 1) : ""]
           .filter(Boolean).join(" · ");
       }
       card.hidden = false;
@@ -317,11 +358,11 @@ const sections = Object.entries(researchSections).map(([key, label]) => {
   grid.append(...cards.map(({ card }) => card));
   section.append(grid);
   sectionRoot.append(section);
-  return { section, cards };
+  return { key, section, cards };
 });
 
 function filterUrl(url) {
-  const fields = { q: searchInput.value.trim(), category: category === "all" ? "" : category, tag: activeTag };
+  const fields = { q: searchInput.value.trim(), category: category === "all" ? "" : category, tag: activeTag, section: activeSection };
   for (const [key, value] of Object.entries(fields)) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
@@ -335,16 +376,17 @@ function filterDemos() {
     button.setAttribute("aria-pressed", String(button.dataset.filter === category));
   }
   activeTagButton.hidden = !activeTag;
-  scenarioSelect.value = testScenarios.includes(activeTag) ? activeTag : "";
+  scenarioSelect.value = activeSection ? `section:${activeSection}` : (testScenarios.includes(activeTag) ? activeTag : "");
   if (activeTag) {
     activeTagButton.textContent = `${tagLabel(activeTag)} ×`;
     activeTagButton.setAttribute("aria-label", `${copy.removeTag} ${tagLabel(activeTag)}`);
   }
-  reset.hidden = category === "all" && !activeTag && !searchInput.value;
+  reset.hidden = category === "all" && !activeTag && !activeSection && !searchInput.value;
 
   let visible = 0;
-  for (const { section, cards } of sections) {
-    const sectionCount = cards.filter(card => card.update(terms)).length;
+  for (const { key, section, cards } of sections) {
+    const excluded = activeSection && activeSection !== key;
+    const sectionCount = cards.filter(card => card.update(terms, excluded)).length;
     section.hidden = sectionCount === 0;
     visible += sectionCount;
   }
@@ -381,7 +423,9 @@ searchInput.addEventListener("input", event => {
 });
 searchInput.addEventListener("compositionend", filterDemos);
 scenarioSelect.addEventListener("change", () => {
-  activeTag = scenarioSelect.value;
+  const value = scenarioSelect.value;
+  activeSection = value.startsWith("section:") ? value.slice("section:".length) : "";
+  activeTag = activeSection ? "" : value;
   filterDemos();
 });
 searchForm.addEventListener("submit", event => {
@@ -398,6 +442,7 @@ activeTagButton.addEventListener("click", () => {
 reset.addEventListener("click", () => {
   category = "all";
   activeTag = "";
+  activeSection = "";
   searchInput.value = "";
   filterDemos();
   searchInput.focus();
