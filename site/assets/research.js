@@ -4,6 +4,7 @@ const filters = gallery.querySelector(".filters");
 const count = gallery.querySelector(".demo-count");
 const searchForm = gallery.querySelector(".demo-search");
 const searchInput = searchForm.querySelector("input");
+const scenarioSelect = searchForm.querySelector("select");
 const activeTagButton = gallery.querySelector(".demo-active-tag");
 const reset = gallery.querySelector(".demo-reset");
 const empty = gallery.querySelector(".demo-empty");
@@ -17,6 +18,7 @@ const copy = isEnglish ? {
   original: "Original video",
   play: "Play",
   removeTag: "Remove tag",
+  test: "Test idea",
   error: "Playback unavailable. Try the original video.",
 } : {
   paper: "论文",
@@ -25,7 +27,20 @@ const copy = isEnglish ? {
   original: "原视频",
   play: "播放",
   removeTag: "取消标签",
+  test: "可测要点",
   error: "暂时无法播放，请尝试打开原视频。",
+};
+
+const testScenarios = [
+  "insertion", "assembly", "inHand", "fragile", "fabric", "deformable", "pouring",
+  "articulated", "packaging", "sorting", "logistics", "tableware", "toolUse", "surface",
+  "longHorizon", "generalization", "recovery", "fewShot", "mobile",
+];
+
+const demoModes = {
+  autonomous: ["自主运行（来源标注）", "Autonomous per source"],
+  evaluation: ["实机评测", "Real-robot evaluation"],
+  demo: ["团队实机演示", "Team real-robot demo"],
 };
 
 const categoryKeywords = {
@@ -52,6 +67,10 @@ function tagLabel(tag) {
   return researchTags[tag][isEnglish ? 1 : 0];
 }
 
+for (const tag of testScenarios) {
+  scenarioSelect.add(new Option(tagLabel(tag), tag));
+}
+
 const mediaObserver = new IntersectionObserver((entries, observer) => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
@@ -72,7 +91,9 @@ function demoLink(label, href) {
 function demoCard(demo) {
   const project = researchProjects[demo.project];
   const title = isEnglish ? demo.en : demo.zh;
-  const original = demo.video || `https://drive.google.com/file/d/${demo.drive}/view`;
+  const drive = demo.drive && `https://drive.google.com/file/d/${demo.drive}`;
+  const mux = demo.mux && `https://player.mux.com/${demo.mux}`;
+  const original = demo.video || mux || `${drive}/view`;
   const card = document.createElement("article");
   card.className = "demo-card";
 
@@ -106,12 +127,12 @@ function demoCard(demo) {
     const poster = document.createElement("img");
     poster.alt = "";
     poster.loading = "lazy";
-    poster.src = `https://drive.google.com/thumbnail?id=${demo.drive}&sz=w640`;
+    poster.src = demo.poster || `https://drive.google.com/thumbnail?id=${demo.drive}&sz=w640`;
     launch.append(poster);
     launch.addEventListener("click", () => {
       embed = document.createElement("iframe");
       embed.title = title;
-      embed.src = `https://drive.google.com/file/d/${demo.drive}/preview`;
+      embed.src = mux || `${drive}/preview`;
       embed.allow = "autoplay; fullscreen";
       embed.allowFullscreen = true;
       launch.hidden = true;
@@ -128,6 +149,9 @@ function demoCard(demo) {
   attribution.className = "demo-credit";
   attribution.textContent = `${project.name} · ${project.credit}`;
 
+  const robot = demo.robot || project.robot;
+  const mode = demoModes[demo.mode];
+  const details = [robot, mode].filter(Boolean).map(values => values[isEnglish ? 1 : 0]);
   const tags = demo.tags || [];
   const tagRow = document.createElement("div");
   tagRow.className = "demo-tags";
@@ -142,24 +166,37 @@ function demoCard(demo) {
 
   const links = document.createElement("div");
   links.className = "demo-links";
-  links.append(demoLink(copy.paper, project.paper), demoLink(copy.site, project.site));
+  if (project.paper) links.append(demoLink(copy.paper, project.paper));
+  links.append(demoLink(copy.site, demo.site || project.site));
   if (project.code) links.append(demoLink(copy.code, project.code));
   links.append(demoLink(copy.original, original));
 
   card.append(player, heading, attribution);
+  if (details.length) {
+    const hardware = document.createElement("p");
+    hardware.className = "demo-hardware";
+    hardware.textContent = details.join(" · ");
+    card.append(hardware);
+  }
   if (tags.length) card.append(tagRow);
+  if (demo.test) {
+    const test = document.createElement("p");
+    test.className = "demo-test";
+    const label = document.createElement("strong");
+    label.textContent = copy.test;
+    test.append(label, demo.test[isEnglish ? 1 : 0]);
+    card.append(test);
+  }
   card.append(links);
 
   const searchIndex = [
-    demo.zh, demo.en, project.name, project.credit, project.paperTitle || "", project.paper,
+    demo.zh, demo.en, project.name, project.credit, project.paperTitle || "", project.paper || "",
     ...(project.aliases || []),
     ...(demo.keywords || []),
+    ...(robot || []), ...(mode || []), ...(demo.test || []),
     ...demo.categories.flatMap(key => categoryKeywords[key] || []),
     ...tags.flatMap(key => researchTags[key]),
-  ].map(value => {
-    const words = searchTerms(value);
-    return { words, compact: words.join("") };
-  });
+  ].flatMap(searchTerms);
 
   return {
     card,
@@ -168,10 +205,8 @@ function demoCard(demo) {
     tagButtons,
     matches(terms) {
       return terms.every(term => {
-        const shortNumber = /^[0-9]{1,2}$/.test(term);
-        return searchIndex.some(({ words, compact }) => (
-          shortNumber ? words.includes(term) : compact.includes(term)
-        ));
+        const shortIdentifier = /^[a-z0-9]{1,2}$/.test(term);
+        return searchIndex.some(word => shortIdentifier ? word === term : word.includes(term));
       });
     },
     pause() {
@@ -203,6 +238,7 @@ function filterDemos() {
     button.setAttribute("aria-pressed", String(button.dataset.filter === category));
   }
   activeTagButton.hidden = !activeTag;
+  scenarioSelect.value = testScenarios.includes(activeTag) ? activeTag : "";
   if (activeTag) {
     activeTagButton.textContent = `${tagLabel(activeTag)} ×`;
     activeTagButton.setAttribute("aria-label", `${copy.removeTag} ${tagLabel(activeTag)}`);
@@ -251,6 +287,10 @@ searchInput.addEventListener("input", event => {
   if (!event.isComposing) filterDemos();
 });
 searchInput.addEventListener("compositionend", filterDemos);
+scenarioSelect.addEventListener("change", () => {
+  activeTag = scenarioSelect.value;
+  filterDemos();
+});
 searchForm.addEventListener("submit", event => {
   event.preventDefault();
   filterDemos();

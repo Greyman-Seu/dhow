@@ -32,17 +32,28 @@
 }
 
 .demo-search {
-  flex: 0 1 21rem;
+  display: flex;
+  flex: 0 1 33rem;
+  gap: 0.55rem;
 }
 
-.demo-search input {
-  width: 100%;
+.demo-search input,
+.demo-search select {
+  min-width: 0;
   padding: 0.58rem 0.75rem;
   border: 1px solid var(--rule);
   border-radius: 0.32rem;
   background: #fff;
   color: var(--ink);
   font: inherit;
+}
+
+.demo-search input {
+  flex: 1;
+}
+
+.demo-search select {
+  max-width: 100%;
 }
 
 .demo-search input::placeholder {
@@ -180,8 +191,26 @@
 }
 
 .demo-credit,
+.demo-hardware,
+.demo-test,
 .demo-links {
   font-size: 0.83rem;
+}
+
+.demo-hardware {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.demo-test {
+  margin-top: 0.55rem;
+  line-height: 1.5;
+}
+
+.demo-test strong {
+  margin-inline-end: 0.45rem;
+  color: var(--muted);
+  font-weight: 650;
 }
 
 .demo-credit {
@@ -222,6 +251,7 @@
 
 @media (max-width: 34rem) {
   .demo-search {
+    flex-direction: column;
     flex-basis: 100%;
   }
 
