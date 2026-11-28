@@ -2,6 +2,13 @@ const gallery = document.querySelector(".research-gallery");
 const grid = gallery.querySelector(".demo-grid");
 const filters = gallery.querySelector(".filters");
 const count = gallery.querySelector(".demo-count");
+const searchForm = gallery.querySelector(".demo-search");
+const searchInput = searchForm.querySelector("input");
+const activeTagButton = gallery.querySelector(".demo-active-tag");
+const reset = gallery.querySelector(".demo-reset");
+const empty = gallery.querySelector(".demo-empty");
+const categoryButtons = [...filters.querySelectorAll("[data-filter]")];
+const languageLinks = [...document.querySelectorAll(".language-nav a")];
 const isEnglish = document.documentElement.lang === "en";
 const copy = isEnglish ? {
   paper: "Paper",
@@ -9,6 +16,7 @@ const copy = isEnglish ? {
   code: "Code",
   original: "Original video",
   play: "Play",
+  removeTag: "Remove tag",
   error: "Playback unavailable. Try the original video.",
 } : {
   paper: "论文",
@@ -16,8 +24,33 @@ const copy = isEnglish ? {
   code: "代码",
   original: "原视频",
   play: "播放",
+  removeTag: "取消标签",
   error: "暂时无法播放，请尝试打开原视频。",
 };
+
+const categoryKeywords = {
+  gripper: ["夹爪任务", "平行夹爪", "gripper", "grippers", "parallel gripper"],
+  dexterous: ["灵巧手任务", "多指手", "dexterous hands", "multifingered hand"],
+  tactile: ["触觉任务", "触感", "tactile sensing", "touch sensing"],
+  force: ["力觉任务", "力感知", "force sensing"],
+  humanoid: ["人形机器人", "humanoids", "humanoid robot"],
+};
+
+const params = new URLSearchParams(location.search);
+let category = categoryButtons.find(button => button.dataset.filter === params.get("category"))?.dataset.filter || "all";
+let activeTag = Object.hasOwn(researchTags, params.get("tag")) ? params.get("tag") : "";
+let urlUpdate;
+searchInput.value = (params.get("q") || "").slice(0, searchInput.maxLength);
+
+function searchTerms(text) {
+  return (text.normalize("NFKC").toLowerCase().replace(/π/g, "pi").replace(/[‐‑‒–—−]/g, "-")
+    .match(/[\p{Script=Han}]+|[a-z0-9]+(?:[.-][a-z0-9]+)*/gu) || [])
+    .map(term => term.replace(/[.-]/g, ""));
+}
+
+function tagLabel(tag) {
+  return researchTags[tag][isEnglish ? 1 : 0];
+}
 
 const mediaObserver = new IntersectionObserver((entries, observer) => {
   for (const { target, isIntersecting } of entries) {
@@ -95,17 +128,52 @@ function demoCard(demo) {
   attribution.className = "demo-credit";
   attribution.textContent = `${project.name} · ${project.credit}`;
 
+  const tags = demo.tags || [];
+  const tagRow = document.createElement("div");
+  tagRow.className = "demo-tags";
+  const tagButtons = tags.map(tag => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.tag = tag;
+    button.textContent = tagLabel(tag);
+    return button;
+  });
+  tagRow.append(...tagButtons);
+
   const links = document.createElement("div");
   links.className = "demo-links";
   links.append(demoLink(copy.paper, project.paper), demoLink(copy.site, project.site));
   if (project.code) links.append(demoLink(copy.code, project.code));
   links.append(demoLink(copy.original, original));
 
-  card.append(player, heading, attribution, links);
+  card.append(player, heading, attribution);
+  if (tags.length) card.append(tagRow);
+  card.append(links);
+
+  const searchIndex = [
+    demo.zh, demo.en, project.name, project.credit, project.paperTitle || "", project.paper,
+    ...(project.aliases || []),
+    ...(demo.keywords || []),
+    ...demo.categories.flatMap(key => categoryKeywords[key] || []),
+    ...tags.flatMap(key => researchTags[key]),
+  ].map(value => {
+    const words = searchTerms(value);
+    return { words, compact: words.join("") };
+  });
 
   return {
     card,
     categories: demo.categories,
+    tags,
+    tagButtons,
+    matches(terms) {
+      return terms.every(term => {
+        const shortNumber = /^[0-9]{1,2}$/.test(term);
+        return searchIndex.some(({ words, compact }) => (
+          shortNumber ? words.includes(term) : compact.includes(term)
+        ));
+      });
+    },
     pause() {
       video?.pause();
       if (embed) {
@@ -120,25 +188,88 @@ function demoCard(demo) {
 const cards = researchDemos.map(demoCard);
 grid.append(...cards.map(({ card }) => card));
 
-function filterDemos(category) {
+function filterUrl(url) {
+  const fields = { q: searchInput.value.trim(), category: category === "all" ? "" : category, tag: activeTag };
+  for (const [key, value] of Object.entries(fields)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  return url;
+}
+
+function filterDemos() {
+  const terms = searchTerms(searchInput.value);
+  for (const button of categoryButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.filter === category));
+  }
+  activeTagButton.hidden = !activeTag;
+  if (activeTag) {
+    activeTagButton.textContent = `${tagLabel(activeTag)} ×`;
+    activeTagButton.setAttribute("aria-label", `${copy.removeTag} ${tagLabel(activeTag)}`);
+  }
+  reset.hidden = category === "all" && !activeTag && !searchInput.value;
+
   let visible = 0;
   for (const item of cards) {
-    const matches = category === "all" || item.categories.includes(category);
+    const matches = (category === "all" || item.categories.includes(category))
+      && (!activeTag || item.tags.includes(activeTag))
+      && item.matches(terms);
     if (!matches && !item.card.hidden) item.pause();
     item.card.hidden = !matches;
+    for (const button of item.tagButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.tag === activeTag));
+    }
     if (matches) visible++;
   }
   count.textContent = isEnglish ? `${visible} ${visible === 1 ? "video" : "videos"}` : `${visible} 个视频`;
+  empty.hidden = visible > 0;
+
+  for (const link of languageLinks) link.href = filterUrl(new URL(link.href));
+  clearTimeout(urlUpdate);
+  if (location.protocol === "file:") return;
+  urlUpdate = setTimeout(() => {
+    const url = filterUrl(new URL(location.href));
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+  }, 200);
 }
 
 filters.addEventListener("click", (event) => {
   const selected = event.target.closest("button[data-filter]");
   if (!selected) return;
-  for (const button of filters.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button === selected));
-  }
-  filterDemos(selected.dataset.filter);
+  category = selected.dataset.filter;
+  filterDemos();
+});
+
+grid.addEventListener("click", (event) => {
+  const selected = event.target.closest("button[data-tag]");
+  if (!selected) return;
+  activeTag = activeTag === selected.dataset.tag ? "" : selected.dataset.tag;
+  filterDemos();
+});
+
+searchInput.addEventListener("input", event => {
+  if (!event.isComposing) filterDemos();
+});
+searchInput.addEventListener("compositionend", filterDemos);
+searchForm.addEventListener("submit", event => {
+  event.preventDefault();
+  filterDemos();
+});
+
+activeTagButton.addEventListener("click", () => {
+  activeTag = "";
+  filterDemos();
+  searchInput.focus();
+});
+
+reset.addEventListener("click", () => {
+  category = "all";
+  activeTag = "";
+  searchInput.value = "";
+  filterDemos();
+  searchInput.focus();
 });
 
 filters.hidden = false;
-filterDemos("all");
+searchForm.hidden = false;
+filterDemos();

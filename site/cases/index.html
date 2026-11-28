@@ -10,9 +10,9 @@
     <link rel="icon" type="image/svg+xml" href="../assets/dhow.svg">
     <link rel="stylesheet" href="../assets/styles.css?v=027eba2478b8">
     <script src="../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../assets/research.css?v=c1b4d5339ac2">
-    <script src="../assets/research-demos.js?v=5fa817171e35" defer></script>
-    <script src="../assets/research.js?v=da2fd7525a57" defer></script>
+    <link rel="stylesheet" href="../assets/research.css?v=90c083f63656">
+    <script src="../assets/research-demos.js?v=e5c1b8132954" defer></script>
+    <script src="../assets/research.js?v=c7d514f4c8bf" defer></script>
   </head>
   <body class="landing-page">
     <a class="skip-link" href="#main">跳到正文</a>
@@ -39,7 +39,12 @@
         <a href="./applications.html">落地场景</a>
       </nav>
       <section class="research-gallery" aria-label="科研视频">
-        <p class="research-intro">论文作者与项目团队公开发布的演示视频。</p>
+        <div class="demo-discovery">
+          <p class="research-intro">论文作者与项目团队公开发布的演示视频。</p>
+          <form class="demo-search" role="search" aria-label="搜任务、论文或标签" hidden>
+            <input type="search" aria-label="搜任务、论文或标签" placeholder="搜任务、论文或标签" maxlength="120" autocomplete="off" enterkeyhint="search">
+          </form>
+        </div>
         <div class="demo-toolbar">
           <div class="filters" role="group" aria-label="按任务筛选科研视频" hidden>
             <button type="button" data-filter="all" aria-pressed="true">全部</button>
@@ -49,8 +54,13 @@
             <button type="button" data-filter="force" aria-pressed="false">力觉任务</button>
             <button type="button" data-filter="humanoid" aria-pressed="false">人形</button>
           </div>
-          <p class="demo-count" role="status"></p>
+          <div class="demo-controls">
+            <button type="button" class="demo-active-tag" hidden></button>
+            <p class="demo-count" role="status"></p>
+            <button type="button" class="demo-reset" hidden>清除筛选</button>
+          </div>
         </div>
+        <p class="demo-empty" hidden>没有匹配的视频。试试换个关键词，或清除筛选。</p>
         <div class="demo-grid"></div>
         <noscript><p>请启用 JavaScript 浏览视频。</p></noscript>
       </section>

@@ -10,9 +10,9 @@
     <link rel="icon" type="image/svg+xml" href="../../assets/dhow.svg">
     <link rel="stylesheet" href="../../assets/styles.css?v=027eba2478b8">
     <script src="../../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../../assets/research.css?v=c1b4d5339ac2">
-    <script src="../../assets/research-demos.js?v=5fa817171e35" defer></script>
-    <script src="../../assets/research.js?v=da2fd7525a57" defer></script>
+    <link rel="stylesheet" href="../../assets/research.css?v=90c083f63656">
+    <script src="../../assets/research-demos.js?v=e5c1b8132954" defer></script>
+    <script src="../../assets/research.js?v=c7d514f4c8bf" defer></script>
   </head>
   <body class="landing-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -39,7 +39,12 @@
         <a href="./applications.html">Real-world applications</a>
       </nav>
       <section class="research-gallery" aria-label="Research videos">
-        <p class="research-intro">Demo videos released by the authors and their research teams.</p>
+        <div class="demo-discovery">
+          <p class="research-intro">Demo videos released by the authors and their research teams.</p>
+          <form class="demo-search" role="search" aria-label="Search tasks, papers, or tags" hidden>
+            <input type="search" aria-label="Search tasks, papers, or tags" placeholder="Search tasks, papers, or tags" maxlength="120" autocomplete="off" enterkeyhint="search">
+          </form>
+        </div>
         <div class="demo-toolbar">
           <div class="filters" role="group" aria-label="Filter research videos" hidden>
             <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -49,8 +54,13 @@
             <button type="button" data-filter="force" aria-pressed="false">Force sensing</button>
             <button type="button" data-filter="humanoid" aria-pressed="false">Humanoids</button>
           </div>
-          <p class="demo-count" role="status"></p>
+          <div class="demo-controls">
+            <button type="button" class="demo-active-tag" hidden></button>
+            <p class="demo-count" role="status"></p>
+            <button type="button" class="demo-reset" hidden>Clear filters</button>
+          </div>
         </div>
+        <p class="demo-empty" hidden>No videos match these filters. Try a different keyword or clear the filters.</p>
         <div class="demo-grid"></div>
         <noscript><p>Enable JavaScript to browse the videos.</p></noscript>
       </section>
