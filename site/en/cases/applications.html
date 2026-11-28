@@ -4,63 +4,81 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Field footage of robots used in logistics, hospitality, retail, public services, and homes.">
-    <meta name="theme-color" content="#fafbfd">
+    <meta name="theme-color" content="#fcfbf9">
     <title>Real-world applications — Cases — Dhow</title>
     <link rel="alternate" hreflang="zh-CN" href="../../cases/applications.html">
     <link rel="icon" type="image/svg+xml" href="../../assets/dhow.svg">
     <link rel="stylesheet" href="../../assets/styles.css?v=027eba2478b8">
     <script src="../../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../../assets/research.css?v=7200a4b0c0c4">
-    <link rel="stylesheet" href="../../assets/applications.css?v=51fb95efa175">
+    <link rel="stylesheet" href="../../assets/research.css?v=df8c2bd156ab">
+    <link rel="stylesheet" href="../../assets/applications.css?v=bc8f110327df">
     <script src="../../assets/applications-data.js?v=fc40c07f8155" defer></script>
-    <script src="../../assets/applications.js?v=13bf366aebf9" defer></script>
+    <script src="../../assets/case-gallery.js?v=1bf321bfd0b6" defer></script>
+    <script src="../../assets/applications.js?v=bfa4361595e5" defer></script>
   </head>
-  <body class="landing-page">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header wrap">
-      <a class="wordmark" href="../index.html" aria-label="Dhow home">Dhow<span>.</span></a>
-      <div class="header-links">
-        <nav class="site-nav" aria-label="Main navigation">
-          <a href="../index.html#blog">Blog</a>
-          <a href="./index.html" aria-current="location">Cases</a>
-          <a href="../dhowers.html">Dhowers</a>
-          <a href="../dhowers.html#contact">Contact</a>
-        </nav>
-        <nav class="language-nav" aria-label="Language">
-          <a href="../../cases/applications.html" lang="zh-CN" hreflang="zh-CN">中文</a>
-          <a href="./applications.html" aria-label="English" aria-current="true">EN</a>
-        </nav>
+  <body class="case-library">
+    <a class="skip-link" href="#main">Skip to cases</a>
+    <header class="case-header">
+      <div class="case-wrap case-header-inner">
+        <div class="case-brand">
+          <a class="wordmark" href="../index.html" aria-label="Dhow"><span class="case-name">Dhow</span><span>.</span></a>
+          <span class="case-library-label">Case library</span>
+        </div>
+        <div class="case-header-links">
+          <a class="case-home" href="../index.html">Dhow home</a>
+          <nav class="language-nav" aria-label="Language">
+            <a href="../../cases/applications.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+            <a href="./applications.html" aria-current="true" aria-label="English">EN</a>
+          </nav>
+        </div>
       </div>
     </header>
 
-    <main class="cases research-page wrap" id="main">
-      <h1>Real-world applications</h1>
-      <nav class="case-nav" aria-label="Case categories">
-        <a href="./index.html">Research</a>
-        <a href="./applications.html" aria-current="page">Real-world applications</a>
-      </nav>
-      <section class="research-gallery application-gallery" aria-label="Deployment cases">
-        <div class="filters application-view" role="group" aria-label="Browse by industry or company" hidden>
-          <button type="button" data-view="industry" aria-pressed="true">By industry</button>
-          <button type="button" data-view="company" aria-pressed="false">By company</button>
-        </div>
-        <form class="demo-search application-filters" role="search" aria-label="Search companies, customers, tasks, or places" hidden>
-          <input type="search" aria-label="Search companies, customers, tasks, or places" placeholder="Search companies, customers, tasks, or places" maxlength="120" autocomplete="off" enterkeyhint="search">
-          <select class="application-scope" aria-label="Filter industries or companies"></select>
-          <select class="application-stage" aria-label="Filter deployment status"></select>
+    <main class="case-wrap application-gallery" id="main">
+      <div class="case-channel-bar">
+        <nav class="case-channels" aria-label="Case channels">
+          <a href="./index.html">Research</a>
+          <a href="./applications.html" aria-current="page">Applications</a>
+        </nav>
+        <form class="case-search" role="search" aria-label="Search companies, tasks, or sites" hidden>
+          <span class="case-search-icon" aria-hidden="true"></span>
+          <input type="search" aria-label="Search companies, tasks, or sites" placeholder="Search companies, tasks, or sites" maxlength="120" autocomplete="off" enterkeyhint="search">
+          <button type="submit">Search</button>
         </form>
-        <div class="demo-controls application-controls">
+      </div>
+      <div class="case-filter-bar" hidden>
+        <div class="case-chips" data-facet="industry" role="group" aria-label="Industries"></div>
+        <button class="case-filter-toggle" type="button" aria-controls="case-filters" aria-expanded="false">More filters</button>
+      </div>
+      <div class="case-filters" id="case-filters" hidden>
+        <div class="case-facet">
+          <span id="stage-label">Deployment status</span>
+          <div class="case-chips" data-facet="stage" role="group" aria-labelledby="stage-label"></div>
+        </div>
+        <div class="case-facet">
+          <label for="case-company">Organizations</label>
+          <select id="case-company"></select>
+        </div>
+      </div>
+      <div class="case-results">
+        <div class="case-summary">
+          <h1>Real-world applications</h1>
           <p class="demo-count" role="status"></p>
           <button type="button" class="demo-reset" hidden>Clear filters</button>
         </div>
-        <p class="demo-empty" hidden>No matching cases.</p>
-        <div class="application-groups"></div>
-        <noscript><p>Enable JavaScript to browse the cases.</p></noscript>
-      </section>
+        <div class="case-view" role="group" aria-label="Browse by" hidden>
+          <button type="button" data-view="industry" aria-pressed="true">By scenario</button>
+          <button type="button" data-view="company" aria-pressed="false">By company</button>
+        </div>
+      </div>
+      <div class="application-groups"></div>
+      <p class="demo-empty" hidden>No matching cases. Try another query or clear the filters.</p>
+      <button type="button" class="case-load" hidden>Load more</button>
+      <noscript><p>Enable JavaScript to browse the cases.</p></noscript>
       <dialog class="demo-dialog" aria-labelledby="application-detail-title">
         <div class="demo-dialog-heading">
           <h2 id="application-detail-title"></h2>
-          <form method="dialog"><button type="submit" autofocus>Close</button></form>
+          <form method="dialog"><button type="submit" autofocus aria-label="Close details">×</button></form>
         </div>
         <div class="demo-dialog-body"></div>
       </dialog>

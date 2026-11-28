@@ -1,18 +1,19 @@
 (() => {
-  const english = document.documentElement.lang === "en";
-  const local = (zh, en) => english ? en : zh;
+  const en = document.documentElement.lang === "en";
+  const local = (zh, english) => en ? english : zh;
   const field = (item, name) => local(item[name], item[name + "En"]) || item[name] || "";
+  const { element, link, pageSize } = caseGallery;
   const industries = {
-    manufacturing: ["制造与装配", "Manufacturing & assembly"],
-    warehouse: ["仓储与物流", "Warehousing & logistics"],
-    retail: ["零售门店", "Retail"],
-    hospitality: ["餐饮与酒店", "Food service & hospitality"],
-    health: ["医疗与养老", "Healthcare & elder care"],
-    inspection: ["巡检与运维", "Inspection & maintenance"],
+    manufacturing: ["制造装配", "Manufacturing"],
+    warehouse: ["仓储物流", "Warehousing"],
+    retail: ["零售", "Retail"],
+    hospitality: ["餐饮酒店", "Food & hospitality"],
+    health: ["医疗养老", "Healthcare"],
+    inspection: ["巡检运维", "Inspection"],
+    home: ["家庭", "Home use"],
     agriculture: ["农业", "Agriculture"],
     services: ["公共与商业服务", "Public & commercial services"],
-    home: ["家庭使用", "Home use"],
-    events: ["公开赛事", "Live events"],
+    events: ["公开活动", "Live events"],
   };
   const stages = {
     operating: ["有运营记录", "Documented operation"],
@@ -22,217 +23,138 @@
     event: ["公开活动", "Public event"],
   };
   const gallery = document.querySelector(".application-gallery");
-  const views = gallery.querySelector(".application-view");
-  const filters = gallery.querySelector(".application-filters");
-  const search = filters.querySelector("input");
-  const scope = filters.querySelector(".application-scope");
-  const stage = filters.querySelector(".application-stage");
+  const views = gallery.querySelector(".case-view");
+  const form = gallery.querySelector(".case-search");
+  const search = form.querySelector("input");
+  const scope = gallery.querySelector("#case-company");
   const groups = gallery.querySelector(".application-groups");
+  const heading = gallery.querySelector(".case-summary h1");
   const count = gallery.querySelector(".demo-count");
   const empty = gallery.querySelector(".demo-empty");
   const reset = gallery.querySelector(".demo-reset");
-  const dialog = document.querySelector(".demo-dialog");
+  const load = gallery.querySelector(".case-load");
+  const dialog = gallery.querySelector(".demo-dialog");
   const dialogTitle = dialog.querySelector("h2");
   const dialogBody = dialog.querySelector(".demo-dialog-body");
   const languageLinks = document.querySelectorAll(".language-nav a");
   const params = new URLSearchParams(location.search);
-  const previewObserver = new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const preview = entry.target;
-      preview.src = preview.dataset.src;
-      observer.unobserve(preview);
-    }
-  });
-
-  function create(tag, className, label) {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (label) element.textContent = label;
-    return element;
-  }
-
-  function externalLink(url, label, className) {
-    const link = create("a", className, label);
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    return link;
-  }
-
-  function poster(url) {
-    const image = create("img");
-    image.src = url;
-    image.alt = "";
-    image.loading = "lazy";
-    image.decoding = "async";
-    image.addEventListener("error", () => image.remove(), { once: true });
-    return image;
+  const baseTitle = heading.textContent;
+  const facets = { industry: industries, stage: stages };
+  const active = { industry: "", stage: "" };
+  for (const [key, entries] of Object.entries(facets)) {
+    const value = params.get(key);
+    if (Object.hasOwn(entries, value)) active[key] = value;
+    caseGallery.chips(gallery.querySelector(`[data-facet="${key}"]`),
+      Object.entries(entries).map(([id, labels]) => [id, local(...labels)]));
   }
 
   const companies = new Map();
   const records = applicationCases.map(item => {
     companies.set(item.companyId, local(item.company, item.companyEn));
     const videoUrl = item.video || (item.youtube && `https://www.youtube.com/watch?v=${item.youtube}`);
-    const posterUrl = item.poster || (item.youtube && `https://i.ytimg.com/vi/${item.youtube}/mqdefault.jpg`);
+    const poster = item.poster || (item.youtube && `https://i.ytimg.com/vi/${item.youtube}/hqdefault.jpg`);
     const searchText = [
       item.title, item.titleEn, item.company, item.companyEn, item.customer, item.customerEn,
       item.location, item.locationEn, item.description, item.descriptionEn, item.date,
-      item.context, item.contextEn, item.aliases, item.links.flatMap(([, zh, en]) => [zh, en]),
+      item.context, item.contextEn, item.aliases, item.links.flatMap(([, zh, english]) => [zh, english]),
       industries[item.sector], stages[item.stage],
     ].flat().filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
-    return { ...item, videoUrl, posterUrl, searchText };
+    return { ...item, videoUrl, poster, searchText };
   });
 
-  const companyChoices = [...companies].sort((a, b) => a[1].localeCompare(b[1], english ? "en" : "zh-CN"));
-  let view = params.get("view") === "company" || companies.has(params.get("company")) ? "company" : "industry";
-
-  function fillChoices(select, options, firstLabel) {
-    select.replaceChildren(new Option(firstLabel, ""), ...options.map(([value, label]) => new Option(label, value)));
-  }
-
-  function setScopeOptions() {
-    const industryChoices = Object.entries(industries).map(([key, label]) => [key, local(...label)]);
-    const byCompany = view === "company";
-    fillChoices(scope, byCompany ? companyChoices : industryChoices,
-      byCompany ? local("所有公司", "All companies") : local("所有行业", "All industries"));
-    scope.setAttribute("aria-label", byCompany ? local("筛选公司", "Filter companies") : local("筛选行业", "Filter industries"));
-  }
-
-  function play(event, launch, record) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-
-    const label = launch.getAttribute("aria-label");
-    const player = create(record.video ? "video" : "iframe");
-    player.tabIndex = 0;
-    if (record.video) {
-      player.controls = true;
-      player.playsInline = true;
-      if (record.posterUrl) player.poster = record.posterUrl;
-      player.setAttribute("aria-label", label);
-      player.addEventListener("error", () => {
-        const fallback = externalLink(record.videoUrl, local("打开原视频", "Open original video"), "application-video-error");
-        player.replaceWith(fallback);
-        fallback.focus();
-      }, { once: true });
-      player.src = record.video;
-    } else {
-      player.title = label;
-      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      player.allowFullscreen = true;
-      player.referrerPolicy = "strict-origin-when-cross-origin";
-      player.src = `https://www.youtube-nocookie.com/embed/${record.youtube}?autoplay=1`;
-    }
-    launch.replaceWith(player);
-    player.focus();
-    if (record.video) player.play().catch(() => {});
-  }
-
-  function displayDate(date) {
-    if (!date || date.length === 4) return date;
-    const parts = date.split("-").map(Number);
-    const [year, month, day = 1] = parts;
-    const options = { year: "numeric", month: "long", timeZone: "UTC" };
-    if (parts.length === 3) options.day = "numeric";
-    return new Intl.DateTimeFormat(document.documentElement.lang, options).format(Date.UTC(year, month - 1, day));
-  }
+  const sortedCompanies = [...companies].sort((a, b) => a[1].localeCompare(b[1], en ? "en" : "zh-CN"));
+  scope.replaceChildren(new Option(local("所有公司", "All organizations"), ""),
+    ...sortedCompanies.map(([key, name]) => new Option(name, key)));
+  scope.value = companies.has(params.get("company")) ? params.get("company") : "";
+  search.value = (params.get("q") || "").slice(0, search.maxLength);
+  let view = params.get("view") === "company" || (params.get("view") !== "industry" && scope.value) ? "company" : "industry";
+  let limit = pageSize;
+  let visible = [];
+  const cards = new Map();
+  const companySections = new Map();
+  const flatGrid = element("div", "", "demo-grid");
 
   function showDetails(record) {
     dialogTitle.textContent = field(record, "title");
-    const meta = create("div", "application-dialog-meta");
-    const status = [local(...stages[record.stage]), displayDate(record.date)].filter(Boolean).join(" · ");
-    for (const line of [field(record, "company"), field(record, "customer"), field(record, "location"), status]) {
-      if (line) meta.append(create("p", "demo-hardware", line));
-    }
-    const context = field(record, "context");
-    if (Array.isArray(context)) {
-      for (const line of context) meta.append(create("p", "demo-hardware", line));
-    }
-    const description = create("p", "demo-scene-description", field(record, "description"));
-    const links = create("div", "demo-links");
-    for (const [url, zh, en] of record.links) links.append(externalLink(url, local(zh, en)));
+    const resources = new Map(record.links.map(([url, zh, english]) => [url, local(zh, english)]));
     const original = record.videoUrl || record.videoPage;
-    if (original && !record.links.some(([url]) => url === original)) {
-      links.append(externalLink(original, local("原视频", "Original video")));
-    }
-    dialogBody.replaceChildren(description, meta, links);
+    if (original && !resources.has(original)) resources.set(original, local("原视频", "Original video"));
+    const links = element("div", "", "demo-links");
+    for (const [url, title] of resources) links.append(link(title, url));
+    dialogBody.replaceChildren(links);
     dialog.showModal();
   }
 
   function createCard(record) {
     const title = field(record, "title");
-    const card = create("article", "demo-card deployment-card");
+    const card = element("article", "", "demo-card deployment-card");
+    const media = record.videoUrl
+      ? caseGallery.video({
+        title, original: record.videoUrl, file: record.video, poster: record.poster,
+        embed: record.youtube && `https://www.youtube-nocookie.com/embed/${record.youtube}?autoplay=1`,
+      })
+      : { area: caseGallery.source(
+        record.videoPage ? local("原站看视频", "Watch on source site") : local("查看现场来源", "View case source"),
+        record.videoPage || record.links[0][0], record.poster,
+      ) };
     card.id = `case-${record.id}`;
-    const media = create("div", "demo-player");
-    if (record.videoUrl) {
-      const launch = externalLink(record.videoUrl, "", "demo-launch");
-      launch.setAttribute("aria-label", local(`播放 ${title}`, `Play ${title}`));
-      if (record.posterUrl) {
-        launch.append(poster(record.posterUrl));
-      } else if (record.video) {
-        const preview = create("video", "application-preview");
-        preview.preload = "metadata";
-        preview.muted = true;
-        preview.playsInline = true;
-        preview.setAttribute("aria-hidden", "true");
-        preview.dataset.src = `${record.video}#t=0.1`;
-        launch.append(preview);
-        previewObserver.observe(preview);
-      }
-      launch.addEventListener("click", event => play(event, launch, record));
-      media.append(launch);
-    } else {
-      media.classList.add("demo-protocol", "application-source");
-      if (record.posterUrl) media.append(poster(record.posterUrl));
-      if (record.videoPage) {
-        media.append(externalLink(record.videoPage, local("原站看视频", "Watch on source site")));
-      } else {
-        media.append(externalLink(record.links[0][0], local("查看现场来源", "View case source")));
-      }
-    }
+    const caption = element("p", "", "demo-card-source");
+    const text = element("div");
+    const cardTitle = element("h3", title);
+    text.append(cardTitle, caption);
+    const details = element("button", local("详情", "Details"), "demo-details");
+    details.type = "button";
+    details.setAttribute("aria-label", `${title} · ${details.textContent}`);
+    details.setAttribute("aria-haspopup", "dialog");
+    details.addEventListener("click", () => showDetails(record));
+    const metadata = element("div", "", "demo-card-meta");
+    metadata.append(text, details);
+    card.append(media.area, metadata);
+    return { card, cardTitle, caption, media };
+  }
 
-    const metadata = create("div", "demo-card-meta");
-    const caption = view === "company" ? field(record, "customer") || field(record, "location") : field(record, "company");
-    const status = create("span", "application-stage-label", local(...stages[record.stage]));
-    status.dataset.stage = record.stage;
-    const summary = create("p", "demo-card-source", caption);
-    summary.append(status);
-    const detail = create("button", "demo-details", local("详情", "Details"));
-    detail.type = "button";
-    detail.setAttribute("aria-label", local(`${title} · 详情`, `${title} · Details`));
-    detail.setAttribute("aria-haspopup", "dialog");
-    detail.addEventListener("click", () => showDetails(record));
-    metadata.append(summary, detail);
-    card.append(media, create("h3", "", title), metadata);
+  function cardFor(record) {
+    if (!cards.has(record)) cards.set(record, createCard(record));
+    const { card, cardTitle, caption } = cards.get(record);
+    cardTitle.setAttribute("aria-level", view === "company" ? "3" : "2");
+    const company = view === "company" ? "" : field(record, "company");
+    const summary = [company, field(record, "customer") || field(record, "location"), local(...stages[record.stage])]
+      .filter(Boolean).join(" · ");
+    if (caption.textContent !== summary) {
+      caption.textContent = summary;
+      caption.title = summary;
+    }
     return card;
   }
 
-  function createGroup(label, items) {
-    const section = create("section", "demo-section");
-    if (view === "company" && items.length < 3) section.classList.add(items.length === 1 ? "company-single" : "company-pair");
-    const grid = create("div", "demo-grid");
-    grid.append(...items.map(createCard));
-    section.append(create("h2", "", label), grid);
+  function sectionFor(company, items) {
+    if (!companySections.has(company)) {
+      const section = element("section");
+      const grid = element("div", "", "demo-grid");
+      section.append(element("h2", companies.get(company)), grid);
+      companySections.set(company, { section, grid });
+    }
+    const { section, grid } = companySections.get(company);
+    section.dataset.size = items.length;
+    caseGallery.mount(grid, items.map(cardFor));
     return section;
   }
 
   function syncUrl() {
-    for (const key of ["view", "company", "industry", "stage", "q"]) params.delete(key);
-    if (view === "company") params.set("view", view);
-    if (scope.value) params.set(view, scope.value);
-    if (stage.value) params.set("stage", stage.value);
-    if (search.value.trim()) params.set("q", search.value.trim());
+    const fields = {
+      view: view === "company" || scope.value ? view : "", industry: active.industry,
+      stage: active.stage, company: scope.value, q: search.value.trim(),
+    };
+    for (const [key, value] of Object.entries(fields)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
 
     const query = params.toString();
     const url = new URL(location.href);
     url.search = query;
-    if (url.href !== location.href) {
-      try {
-        history.replaceState(null, "", url);
-      } catch {
-        // A local file can still be browsed if its browser blocks URL updates.
-      }
+    if (url.href !== location.href && location.protocol !== "file:") {
+      history.replaceState(history.state, "", url);
     }
     for (const link of languageLinks) {
       const translated = new URL(link.href);
@@ -243,69 +165,84 @@
 
   function render() {
     const terms = search.value.trim().normalize("NFKC").toLowerCase().split(/\s+/u).filter(Boolean);
-    const byCompany = view === "company";
-    const groupingKey = byCompany ? "companyId" : "sector";
-    const filtered = records.filter(record =>
-      (!scope.value || record[groupingKey] === scope.value)
-      && (!stage.value || record.stage === stage.value)
+    const matches = records.filter(record =>
+      (!active.industry || record.sector === active.industry)
+      && (!scope.value || record.companyId === scope.value)
+      && (!active.stage || record.stage === active.stage)
       && terms.every(term => record.searchText.includes(term))
     );
-
-    const grouped = new Map();
-    for (const item of filtered) {
-      const key = item[groupingKey];
-      if (!grouped.has(key)) grouped.set(key, []);
-      grouped.get(key).push(item);
+    const byCompany = view === "company";
+    const byCompanyId = new Map();
+    for (const record of matches) {
+      const key = record.companyId;
+      if (!byCompanyId.has(key)) byCompanyId.set(key, []);
+      byCompanyId.get(key).push(record);
     }
-    const ordered = byCompany ? companyChoices.map(([key]) => key) : Object.keys(industries);
-    if (byCompany) ordered.sort((a, b) => (grouped.get(b)?.length || 0) - (grouped.get(a)?.length || 0));
+    const ordered = byCompany ? [...byCompanyId].sort((a, b) =>
+      b[1].length - a[1].length || companies.get(a[0]).localeCompare(companies.get(b[0]), en ? "en" : "zh-CN")) : [];
+    const next = (byCompany ? ordered.flatMap(([, items]) => items) : matches).slice(0, limit);
+    const displayed = new Set(next);
+    for (const record of visible) {
+      if (!displayed.has(record) || groups.dataset.view !== view) cards.get(record)?.media.stop?.();
+    }
+    visible = next;
 
     groups.dataset.view = view;
-    previewObserver.disconnect();
-    groups.replaceChildren(...ordered.filter(key => grouped.has(key)).map(key => {
-      const label = byCompany ? companies.get(key) : local(...industries[key]);
-      return createGroup(label, grouped.get(key));
-    }));
+    if (byCompany) {
+      const sections = [];
+      for (const [key, items] of ordered) {
+        const subset = items.filter(item => displayed.has(item));
+        if (subset.length) sections.push(sectionFor(key, subset));
+      }
+      caseGallery.mount(groups, sections);
+    } else {
+      caseGallery.mount(flatGrid, next.map(cardFor));
+      caseGallery.mount(groups, [flatGrid]);
+    }
 
-    const companyCount = new Set(filtered.map(item => item.companyId)).size;
+    heading.textContent = active.industry ? local(...industries[active.industry]) : baseTitle;
     count.textContent = local(
-      `${filtered.length} 个案例 · ${companyCount} 家公司与机构`,
-      `${filtered.length} ${filtered.length === 1 ? "case" : "cases"} · ${companyCount} ${companyCount === 1 ? "organization" : "organizations"}`,
+      `${matches.length} 个案例 · ${byCompanyId.size} 家公司与机构`,
+      `${matches.length} ${matches.length === 1 ? "case" : "cases"} · ${byCompanyId.size} ${byCompanyId.size === 1 ? "organization" : "organizations"}`,
     );
-    reset.hidden = !scope.value && !stage.value && !search.value.trim();
-    empty.hidden = filtered.length > 0;
+    reset.hidden = !active.industry && !scope.value && !active.stage && !search.value.trim();
+    empty.hidden = matches.length > 0;
+    load.hidden = matches.length <= limit;
+    toggle.classList.toggle("has-active-filters", Boolean(scope.value || active.stage));
+    for (const key of Object.keys(facets)) caseGallery.selectChip(gallery.querySelector(`[data-facet="${key}"]`), active[key]);
     for (const button of views.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.view === view));
     syncUrl();
   }
 
-  fillChoices(stage, Object.entries(stages).map(([key, label]) => [key, local(...label)]), local("所有部署状态", "All deployment statuses"));
-  setScopeOptions();
-  scope.value = params.get(view) || "";
-  stage.value = params.get("stage") || "";
-  if (scope.selectedIndex < 0) scope.selectedIndex = 0;
-  if (stage.selectedIndex < 0) stage.selectedIndex = 0;
-  search.value = (params.get("q") || "").slice(0, 120);
-  views.hidden = false;
-  filters.hidden = false;
+  function filter() {
+    limit = pageSize;
+    render();
+  }
 
+  const toggle = caseGallery.initFilters(gallery, (facet, value) => {
+    active[facet] = value;
+    filter();
+  });
+  caseGallery.setupSearch(form, filter);
+  views.hidden = false;
   views.addEventListener("click", event => {
     const button = event.target.closest("button[data-view]");
     if (!button || view === button.dataset.view) return;
     view = button.dataset.view;
-    setScopeOptions();
-    render();
+    filter();
   });
-  filters.addEventListener("submit", event => event.preventDefault());
-  search.addEventListener("input", render);
-  scope.addEventListener("change", render);
-  stage.addEventListener("change", render);
+  scope.addEventListener("change", filter);
   reset.addEventListener("click", () => {
-    filters.reset();
     scope.value = "";
-    stage.value = "";
+    active.industry = "";
+    active.stage = "";
     search.value = "";
-    render();
+    filter();
     search.focus();
+  });
+  load.addEventListener("click", () => {
+    limit += pageSize;
+    render();
   });
   render();
 })();

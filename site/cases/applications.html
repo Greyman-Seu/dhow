@@ -4,63 +4,81 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="机器人在物流、餐饮、零售、公共服务和家庭中的现场应用。">
-    <meta name="theme-color" content="#fafbfd">
+    <meta name="theme-color" content="#fcfbf9">
     <title>落地场景 — 案例 — Dhow</title>
     <link rel="alternate" hreflang="en" href="../en/cases/applications.html">
     <link rel="icon" type="image/svg+xml" href="../assets/dhow.svg">
     <link rel="stylesheet" href="../assets/styles.css?v=027eba2478b8">
     <script src="../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../assets/research.css?v=7200a4b0c0c4">
-    <link rel="stylesheet" href="../assets/applications.css?v=51fb95efa175">
+    <link rel="stylesheet" href="../assets/research.css?v=df8c2bd156ab">
+    <link rel="stylesheet" href="../assets/applications.css?v=bc8f110327df">
     <script src="../assets/applications-data.js?v=fc40c07f8155" defer></script>
-    <script src="../assets/applications.js?v=13bf366aebf9" defer></script>
+    <script src="../assets/case-gallery.js?v=1bf321bfd0b6" defer></script>
+    <script src="../assets/applications.js?v=bfa4361595e5" defer></script>
   </head>
-  <body class="landing-page">
-    <a class="skip-link" href="#main">跳到正文</a>
-    <header class="site-header wrap">
-      <a class="wordmark" href="../index.html" aria-label="Dhow 首页">Dhow<span>.</span></a>
-      <div class="header-links">
-        <nav class="site-nav" aria-label="主导航">
-          <a href="../index.html#blog">博客</a>
-          <a href="./index.html" aria-current="location">案例</a>
-          <a href="../dhowers.html">Dhowers</a>
-          <a href="../dhowers.html#contact">联系我们</a>
-        </nav>
-        <nav class="language-nav" aria-label="语言">
-          <a href="./applications.html" aria-current="true">中文</a>
-          <a href="../en/cases/applications.html" lang="en" hreflang="en" aria-label="English">EN</a>
-        </nav>
+  <body class="case-library">
+    <a class="skip-link" href="#main">跳到案例</a>
+    <header class="case-header">
+      <div class="case-wrap case-header-inner">
+        <div class="case-brand">
+          <a class="wordmark" href="../index.html" aria-label="Dhow"><span class="case-name">Dhow</span><span>.</span></a>
+          <span class="case-library-label">案例库</span>
+        </div>
+        <div class="case-header-links">
+          <a class="case-home" href="../index.html">Dhow 官网</a>
+          <nav class="language-nav" aria-label="语言">
+            <a href="./applications.html" aria-current="true">中文</a>
+            <a href="../en/cases/applications.html" lang="en" hreflang="en" aria-label="English">EN</a>
+          </nav>
+        </div>
       </div>
     </header>
 
-    <main class="cases research-page wrap" id="main">
-      <h1>落地场景</h1>
-      <nav class="case-nav" aria-label="案例分类">
-        <a href="./index.html">科研场景</a>
-        <a href="./applications.html" aria-current="page">落地场景</a>
-      </nav>
-      <section class="research-gallery application-gallery" aria-label="落地案例">
-        <div class="filters application-view" role="group" aria-label="按行业或公司浏览" hidden>
-          <button type="button" data-view="industry" aria-pressed="true">按行业</button>
-          <button type="button" data-view="company" aria-pressed="false">按公司</button>
-        </div>
-        <form class="demo-search application-filters" role="search" aria-label="搜公司、客户、任务或地点" hidden>
-          <input type="search" aria-label="搜公司、客户、任务或地点" placeholder="搜公司、客户、任务或地点" maxlength="120" autocomplete="off" enterkeyhint="search">
-          <select class="application-scope" aria-label="筛选行业或公司"></select>
-          <select class="application-stage" aria-label="筛选部署状态"></select>
+    <main class="case-wrap application-gallery" id="main">
+      <div class="case-channel-bar">
+        <nav class="case-channels" aria-label="案例频道">
+          <a href="./index.html">科研场景</a>
+          <a href="./applications.html" aria-current="page">落地场景</a>
+        </nav>
+        <form class="case-search" role="search" aria-label="搜公司、工序或场地" hidden>
+          <span class="case-search-icon" aria-hidden="true"></span>
+          <input type="search" aria-label="搜公司、工序或场地" placeholder="搜公司、工序或场地" maxlength="120" autocomplete="off" enterkeyhint="search">
+          <button type="submit">搜索</button>
         </form>
-        <div class="demo-controls application-controls">
+      </div>
+      <div class="case-filter-bar" hidden>
+        <div class="case-chips" data-facet="industry" role="group" aria-label="部署行业"></div>
+        <button class="case-filter-toggle" type="button" aria-controls="case-filters" aria-expanded="false">更多筛选</button>
+      </div>
+      <div class="case-filters" id="case-filters" hidden>
+        <div class="case-facet">
+          <span id="stage-label">部署状态</span>
+          <div class="case-chips" data-facet="stage" role="group" aria-labelledby="stage-label"></div>
+        </div>
+        <div class="case-facet">
+          <label for="case-company">公司与机构</label>
+          <select id="case-company"></select>
+        </div>
+      </div>
+      <div class="case-results">
+        <div class="case-summary">
+          <h1>落地场景</h1>
           <p class="demo-count" role="status"></p>
           <button type="button" class="demo-reset" hidden>清除筛选</button>
         </div>
-        <p class="demo-empty" hidden>没有匹配的案例。</p>
-        <div class="application-groups"></div>
-        <noscript><p>请启用 JavaScript 浏览案例。</p></noscript>
-      </section>
+        <div class="case-view" role="group" aria-label="浏览方式" hidden>
+          <button type="button" data-view="industry" aria-pressed="true">按场景</button>
+          <button type="button" data-view="company" aria-pressed="false">按公司</button>
+        </div>
+      </div>
+      <div class="application-groups"></div>
+      <p class="demo-empty" hidden>没有匹配的案例。试试其他关键词或清除筛选。</p>
+      <button type="button" class="case-load" hidden>加载更多</button>
+      <noscript><p>请启用 JavaScript 浏览案例。</p></noscript>
       <dialog class="demo-dialog" aria-labelledby="application-detail-title">
         <div class="demo-dialog-heading">
           <h2 id="application-detail-title"></h2>
-          <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+          <form method="dialog"><button type="submit" autofocus aria-label="关闭详情">×</button></form>
         </div>
         <div class="demo-dialog-body"></div>
       </dialog>

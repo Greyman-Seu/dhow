@@ -4,75 +4,78 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="实验室原型、研究方法验证和论文演示。">
-    <meta name="theme-color" content="#fafbfd">
+    <meta name="theme-color" content="#fcfbf9">
     <title>科研场景 — 案例 — Dhow</title>
     <link rel="alternate" hreflang="en" href="../en/cases/index.html">
     <link rel="icon" type="image/svg+xml" href="../assets/dhow.svg">
     <link rel="stylesheet" href="../assets/styles.css?v=027eba2478b8">
     <script src="../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../assets/research.css?v=7200a4b0c0c4">
+    <link rel="stylesheet" href="../assets/research.css?v=df8c2bd156ab">
     <script src="../assets/research-demos.js?v=d6ba4a18e0a7" defer></script>
-    <script src="../assets/research-sources.js?v=3e82f123251c" defer></script>
-    <script src="../assets/research.js?v=6ccb462117dc" defer></script>
+    <script src="../assets/research-sources.js?v=66480b416d32" defer></script>
+    <script src="../assets/research-compliance.js?v=0c2ecd4e6729" defer></script>
+    <script src="../assets/case-gallery.js?v=1bf321bfd0b6" defer></script>
+    <script src="../assets/research.js?v=6c0aeb50d91e" defer></script>
   </head>
-  <body class="landing-page">
-    <a class="skip-link" href="#main">跳到正文</a>
-    <header class="site-header wrap">
-      <a class="wordmark" href="../index.html" aria-label="Dhow 首页">Dhow<span>.</span></a>
-      <div class="header-links">
-        <nav class="site-nav" aria-label="主导航">
-          <a href="../index.html#blog">博客</a>
-          <a href="./index.html" aria-current="page">案例</a>
-          <a href="../dhowers.html">Dhowers</a>
-          <a href="../dhowers.html#contact">联系我们</a>
-        </nav>
-        <nav class="language-nav" aria-label="语言">
-          <a href="./index.html" aria-current="true">中文</a>
-          <a href="../en/cases/index.html" lang="en" hreflang="en" aria-label="English">EN</a>
-        </nav>
+  <body class="case-library">
+    <a class="skip-link" href="#main">跳到案例</a>
+    <header class="case-header">
+      <div class="case-wrap case-header-inner">
+        <div class="case-brand">
+          <a class="wordmark" href="../index.html" aria-label="Dhow"><span class="case-name">Dhow</span><span>.</span></a>
+          <span class="case-library-label">案例库</span>
+        </div>
+        <div class="case-header-links">
+          <a class="case-home" href="../index.html">Dhow 官网</a>
+          <nav class="language-nav" aria-label="语言">
+            <a href="./index.html" aria-current="true">中文</a>
+            <a href="../en/cases/index.html" lang="en" hreflang="en" aria-label="English">EN</a>
+          </nav>
+        </div>
       </div>
     </header>
 
-    <main class="cases research-page wrap" id="main">
-      <h1>科研演示</h1>
-      <nav class="case-nav" aria-label="案例分类">
-        <a href="./index.html" aria-current="page">科研场景</a>
-        <a href="./applications.html">落地场景</a>
-      </nav>
-      <section class="research-gallery" aria-label="科研视频">
-        <div class="demo-discovery">
-          <form class="demo-search" role="search" aria-label="搜任务、论文或标签" hidden>
-            <input type="search" aria-label="搜任务、论文或标签" placeholder="搜任务、论文或标签" maxlength="120" autocomplete="off" enterkeyhint="search">
-            <select aria-label="按测试场景筛选">
-              <option value="">所有测试场景</option>
-            </select>
-          </form>
+    <main class="case-wrap research-gallery" id="main">
+      <div class="case-channel-bar">
+        <nav class="case-channels" aria-label="案例频道">
+          <a href="./index.html" aria-current="page">科研场景</a>
+          <a href="./applications.html">落地场景</a>
+        </nav>
+        <form class="case-search" role="search" aria-label="搜任务、论文或项目" hidden>
+          <span class="case-search-icon" aria-hidden="true"></span>
+          <input type="search" aria-label="搜任务、论文或项目" placeholder="搜任务、论文或项目" maxlength="120" autocomplete="off" enterkeyhint="search">
+          <button type="submit">搜索</button>
+        </form>
+      </div>
+      <div class="case-filter-bar" hidden>
+        <div class="case-chips" data-facet="section" role="group" aria-label="研究场景"></div>
+        <button class="case-filter-toggle" type="button" aria-controls="case-filters" aria-expanded="false">更多筛选</button>
+      </div>
+      <div class="case-filters" id="case-filters" hidden>
+        <div class="case-facet">
+          <span id="robot-label">机器人与传感</span>
+          <div class="case-chips" data-facet="category" role="group" aria-labelledby="robot-label"></div>
         </div>
-        <div class="demo-toolbar">
-          <div class="filters" role="group" aria-label="按任务筛选科研视频" hidden>
-            <button type="button" data-filter="all" aria-pressed="true">全部</button>
-            <button type="button" data-filter="gripper" aria-pressed="false">夹爪任务</button>
-            <button type="button" data-filter="dexterous" aria-pressed="false">灵巧手任务</button>
-            <button type="button" data-filter="tactile" aria-pressed="false">触觉任务</button>
-            <button type="button" data-filter="force" aria-pressed="false">力觉任务</button>
-            <button type="button" data-filter="humanoid" aria-pressed="false">人形</button>
-          </div>
-          <div class="demo-controls">
-            <button type="button" class="demo-active-tag" hidden></button>
-            <p class="demo-count" role="status"></p>
-            <button type="button" class="demo-reset" hidden>清除筛选</button>
-          </div>
+        <div class="case-facet">
+          <span id="task-label">任务标签</span>
+          <div class="case-chips" data-facet="tag" role="group" aria-labelledby="task-label"></div>
         </div>
-        <p class="demo-empty" hidden>没有匹配的场景。试试换个关键词，或清除筛选。</p>
-        <div class="demo-sections"></div>
-        <noscript><p>请启用 JavaScript 浏览视频。</p></noscript>
-      </section>
+      </div>
+      <div class="case-results">
+        <div class="case-summary">
+          <h1>科研场景</h1>
+          <p class="demo-count" role="status"></p>
+          <button type="button" class="demo-reset" hidden>清除筛选</button>
+        </div>
+      </div>
+      <div class="demo-sections demo-grid"></div>
+      <p class="demo-empty" hidden>没有匹配的案例。试试其他关键词或清除筛选。</p>
+      <button type="button" class="case-load" hidden>加载更多</button>
+      <noscript><p>请启用 JavaScript 浏览案例。</p></noscript>
       <dialog class="demo-dialog" aria-labelledby="demo-dialog-title">
         <div class="demo-dialog-heading">
           <h2 id="demo-dialog-title"></h2>
-          <form method="dialog">
-            <button type="submit" autofocus>关闭</button>
-          </form>
+          <form method="dialog"><button type="submit" autofocus aria-label="关闭详情">×</button></form>
         </div>
         <div class="demo-dialog-body"></div>
       </dialog>

@@ -898,8 +898,8 @@ Object.assign(researchScenes, {
   },
   skewerThreading: {
     section: "precision",
-    title: ["将山楂串到竹签上", "Threading hawthorn onto a skewer"],
-    description: ["固定水果，把尖签对准并连续完成穿串，记录偏位和穿入。", "Stabilize the fruit, align the skewer, and track alignment and threading."],
+    title: ["把食材穿到签上", "Threading food onto a skewer"],
+    description: ["对准食材和签尖，保持夹持稳定并完成穿入。场景包括连续串山楂和给西葫芦片穿签。", "Align the food and skewer tip, maintain a stable grip and complete insertion. Tasks include threading multiple hawthorns or skewering a zucchini slice."],
   },
   vialTransfer: {
     section: "precision",

@@ -4,75 +4,78 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Lab prototypes, research validation, and demos from papers.">
-    <meta name="theme-color" content="#fafbfd">
+    <meta name="theme-color" content="#fcfbf9">
     <title>Research — Cases — Dhow</title>
     <link rel="alternate" hreflang="zh-CN" href="../../cases/index.html">
     <link rel="icon" type="image/svg+xml" href="../../assets/dhow.svg">
     <link rel="stylesheet" href="../../assets/styles.css?v=027eba2478b8">
     <script src="../../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../../assets/research.css?v=7200a4b0c0c4">
+    <link rel="stylesheet" href="../../assets/research.css?v=df8c2bd156ab">
     <script src="../../assets/research-demos.js?v=d6ba4a18e0a7" defer></script>
-    <script src="../../assets/research-sources.js?v=3e82f123251c" defer></script>
-    <script src="../../assets/research.js?v=6ccb462117dc" defer></script>
+    <script src="../../assets/research-sources.js?v=66480b416d32" defer></script>
+    <script src="../../assets/research-compliance.js?v=0c2ecd4e6729" defer></script>
+    <script src="../../assets/case-gallery.js?v=1bf321bfd0b6" defer></script>
+    <script src="../../assets/research.js?v=6c0aeb50d91e" defer></script>
   </head>
-  <body class="landing-page">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header wrap">
-      <a class="wordmark" href="../index.html" aria-label="Dhow home">Dhow<span>.</span></a>
-      <div class="header-links">
-        <nav class="site-nav" aria-label="Main navigation">
-          <a href="../index.html#blog">Blog</a>
-          <a href="./index.html" aria-current="page">Cases</a>
-          <a href="../dhowers.html">Dhowers</a>
-          <a href="../dhowers.html#contact">Contact</a>
-        </nav>
-        <nav class="language-nav" aria-label="Language">
-          <a href="../../cases/index.html" lang="zh-CN" hreflang="zh-CN">中文</a>
-          <a href="./index.html" aria-label="English" aria-current="true">EN</a>
-        </nav>
+  <body class="case-library">
+    <a class="skip-link" href="#main">Skip to cases</a>
+    <header class="case-header">
+      <div class="case-wrap case-header-inner">
+        <div class="case-brand">
+          <a class="wordmark" href="../index.html" aria-label="Dhow"><span class="case-name">Dhow</span><span>.</span></a>
+          <span class="case-library-label">Case library</span>
+        </div>
+        <div class="case-header-links">
+          <a class="case-home" href="../index.html">Dhow home</a>
+          <nav class="language-nav" aria-label="Language">
+            <a href="../../cases/index.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+            <a href="./index.html" aria-current="true" aria-label="English">EN</a>
+          </nav>
+        </div>
       </div>
     </header>
 
-    <main class="cases research-page wrap" id="main">
-      <h1>Research demos</h1>
-      <nav class="case-nav" aria-label="Case categories">
-        <a href="./index.html" aria-current="page">Research</a>
-        <a href="./applications.html">Real-world applications</a>
-      </nav>
-      <section class="research-gallery" aria-label="Research videos">
-        <div class="demo-discovery">
-          <form class="demo-search" role="search" aria-label="Search tasks, papers, or tags" hidden>
-            <input type="search" aria-label="Search tasks, papers, or tags" placeholder="Search tasks, papers, or tags" maxlength="120" autocomplete="off" enterkeyhint="search">
-            <select aria-label="Filter by test scenario">
-              <option value="">All test scenarios</option>
-            </select>
-          </form>
+    <main class="case-wrap research-gallery" id="main">
+      <div class="case-channel-bar">
+        <nav class="case-channels" aria-label="Case channels">
+          <a href="./index.html" aria-current="page">Research</a>
+          <a href="./applications.html">Applications</a>
+        </nav>
+        <form class="case-search" role="search" aria-label="Search tasks, papers, or projects" hidden>
+          <span class="case-search-icon" aria-hidden="true"></span>
+          <input type="search" aria-label="Search tasks, papers, or projects" placeholder="Search tasks, papers, or projects" maxlength="120" autocomplete="off" enterkeyhint="search">
+          <button type="submit">Search</button>
+        </form>
+      </div>
+      <div class="case-filter-bar" hidden>
+        <div class="case-chips" data-facet="section" role="group" aria-label="Research scenarios"></div>
+        <button class="case-filter-toggle" type="button" aria-controls="case-filters" aria-expanded="false">More filters</button>
+      </div>
+      <div class="case-filters" id="case-filters" hidden>
+        <div class="case-facet">
+          <span id="robot-label">Robots and sensing</span>
+          <div class="case-chips" data-facet="category" role="group" aria-labelledby="robot-label"></div>
         </div>
-        <div class="demo-toolbar">
-          <div class="filters" role="group" aria-label="Filter research videos" hidden>
-            <button type="button" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" data-filter="gripper" aria-pressed="false">Grippers</button>
-            <button type="button" data-filter="dexterous" aria-pressed="false">Dexterous hands</button>
-            <button type="button" data-filter="tactile" aria-pressed="false">Tactile sensing</button>
-            <button type="button" data-filter="force" aria-pressed="false">Force sensing</button>
-            <button type="button" data-filter="humanoid" aria-pressed="false">Humanoids</button>
-          </div>
-          <div class="demo-controls">
-            <button type="button" class="demo-active-tag" hidden></button>
-            <p class="demo-count" role="status"></p>
-            <button type="button" class="demo-reset" hidden>Clear filters</button>
-          </div>
+        <div class="case-facet">
+          <span id="task-label">Task tags</span>
+          <div class="case-chips" data-facet="tag" role="group" aria-labelledby="task-label"></div>
         </div>
-        <p class="demo-empty" hidden>No scenarios match these filters. Try a different keyword or clear the filters.</p>
-        <div class="demo-sections"></div>
-        <noscript><p>Enable JavaScript to browse the videos.</p></noscript>
-      </section>
+      </div>
+      <div class="case-results">
+        <div class="case-summary">
+          <h1>Research</h1>
+          <p class="demo-count" role="status"></p>
+          <button type="button" class="demo-reset" hidden>Clear filters</button>
+        </div>
+      </div>
+      <div class="demo-sections demo-grid"></div>
+      <p class="demo-empty" hidden>No matching cases. Try another query or clear the filters.</p>
+      <button type="button" class="case-load" hidden>Load more</button>
+      <noscript><p>Enable JavaScript to browse the cases.</p></noscript>
       <dialog class="demo-dialog" aria-labelledby="demo-dialog-title">
         <div class="demo-dialog-heading">
           <h2 id="demo-dialog-title"></h2>
-          <form method="dialog">
-            <button type="submit" autofocus>Close</button>
-          </form>
+          <form method="dialog"><button type="submit" autofocus aria-label="Close details">×</button></form>
         </div>
         <div class="demo-dialog-body"></div>
       </dialog>
