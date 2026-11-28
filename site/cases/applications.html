@@ -3,13 +3,17 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="真实环境中的试点、部署与应用演示。">
+    <meta name="description" content="机器人在物流、餐饮、零售、公共服务和家庭中的现场应用。">
     <meta name="theme-color" content="#fafbfd">
     <title>落地场景 — 案例 — Dhow</title>
     <link rel="alternate" hreflang="en" href="../en/cases/applications.html">
     <link rel="icon" type="image/svg+xml" href="../assets/dhow.svg">
     <link rel="stylesheet" href="../assets/styles.css?v=027eba2478b8">
     <script src="../assets/language.js" defer></script>
+    <link rel="stylesheet" href="../assets/research.css?v=7200a4b0c0c4">
+    <link rel="stylesheet" href="../assets/applications.css?v=51fb95efa175">
+    <script src="../assets/applications-data.js?v=fc40c07f8155" defer></script>
+    <script src="../assets/applications.js?v=13bf366aebf9" defer></script>
   </head>
   <body class="landing-page">
     <a class="skip-link" href="#main">跳到正文</a>
@@ -29,16 +33,37 @@
       </div>
     </header>
 
-    <main class="cases wrap" id="main">
-      <h1>案例</h1>
+    <main class="cases research-page wrap" id="main">
+      <h1>落地场景</h1>
       <nav class="case-nav" aria-label="案例分类">
         <a href="./index.html">科研场景</a>
         <a href="./applications.html" aria-current="page">落地场景</a>
       </nav>
-      <section class="case-list" aria-label="落地场景">
-        <p class="lede">真实环境中的试点、部署与应用演示。</p>
-        <p class="empty">暂无案例。</p>
+      <section class="research-gallery application-gallery" aria-label="落地案例">
+        <div class="filters application-view" role="group" aria-label="按行业或公司浏览" hidden>
+          <button type="button" data-view="industry" aria-pressed="true">按行业</button>
+          <button type="button" data-view="company" aria-pressed="false">按公司</button>
+        </div>
+        <form class="demo-search application-filters" role="search" aria-label="搜公司、客户、任务或地点" hidden>
+          <input type="search" aria-label="搜公司、客户、任务或地点" placeholder="搜公司、客户、任务或地点" maxlength="120" autocomplete="off" enterkeyhint="search">
+          <select class="application-scope" aria-label="筛选行业或公司"></select>
+          <select class="application-stage" aria-label="筛选部署状态"></select>
+        </form>
+        <div class="demo-controls application-controls">
+          <p class="demo-count" role="status"></p>
+          <button type="button" class="demo-reset" hidden>清除筛选</button>
+        </div>
+        <p class="demo-empty" hidden>没有匹配的案例。</p>
+        <div class="application-groups"></div>
+        <noscript><p>请启用 JavaScript 浏览案例。</p></noscript>
       </section>
+      <dialog class="demo-dialog" aria-labelledby="application-detail-title">
+        <div class="demo-dialog-heading">
+          <h2 id="application-detail-title"></h2>
+          <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+        </div>
+        <div class="demo-dialog-body"></div>
+      </dialog>
     </main>
   </body>
 </html>
