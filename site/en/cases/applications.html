@@ -4,39 +4,39 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Field footage of robots used in logistics, hospitality, retail, public services, and homes.">
-    <meta name="theme-color" content="#fcfbf9">
+    <meta name="theme-color" content="#fafbfd">
     <title>Real-world applications — Cases — Dhow</title>
     <link rel="alternate" hreflang="zh-CN" href="../../cases/applications.html">
     <link rel="icon" type="image/svg+xml" href="../../assets/dhow.svg">
     <link rel="stylesheet" href="../../assets/styles.css?v=027eba2478b8">
     <script src="../../assets/language.js" defer></script>
-    <link rel="stylesheet" href="../../assets/research.css?v=df8c2bd156ab">
+    <link rel="stylesheet" href="../../assets/research.css?v=68d8566ee0cc">
     <link rel="stylesheet" href="../../assets/applications.css?v=bc8f110327df">
     <script src="../../assets/applications-data.js?v=fc40c07f8155" defer></script>
     <script src="../../assets/case-gallery.js?v=1bf321bfd0b6" defer></script>
     <script src="../../assets/applications.js?v=bfa4361595e5" defer></script>
   </head>
-  <body class="case-library">
+  <body class="landing-page case-library">
     <a class="skip-link" href="#main">Skip to cases</a>
-    <header class="case-header">
-      <div class="case-wrap case-header-inner">
-        <div class="case-brand">
-          <a class="wordmark" href="../index.html" aria-label="Dhow"><span class="case-name">Dhow</span><span>.</span></a>
-          <span class="case-library-label">Case library</span>
-        </div>
-        <div class="case-header-links">
-          <a class="case-home" href="../index.html">Dhow home</a>
-          <nav class="language-nav" aria-label="Language">
-            <a href="../../cases/applications.html" lang="zh-CN" hreflang="zh-CN">中文</a>
-            <a href="./applications.html" aria-current="true" aria-label="English">EN</a>
-          </nav>
-        </div>
+    <header class="site-header wrap">
+      <a class="wordmark" href="../index.html" aria-label="Dhow home">Dhow<span>.</span></a>
+      <div class="header-links">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html#blog">Blog</a>
+          <a href="./index.html" aria-current="location">Cases</a>
+          <a href="../dhowers.html">Dhowers</a>
+          <a href="../dhowers.html#contact">Contact</a>
+        </nav>
+        <nav class="language-nav" aria-label="Language">
+          <a href="../../cases/applications.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+          <a href="./applications.html" aria-current="true" aria-label="English">EN</a>
+        </nav>
       </div>
     </header>
 
-    <main class="case-wrap application-gallery" id="main">
+    <main class="wrap application-gallery" id="main">
       <div class="case-channel-bar">
-        <nav class="case-channels" aria-label="Case channels">
+        <nav class="case-nav case-channels" aria-label="Case channels">
           <a href="./index.html">Research</a>
           <a href="./applications.html" aria-current="page">Applications</a>
         </nav>
@@ -47,13 +47,13 @@
         </form>
       </div>
       <div class="case-filter-bar" hidden>
-        <div class="case-chips" data-facet="industry" role="group" aria-label="Industries"></div>
+        <div class="filters case-chips" data-facet="industry" role="group" aria-label="Industries"></div>
         <button class="case-filter-toggle" type="button" aria-controls="case-filters" aria-expanded="false">More filters</button>
       </div>
       <div class="case-filters" id="case-filters" hidden>
         <div class="case-facet">
           <span id="stage-label">Deployment status</span>
-          <div class="case-chips" data-facet="stage" role="group" aria-labelledby="stage-label"></div>
+          <div class="filters case-chips" data-facet="stage" role="group" aria-labelledby="stage-label"></div>
         </div>
         <div class="case-facet">
           <label for="case-company">Organizations</label>
@@ -66,7 +66,7 @@
           <p class="demo-count" role="status"></p>
           <button type="button" class="demo-reset" hidden>Clear filters</button>
         </div>
-        <div class="case-view" role="group" aria-label="Browse by" hidden>
+        <div class="filters case-view" role="group" aria-label="Browse by" hidden>
           <button type="button" data-view="industry" aria-pressed="true">By scenario</button>
           <button type="button" data-view="company" aria-pressed="false">By company</button>
         </div>
