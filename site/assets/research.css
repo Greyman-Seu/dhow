@@ -1,0 +1,151 @@
+.research-page.cases {
+  padding-top: clamp(1.65rem, 3.8vw, 2.8rem);
+}
+
+.research-page h1 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+}
+
+.research-page .case-nav {
+  margin-top: clamp(0.85rem, 2.5vw, 1.65rem);
+}
+
+.research-gallery {
+  padding-top: clamp(0.85rem, 2vw, 1.4rem);
+}
+
+.research-intro {
+  margin-top: 0.65rem;
+  color: var(--muted);
+}
+
+.demo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.25rem;
+  margin-block: 0.95rem 1.08rem;
+}
+
+.demo-toolbar .filters button {
+  padding-inline: 0.75rem;
+}
+
+.demo-count {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.35rem clamp(1rem, 2.4vw, 1.55rem);
+}
+
+.demo-player {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.32rem;
+  background: #152338;
+}
+
+.demo-player video,
+.demo-player iframe,
+.demo-launch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.demo-launch {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.demo-launch img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo-launch::after {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 50%;
+  background: rgb(15 29 47 / 0.84);
+  color: white;
+  font-size: 1.18rem;
+  line-height: 1;
+  content: "▶";
+}
+
+.demo-launch:is(:hover, :focus-visible)::after {
+  background: var(--accent);
+}
+
+.demo-launch:focus-visible {
+  outline-offset: -4px;
+}
+
+.demo-error {
+  max-width: 90%;
+  color: white;
+  text-align: center;
+}
+
+.demo-error:hover {
+  color: white;
+}
+
+.demo-card h2 {
+  margin-top: 0.68rem;
+  font-size: 1.04rem;
+  font-weight: 670;
+  line-height: 1.4;
+}
+
+.demo-credit,
+.demo-links {
+  font-size: 0.83rem;
+}
+
+.demo-credit {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.demo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.85rem;
+  margin-top: 0.38rem;
+  color: var(--accent);
+}
+
+@media (max-width: 53rem) {
+  .demo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 34rem) {
+  .demo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
