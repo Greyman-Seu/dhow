@@ -11,8 +11,9 @@
 }
 
 .directory-list {
+  --profile-min-width: 12rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--profile-min-width)), 1fr));
   gap: clamp(0.85rem, 2vw, 1.25rem);
   padding: 0;
   margin: 0;
@@ -57,11 +58,11 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: clamp(1.2rem, 4vw, 2rem);
+  padding: 0.85rem;
   color: white;
   background: rgb(25 42 66 / 70%);
   backdrop-filter: blur(10px);
-  font-size: 0.94rem;
+  font-size: 0.84rem;
   font-weight: 550;
   text-align: center;
   opacity: 0;
@@ -85,11 +86,11 @@
 }
 
 .directory-caption {
-  padding: 0.85rem 1rem 1rem;
+  padding: 0.65rem 0.7rem 0.75rem;
 }
 
 .directory-profile h2 {
-  font-size: clamp(1.16rem, 2vw, 1.35rem);
+  font-size: 1.08rem;
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.35;
@@ -117,4 +118,10 @@
   background: var(--paper);
   color: var(--muted);
   font-size: 0.75rem;
+}
+
+@media (max-width: 42rem) {
+  .directory-list {
+    --profile-min-width: 9rem;
+  }
 }
