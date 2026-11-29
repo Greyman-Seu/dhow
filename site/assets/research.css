@@ -11,6 +11,7 @@
   align-self: stretch;
   flex-wrap: nowrap;
   gap: clamp(1rem, 3vw, 1.7rem);
+  min-width: 0;
   margin-top: 0;
   border-bottom: 0;
   white-space: nowrap;
@@ -384,6 +385,15 @@
   padding-block: 1rem 2rem;
 }
 
+.needs-intro {
+  padding-block: clamp(1.6rem, 4vw, 2.8rem) 0.7rem;
+}
+
+.needs-intro p {
+  margin-top: 0.65rem;
+  color: var(--muted);
+}
+
 .case-load {
   display: block;
   margin: 1.55rem auto 0;
@@ -491,6 +501,13 @@
 
   .case-channels {
     min-height: 2.7rem;
+    gap: clamp(0.7rem, 3vw, 1rem);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .case-channels a:focus-visible {
+    outline-offset: -2px;
   }
 
   .case-search {
@@ -532,5 +549,9 @@
 @media (max-width: 23rem) {
   .case-library main {
     --case-columns: 1;
+  }
+
+  .case-channels a {
+    font-size: 0.9rem;
   }
 }
