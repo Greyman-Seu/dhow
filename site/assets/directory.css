@@ -32,7 +32,7 @@
 
 .directory-avatar {
   display: block;
-  width: clamp(7.5rem, 13vw, 8.5rem);
+  width: clamp(8.5rem, 15vw, 10.5rem);
   max-width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -51,10 +51,10 @@
   line-height: 1.35;
 }
 
-.directory-bio {
+.directory-role {
   margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 0.875rem;
+  color: var(--accent);
+  font-size: 0.8rem;
 }
 
 .directory-tags {
