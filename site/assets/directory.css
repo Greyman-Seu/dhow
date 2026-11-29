@@ -1,0 +1,120 @@
+.directory-intro {
+  padding-block: clamp(2.15rem, 5vw, 3.75rem) clamp(1.65rem, 3.5vw, 2.65rem);
+}
+
+.directory-intro .lede {
+  margin-top: 0.75rem;
+}
+
+.directory-page .content-section > .section-header {
+  padding-block: 0.85rem;
+}
+
+.directory-list {
+  padding: 0;
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+  list-style: none;
+}
+
+.directory-profile,
+.contact-method {
+  border-top: 1px solid var(--rule);
+}
+
+.directory-profile {
+  display: grid;
+  grid-template-columns: clamp(3.5rem, 8vw, 5.4rem) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.55rem clamp(0.9rem, 2.4vw, 1.5rem);
+  padding-block: 1.35rem;
+}
+
+.directory-avatar {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 0.35rem;
+  object-fit: cover;
+  object-position: center 38%;
+  background: var(--panel);
+}
+
+.directory-profile h3 {
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.directory-relation {
+  margin-top: 0.2rem;
+  color: var(--accent);
+  font-size: 0.86rem;
+}
+
+.directory-focus {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.directory-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  padding-top: 0.16rem;
+}
+
+.directory-links a,
+.directory-contact a,
+.contact-method a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.directory-links a {
+  font-size: 0.9rem;
+}
+
+.directory-contact {
+  margin-top: 1.15rem;
+  font-size: 0.92rem;
+}
+
+.contact-method {
+  display: grid;
+  grid-template-columns: minmax(8rem, 18%) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.35rem clamp(1rem, 3vw, 2rem);
+  margin: 0;
+  padding-block: 1rem 1.15rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.contact-method dt {
+  font-weight: 650;
+}
+
+.contact-method dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 42rem) {
+  .directory-profile {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+
+  .directory-links {
+    grid-column: 2;
+    padding: 0;
+  }
+
+  .contact-method {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
