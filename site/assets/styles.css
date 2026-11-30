@@ -318,6 +318,11 @@ h1 {
   text-decoration: underline;
 }
 
+.project-code {
+  font-family: var(--mono);
+  font-variant-numeric: slashed-zero;
+}
+
 .summary {
   margin-top: 0.35rem;
   color: var(--muted);
