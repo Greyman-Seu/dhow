@@ -96,10 +96,16 @@
   line-height: 1.35;
 }
 
-.directory-role {
+.directory-role,
+.directory-email {
   margin-top: 0.18rem;
   color: var(--accent);
   font-size: 0.8rem;
+}
+
+.directory-email {
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 .directory-tags {
