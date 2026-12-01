@@ -455,26 +455,25 @@ h1 {
   padding-bottom: 0;
 }
 
-.home-hero h1 {
-  font-family: Georgia, serif;
-  font-size: clamp(4.5rem, 8vw, 7.25rem);
-  letter-spacing: -0.075em;
-  line-height: 0.94;
+.contact-brand-name {
+  margin-top: 0.85rem;
+  font-family: var(--serif);
+  font-size: clamp(1.65rem, 4vw, 2.75rem);
+  font-weight: 650;
+  line-height: 1.2;
 }
 
-.home-hero h1 span {
+.contact-brand-name .brand-dot {
   color: var(--accent);
 }
 
-.home-hero .tagline {
-  margin: 0.9rem 0 0;
+.contact-brand .tagline {
+  margin: 0.65rem 0 0;
   color: var(--ink);
-  font-size: clamp(1.2rem, 2.1vw, 1.6rem);
-  font-weight: 550;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
 }
 
-.home-hero .hero-focus {
+.contact-brand .hero-focus {
   margin-top: 0.45rem;
 }
 
@@ -550,10 +549,6 @@ h1 {
 
   .landing-page .wordmark {
     font-size: 2.2rem;
-  }
-
-  .home-hero h1 {
-    font-size: clamp(3rem, 10vw, 4.5rem);
   }
 
   .home-page .entry {
