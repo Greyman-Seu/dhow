@@ -65,6 +65,7 @@
   font-size: 0.84rem;
   font-weight: 550;
   text-align: center;
+  overflow-wrap: anywhere;
   opacity: 0;
   transition: opacity 160ms ease;
 }
@@ -96,16 +97,10 @@
   line-height: 1.35;
 }
 
-.directory-role,
-.directory-email {
+.directory-role {
   margin-top: 0.18rem;
   color: var(--accent);
   font-size: 0.8rem;
-}
-
-.directory-email {
-  display: block;
-  overflow-wrap: anywhere;
 }
 
 .directory-tags {
