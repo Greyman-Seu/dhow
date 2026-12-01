@@ -1,3 +1,12 @@
+.home-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .home-poster {
   margin-block: clamp(1.25rem, 3vw, 2.25rem) clamp(2rem, 5vw, 3.75rem);
 }
@@ -8,15 +17,15 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x mandatory;
-  border: 1px solid #e5dacc;
+  border: 1px solid var(--rule);
   border-radius: 0.55rem;
-  background: #f6efe6;
+  background: var(--ink);
 }
 
 .poster-slide {
   flex: 0 0 100%;
   min-width: 0;
-  height: clamp(12.5rem, 34vw, 23rem);
+  height: clamp(11.5rem, 29vw, 21rem);
   scroll-snap-align: start;
 }
 
@@ -25,45 +34,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.brand-poster {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(4.75rem, 40%);
-  align-items: center;
-  gap: clamp(0.7rem, 3vw, 2rem);
-  padding-inline: clamp(1.25rem, 8vw, 6.5rem);
-}
-
-.brand-poster h1 {
-  font-family: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", SimSun, serif;
-  font-size: clamp(2.8rem, 11vw, 7.5rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.poster-wordmark {
-  margin-top: 0.65rem;
-  color: var(--muted);
-  font-family: Georgia, serif;
-  font-size: clamp(1.25rem, 3vw, 2.35rem);
-  line-height: 1;
-  letter-spacing: -0.055em;
-}
-
-.poster-wordmark span {
-  color: var(--accent);
-}
-
-.brand-poster .hero-art {
-  width: min(100%, 18.5rem);
-  justify-self: center;
-}
-
-.brand-poster .hero-art img {
-  width: 88%;
 }
 
 .poster-controls {

@@ -87,6 +87,9 @@ a:hover {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
   font-family: Georgia, serif;
   font-size: clamp(2.45rem, 4.2vw, 3.6rem);
   line-height: 0.95;
@@ -94,8 +97,20 @@ a:hover {
   text-decoration: none;
 }
 
-.wordmark span {
+.wordmark-dot {
   color: var(--accent);
+}
+
+.wordmark-zh {
+  padding-inline-start: 0.65rem;
+  border-inline-start: 1px solid var(--rule);
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 .header-links {
