@@ -391,6 +391,22 @@ h1 {
   line-height: 1.75;
 }
 
+.post-brand {
+  display: grid;
+  grid-template-columns: clamp(3.5rem, 13vw, 6rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.9rem, 3vw, 1.6rem);
+  margin: clamp(1.2rem, 4vw, 1.85rem) 0;
+  padding-block: clamp(0.9rem, 3vw, 1.3rem);
+  border-block: 1px solid var(--rule);
+}
+
+.post-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .post-body blockquote {
   margin: clamp(1.75rem, 4.5vw, 2.5rem) 0 0;
   padding: 0.15rem 0 0.15rem 1.05rem;
