@@ -637,10 +637,19 @@ h1 {
 
   .landing-page .site-nav {
     flex-wrap: wrap;
+    row-gap: 0.2rem;
   }
 
   .landing-page .site-nav a {
     font-size: 0.875rem;
+  }
+
+  html[lang="en"] .landing-page .site-nav {
+    column-gap: 0.45rem;
+  }
+
+  html[lang="en"] .landing-page .site-nav a {
+    font-size: 0.8125rem;
   }
 
   .landing-page .language-nav {

@@ -7,6 +7,12 @@
   border-bottom: 1px solid var(--rule);
 }
 
+.case-source-note {
+  margin-block: 0.7rem 0.35rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 .case-channels {
   align-self: stretch;
   flex-wrap: nowrap;
