@@ -12,3 +12,9 @@
 .camgrid p{color:var(--muted);font-size:.91rem;margin:4px 0 14px}
 .camgrid .credit{display:flex;flex-wrap:wrap;gap:5px 15px;font-size:.8rem;margin-top:auto}
 @media(max-width:600px){.camgrid{grid-template-columns:1fr}}
+
+.camgrid .quote{margin:7px 0 9px;padding:10px 12px;background:#f2f6fa;border-radius:7px;color:var(--muted);font-size:.83rem;line-height:1.65}
+.quote strong{display:inline-block;font-size:1.04rem;color:var(--ink);margin-right:10px;font-variant-numeric:tabular-nums}
+.quote span{display:inline-block;font-size:.76rem}
+.quote .refs{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:4px;font-size:.77rem}
+article .price-note{color:var(--muted);font-size:.84rem}
