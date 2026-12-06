@@ -29,6 +29,19 @@
   scroll-snap-align: start;
 }
 
+.poster-slide-d0 {
+  height: auto;
+  aspect-ratio: 1280 / 656;
+}
+
+.poster-slide-d0 > img {
+  object-position: center top;
+}
+
+.poster-slide:focus-visible {
+  outline-offset: -4px;
+}
+
 .poster-slide > img {
   display: block;
   width: 100%;
