@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>实验与验收 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　实验与验收</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">产品定义</div><a href="research.html">场景与调研</a><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="stream.html">采集与图传</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html" aria-current="page">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>实验与验收</h1><p class="intro">状态为未实测。先用同一段数据复现，再做实时对照。</p>
+<h2>对照组</h2><table><thead><tr><th>组别</th><th>仅改变一项条件</th></tr></thead><tbody><tr><td data-col="组别">A　原始双目</td><td data-col="仅改变一项条件">从校正双目直接定位，使用曝光时刻的相机位姿。</td></tr>
+<tr><td data-col="组别">B　旋转防抖</td><td data-col="仅改变一项条件">从稳定视图选择目标，映射回 A 的深度。比较 B 与 A。</td></tr>
+<tr><td data-col="组别">C　时序跟踪</td><td data-col="仅改变一项条件">在 B 上加入机身运动和目标关联，单独报告增益。</td></tr>
+</tbody></table><h2>主指标 · 有效帧占比</h2><p>按 10 Hz 固定采样。目标可见时，身份正确、三维误差 ≤ 5 cm 且采集到定位 ≤ 150 ms 的时刻占比。掉帧、超时和误拒绝均记失败。</p><p>静止、直行、转身、过坎、暗光行走、短时遮挡各 5 段，每段 60 秒。使用独立标志物或外部跟踪作为真值，固定模型、视场和计算预算。</p><h2>建议门槛</h2><table><thead><tr><th>建议验收项</th><th>原型门槛</th><th>测试方法</th></tr></thead><tbody><tr><td data-col="建议验收项">运动中有效帧占比</td><td data-col="原型门槛">B 对 A 提升 ≥ 10 个百分点</td><td data-col="测试方法">分路线配对比较，按片段报告均值与区间。若 A 已超过 90%，另查高难度场景，不能据此宣称提升。</td></tr>
+<tr><td data-col="建议验收项">双目一致性</td><td data-col="原型门槛">校正后垂直残差 P95 ≤ 1 px</td><td data-col="测试方法">固定 1920 × 1080 单眼校正输出，按中心、边缘分别评估独立标定板图像。</td></tr>
+<tr><td data-col="建议验收项">几何精度</td><td data-col="原型门槛">中位相对误差 ≤ 5%，有效覆盖 ≥ 90%</td><td data-col="测试方法">在 0.5、1、2 m 检测漫反射纹理板。分别报告距离与覆盖，B 相对 A 的误差增量 ≤ 1 个百分点。</td></tr>
+<tr><td data-col="建议验收项">时序与运行</td><td data-col="原型门槛">双眼偏差 P95 ≤ 1 ms，连续 30 分钟丢帧 < 1%</td><td data-col="测试方法">闪光或高速计时标靶验证同步，统计帧号间断及温度。无法测量时记为未验证。</td></tr>
+<tr><td data-col="建议验收项">稳定与响应</td><td data-col="原型门槛">2–10 Hz 残余角速度 RMS 降低 ≥ 40%；稳定处理 P95 ≤ 10 ms</td><td data-col="测试方法">用独立画面特征估计旋转。另测主动转头 30°，稳定后方向误差 ≤ 2°，记录恢复时间。</td></tr>
+<tr><td data-col="建议验收项">Sys1 求解</td><td data-col="原型门槛">同一任务 50 次，正确 ≥ 40 次；P95 ≤ 400 ms</td><td data-col="测试方法">从上下文齐备到候选答案。报告实际模型与算力；另做 20 次遮挡、过期帧测试，必须拒绝无依据的输出。</td></tr>
+<tr><td data-col="建议验收项">VR 回看 · P1</td><td data-col="原型门槛">5 位试用者至少 4 位能独立完成导入和沉浸观看</td><td data-col="测试方法">播放近景与远景各一段。核对眼序、垂直重影、画面倾斜和不适反馈。</td></tr>
+<tr><td data-col="建议验收项">RC 直播 · P1</td><td data-col="原型门槛">局域网 4K 合计 30fps，端到端 P95 ≤ 200 ms</td><td data-col="测试方法">从场景灯亮到头显显示，用高速相机同框拍摄 ≥ 100 次。断流 0.5 秒内标示失联。</td></tr>
+</tbody></table><div class="note">8K30 双目直播、局域网延迟低于 100 ms 和六自由度平移补偿属于后续挑战目标。</div>
+<nav class="pages" aria-label="翻页"><a href="sys1.html">← Sys1 接口</a><a href="sources.html">资料索引 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-06">2026.12.06</time></footer></main></body></html>

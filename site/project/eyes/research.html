@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>场景与调研 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　场景与调研</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">产品定义</div><a href="research.html" aria-current="page">场景与调研</a><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="stream.html">采集与图传</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>场景与调研</h1><p class="intro">先找能提供真实运动失败样本的机器人团队，再分别验证 VR 创作者和 RC 玩家的需求。</p>
+<table><thead><tr><th>产品方向</th><th>用户与购买动机</th><th>一次完整使用流程</th><th>首版验证信号</th></tr></thead><tbody><tr><td data-col="产品方向">机器人之眼 · 主线</td><td data-col="用户与购买动机">机器人算法负责人希望减少行走中的目标丢失，降低换机接入成本。</td><td data-col="一次完整使用流程">装机并校准 → 订阅 RGB-D → 按指令定位货架上的箱子 → 暂停或遮挡后重新识别。</td><td data-col="首版验证信号">同一路线的三维定位更稳定，第二个团队能独立接入。</td></tr>
+<tr><td data-col="产品方向">VR 空间拍摄</td><td data-col="用户与购买动机">Vision Pro / Quest 用户希望记录旅行或家庭场景，减少后期操作。</td><td data-col="一次完整使用流程">固定机位拍摄 → 自动识别左右眼和校准档案 → 导出 VR180 → 头显回看。</td><td data-col="首版验证信号">无需手动对齐画面，近处人物和远处背景均能舒适观看。</td></tr>
+<tr><td data-col="产品方向">RC 实时临场</td><td data-col="用户与购买动机">攀爬车玩家希望从车上判断坡度、石块和前轮位置，并与他人分享。</td><td data-col="一次完整使用流程">固定减震座 → 局域网连接 → 戴头显转头观察 → 查看实时延迟 → 分享观看流。</td><td data-col="首版验证信号">地平线稳定，正常转向能看出来，断流时有明确提醒。</td></tr>
+</tbody></table><h2>同类方案</h2><table><thead><tr><th>现有选择</th><th>已有能力</th><th>试点要证明的增量</th></tr></thead><tbody><tr><td data-col="现有选择">Reachy 2 视觉头部 [1]</td><td data-col="已有能力">双鱼眼用于立体观看，另配 ToF 做空间测量。</td><td data-col="试点要证明的增量">测量单组双目能覆盖的作业距离。近场达不到要求时，再评估增加深度模组。</td></tr>
+<tr><td data-col="现有选择">Stereolabs / Luxonis [2][3]</td><td data-col="已有能力">双目深度、边缘计算及神经网络感知。</td><td data-col="试点要证明的增量">在同一运动任务下比较有效帧、定位误差、延迟与接入人时。原生方案表现相当则不急于自研硬件。</td></tr>
+<tr><td data-col="现有选择">NOLO / Spes [4][5]</td><td data-col="已有能力">分别覆盖远程立体操作、机器人学习与人工协助。</td><td data-col="试点要证明的增量">向客户已有流程提供可替换的观测接口，单独验证视觉前端的采购意愿。</td></tr>
+</tbody></table><h2>首轮访谈</h2><ul><li>找 5 个团队复盘最近一次丢目标的视频。分别记录视觉、时序和控制问题。</li><li>询问现有补救方法、集成耗时、采购人和愿意付费的验收条件。</li><li>邀请其中 2 家复测，记录接入人时。至少 1 家愿意付费试点后再讨论定制硬件。</li></ul><p><a href="sources.html">查看产品与技术资料 →</a></p>
+<nav class="pages" aria-label="翻页"><a href="log.html">← 进展记录</a><a href="prd.html">产品需求 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-06">2026.12.06</time></footer></main></body></html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>采集与图传 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　采集与图传</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">产品定义</div><a href="research.html">场景与调研</a><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="stream.html" aria-current="page">采集与图传</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>采集与图传</h1><p class="intro">先在电脑上验证双路画面、编码和时间戳，再接入头显。录像规格和直播规格分别测试。</p>
+<div class="flowline"><span>双目采集</span><i>→</i><span>硬件编码</span><i>→</i><span>局域网接收</span><i>→</i><span>逐眼投影</span><i>→</i><span>头显显示</span></div><h2>验证顺序</h2><table><thead><tr><th>阶段</th><th>操作</th><th>继续条件</th></tr></thead><tbody><tr><td data-col="阶段">01　原片</td><td data-col="操作">用静止、摇摆、遮挡三段素材核对左右眼、编码轨和时间戳。</td><td data-col="继续条件">可解码两眼，能识别丢帧和错误眼序。</td></tr>
+<tr><td data-col="阶段">02　有线</td><td data-col="操作">确认实机固件和调试接口。先核对能否读取编码流及 IMU，再做 USB 传输。</td><td data-col="继续条件">能测出各段时延和时钟偏差。只读到预览流时，单独标注分辨率。</td></tr>
+<tr><td data-col="阶段">03　无线</td><td data-col="操作">局域网测试 4K 合计 30 fps，记录码率、排队、丢帧和温度。</td><td data-col="继续条件">高速相机测量场景到显示延迟。接收队列不能持续增长。</td></tr>
+<tr><td data-col="阶段">04　头显</td><td data-col="操作">本地更新观察姿态，视频帧匹配曝光时刻姿态。</td><td data-col="继续条件">转头方向正确，过期画面有提示，弱网时优先降低分享流码率。</td></tr>
+</tbody></table><div class="note">若 Q3U 仅能提供录像，就用原片完成离线实验，另借具备同步接口的双目设备验证实时链路。</div><h2>VR 拍摄路径</h2><p>保存双鱼眼原片和标定档案，离线完成矫正与稳定，导出带正确投影元数据的 VR180 或左右并排版本。用近处人物、远景和转头三个片段验收。</p>
+<nav class="pages" aria-label="翻页"><a href="prototype.html">← 原型与预算</a><a href="stereo.html">防抖与深度 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-06">2026.12.06</time></footer></main></body></html>

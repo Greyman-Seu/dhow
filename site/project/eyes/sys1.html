@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Sys1 接口 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　Sys1 接口</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">产品定义</div><a href="research.html">场景与调研</a><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="stream.html">采集与图传</a><a href="stereo.html">防抖与深度</a><a href="sys1.html" aria-current="page">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>Sys1 接口</h1><p class="intro">Sys2 按任务组织上下文，Sys1 根据当前观测解答空间问题。首轮输出目标位置和可信状态。</p>
+<h2>示例任务</h2><p>“找到货架第二层左边的蓝色周转箱。”结合候选框、层级和双目深度，返回箱体正面中心在机身系中的三维坐标。遮挡时报告不可见，重现后重新确认目标身份。</p><h2>接口草案</h2><table><thead><tr><th>接口草案</th><th>输出与约束</th></tr></thead><tbody><tr><td data-col="接口草案">observe()</td><td data-col="输出与约束">返回左右图、frame_id、曝光中点 t_ns、IMU 时间段、时钟域和校准 ID。时间单位为 ns，使用单调时钟并保留跨设备偏移估计。</td></tr>
+<tr><td data-col="接口草案">depth(frame_id)</td><td data-col="输出与约束">返回校正左目坐标系的轴向深度 Z，单位 m。附内参、有效掩码和置信度。无效深度用 NaN 表示。</td></tr>
+<tr><td data-col="接口草案">stabilize(frame_id)</td><td data-col="输出与约束">返回稳定视图、虚拟内参、逐眼重映射及有效视场。指定 T_base_camera 表示从相机系到机身系的变换。</td></tr>
+<tr><td data-col="接口草案">solve(context)</td><td data-col="输出与约束">首版返回目标 ID、xyz_m、base_link、采集时间和状态。超时、变换缺失或歧义时返回 STALE、NO_TF 或 AMBIGUOUS。</td></tr>
+<tr><td data-col="接口草案">stream(profile)</td><td data-col="输出与约束">区分录像与实时模式，附左右眼顺序、投影和时间戳。接收端报告实际分辨率、帧率、队列长度和画面年龄。</td></tr>
+</tbody></table><h2>后续扩展</h2><p>增加末端工具、机器人状态和交互历史后，再验证 6DoF 目标位姿、短轨迹与动作选择。高频执行由下游控制器完成。</p>
+<nav class="pages" aria-label="翻页"><a href="stereo.html">← 防抖与深度</a><a href="tests.html">实验与验收 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-06">2026.12.06</time></footer></main></body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>硬件开发流程 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>开发流程</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　硬件开发流程</summary><nav aria-label="文档目录"><div class="group">开发阶段</div><a href="#phase0">需求调研</a><a href="#phase1">产品定义</a><a href="#phase2">原型验证</a><a href="#phase3">工程与量产</a><a href="#phase4">交付与迭代</a><div class="group">关联项目</div><a href="../eyes/">Dhow Eyes</a></nav></details>
+<script src="../nav.js"></script>
+<article><div class="kicker">IPD　/　NPI</div><h1>硬件开发流程</h1><p class="intro">按 IPD 组织需求与产品决策，按 NPI 验证工程设计和生产能力。每次评审记录继续、调整或停止的依据。</p>
+<div class="flowline"><span>调研</span><i>→</i><span>MRD</span><i>→</i><span>PRD</span><i>→</i><span>PoC</span><i>→</i><span>MVP</span><i>→</i><span>EVT</span><i>→</i><span>DVT</span><i>→</i><span>PVT</span><i>→</i><span>MP</span></div><section id="phase0"><h2>需求调研</h2><div class="timeline"><div class="step"><span class="indexno">01</span><h2>产品构想</h2><p>写清一个人、一个场景和一个待改善的结果。</p><p><strong>交付与评审　</strong>愿景单页与关键假设。</p></div>
+<div class="step"><span class="indexno">02</span><h2>行业与市场调研</h2><p>梳理客户数量、产业链、采购渠道与替代成本。</p><p><strong>交付与评审　</strong>市场分层和可触达客户清单。</p></div>
+<div class="step"><span class="indexno">03</span><h2>用户调研</h2><p>复盘最近一次真实失败，记录频率、损失、临时解法和采购人。</p><p><strong>交付与评审　</strong>访谈原话、现场样本和痛点排序。</p></div>
+<div class="step"><span class="indexno">04</span><h2>竞品与技术调研</h2><p>同一任务实测现有方案，记录性能、接入时间和总成本。</p><p><strong>交付与评审　</strong>竞品矩阵、基准结果和技术风险。</p></div>
+<div class="step"><span class="indexno">05</span><h2>市场需求文档 · MRD</h2><p>选首个客户群，明确谁会付费、为何更换和可接受价格。</p><p><strong>交付与评审　</strong>有需求证据才进入产品定义，否则回到访谈。</p></div>
+</div></section><section id="phase1"><h2>产品定义</h2><div class="timeline"><div class="step"><span class="indexno">06</span><h2>产品需求文档 · PRD</h2><p>确定场景、优先级、范围、指标、测试方法和异常行为。</p><p><strong>交付与评审　</strong>每项必需能力都有可执行的验收用例。</p></div>
+<div class="step"><span class="indexno">07</span><h2>系统方案设计</h2><p>划分机械、光学、电子、固件与算法边界，比较自研和采购。</p><p><strong>交付与评审　</strong>接口、时序预算、初版物料清单（BOM）和排期。</p></div>
+<div class="step"><span class="indexno">08</span><h2>关键技术预研 · PoC</h2><p>用现成器件先测最可能阻塞交付的假设，可与用户调研并行。</p><p><strong>交付与评审　</strong>给出复现数据和成本上限。失败则换方案，必要时回到 MRD。</p></div>
+</div></section><section id="phase2"><h2>原型验证</h2><div class="timeline"><div class="step"><span class="indexno">09</span><h2>最小可行产品 · MVP</h2><p>把一项核心任务做完整，允许使用打印件和外置电脑。</p><p><strong>交付与评审　</strong>用户能独立完成一次任务，记录耗时与失败步骤。</p></div>
+<div class="step"><span class="indexno">10</span><h2>真实用户验证</h2><p>交给目标客户试用，对照原有方案，确认试点范围与采购意愿。</p><p><strong>交付与评审　</strong>明确付费方与验收标准。无采用意愿则回到产品定义。</p></div>
+</div></section><section id="phase3"><h2>工程与量产</h2><div class="timeline"><div class="step"><span class="indexno">11</span><h2>工程验证 · EVT</h2><p>打通定制电路、光学结构、供电、驱动和散热。</p><p><strong>交付与评审　</strong>工程样机、实测报告和故障清单。关键功能通过后定版。</p></div>
+<div class="step"><span class="indexno">12</span><h2>设计验证 · DVT</h2><p>用接近量产的结构与器件验证温漂、跌落、振动、耐久、标定和适用认证。</p><p><strong>交付与评审　</strong>关闭关键缺陷，冻结设计、BOM 和测试规范。</p></div>
+<div class="step"><span class="indexno">13</span><h2>生产验证 · PVT</h2><p>使用正式工装小批试产，测装配节拍、一次通过率和标定一致性。</p><p><strong>交付与评审　</strong>达到预设良率与成本目标，返修和追溯流程可执行。</p></div>
+<div class="step"><span class="indexno">14</span><h2>批量生产 · MP</h2><p>按订单备料，执行来料、产线和出货检验。</p><p><strong>交付与评审　</strong>批次可追溯，固件与出厂标定逐台绑定。</p></div>
+</div></section><section id="phase4"><h2>交付与迭代</h2><div class="timeline"><div class="step"><span class="indexno">15</span><h2>销售与用户运营</h2><p>跟踪激活、首次成功时间、退换和售后问题。</p><p><strong>交付与评审　</strong>按使用场景汇总留存、返修、复购及实际毛利。</p></div>
+<div class="step"><span class="indexno">16</span><h2>产品迭代</h2><p>将失败样本和用户反馈转成下一轮验证清单。</p><p><strong>交付与评审　</strong>决定修复、继续投入或停止，回到用户调研。</p></div>
+</div></section>
+<nav class="pages" aria-label="翻页"><a href="../">← 项目记录</a><a href="../eyes/">Dhow Eyes →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-06">2026.12.06</time></footer></main></body></html>
