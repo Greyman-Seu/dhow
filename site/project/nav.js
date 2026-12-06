@@ -10,10 +10,14 @@ menu.addEventListener('click', (event) => {
 if (document.getElementById('examples')) {
   const overview = menu.querySelector('a[href="research.html"]');
   const streaming = menu.querySelector('a[href="research.html#examples"]');
+  const vr = menu.querySelector('a[href="research.html#vr180"]');
   function updateSection() {
     const active = ['#examples', '#link', '#air', '#lan', '#ground', '#bench'].includes(location.hash);
-    (active ? overview : streaming).removeAttribute('aria-current');
-    (active ? streaming : overview).setAttribute('aria-current', 'page');
+    const current = active ? streaming : ['#vr180', '#mods', '#native'].includes(location.hash) ? vr : overview;
+    for (const item of [overview, vr, streaming]) {
+      if (item === current) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    }
   }
   updateSection();
   window.addEventListener('hashchange', updateSection);

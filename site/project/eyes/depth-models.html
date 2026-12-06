@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>4K 双目深度估计 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　4K 双目深度估计</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html" aria-current="page">4K 双目深度估计</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script defer src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　调研</div><h1>4K 双目深度估计</h1><p class="intro">输入左右两张已校正的 4K 图像，先估计视差，再结合相机标定换算为米制深度。</p><div class="note"><strong>有 4K 全分辨率实验，实时性能仍待验证。</strong> ORStereo 在每眼 3840 × 2160 的合成数据上报告了视差误差。下列资料尚不能证明目标硬件可持续输出 4K 30 或 60 fps 深度。</div><h2>模型与公开证据</h2><table><thead><tr><th>模型与来源</th><th>已有结果</th><th>解读</th></tr></thead><tbody><tr><td data-col="模型与来源"><a href="https://theairlab.org/orstereo/" target="_blank" rel="noopener noreferrer">ORStereo ↗</a><br>2021</td><td data-col="已有结果">在 UnrealStereo4K 上分阶段细化视差，完整尺度 EPE 为 2.37 px。</td><td data-col="解读">有 4K 对照实验。合成场景的误差不能直接换成真实机器人的测距精度。</td></tr>
+<tr><td data-col="模型与来源"><a href="https://github.com/NVlabs/FoundationStereo" target="_blank" rel="noopener noreferrer">FoundationStereo ↗</a><br>CVPR 2025</td><td data-col="已有结果">官方提供 <code>--hiera 1</code> 分层推理以获得全分辨率结果。</td><td data-col="解读">应记录实际输入尺度。<code>--scale 0.5</code> 会缩小输入，需单独比较。</td></tr>
+<tr><td data-col="模型与来源"><a href="https://github.com/NVlabs/Fast-FoundationStereo" target="_blank" rel="noopener noreferrer">Fast-FoundationStereo ↗</a><br>CVPR 2026</td><td data-col="已有结果">官方示例在 RTX 3090、640 × 480 下，20-26-39 权重、8 次迭代，TensorRT 用时 19.4 ms。</td><td data-col="解读">适合比较延迟。该测试没有给出 4K 吞吐量。</td></tr>
+<tr><td data-col="模型与来源"><a href="https://github.com/gengshan-y/high-res-stereo" target="_blank" rel="noopener noreferrer">HSM ↗</a><br>CVPR 2019</td><td data-col="已有结果">分层立体匹配。ORStereo 的 4K 对照实验以半尺度运行 HSM。</td><td data-col="解读">可比较不同输入尺度下的边缘质量和显存。</td></tr></tbody></table><h2>同一组 4K 图像上的视差误差</h2><p>以下数据来自 <a href="https://theairlab.org/orstereo/" target="_blank" rel="noopener noreferrer">CMU AirLab 的 UnrealStereo4K 实验 ↗</a>。尺度沿用作者表格，EPE 为平均视差端点误差，越低越好。</p><table><thead><tr><th>方法</th><th>尺度</th><th>EPE（px）</th><th>显存（MB）</th></tr></thead><tbody><tr><td data-col="方法">ORStereo</td><td data-col="尺度">1</td><td data-col="EPE（px）">2.37</td><td data-col="显存（MB）">2,059</td></tr>
+<tr><td data-col="方法">HSM</td><td data-col="尺度">1/2</td><td data-col="EPE（px）">2.41</td><td data-col="显存（MB）">3,405</td></tr>
+<tr><td data-col="方法">DeepPruner</td><td data-col="尺度">1/8</td><td data-col="EPE（px）">8.31</td><td data-col="显存（MB）">4,196</td></tr>
+<tr><td data-col="方法">AANet</td><td data-col="尺度">1/8</td><td data-col="EPE（px）">9.96</td><td data-col="显存（MB）">8,366</td></tr></tbody></table><p>各方法的搜索范围和尺度不同。核对 4K 结果时，应记录原图尺寸、匹配与细化使用的尺度、最终输出尺寸。仅将小图插值到 4K 无法恢复缺失的对应关系。</p><h2>从视差换算距离</h2><p>对于已校正、左右主点对齐的针孔双目，深度 Z = fB / d。f 为以像素计的焦距，B 为基线，d 为水平视差。遮挡或视差无效的区域应标记为未知。</p><p>假设基线 65 mm、水平视场 90°、视差误差 0.5 px，按 ΔZ ≈ Z² × Δd / (fB) 估算。下表仅表示视差误差造成的深度变化，单位为毫米。</p><table><thead><tr><th>目标距离</th><th>宽 1280 px</th><th>宽 1920 px</th><th>宽 3840 px</th></tr></thead><tbody><tr><td data-col="目标距离">0.3 m</td><td data-col="宽 1280 px">1.08</td><td data-col="宽 1920 px">0.72</td><td data-col="宽 3840 px">0.36</td></tr>
+<tr><td data-col="目标距离">0.5 m</td><td data-col="宽 1280 px">3.00</td><td data-col="宽 1920 px">2.00</td><td data-col="宽 3840 px">1.00</td></tr>
+<tr><td data-col="目标距离">1 m</td><td data-col="宽 1280 px">12.02</td><td data-col="宽 1920 px">8.01</td><td data-col="宽 3840 px">4.01</td></tr>
+<tr><td data-col="目标距离">2 m</td><td data-col="宽 1280 px">48.08</td><td data-col="宽 1920 px">32.05</td><td data-col="宽 3840 px">16.03</td></tr>
+<tr><td data-col="目标距离">5 m</td><td data-col="宽 1280 px">300.48</td><td data-col="宽 1920 px">200.32</td><td data-col="宽 3840 px">100.16</td></tr></tbody></table><p>同样的视差误差下，距离翻倍，深度误差约增至四倍。实际误差还受标定、左右曝光同步、反光、纹理和运动模糊影响。</p><h2>待验证的问题</h2><p>在同一组真机原片上比较全幅 4K、降采样和局部高分辨率匹配。除帧率和峰值显存外，观察细线、抓取边缘和遮挡处的有效深度，以及 Sys1 目标定位误差。以上为调研问题，尚未选型。</p><nav class="pages" aria-label="翻页"><a href="cv-cameras.html">← 计算机视觉双目相机</a><a href="prd.html">产品需求 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-06">2026.12.06</time></footer></main></body></html>
