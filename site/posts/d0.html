@@ -4,11 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafbfd">
-    <title>D0: Our First Manipulation System — Dhow</title>
+    <title>D0 · 我们的第一个机器人操作系统 — Dhow</title>
     <link rel="alternate" hreflang="en" href="../en/posts/d0.html">
     <link rel="icon" type="image/svg+xml" href="../assets/dhow.svg">
     <link rel="stylesheet" href="../assets/styles.css?v=b324c79d7abb">
     <script src="../assets/language.js" defer></script>
+    <link rel="stylesheet" href="../assets/d0-post.css?v=902aa00e49fd">
+    <script src="../assets/d0-post.js?v=0c8cb385f67d" defer></script>
   </head>
   <body class="landing-page">
     <a class="skip-link" href="#main">跳到正文</a>
@@ -30,14 +32,195 @@
     </header>
 
     <main class="wrap" id="main">
-      <article class="post">
+      <article class="post d0-post">
         <header class="post-header">
           <div class="post-meta">
             <a href="../index.html#blog">博客</a>
+            <a href="https://arxiv.org/html/2612.02556" target="_blank" rel="noopener">技术报告 ↗</a>
+            <a href="https://sage-physicalai.github.io/SageVLA-D0/" target="_blank" rel="noopener">项目与视频 ↗</a>
           </div>
-          <h1 lang="en"><span class="project-code">D0</span>: Our First Manipulation System</h1>
+          <h1><span class="project-code">D0</span> · 我们的第一个机器人操作系统</h1>
+          <p class="post-lead">高频反馈 · 原生力两阶段预训练</p>
         </header>
+        <div class="post-body">
+          <figure class="hero-figure">
+            <div class="hero-media"><img src="../assets/d0/cross-extraction.jpg" width="720" height="1292" alt="机器人用灵巧手握住手柄，准备将滑块从黑色盖板的十字槽向上拔出"></div>
+            <figcaption><span>D0 真机实验 · 十字滑块上拔</span><a href="https://sage-physicalai.github.io/SageVLA-D0/#cross-extraction" target="_blank" rel="noopener">上拔演示 ↗</a><span class="hero-description">把十字滑块从槽里向上拔出。盖板挡住了接触面，拔出前的对齐几乎是盲操作。</span></figcaption>
+          </figure>
+          <div class="metrics" aria-label="D0 真机评测摘要">
+            <div class="metric"><strong>85.71%</strong><span>真机平均成功率 · 七种评测设置</span></div>
+            <div class="metric"><strong>10 Hz</strong><span>System 1 · 臂手任务规划</span></div>
+            <div class="metric"><strong>40 Hz</strong><span>System 0 · 机械臂轨迹修正</span></div>
+          </div>
+
+          <div class="article-layout">
+            <aside class="sidebar">
+              <button type="button" class="sidebar-toggle" aria-controls="article-contents" aria-expanded="false">目录</button>
+              <nav id="article-contents" class="contents" aria-label="文章目录">
+                <span class="contents-title" aria-hidden="true">目录</span>
+                <a href="#origin" aria-current="location">名字的由来</a>
+                <a href="#systems">三个系统</a>
+                <a href="#routing">调度路径</a>
+                <a href="#d0-design">D0 的验证</a>
+                <a href="#findings">接下来</a>
+              </nav>
+            </aside>
+            <div class="article-body">
+
+              <section class="section" id="origin">
+                <div class="origin-layout">
+                  <figure class="origin-figure">
+                    <div class="origin-mark"><img src="../assets/dhow.svg" width="512" height="512" alt="Dhow 的小帆船标志，一面船帆由字母 D 构成"></div>
+                    <figcaption><a href="./why-dhow.html" target="_blank" rel="noopener">为什么叫 Dhow ↗</a></figcaption>
+                  </figure>
+                  <div class="reading">
+                    <h2>为什么叫 <span class="project-code">D0</span></h2>
+                    <p><strong>D 最早代表 Dex，取自 Dexterity（灵巧操作）。</strong>我们相信未来的通用机器人会有灵巧手。启动 D0 时，我们想用的灵巧手硬件迟迟没准备好，于是先用已有的腕部力反馈做接触修正。D 也就多了一层 <strong>DUO</strong> 的含义，负责规划的 System 1 和处理接触的 System 0 以不同频率协同工作。</p>
+                    <p>我们也把 D 画成了小船的一面帆。Dhow 指一类传统帆船。发起 Dhow 的几个人都来自地平线，在公司里我们把自己叫作「海盗」。我们也喜欢《海贼王》，喜欢从「D 之一族」读到的那股劲，追求自由，敢于挑战强权。</p>
+                    <p><strong>0 是起点。</strong>0.x 的每个版本集中验证几处小创新。我们会用 0 系列走通从数据采集、训练到部署和真机评测的完整流程，让团队在同一套基础设施上磨合，为 D1 做准备。</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="section" id="systems">
+                <div class="reading">
+                  <h2>未来的机器人怎样分工</h2>
+                  <p>2026 年 8 月，我们开始问一个问题。具身智能的路线还在变，哪些能力值得现在做，以后仍然用得上？多模态感知、记忆、不定长上下文、力触反馈和高频控制，都是我们看重的技术特征。</p>
+                  <p>抛开细节，我们构想未来的机器人由三个系统配合。每层的职责和响应时限决定它的更新频率、算力和功耗预算。</p>
+                </div>
+                <figure class="arch">
+                  <div class="arch-panel">
+                    <div class="arch-row arch-head" aria-hidden="true"><div>系统</div><div>核心职责</div><div>核心价值</div><div>更新频率</div><div>相对推理功耗</div></div>
+                    <div class="arch-row arch-body brain">
+                      <div class="arch-id">System 2</div>
+                      <div class="arch-role"><span class="mobile-label">核心职责</span><span class="cell-text">理解、思考</span></div>
+                      <div class="arch-value"><span class="mobile-label">核心价值</span><span class="cell-text">深度思考</span></div>
+                      <div class="measure"><span class="mobile-label">频率</span><strong>低频 · 按需</strong><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span></div>
+                      <div class="measure power"><span class="mobile-label">功耗</span><strong>最高</strong><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+                    </div>
+                    <div class="arch-row arch-body">
+                      <div class="arch-id">System 1</div>
+                      <div class="arch-role"><span class="mobile-label">核心职责</span><span class="cell-text"><span class="phrase">多模态数据融合，</span><span class="phrase">决策规划</span></span></div>
+                      <div class="arch-value"><span class="mobile-label">核心价值</span><span class="cell-text"><span class="phrase">快速决策，</span><span class="phrase">全模态数据融合</span></span></div>
+                      <div class="measure"><span class="mobile-label">频率</span><strong>中频 · 2–10 Hz</strong><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span></div>
+                      <div class="measure power"><span class="mobile-label">功耗</span><strong>中等</strong><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span></div>
+                    </div>
+                    <div class="arch-row arch-body">
+                      <div class="arch-id">System 0</div>
+                      <div class="arch-role"><span class="mobile-label">核心职责</span><span class="cell-text">接触修正</span></div>
+                      <div class="arch-value"><span class="mobile-label">核心价值</span><span class="cell-text">高频纠偏</span></div>
+                      <div class="measure"><span class="mobile-label">频率</span><strong>高频 · 30–100 Hz</strong><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+                      <div class="measure power"><span class="mobile-label">功耗</span><strong>较低</strong><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span></div>
+                    </div>
+                  </div>
+                  <figcaption>三系统架构设想。功耗条表示各层模型推理的相对设计预算，大脑 System 2 最高。</figcaption>
+                </figure>
+              </section>
+
+              <section class="section" id="routing">
+                <div class="reading">
+                  <h2>同一个系统怎样调度</h2>
+                  <p>到了量产阶段，同一个系统可能会混合使用多条调度路径。有些步骤可以直接调用已有技能，有些只需给底层一个明确的目标，还有些需要根据现场反馈判断下一步。我们预计，下面三种调度方案会比较常见。D0 先验证了 System 1 与 System 0 的异步配合。</p>
+                </div>
+                <figure class="routes">
+                  <div class="routes-panel" aria-label="三条潜在调度路径">
+                    <div class="route">
+                      <span><span class="route-name">直接调用技能</span><span class="route-condition">现有接口已覆盖任务，例如恒力打磨。</span></span>
+                      <span class="flow" role="img" aria-label="System 2 到 SDK"><span class="node sys2">System 2</span><span class="arrow to-sdk"></span><span class="node sdk key">SDK</span></span>
+                    </div>
+                    <div class="route">
+                      <span><span class="route-name">给定底层目标</span><span class="route-condition">目标明确，底层可以跟踪，例如人形机器人蹲下。</span></span>
+                      <span class="flow" role="img" aria-label="System 2 到 System 0 到 SDK"><span class="node sys2">System 2</span><span class="arrow to-0"></span><span class="node sys0 key">System 0</span><span class="arrow from-0"></span><span class="node sdk">SDK</span></span>
+                    </div>
+                    <div class="route">
+                      <span><span class="route-name">现场状态参与决策</span><span class="route-condition">根据观察生成动作，再根据接触调整</span></span>
+                      <span class="flow" role="img" aria-label="System 2 到 System 1 到 System 0 到 SDK"><span class="node sys2">System 2</span><span class="arrow from-2"></span><span class="node sys1 key">System 1</span><span class="arrow from-1"></span><span class="node sys0 key">System 0</span><span class="arrow from-0"></span><span class="node sdk">SDK</span></span>
+                    </div>
+                  </div>
+                  <figcaption>三种常见调度方案示意。SDK 表示现有技能接口或机器人控制接口。</figcaption>
+                </figure>
+              </section>
+
+              <section class="section" id="d0-design">
+                <div class="reading">
+                  <h2><span class="project-code">D0</span> 从高频反馈开始</h2>
+                  <p>项目刚开始时，人手和设备都有限。我们做过端侧部署，知道该从哪里压推理延迟。以前做三维人手重建的经验，也让我们熟悉怎样从第一视角视频里提取人手动作。所以 D0 先抓两件事，<strong>把推理频率做上去，把人类操作数据用进预训练。</strong></p>
+                  <p>这两个方向落成了一个异步双系统。两个模型各自推理，规划和执行按各自的节奏更新。我们用人和机器人的操作示范学习臂手动作，再用高频力反馈修正接触偏差。据我们所知，D0 首次在异步 VLA 双系统中采用<strong>原生力两阶段预训练</strong>，让通用臂手规划器与基于同步位姿、腕部力和力矩预训练的高频交互专家配合。</p>
+                  <p>十字滑块上拔是个典型例子。盖板下的接触几乎看不见，继续用力会把滑块卡住。机械臂在轻接触下转动，等阻力降下来再往上拔。与只使用 System 1 相比，加入高频力反馈修正后，上拔成功率从 <strong>13.33%</strong> 提高到 <strong>93.33%</strong>。</p>
+                </div>
+                <section class="case-gallery" aria-labelledby="case-heading">
+                  <div class="case-head">
+                    <h3 id="case-heading">六个真机成功案例</h3>
+                    <div class="case-controls">
+                      <button type="button" class="case-prev" aria-label="向左浏览案例" aria-controls="case-grid" disabled><span aria-hidden="true"></span></button>
+                      <button type="button" class="case-next" aria-label="向右浏览案例" aria-controls="case-grid"><span aria-hidden="true"></span></button>
+                    </div>
+                  </div>
+                  <div id="case-grid" class="case-grid">
+                    <button class="case-card" data-case="cross" data-backup="../assets/d0/cross.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/cross-extraction.mp4" type="button" aria-haspopup="dialog"><span class="case-media" style="--frame:65%"><img src="../assets/d0/cross-extraction.jpg" width="720" height="1292" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">十字滑块上拔</span></button>
+                    <button class="case-card" data-case="box" data-backup="../assets/d0/box.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/box-flipping.mp4" type="button" aria-haspopup="dialog"><span class="case-media"><img src="../assets/d0/box.jpg" width="800" height="652" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">翻转盒子</span></button>
+                    <button class="case-card" data-case="deep" data-backup="../assets/d0/deep.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/deep-hole-insertion.mp4" type="button" aria-haspopup="dialog"><span class="case-media" style="--frame:64%"><img src="../assets/d0/deep-hole.jpg" width="720" height="1564" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">深孔插入</span></button>
+                    <button class="case-card" data-case="tube" data-backup="../assets/d0/tube.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/test-tube-insertion.mp4" type="button" aria-haspopup="dialog"><span class="case-media"><img src="../assets/d0/test-tube.jpg" width="800" height="582" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">试管插入</span></button>
+                    <button class="case-card" data-case="pipette" data-backup="../assets/d0/pipette.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/pipetting.mp4" type="button" aria-haspopup="dialog"><span class="case-media"><img src="../assets/d0/pipette.jpg" width="800" height="450" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">移液</span></button>
+                    <button class="case-card" data-case="wipe" data-backup="../assets/d0/wipe.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/whiteboard-wiping.mp4" type="button" aria-haspopup="dialog"><span class="case-media" style="--frame:60%"><img src="../assets/d0/wipe.jpg" width="800" height="912" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">擦白板</span></button>
+                  </div>
+                </section>
+                <h3 class="reading figure-intro">两套模型怎样配合</h3>
+                <figure class="paper-figure">
+                  <button class="figure-open" type="button" aria-label="放大论文图 2，D0 双系统架构">
+                    <img src="../assets/d0/method.png" width="1464" height="732" alt="论文图 2，D0 双系统架构，展示观察输入、System 1 臂手规划、System 0 接触修正，以及两阶段训练" loading="lazy">
+                  </button>
+                  <figcaption><a href="https://arxiv.org/html/2612.02556#S2.F2" target="_blank" rel="noopener">论文图 2 ↗</a>　D0 双系统架构与混合引导。<span class="zoom-label">点击放大</span></figcaption>
+                </figure>
+                <div class="reading">
+                  <p>架构如图。System 1 读取相机画面、任务指令和机器人状态，生成一段臂手协同动作。我们用<strong>混合引导</strong>把两类信息从 System 1 传给 System 0。</p>
+                  <ul class="guidance-list">
+                    <li><strong>语义引导。</strong>共享视觉语言模型的 KV 缓存，保留任务目标、操作对象和视觉上下文。System 0 可以直接复用这份信息，省去一次视觉语言模型推理。</li>
+                    <li><strong>轨迹引导。</strong>传递已经解码的机械臂轨迹，包含末端位姿和对应的时间戳。每次修正前，System 0 根据当前末端位姿和时刻重新对齐参考轨迹。</li>
+                  </ul>
+                  <p>System 0 再读入近期的末端位姿和腕部力、力矩，生成修正后的机械臂轨迹。</p>
+                  <p>真机上，System 1 每 100 毫秒发布一份新计划。它算下一份计划时，System 0 沿最近一份已发布的轨迹，每 25 毫秒读取新反馈并修正一次，等新计划发布后再切换。手指继续跟随 System 1 的计划，机械臂则跟踪 System 0 修正后的轨迹。</p>
+                </div>
+                <figure class="paper-figure subfigure">
+                  <button class="figure-open" type="button" aria-label="放大论文图 4，D0 异步时序">
+                    <img src="../assets/d0/timing.svg" width="842" height="220" alt="论文图 4，两个 100 毫秒任务周期内，System 1 计算下一份计划时，System 0 使用上一份计划并每 25 毫秒读取新反馈" loading="lazy">
+                  </button>
+                  <figcaption><a href="https://arxiv.org/html/2612.02556#S3.F4" target="_blank" rel="noopener">论文图 4 ↗</a>　四次局部修正可以在一个规划周期内完成。<span class="zoom-label">点击放大</span></figcaption>
+                </figure>
+              </section>
+
+              <section class="section" id="findings">
+                <div class="reading" id="next">
+                  <h2>接下来做什么</h2>
+                  <p>我们对物理 AGI 抱有热情。我们想做的是让机器人走进真实场景，理解人给的任务，感知操作中发生的变化，并自己调整动作把事情做完。我们会持续迭代硬件和软件，在真机上检验每一次改进。</p>
+                  <p>接下来的 0.x 版本会把触觉接到灵巧手上。我们想先看一件具体的事：物体刚开始滑动时，机器人能不能感知到，并及时调整手指动作。围绕这个目标，我们会一起推进力觉、触觉和灵巧手的采集、训练与控制。</p>
+                  <p>One 系列以 Astra 这类系统为参照，目标是让同一个模型在不同机器人本体、场景和空间布置下完成不同的操作任务。D1 会从真机零样本评测开始。我们会冻结训练完成的模型，在不同本体和任务上直接给指令，整个评测使用同一套权重，零后训练。我们想看的是，换了机器人、换了地方，或者物体的摆放和接触状态变了，机器人能不能根据现场反馈调整动作，把任务做完。</p>
+                  <p class="d0-contact"><a href="../contact.html">联系我们 <span aria-hidden="true">→</span></a></p>
+                </div>
+              </section>
+            </div>
+          </div>
+          <p class="d0-sources"><a href="https://arxiv.org/html/2612.02556#S10" target="_blank" rel="noopener">SageVLA-D0 团队与贡献 ↗</a></p>
+        </div>
       </article>
     </main>
+    <dialog class="d0-dialog" id="figure-dialog" aria-labelledby="dialog-caption">
+      <div class="dialog-head">
+        <strong id="dialog-caption"></strong>
+        <form class="dialog-actions" method="dialog">
+          <button id="figure-zoom" data-fit="适合窗口" data-zoom="放大细节" type="button" aria-pressed="false">放大细节</button>
+          <button type="submit">关闭</button>
+        </form>
+      </div>
+      <div class="dialog-viewport"><img id="dialog-image" alt=""></div>
+    </dialog>
+    <dialog class="d0-dialog" id="case-dialog" aria-labelledby="case-caption">
+      <div class="dialog-head">
+        <strong id="case-caption"></strong>
+        <form class="dialog-actions" method="dialog"><button type="submit">关闭</button></form>
+      </div>
+      <video id="case-video" controls playsinline preload="none"></video>
+      <a class="video-source" href="https://sage-physicalai.github.io/SageVLA-D0/" target="_blank" rel="noopener">在原项目观看 ↗</a>
+    </dialog>
   </body>
 </html>

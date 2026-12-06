@@ -9,6 +9,8 @@
     <link rel="icon" type="image/svg+xml" href="../../assets/dhow.svg">
     <link rel="stylesheet" href="../../assets/styles.css?v=b324c79d7abb">
     <script src="../../assets/language.js" defer></script>
+    <link rel="stylesheet" href="../../assets/d0-post.css?v=902aa00e49fd">
+    <script src="../../assets/d0-post.js?v=0c8cb385f67d" defer></script>
   </head>
   <body class="landing-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -30,14 +32,195 @@
     </header>
 
     <main class="wrap" id="main">
-      <article class="post">
+      <article class="post d0-post">
         <header class="post-header">
           <div class="post-meta">
             <a href="../index.html#blog">Blog</a>
+            <a href="https://arxiv.org/html/2612.02556" target="_blank" rel="noopener">Technical report ↗</a>
+            <a href="https://sage-physicalai.github.io/SageVLA-D0/" target="_blank" rel="noopener">Project and videos ↗</a>
           </div>
           <h1><span class="project-code">D0</span>: Our First Manipulation System</h1>
+          <p class="post-lead">High-frequency feedback · Two-stage pretraining with native force inputs</p>
         </header>
+        <div class="post-body">
+          <figure class="hero-figure">
+            <div class="hero-media"><img src="../../assets/d0/cross-extraction.jpg" width="720" height="1292" alt="A dexterous hand holds a handle above a cross-shaped slot in a black cover"></div>
+            <figcaption><span>D0 robot experiment · Cross-slider extraction</span><a href="https://sage-physicalai.github.io/SageVLA-D0/#cross-extraction" target="_blank" rel="noopener">Extraction demo ↗</a><span class="hero-description">The robot pulls the cross-shaped slider upward out of the slot. The cover hides the contact surface, so alignment is almost blind.</span></figcaption>
+          </figure>
+          <div class="metrics" aria-label="D0 real-robot evaluation summary">
+            <div class="metric"><strong>85.71%</strong><span>Mean success · seven real-robot settings</span></div>
+            <div class="metric"><strong>10 Hz</strong><span>System 1 · Arm and hand planning</span></div>
+            <div class="metric"><strong>40 Hz</strong><span>System 0 · Arm trajectory refinement</span></div>
+          </div>
+
+          <div class="article-layout">
+            <aside class="sidebar">
+              <button type="button" class="sidebar-toggle" aria-controls="article-contents" aria-expanded="false">Contents</button>
+              <nav id="article-contents" class="contents" aria-label="Article contents">
+                <span class="contents-title" aria-hidden="true">Contents</span>
+                <a href="#origin" aria-current="location">The name</a>
+                <a href="#systems">Three systems</a>
+                <a href="#routing">Execution paths</a>
+                <a href="#d0-design">What D0 tests</a>
+                <a href="#findings">What comes next</a>
+              </nav>
+            </aside>
+            <div class="article-body">
+
+              <section class="section" id="origin">
+                <div class="origin-layout">
+                  <figure class="origin-figure">
+                    <div class="origin-mark"><img src="../../assets/dhow.svg" width="512" height="512" alt="The Dhow sailboat mark, with one sail formed by the letter D"></div>
+                    <figcaption><a href="./why-dhow.html" target="_blank" rel="noopener">Why Dhow ↗</a></figcaption>
+                  </figure>
+                  <div class="reading">
+                    <h2>Why we call it <span class="project-code">D0</span></h2>
+                    <p><strong>D originally stood for Dex, short for dexterity. </strong>We believe general-purpose robots will have dexterous hands. The hand hardware we wanted was still in development when we started D0, so we began with existing wrist force feedback for contact corrections. D took on another meaning, <strong>DUO</strong>. System 1 plans and System 0 handles contact, each working at a different rate.</p>
+                    <p>We also drew the D as a sail. A dhow is a traditional sailing vessel. Dhow’s founding team came from Horizon Robotics, where we called ourselves pirates. We’re fans of One Piece, too, and we like what we see in the Clan of D: a love of freedom and a willingness to challenge authority.</p>
+                    <p><strong>Zero marks the starting point. </strong>Each 0.x release tests a few focused ideas. The 0 series will take us through the full cycle from data collection and training to deployment and real-robot evaluation, giving the team a shared infrastructure to work with as we prepare for D1.</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="section" id="systems">
+                <div class="reading">
+                  <h2>How future robots might divide the work</h2>
+                  <p>In August 2026, we started asking which capabilities were worth building now and would still matter as embodied AI evolved. We see multimodal perception, memory, variable-length context, force and tactile feedback, and high-frequency control as important capabilities.</p>
+                  <p>We envision future robots as three cooperating systems. Each layer’s responsibility and response deadline determine its update rate, compute needs, and power budget.</p>
+                </div>
+                <figure class="arch">
+                  <div class="arch-panel">
+                    <div class="arch-row arch-head" aria-hidden="true"><div>System</div><div>Core responsibility</div><div>Core value</div><div>Update rate</div><div>Relative inference power</div></div>
+                    <div class="arch-row arch-body brain">
+                      <div class="arch-id">System 2</div>
+                      <div class="arch-role"><span class="mobile-label">Core responsibility</span><span class="cell-text">Understanding and reasoning</span></div>
+                      <div class="arch-value"><span class="mobile-label">Core value</span><span class="cell-text">Deliberation</span></div>
+                      <div class="measure"><span class="mobile-label">Rate</span><strong>Low · on demand</strong><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span></div>
+                      <div class="measure power"><span class="mobile-label">Power</span><strong>Highest</strong><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+                    </div>
+                    <div class="arch-row arch-body">
+                      <div class="arch-id">System 1</div>
+                      <div class="arch-role"><span class="mobile-label">Core responsibility</span><span class="cell-text"><span class="phrase">Multimodal fusion,</span><span class="phrase">decision-making and planning</span></span></div>
+                      <div class="arch-value"><span class="mobile-label">Core value</span><span class="cell-text"><span class="phrase">Fast decisions,</span><span class="phrase">fusion across modalities</span></span></div>
+                      <div class="measure"><span class="mobile-label">Rate</span><strong>Medium · 2–10 Hz</strong><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span></div>
+                      <div class="measure power"><span class="mobile-label">Power</span><strong>Medium</strong><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span></div>
+                    </div>
+                    <div class="arch-row arch-body">
+                      <div class="arch-id">System 0</div>
+                      <div class="arch-role"><span class="mobile-label">Core responsibility</span><span class="cell-text">Contact correction</span></div>
+                      <div class="arch-value"><span class="mobile-label">Core value</span><span class="cell-text">Rapid motion correction</span></div>
+                      <div class="measure"><span class="mobile-label">Rate</span><strong>High · 30–100 Hz</strong><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+                      <div class="measure power"><span class="mobile-label">Power</span><strong>Lower</strong><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span></div>
+                    </div>
+                  </div>
+                  <figcaption>A proposed three-system architecture. The bars show the relative inference power budget for each layer, with System 2, the reasoning layer, receiving the largest share.</figcaption>
+                </figure>
+              </section>
+
+              <section class="section" id="routing">
+                <div class="reading">
+                  <h2>How the systems are scheduled</h2>
+                  <p>In production, a single robot may use several execution paths. Some steps can call an existing skill, some need a clear target for the low-level controller, and others require a decision based on live feedback. We expect the following three paths to be common. D0 first tested asynchronous coordination between System 1 and System 0.</p>
+                </div>
+                <figure class="routes">
+                  <div class="routes-panel" aria-label="Three possible execution paths">
+                    <div class="route">
+                      <span><span class="route-name">Call an existing skill</span><span class="route-condition">An existing interface can handle the task, such as constant-force polishing.</span></span>
+                      <span class="flow" role="img" aria-label="System 2 to SDK"><span class="node sys2">System 2</span><span class="arrow to-sdk"></span><span class="node sdk key">SDK</span></span>
+                    </div>
+                    <div class="route">
+                      <span><span class="route-name">Set a low-level target</span><span class="route-condition">The controller can track a specified target, such as a humanoid crouching.</span></span>
+                      <span class="flow" role="img" aria-label="System 2 to System 0 to SDK"><span class="node sys2">System 2</span><span class="arrow to-0"></span><span class="node sys0 key">System 0</span><span class="arrow from-0"></span><span class="node sdk">SDK</span></span>
+                    </div>
+                    <div class="route">
+                      <span><span class="route-name">Use live observations to decide</span><span class="route-condition">Plan from observations, then adjust in response to contact.</span></span>
+                      <span class="flow" role="img" aria-label="System 2 to System 1 to System 0 to SDK"><span class="node sys2">System 2</span><span class="arrow from-2"></span><span class="node sys1 key">System 1</span><span class="arrow from-1"></span><span class="node sys0 key">System 0</span><span class="arrow from-0"></span><span class="node sdk">SDK</span></span>
+                    </div>
+                  </div>
+                  <figcaption>Three likely execution paths. SDK refers to an existing skill interface or robot-control interface.</figcaption>
+                </figure>
+              </section>
+
+              <section class="section" id="d0-design">
+                <div class="reading">
+                  <h2><span class="project-code">D0</span> starts with high-frequency feedback</h2>
+                  <p>We started with a small team and limited equipment. Our experience deploying models on devices taught us where to look for latency. Working on 3D hand reconstruction also taught us how to recover human hand motion from first-person video. For D0, we focused on two things: <strong>raising the inference rate and using human demonstrations in pretraining.</strong></p>
+                  <p>This led us to an asynchronous dual system. The two models run inference independently, with planning and execution updating at their own rates. We learn coordinated arm and hand actions from human and robot demonstrations, then use high-frequency force feedback to correct for changes in contact. To our knowledge, D0 is the first asynchronous dual-system VLA to use <strong>two-stage pretraining with native force inputs</strong>, pairing a general arm and hand planner with a high-frequency interaction expert pretrained on synchronized poses and wrist forces and torques.</p>
+                  <p>Cross-slider extraction makes this concrete. Contact is almost entirely hidden beneath the cover, and applying more force can jam the slider. The arm rotates under light contact and resumes pulling once resistance drops. Compared with System 1 alone, adding high-frequency, force-conditioned corrections raised the extraction success rate from <strong>13.33%</strong> to <strong>93.33%</strong>.</p>
+                </div>
+                <section class="case-gallery" aria-labelledby="case-heading">
+                  <div class="case-head">
+                    <h3 id="case-heading">Six successful robot demonstrations</h3>
+                    <div class="case-controls">
+                      <button type="button" class="case-prev" aria-label="Scroll demonstrations left" aria-controls="case-grid" disabled><span aria-hidden="true"></span></button>
+                      <button type="button" class="case-next" aria-label="Scroll demonstrations right" aria-controls="case-grid"><span aria-hidden="true"></span></button>
+                    </div>
+                  </div>
+                  <div id="case-grid" class="case-grid">
+                    <button class="case-card" data-case="cross" data-backup="../../assets/d0/cross.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/cross-extraction.mp4" type="button" aria-haspopup="dialog"><span class="case-media" style="--frame:65%"><img src="../../assets/d0/cross-extraction.jpg" width="720" height="1292" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">Cross-slider extraction</span></button>
+                    <button class="case-card" data-case="box" data-backup="../../assets/d0/box.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/box-flipping.mp4" type="button" aria-haspopup="dialog"><span class="case-media"><img src="../../assets/d0/box.jpg" width="800" height="652" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">Box flipping</span></button>
+                    <button class="case-card" data-case="deep" data-backup="../../assets/d0/deep.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/deep-hole-insertion.mp4" type="button" aria-haspopup="dialog"><span class="case-media" style="--frame:64%"><img src="../../assets/d0/deep-hole.jpg" width="720" height="1564" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">Deep-hole insertion</span></button>
+                    <button class="case-card" data-case="tube" data-backup="../../assets/d0/tube.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/test-tube-insertion.mp4" type="button" aria-haspopup="dialog"><span class="case-media"><img src="../../assets/d0/test-tube.jpg" width="800" height="582" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">Test-tube insertion</span></button>
+                    <button class="case-card" data-case="pipette" data-backup="../../assets/d0/pipette.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/pipetting.mp4" type="button" aria-haspopup="dialog"><span class="case-media"><img src="../../assets/d0/pipette.jpg" width="800" height="450" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">Pipetting</span></button>
+                    <button class="case-card" data-case="wipe" data-backup="../../assets/d0/wipe.mp4" data-video="https://sage-physicalai.github.io/SageVLA-D0/videos/whiteboard-wiping.mp4" type="button" aria-haspopup="dialog"><span class="case-media" style="--frame:60%"><img src="../../assets/d0/wipe.jpg" width="800" height="912" loading="lazy" alt=""><span class="case-play" aria-hidden="true"></span></span><span class="case-name">Whiteboard wiping</span></button>
+                  </div>
+                </section>
+                <h3 class="reading figure-intro">How the two models work together</h3>
+                <figure class="paper-figure">
+                  <button class="figure-open" type="button" aria-label="Enlarge Figure 2, the D0 dual-system architecture">
+                    <img src="../../assets/d0/method.png" width="1464" height="732" alt="Figure 2. Observations, System 1 arm and hand planning, System 0 contact correction, and the two pretraining stages." loading="lazy">
+                  </button>
+                  <figcaption><a href="https://arxiv.org/html/2612.02556#S2.F2" target="_blank" rel="noopener">Figure 2 ↗</a>　D0's dual-system architecture and hybrid guidance.<span class="zoom-label">Click to enlarge</span></figcaption>
+                </figure>
+                <div class="reading">
+                  <p>As shown in the figure, System 1 takes camera images, the instruction, and robot state, and generates a chunk of coordinated arm and hand actions. We use <strong>hybrid guidance</strong> to pass two kinds of information from System 1 to System 0.</p>
+                  <ul class="guidance-list">
+                    <li><strong>Semantic guidance. </strong>The shared vision-language model KV cache preserves the task goal, the object, and visual context. System 0 reuses this information directly, saving another vision-language model pass.</li>
+                    <li><strong>Trajectory guidance. </strong>System 1 passes the decoded arm trajectory, including end-effector poses and their timestamps. Before each correction, System 0 realigns the reference trajectory to the current pose and time.</li>
+                  </ul>
+                  <p>System 0 also reads recent end-effector poses and wrist forces and torques to produce a corrected arm trajectory.</p>
+                  <p>On the robot, System 1 publishes a new plan every 100 milliseconds. While it computes the next one, System 0 uses the latest published trajectory, reads new feedback every 25 milliseconds, and applies a correction. It switches when the new plan arrives. The fingers follow System 1’s plan, and the arm tracks the trajectory refined by System 0.</p>
+                </div>
+                <figure class="paper-figure subfigure">
+                  <button class="figure-open" type="button" aria-label="Enlarge Figure 4, D0 asynchronous timing">
+                    <img src="../../assets/d0/timing.svg" width="842" height="220" alt="Figure 4. Across two 100-millisecond planning cycles, System 0 uses the previous plan and reads fresh feedback every 25 milliseconds while System 1 computes the next plan." loading="lazy">
+                  </button>
+                  <figcaption><a href="https://arxiv.org/html/2612.02556#S3.F4" target="_blank" rel="noopener">Figure 4 ↗</a>　Four local corrections fit within one planning cycle.<span class="zoom-label">Click to enlarge</span></figcaption>
+                </figure>
+              </section>
+
+              <section class="section" id="findings">
+                <div class="reading" id="next">
+                  <h2>What comes next</h2>
+                  <p>We’re excited about Physical AGI. We want robots to work in real settings, understand the tasks people give them, sense what changes during execution, and adapt their actions to finish the job. We’ll continue iterating on hardware and software, testing each improvement on real robots.</p>
+                  <p>In the next 0.x releases we’ll add tactile sensing to dexterous hands. We want to answer a concrete question first: can the robot detect the onset of slip and adjust its fingers in time? That will guide how we develop data collection, training, and control for force sensing, tactile sensing, and dexterous hands.</p>
+                  <p>Taking systems such as Astra as a reference point, the One series aims to use a single model for different manipulation tasks across robot embodiments, environments, and physical layouts. D1 will start with zero-shot evaluation on real robots. We’ll freeze the trained model and give it instructions directly across different robots and tasks, using the same weights throughout, with no post-training. When the robot, environment, object placement, or contact state changes, we want to see whether it can use live feedback to adapt and finish the task.</p>
+                  <p class="d0-contact"><a href="../contact.html">Contact Us <span aria-hidden="true">→</span></a></p>
+                </div>
+              </section>
+            </div>
+          </div>
+          <p class="d0-sources"><a href="https://arxiv.org/html/2612.02556#S10" target="_blank" rel="noopener">SageVLA-D0 team and contributors ↗</a></p>
+        </div>
       </article>
     </main>
+    <dialog class="d0-dialog" id="figure-dialog" aria-labelledby="dialog-caption">
+      <div class="dialog-head">
+        <strong id="dialog-caption"></strong>
+        <form class="dialog-actions" method="dialog">
+          <button id="figure-zoom" data-fit="Fit to window" data-zoom="Zoom in" type="button" aria-pressed="false">Zoom in</button>
+          <button type="submit">Close</button>
+        </form>
+      </div>
+      <div class="dialog-viewport"><img id="dialog-image" alt=""></div>
+    </dialog>
+    <dialog class="d0-dialog" id="case-dialog" aria-labelledby="case-caption">
+      <div class="dialog-head">
+        <strong id="case-caption"></strong>
+        <form class="dialog-actions" method="dialog"><button type="submit">Close</button></form>
+      </div>
+      <video id="case-video" controls playsinline preload="none"></video>
+      <a class="video-source" href="https://sage-physicalai.github.io/SageVLA-D0/" target="_blank" rel="noopener">Open original video ↗</a>
+    </dialog>
   </body>
 </html>
