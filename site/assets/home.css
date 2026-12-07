@@ -31,11 +31,7 @@
 
 .poster-slide-d0 {
   height: auto;
-  aspect-ratio: 1280 / 656;
-}
-
-.poster-slide-d0 > img {
-  object-position: center top;
+  aspect-ratio: 16 / 9;
 }
 
 .poster-slide:focus-visible {
