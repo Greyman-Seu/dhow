@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>LIBERO 实验 · Dhow S1</title>
+<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="s1.css">
+</head><body>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　04　LIBERO 实验</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<a href="method.html">02　方法</a>
+<a href="training.html">03　数据与训练</a>
+<a href="libero.html" aria-current="page">04　LIBERO 实验</a>
+<a class="sub" href="#split">4.1　锁定任务与初态</a>
+<a class="sub" href="#loop">4.2　跑通闭环</a>
+<a class="sub" href="#dev">4.3　在开发集定方案</a>
+<a class="sub" href="#test">4.4　冻结测试</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　真机迁移</a>
+<a href="papers.html">07　相关工作</a>
+</nav></details>
+<article><span class="kicker">04　/　EXPERIMENTAL SETUP　·　研究方案</span><h1>第一期如何在仿真中验证</h1><p class="intro">从抓放、抽屉和连续操作开始。先验证执行链，再训练模型，最后一次性测试留出的任务组合。</p>
+<section id="split"><span class="kicker">4.1</span><h2>第 1 周 · 锁定任务与初态</h2><p>从 <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a> 的 90 个短任务中按对象、关系与技能组合分组，目标划分为 70 个训练、10 个开发、10 个组合留出。先核查近重复场景，确保测试组合没见过、组成技能见过。另将 LIBERO-10 留作长程迁移测试。</p><p>按任务切分后再生成问题，同一轨迹和改写全部同组。固定版本、任务清单与初始状态。该划分为自定义研究协议，单列结果。</p><p>例如留出“开抽屉后把物体放入”的组合，逐条核查训练任务中是否出现同样的阶段序列。若无法满足留出条件，调整划分并公布清单。长任务单独报告，不能默认每项都是新组合。</p></section>
+<section id="loop"><span class="kicker">4.2</span><h2>第 2 周 · 跑通闭环</h2><p>先用开发集的抓放、抽屉和连续操作测试。读取外部相机、腕部图像和本体状态，在扩展条件下另取渲染深度。统一像素方向、深度单位与时间，做三维点回投验证。物体真值、分割 ID 和任务谓词仅用于制标与评分。</p><p>例如开抽屉，先选把手，再选拉动方向。执行器把工具目标转换为环境控制器支持的增量和夹爪命令。执行短段后重拍，判断缝隙是否增大。卡住就停下重选，禁止调用写好的“开抽屉”函数。</p><p>先用已知可执行轨迹验证控制接口，再接入模型。对每个决策记录观测时间、题面、答案、实际控制量、耗时和失败原因。回放时能区分目标选错、几何失效与控制偏差。</p></section>
+<section id="dev"><span class="kicker">4.3</span><h2>第 3 周 · 在开发集定方案</h2><p>先跑冻结基座。若需要训练，让各组使用相同来源的轨迹和相近训练预算，另报未微调结果。共享动作执行器、超时和失败规则。</p><p>先测离线指代与抓点，再测闭环。开发集只用来选最大追问次数、候选数量和动作时限。四组条件与额外对照见<a href="ablation.html">消融计划</a>。</p></section>
+<section id="test"><span class="kicker">4.4</span><h2>第 4 周 · 冻结测试</h2>
+<p>冻结模型、工具、出题提示和分支预算。每个留出任务固定 20 个初态，20 个任务共 400 次试验，四组共 1,600 次。以环境判定的任务成功率为主，短程和长程分别报告。按任务配对重采样，给出成功率差的 95% 置信区间。</p>
+<p>另做成对干预。换指令时该换目标，换候选编号时应保留目标，删掉决定性证据时该追问。记录错误执行率、不必要追问率、P95 延迟与任务总耗时，超时和放弃都计失败。</p>
+</section>
+<nav class="pages"><a href="training.html">← 数据与训练</a><a href="ablation.html">消融计划 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v2</time></footer></article></div></main>
+<script src="../nav.js"></script>
+<script>
+
+const sections = Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>

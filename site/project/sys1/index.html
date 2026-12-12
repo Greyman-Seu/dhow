@@ -1,101 +1,38 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><title>Sys1 · 通用具身求解器 — Dhow</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><title>想法与动机 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
-<style>
-section{margin-top:44px;border-top:1px solid var(--rule);padding-top:22px}
-section h2{font:600 1.55rem/1.4 var(--serif);margin:5px 0 16px}
-.demo{background:white;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
-.scene{position:relative;background:#142a44}
-.scene img{display:block;width:100%;max-width:560px;margin:auto}
-.controls{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
-button{font:inherit;font-size:14px;padding:6px 13px;border-radius:24px;color:var(--ink);background:white;border:1px solid #c9d3df;cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
-.sheet{padding:0 22px 16px}
-#turns div{display:grid;grid-template-columns:3.2em 1fr;gap:5px;padding:7px 0}
-#turns b{font:13px/2 var(--mono);color:var(--accent)}
-#turns div:nth-child(even) b{color:#23695d}
-#turns div:nth-child(even){border-bottom:1px solid var(--rule);padding-top:0;font-weight:550}
-small{display:block;color:var(--muted);margin-top:12px}
-.fold{border-bottom:1px solid var(--rule)}
-.fold summary{cursor:pointer;padding:16px 0;font-weight:600;display:flex;align-items:center;gap:12px;list-style:none}
-.fold summary::-webkit-details-marker{display:none}
-.fold summary:after{content:'＋';margin-left:auto;color:var(--accent)}
-.fold[open] summary:after{content:'−'}
-.fold p{font-size:.96rem;color:var(--muted);margin:0 0 14px}
-.fold strong{color:var(--ink)}
-article a{color:var(--accent)}
-@media(max-width:550px){.sheet{padding:0 13px 13px}button{padding:5px 7px;font-size:13px}.controls{gap:4px}.fold summary{font-size:15px}}
-</style></head><body>
-<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> Sys1</div></header>
+<link rel="stylesheet" href="s1.css">
+</head><body>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>本页目录</summary><nav><div class="group">SYS1 / 研究方案</div>
-<a href="#question">01　一道操作题</a><a href="#method">02　谁来出题</a><a href="#learn">03　训练一次</a><a href="#sim">04　LIBERO 实验</a><a href="#real">05　迁移到真机</a><a href="#papers">06　论文精读</a></nav></details>
-<article><span class="kicker">GENERALIST EMBODIED SOLVER　/　研究设计</span>
-<h1>Sys1 · 通用具身求解器</h1>
-<p class="intro">给孩子讲题，可以先圈出条件，再让他填一个空。机器人能否也这样学？让 Sys2 组织材料、分步提问，让同一个 Sys1 每次只做一个有依据的判断。换任务时，换题目，冻结模型。</p>
-<div id="question" class="kicker">01　/　交互示例</div>
-<h2 style="margin-top:6px">“把指定的碗放到盘子里。”</h2>
-<p>桌上有两个碗。只看这张图，模型不知道你指哪一个。即使选对了碗，俯视图上的圆心也没有告诉它，夹爪该从哪里接近。</p>
-<div class="demo"><div class="scene"><img src="scene.svg" alt="俯视示意图，盘子左侧为碗 A，右侧为碗 B"></div>
+<details class="side" open><summary>目录　/　01　想法与动机</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html" aria-current="page">01　想法与动机</a>
+<a class="sub" href="#motivation">1.1　为什么直接预测坐标很难</a>
+<a class="sub" href="#question">1.2　同一张图，换一个条件</a>
+<a class="sub" href="#claims">1.3　三个待验证的假设</a>
+<a href="method.html">02　方法</a>
+<a href="training.html">03　数据与训练</a>
+<a href="libero.html">04　LIBERO 实验</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　真机迁移</a>
+<a href="papers.html">07　相关工作</a>
+</nav></details>
+<article><span class="kicker">01　/　INTRODUCTION　·　研究方案</span><h1>Dhow S1 · 通用具身求解器</h1><p class="intro">机器人接到一条新指令，能否沿用同一组权重，只改变解题所需的上下文？Dhow S1 研究如何让上层模型把操作组织成一系列有依据、可验证的短问题。</p>
+<section id="motivation"><span class="kicker">1.1</span><h2>为什么直接预测坐标很难</h2><p>“把指定的碗放到盘子里。”图中有两个碗，指令省略了目标。即使知道要拿左碗，碗心像素也无法唯一确定夹爪的深度、朝向和接触点。要求模型直接给出六维位姿，相当于让它同时猜测意图、几何和抓取策略。</p><p><strong>核心想法</strong>　像给孩子讲题一样，先补齐条件，再留下一个空。Sys2 决定问什么、去哪里找证据。Sys1 看当前材料，做选择、填空或简答。程序把答案换算成动作，执行后再看下一题。</p></section>
+<section id="question"><span class="kicker">1.2</span><h2>同一张图，换一个条件</h2><div class="demo"><div class="scene"><img src="scene.svg" alt="俯视示意图，盘子左侧为碗 A，右侧为碗 B"></div>
 <div class="sheet"><div class="controls" aria-label="切换题目条件"><button aria-pressed="true">未指定</button><button aria-pressed="false">左边</button><button aria-pressed="false">右边</button><button aria-pressed="false">深度失效</button></div>
 <div id="turns" aria-live="polite">Sys2 问，能确定要拿哪个碗吗？Sys1 答，缺少指代，请补充方位。</div>
 <small>固定场景，切换条件。对话和候选抓点均为示意，未运行模型。</small></div></div>
 <p><strong>什么时候才需要追问？</strong> 如果指令是“任选一个碗”，两个都符合要求，选一个可抓的就行。只有缺失的条件会改变可行解，且找不到共同有效的动作时，才值得再问。</p>
-<section id="method"><span class="kicker">02　/　方法</span><h2>把难点放在出题这一步</h2>
-<p>Sys2 先想清楚，执行下一步前必须知道什么，哪些条件可以测量，哪些需要判断。每次只留下一个会影响行动的空。答案能直接从几何关系算出时，程序直接算。</p>
-<div class="timeline">
-<div class="step"><span class="indexno">1</span><h3>Sys2 写出提问和分支</h3><p>读取目标、传感器能力与工具说明，生成受限的取证流程。每一轮指定可用证据、问题、答案形式、通过条件和失败分支。只在开始、目标改变或分支耗尽时重新规划。</p></div>
-<div class="step"><span class="indexno">2</span><h3>程序持续更新题面</h3><p>保留指令和已确认的目标，刷新带时间戳的图像、深度、工具姿态或接触历史。物体移动后，旧抓点立即作废。传给下一轮的是已验证的事实，避免不断追加整段对话。</p></div>
-<div class="step"><span class="indexno">3</span><h3>Sys1 填空、选择或简答</h3><p>“左边的是 __”“哪一对接触点避开盘沿？”“提起后碗还在桌上吗？”允许回答看不清、没有合适候选，或提出所缺观测。题面可自由组合，答案由本轮约定，无需生成长推理。</p></div>
-<div class="step"><span class="indexno">4</span><h3>执行一小步，再验答案</h3><p>深度和标定把选中的像素或抓点映射到机器人坐标。结合工具偏移生成预抓位姿，检查可达性和碰撞。Sys0 跟踪短轨迹，回传新观测。提起后若碗仍在桌面，就回到选抓点这一步。</p></div></div>
-<details class="fold"><summary>如何避免多轮问答拖慢控制？</summary><p>目标清楚、几何可用时，合并独立小题，一次返回目标和局部抓点。涉及新观测的步骤串行执行。静态前缀复用缓存，过期观测不得执行。连续两次取证仍无解就暂停，交还 Sys2。</p><p>首期把 200–400 ms 设为单次 Sys1 调用的设计目标，另测从采样到下发的 P95、每次行动前的轮数和整项任务耗时。即使单题很快，多轮累积仍可能输给一次预测。</p></details>
-<details class="fold"><summary>如何避免程序已经把题解完？</summary><p>候选生成器只按局部几何提议，不读取语言目标或物体真值。候选随机编号，允许多个有效解。单独记录有效抓点召回率、存在有效候选时的选择正确率和执行成功率。再用随机选择、几何排序替换 Sys1，测出模型实际贡献。</p></details></section>
-<section id="learn"><span class="kicker">03　/　数据与学习</span><h2>训练可复用的判断，留出整道新题</h2>
-<p>第一步先冻结预训练视觉语言模型，跑通出题和执行。若多种任务都在同一类小题上失败，再汇总训练集做一次混合微调。新任务上线时只输入指令和可用接口，不新增专用权重、脚本或人工示例。</p>
-<details class="fold" open><summary>一段抓取轨迹，生成四类训练题</summary>
-<p><strong>指代。</strong> 同一帧换“左侧”和“右侧”，答案应翻转。调换编号，目标物体应保持不变。</p>
-<p><strong>几何。</strong> 从可见点云采样抓取候选，重放验证可行集合。多个抓点有效时，训练目标最大化有效答案的总概率，避免只认示范那一个。</p>
-<p><strong>缺失。</strong> 删除关键深度或遮住参照物，标注下一项有用的观测。再删掉无关信息，训练模型在仍能行动时继续。</p>
-<p><strong>反馈。</strong> 加入空抓、滑落和成功片段，依据执行前后的证据判断继续或重试。对错误回答也实际走下一步，补足只看正确历史学不到的恢复样本。</p></details>
-<details class="fold"><summary>训练配方与输出边界</summary><p>以 27B 级 VLM 为首选候选。仿真提供可验证的动作和分支，通用图文、第一视角视频补充指代与状态判断。强模型可改写问法，几何和执行结果负责验标。按题型均衡采样，仅监督短答案和必要的观察描述，保留通用视觉问答回归集。</p><p>首期优先预测对象、抓点和状态。候选覆盖不足时，再加入物体局部坐标系下的相对位姿或少量带时间戳的轨迹点。需要连续接触调节的任务交给高频控制层，单独评估。</p></details></section>
-<section id="sim"><span class="kicker">04　/　第一期 · LIBERO</span><h2>同一批场景，分清哪一步有用</h2>
-<p>先回答一个可检验的问题。给定相同的图像、深度、候选与计算预算，把一个动作拆成几道小题，能否提高陌生任务的闭环成功率？</p>
-<div class="timeline">
-<div class="step"><span class="indexno">1</span><h3>第 1 周 · 锁定数据划分</h3><p>从 <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a> 的 90 个短任务中按对象、关系与技能组合分组，目标划分为 70 个训练、10 个开发、10 个组合留出。先核查近重复场景，确保测试组合没见过、组成技能见过。另将 LIBERO-10 留作长程迁移测试。</p><p>按任务切分后再生成问题，同一轨迹和改写全部同组。固定版本、任务清单与初始状态。该划分为自定义研究协议，单列结果。</p></div>
-<div class="step"><span class="indexno">2</span><h3>第 2 周 · 打通最短闭环</h3><p>先用开发集的抓放、抽屉和连续操作测试。读取外部相机、腕部图像和本体状态，在扩展条件下另取渲染深度。统一像素方向、深度单位与时间，做三维点回投验证。物体真值、分割 ID 和任务谓词仅用于制标与评分。</p><p>例如开抽屉，先选把手，再选拉动方向。执行器把工具目标转换为环境控制器支持的增量和夹爪命令。执行短段后重拍，判断缝隙是否增大。卡住就停下重选，禁止调用写好的“开抽屉”函数。</p></div>
-<div class="step"><span class="indexno">3</span><h3>第 3 周 · 比较四种问法</h3><p>先跑冻结基座。若需要训练，让各组使用相同来源的轨迹和相近训练预算，另报未微调结果。共享动作执行器、超时和失败规则。</p></div></div>
-<table><thead><tr><th>组别</th><th>输入与输出</th><th>比较目的</th></tr></thead><tbody>
-<tr><td>A　直接预测</td><td>RGB、本体、指令 → 末端位姿</td><td>基础表现</td></tr>
-<tr><td>B　补充证据</td><td>增加深度、标定与候选 → 末端位姿</td><td>补充信息的收益</td></tr>
-<tr><td>C　一次填完</td><td>同 B，一次回答目标、抓点、状态，由几何模块解算</td><td>改变答案形式的收益</td></tr>
-<tr><td>D　分轮填空</td><td>同 C，按上轮结果追问，使用同一解算器</td><td>分轮本身的收益</td></tr>
-</tbody></table>
-<p>先让 C、D 看同一份观测，控制总推理预算。再允许两组申请新视角，单独统计取证收益与成本。另设直接位姿多次自检组，排除单纯多算几次带来的收益。</p>
-<details class="fold" open><summary>第 4 周 · 怎样判定方向值得继续？</summary>
-<p>冻结模型、工具、出题提示和分支预算。每组在 20 个留出任务上各跑 20 个相同初态，共 400 次。以环境判定的任务成功率为主，短程和长程分别报告。按任务配对重采样，给出成功率差的 95% 置信区间。</p>
-<p>另做成对干预。换指令时该换目标，换候选编号时应保留目标，删掉决定性证据时该追问。记录错误执行率、不必要追问率、P95 延迟与任务总耗时，超时和放弃都计失败。</p>
-<p><strong>预设判断。</strong> 若 D 相对 C 的提升达到 5 个百分点、差值区间下界大于零，且中位任务耗时增加不超过 20%，再扩大多轮训练。区间跨零就保留不确定结论。若只看到 C 优于 B，默认一次填完，仅在证据缺失时追问。</p></details>
 </section>
-<section id="real"><span class="kicker">05　/　SIM TO REAL</span><h2>换任务只换指令，换手臂只换适配</h2>
-<p>第一台机械臂先做桌面抓放。保持题面接口、求解器、工具集合与评分规则不变，把渲染图像换成相机实测，把仿真增量控制换成真实控制器。只在单独的校准场景检查坐标、夹爪和跟踪误差。</p>
-<details class="fold"><summary>真机验收 · 每次只改变一个因素</summary>
-<p><strong>先测观测差异。</strong> 在仿真中加入深度孔洞、反光、视角偏差和延迟。真机先离线回放，再做无物体的低速跟踪，最后在受控工作区做抓放。越界、过期、碰撞风险或异常接触时停止并记录。</p>
-<p><strong>再测迁移。</strong> 依次测试新摆放、新对象与关系组合、新相机位置、第二台机械臂。每组预先固定 5 个任务 × 10 次摆放。单列首次尝试和允许一次重试的成功率，保存整条问答与执行记录。</p>
-<p><strong>明确成本。</strong> 公开目标本体是否见过、是否使用真机示范、换臂新增的适配代码与标定工时。运行时由固定 Sys2 自行生成问题属于测试流程。人工改提示、加入专用技能或看过失败后改权重，都另列为适配后结果。</p></details>
-<p class="note">目标是让已掌握的能力自由组合。若新任务需要从未学过的接触技能，或传感器根本看不到关键状态，分步提问仍然无法补足。此时应报告能力缺口，集中补一类能力，再用新的留出集验证。</p></section>
-<section id="papers"><span class="kicker">06　/　论文精读</span><h2>哪些判断交给模型，哪些交给程序？</h2>
-<p>几条路线的分歧在于推理、取证与动作解算分别由谁完成。下面按这个问题读论文。每篇最后的实验是本项目的设计，尚无实测结果。</p>
-<details class="fold"><summary>PEAR · 强模型直接解位姿，拆题还有用吗？</summary><p><a href="https://arxiv.org/abs/2611.18562">PEAR</a> 用纯仿真强化学习训练 27B 推理模型，不依赖示范，模型观察环境、推理并直接给出下一末端位姿。这给直接预测提供了一个强参照。</p><p>把直接预测组限制为零推理会夸大拆题的收益。给它同等时间检查自己的答案，再按遮挡和空间歧义分组，看拆题在哪些条件下仍有优势。</p></details>
-<details class="fold"><summary>ZAP · 学会单步，能否组合出新任务？</summary><p><a href="https://arxiv.org/abs/2610.35817">ZAP</a> 利用预训练模型已有的语义能力，从简单仿真任务的成功尝试中学习运动控制。它支持先研究基本能力的组合迁移，尚不能说明问答形式本身有用。</p><p>把“开抽屉”和“放入物品”分开训练，留出两者的组合。失败时检查模型是没有切换阶段，还是知道该做什么却没有抓稳。</p></details>
-<details class="fold"><summary>EviPilot · 谁决定下一步该看什么？</summary><p><a href="https://arxiv.org/abs/2612.05163">EviPilot</a> 让模型在持续存在的 Python 工作区调用工具、检查结果并修正计算。它展示了固定视觉输入下也能学习交互式取证。</p><p>本项目把常用取证路径提前交给 Sys2 编排。让模型自主选工具、程序预取和缺证据才补取三种方式使用同一工具集，比较漏取率、冗余调用和总时间。</p></details>
-<details class="fold"><summary>Fast-RUA · 短答案能节省多少时间？</summary><p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 借助三维工具减少空间计算，再用简洁示范和仿真强化学习缩短推理。与这里最接近的是把几何计算交给工具。</p><p>缩短单次推理与减少调用次数是两个变量。固定工具，分别测试直接填空、一句理由加答案、按需追问。把图像编码和工具等待一起计时。</p></details>
-<details class="fold"><summary>Embo-Harness · 哪些步骤拆了反而更差？</summary><p><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a> 拆开研究提示、规划、执行与工具使用，强调利用模型已有的视觉推理与工具能力。这提醒我们，预先指定过细的步骤可能限制模型。</p><p>对目标已知的简单任务保留直接回答路径。比较固定三问、一次回答和条件追问，统计每一轮真正改变动作的比例。</p></details>
-<details class="fold"><summary>Show-Harness · 换臂时谁承担适配成本？</summary><p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 用离散语义动作连接模型和本体解释器。统一接口能减少输出难度，也可能把任务知识藏进解释器。</p><p>给两台机器人同一批问题，只允许修改标定、运动学和控制接口。审查是否增加对象特例或任务分支，并对比局部位姿与语义动作的成功率。</p></details>
-<p>延伸阅读　<a href="https://arxiv.org/abs/2207.05608">Inner Monologue · 环境反馈</a>　<a href="https://arxiv.org/abs/2306.03310">LIBERO · 迁移评测</a></p></section>
-<footer class="foot"><a href="../">← 所有项目</a><time datetime="2026-12-12">2026.12.12　/　研究方案 v1</time></footer></article></div></main>
+<section id="claims"><span class="kicker">1.3</span><h2>三个待验证的假设</h2><table><thead><tr><th>假设</th><th>可观测的预测</th></tr></thead><tbody><tr><td data-col="假设">补充条件</td><td data-col="可观测的预测">换掉决定目标的线索，答案随之改变。删除无关信息，动作保持稳定。</td></tr><tr><td data-col="假设">分步求解</td><td data-col="可观测的预测">给定相同证据、解算器与时间预算，按需追问能减少错误执行。</td></tr><tr><td data-col="假设">组合迁移</td><td data-col="可观测的预测">训练时只见过分开的技能，冻结权重后能完成未见过的组合。</td></tr></tbody></table><p>首期在 LIBERO 上验证，随后换相机和机械臂复测。下文均为研究设计，尚无机器人实验结果。</p></section>
+<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v2</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
+const legacy={method:'method',learn:'training',sim:'libero',real:'real',papers:'papers'};
+function go(){const key=location.hash.slice(1);if(Object.hasOwn(legacy,key))location.replace(legacy[key]+'.html')}
+go();window.addEventListener('hashchange',go);
+
 const options = document.querySelectorAll('.controls button');
 const turns = document.querySelector('#turns');
 function example(i) {
@@ -112,5 +49,11 @@ function example(i) {
 }
 options.forEach((b,i)=>b.addEventListener('click',()=>example(i)));
 example(0);
-document.querySelectorAll('tr').forEach(row=>[...row.querySelectorAll('td')].forEach((td,i)=>td.dataset.col=['','条件','目的'][i]));
+
+const sections = Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
 </script></body></html>

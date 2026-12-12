@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>消融计划 · Dhow S1</title>
+<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="s1.css">
+</head><body>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　05　消融计划</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<a href="method.html">02　方法</a>
+<a href="training.html">03　数据与训练</a>
+<a href="libero.html">04　LIBERO 实验</a>
+<a href="ablation.html" aria-current="page">05　消融计划</a>
+<a class="sub" href="#main-test">5.1　主实验 · 四组对照</a>
+<a class="sub" href="#controls">5.2　拆开取证、提问与执行</a>
+<a class="sub" href="#criteria">5.3　什么结果会改变方案</a>
+<a href="real.html">06　真机迁移</a>
+<a href="papers.html">07　相关工作</a>
+</nav></details>
+<article><span class="kicker">05　/　ABLATIONS　·　研究方案</span><h1>拆题究竟带来了什么？</h1><p class="intro">主比较是 C 与 D。两组拿到相同证据，使用相同的候选和几何解算器，只改变回答的组织方式。</p>
+<section id="main-test"><span class="kicker">5.1</span><h2>主实验 · 四组对照</h2><table><thead><tr><th>组别</th><th>输入与输出</th><th>比较目的</th></tr></thead><tbody>
+<tr><td>A　直接预测</td><td>RGB、本体、指令 → 末端位姿</td><td>基础表现</td></tr>
+<tr><td>B　补充证据</td><td>增加深度、标定与候选 → 末端位姿</td><td>补充信息的收益</td></tr>
+<tr><td>C　一次填完</td><td>同 B，一次回答目标、抓点、状态，由几何模块解算</td><td>改变答案形式的收益</td></tr>
+<tr><td>D　分轮填空</td><td>同 C，按上轮结果追问，使用同一解算器</td><td>分轮本身的收益</td></tr>
+</tbody></table><p>B 与 C 同时改变输出和解算方式，只能估计二者的联合收益。另设 B 组多次自检，在相同总时间内反复修正位姿，检验 D 的改善是否仅来自更多计算。</p></section>
+<section id="controls"><span class="kicker">5.2</span><h2>拆开取证、提问与执行</h2><table><thead><tr><th>变量</th><th>对照</th><th>判断依据</th></tr></thead><tbody><tr><td data-col="变量">额外取证</td><td data-col="对照">先用同一帧，再允许 C、D 同预算补拍</td><td data-col="判断依据">分开报告固定证据和新增观测的收益</td></tr><tr><td data-col="变量">分步策略</td><td data-col="对照">一次答完、固定三问、按需追问</td><td data-col="判断依据">每轮改变动作的比例、总耗时</td></tr><tr><td data-col="变量">模型贡献</td><td data-col="对照">随机选择、几何排序、Sys1 选点</td><td data-col="判断依据">候选覆盖率与条件选择准确率</td></tr><tr><td data-col="变量">短推理</td><td data-col="对照">仅答案、理由加答案</td><td data-col="判断依据">成功率、生成长度与 P95 时延</td></tr><tr><td data-col="变量">组合迁移</td><td data-col="对照">已见组合与留出组合使用相同权重</td><td data-col="判断依据">按技能和任务分组报告性能差距</td></tr></tbody></table><p>候选生成器只按局部几何提议，不读取语言目标或物体真值。候选随机编号，允许多个有效解。单独记录有效抓点召回率、存在有效候选时的选择正确率和执行成功率。再用随机选择、几何排序替换 Sys1，测出模型实际贡献。</p></section>
+<section id="criteria"><span class="kicker">5.3</span><h2>什么结果会改变方案</h2><p><strong>预设判断。</strong> 若 D 相对 C 的提升达到 5 个百分点、差值区间下界大于零，且中位任务耗时增加不超过 20%，再扩大多轮训练。区间跨零就保留不确定结论。若只看到 C 优于 B，默认一次填完，仅在证据缺失时追问。</p><p>若只在允许补拍时有增益，结论限于主动取证。若强几何排序与 Sys1 持平，优先检查题目是否还有需要模型判断的内容。上述阈值用于首轮工程决策。</p></section>
+<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v2</time></footer></article></div></main>
+<script src="../nav.js"></script>
+<script>
+document.querySelectorAll('tr').forEach(row=>[...row.querySelectorAll('td')].forEach((td,i)=>td.dataset.col=['','条件','目的'][i]));
+
+const sections = Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>

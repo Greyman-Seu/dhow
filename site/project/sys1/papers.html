@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>相关工作 · Dhow S1</title>
+<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="s1.css">
+</head><body>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　07　相关工作</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<a href="method.html">02　方法</a>
+<a href="training.html">03　数据与训练</a>
+<a href="libero.html">04　LIBERO 实验</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　真机迁移</a>
+<a href="papers.html" aria-current="page">07　相关工作</a>
+<a class="sub" href="#overview">7.1　路线对照</a>
+<a class="sub" href="#pear">7.2　PEAR</a>
+<a class="sub" href="#zap">7.3　ZAP</a>
+<a class="sub" href="#evipilot">7.4　EviPilot</a>
+<a class="sub" href="#fast-rua">7.5　Fast-RUA</a>
+<a class="sub" href="#embo-harness">7.6　Embo-Harness</a>
+<a class="sub" href="#show-harness">7.7　Show-Harness</a>
+<a class="sub" href="#more">7.8　基础工作</a>
+</nav></details>
+<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>六篇论文，三个设计选择</h1><p class="intro">推理放在哪一层？谁决定获取什么证据？动作接口承担多少任务知识？以下按这三个问题比较工作，每节最后给出 Dhow S1 的对照实验。</p>
+<section id="overview"><span class="kicker">7.1</span><h2>路线对照</h2><table><thead><tr><th>问题</th><th>已有路线</th><th>Dhow S1 要验证</th></tr></thead><tbody><tr><td data-col="问题">推理与迁移</td><td data-col="已有路线">PEAR 直接预测位姿，ZAP 研究基本技能组合</td><td data-col="Dhow S1 要验证">小题能否跨任务复用</td></tr><tr><td data-col="问题">取证与延迟</td><td data-col="已有路线">EviPilot 主动调用工具，Fast-RUA 压缩推理</td><td data-col="Dhow S1 要验证">预先编排与按需追问能否兼顾时效</td></tr><tr><td data-col="问题">动作接口</td><td data-col="已有路线">Embo-Harness 分析系统组件，Show-Harness 使用语义动作</td><td data-col="Dhow S1 要验证">统一接口能否减少换臂成本</td></tr></tbody></table></section>
+<section id="pear"><span class="kicker">7.2</span><h2>PEAR · 强模型直接解位姿，拆题还有用吗？</h2><p><a href="https://arxiv.org/abs/2611.18562">PEAR</a> 用纯仿真强化学习训练 27B 推理模型，不依赖示范，模型观察环境、推理并直接给出下一末端位姿。这给直接预测提供了一个强参照。</p><p>把直接预测组限制为零推理会夸大拆题的收益。给它同等时间检查自己的答案，再按遮挡和空间歧义分组，看拆题在哪些条件下仍有优势。</p></section>
+<section id="zap"><span class="kicker">7.3</span><h2>ZAP · 学会单步，能否组合出新任务？</h2><p><a href="https://arxiv.org/abs/2610.35817">ZAP</a> 利用预训练模型已有的语义能力，从简单仿真任务的成功尝试中学习运动控制。它支持先研究基本能力的组合迁移，尚不能说明问答形式本身有用。</p><p>把“开抽屉”和“放入物品”分开训练，留出两者的组合。失败时检查模型是没有切换阶段，还是知道该做什么却没有抓稳。</p></section>
+<section id="evipilot"><span class="kicker">7.4</span><h2>EviPilot · 谁决定下一步该看什么？</h2><p><a href="https://arxiv.org/abs/2612.05163">EviPilot</a> 让模型在持续存在的 Python 工作区调用工具、检查结果并修正计算。它展示了固定视觉输入下也能学习交互式取证。</p><p>本项目把常用取证路径提前交给 Sys2 编排。让模型自主选工具、程序预取和缺证据才补取三种方式使用同一工具集，比较漏取率、冗余调用和总时间。</p></section>
+<section id="fast-rua"><span class="kicker">7.5</span><h2>Fast-RUA · 短答案能节省多少时间？</h2><p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 借助三维工具减少空间计算，再用简洁示范和仿真强化学习缩短推理。与这里最接近的是把几何计算交给工具。</p><p>缩短单次推理与减少调用次数是两个变量。固定工具，分别测试直接填空、一句理由加答案、按需追问。把图像编码和工具等待一起计时。</p></section>
+<section id="embo-harness"><span class="kicker">7.6</span><h2>Embo-Harness · 哪些步骤拆了反而更差？</h2><p><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a> 拆开研究提示、规划、执行与工具使用，强调利用模型已有的视觉推理与工具能力。这提醒我们，预先指定过细的步骤可能限制模型。</p><p>对目标已知的简单任务保留直接回答路径。比较固定三问、一次回答和条件追问，统计每一轮真正改变动作的比例。</p></section>
+<section id="show-harness"><span class="kicker">7.7</span><h2>Show-Harness · 换臂时谁承担适配成本？</h2><p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 用离散语义动作连接模型和本体解释器。统一接口能减少输出难度，也可能把任务知识藏进解释器。</p><p>给两台机器人同一批问题，只允许修改标定、运动学和控制接口。审查是否增加对象特例或任务分支，并对比局部位姿与语义动作的成功率。</p></section>
+<section id="more"><span class="kicker">7.8</span><h2>基础工作</h2><p>　<a href="https://arxiv.org/abs/2207.05608">Inner Monologue · 环境反馈</a>　<a href="https://arxiv.org/abs/2306.03310">LIBERO · 迁移评测</a></p></section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v2</time></footer></article></div></main>
+<script src="../nav.js"></script>
+<script>
+
+const sections = Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>

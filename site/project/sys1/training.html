@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>数据与训练 · Dhow S1</title>
+<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="s1.css">
+</head><body>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　03　数据与训练</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<a href="method.html">02　方法</a>
+<a href="training.html" aria-current="page">03　数据与训练</a>
+<a class="sub" href="#sources">3.1　按证据可靠性分配监督</a>
+<a class="sub" href="#pairs">3.2　一段轨迹如何生成多道题</a>
+<a class="sub" href="#loss">3.3　如何训练短答案</a>
+<a class="sub" href="#freeze">3.4　冻结什么，允许改变什么</a>
+<a href="libero.html">04　LIBERO 实验</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　真机迁移</a>
+<a href="papers.html">07　相关工作</a>
+</nav></details>
+<article><span class="kicker">03　/　DATA & TRAINING　·　研究方案</span><h1>一次训练，多种任务复用</h1><p class="intro">先用冻结基座测出反复出错的小题。只有跨任务重复出现的能力缺口才进入混合训练集。评测期间不按任务更新参数。</p>
+<section id="sources"><span class="kicker">3.1</span><h2>按证据可靠性分配监督</h2><table><thead><tr><th>数据</th><th>适合生成的题目</th><th>边界</th></tr></thead><tbody><tr><td data-col="数据">仿真</td><td data-col="适合生成的题目">抓点、位姿、反事实、失败恢复</td><td data-col="边界">隐藏状态只用于制标和验解</td></tr><tr><td data-col="数据">UMI</td><td data-col="适合生成的题目">工具相对运动、抓放时序</td><td data-col="边界">先核验尺度、坐标系与同步</td></tr><tr><td data-col="数据">第一视角与互联网</td><td data-col="适合生成的题目">指代、操作部位、阶段和关系</td><td data-col="边界">缺几何依据时不标绝对位姿</td></tr><tr><td data-col="数据">真机</td><td data-col="适合生成的题目">滑落、接触、执行偏差</td><td data-col="边界">与纯仿真训练的结果分列</td></tr></tbody></table></section>
+<section id="pairs"><span class="kicker">3.2</span><h2>一段轨迹如何生成多道题</h2>
+<p><strong>指代。</strong> 同一帧换“左侧”和“右侧”，答案应翻转。调换编号，目标物体应保持不变。</p>
+<p><strong>几何。</strong> 从可见点云采样抓取候选，重放验证可行集合。多个抓点有效时，训练目标最大化有效答案的总概率，避免只认示范那一个。</p>
+<p><strong>缺失。</strong> 删除关键深度或遮住参照物，标注下一项有用的观测。再删掉无关信息，训练模型在仍能行动时继续。</p>
+<p><strong>反馈。</strong> 加入空抓、滑落和成功片段，依据执行前后的证据判断继续或重试。对错误回答也实际走下一步，补足只看正确历史学不到的恢复样本。</p></section>
+<section id="loss"><span class="kicker">3.3</span><h2>如何训练短答案</h2><p>以 27B 级 VLM 为首选候选。仿真提供可验证的动作和分支，通用图文、第一视角视频补充指代与状态判断。强模型可改写问法，几何和执行结果负责验标。按题型均衡采样，仅监督短答案和必要的观察描述，保留通用视觉问答回归集。</p><p>首期优先预测对象、抓点和状态。候选覆盖不足时，再加入物体局部坐标系下的相对位姿或少量带时间戳的轨迹点。需要连续接触调节的任务交给高频控制层，单独评估。</p><p>离散候选的有效集合记为 V，使用 −log ∑ᵢ∈V pθ(i | Pₜ)。若没有有效候选，把拒选列为正确答案。自由简答用答案 token 的交叉熵。按底层轨迹划分训练与测试，避免同一动作的改写跨集合泄漏。</p></section>
+<section id="freeze"><span class="kicker">3.4</span><h2>冻结什么，允许改变什么</h2><p>冻结 Sys1 权重、Sys2 版本与提示、工具清单和取证预算。允许 Sys2 按新指令自动生成不同问题和分支。凡人工补写任务脚本、追加示范或根据测试失败改提示，均转入适配实验。</p></section>
+<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">LIBERO 实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v2</time></footer></article></div></main>
+<script src="../nav.js"></script>
+<script>
+
+const sections = Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
