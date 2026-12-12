@@ -34,3 +34,9 @@ section h2{font-size:1.38rem;margin-top:4px}
 article .intro{margin-bottom:18px}
 .foot{margin-top:27px}
 @media(max-width:760px){.layout{gap:14px}.side[open] summary:after{content:'−'}article h1{font-size:1.75rem}section h2{font-size:1.2rem}.crumb{font-size:12px}}
+
+.route svg{display:block;background:#142a44;width:100%;max-height:300px}
+#route-answer{min-height:3.5em;font-weight:550}
+.formula{overflow-wrap:anywhere}
+.side a.sub{line-height:1.45}
+@media(max-width:440px){.route .sheet{padding:0 10px 14px}.route button{font-size:12px;padding:6px}.route .controls{gap:3px}}

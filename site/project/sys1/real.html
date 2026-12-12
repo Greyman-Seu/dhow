@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>真机迁移 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="s1.css">
+<link rel="stylesheet" href="s1.css?v=3">
 </head><body>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
@@ -14,7 +14,8 @@
 <a href="real.html" aria-current="page">06　真机迁移</a>
 <a class="sub" href="#hardware">6.1　先验证几何与控制</a>
 <a class="sub" href="#transfer">6.2　分开测新任务和新本体</a>
-<a class="sub" href="#limits">6.3　哪些失败需要补能力</a>
+<a class="sub" href="#pairs">6.3　P2 · 真机成对验证</a>
+<a class="sub" href="#limits">6.4　哪些失败需要补能力</a>
 <a href="papers.html">07　相关工作</a>
 </nav></details>
 <article><span class="kicker">06　/　SIM TO REAL　·　研究方案</span><h1>冻结策略后，逐项改变条件</h1><p class="intro">第一台机械臂先做桌面抓放。保持题面接口、求解器、工具集合与评分规则不变，把渲染图像换成相机实测，把仿真增量控制换成真实控制器。只在单独的校准场景检查坐标、夹爪和跟踪误差。</p>
@@ -23,8 +24,10 @@
 <section id="transfer"><span class="kicker">6.2</span><h2>分开测新任务和新本体</h2><table><thead><tr><th>组别</th><th>唯一改变的条件</th><th>保持固定</th></tr></thead><tbody><tr><td data-col="组别">新摆放</td><td data-col="唯一改变的条件">位置与朝向</td><td data-col="保持固定">对象、任务与本体</td></tr><tr><td data-col="组别">新组合</td><td data-col="唯一改变的条件">已知技能的组合顺序</td><td data-col="保持固定">物体集合与控制接口</td></tr><tr><td data-col="组别">新视角</td><td data-col="唯一改变的条件">相机位置及对应标定</td><td data-col="保持固定">任务与机械臂</td></tr><tr><td data-col="组别">新本体</td><td data-col="唯一改变的条件">机械臂及必要适配</td><td data-col="保持固定">任务、题目生成规则与模型</td></tr></tbody></table>
 <p><strong>再测迁移。</strong> 依次测试新摆放、新对象与关系组合、新相机位置、第二台机械臂。每组预先固定 5 个任务 × 10 次摆放。单列首次尝试和允许一次重试的成功率，保存整条问答与执行记录。</p>
 <p><strong>明确成本。</strong> 公开目标本体是否见过、是否使用真机示范、换臂新增的适配代码与标定工时。运行时由固定 Sys2 自行生成问题属于测试流程。人工改提示、加入专用技能或看过失败后改权重，都另列为适配后结果。</p></section>
-<section id="limits"><span class="kicker">6.3</span><h2>哪些失败需要补能力</h2><p class="note">目标是让已掌握的能力自由组合。若新任务需要从未学过的接触技能，或传感器根本看不到关键状态，分步提问仍然无法补足。此时应报告能力缺口，集中补一类能力，再用新的留出集验证。</p></section>
-<nav class="pages"><a href="ablation.html">← 消融计划</a><a href="papers.html">相关工作 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v2</time></footer></article></div></main>
+<section id="pairs"><span class="kicker">6.3</span><h2>P2 · 把同一道关系题搬到真机</h2><p>先用同一只碗和两块可见区域标记复现双路线试验。固定相机和机械臂，交替给两份工艺要求。用独立录像复核是否经过指定区域、是否成功放置。真实重置有误差，预先规定位置容差，随机化两种要求的测试顺序。</p><p>再把碗换成带柄杯，把两块标记从上下改成左右。保持出题流程和模型权重冻结。若选区正确但抓不稳，记录为抓取失败；若稳定抓取后仍按旧方向走，优先排查是否依赖背景与位置。最后换臂，单列控制适配成本。</p></section>
+<section id="limits"><span class="kicker">6.4</span><h2>哪些失败需要补能力</h2><p class="note">目标是让已掌握的能力自由组合。若新任务需要从未学过的接触技能，或传感器根本看不到关键状态，分步提问仍然无法补足。此时应报告能力缺口，集中补一类能力，再用新的留出集验证。</p></section>
+
+<nav class="pages"><a href="ablation.html">← 消融计划</a><a href="papers.html">相关工作 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v3</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

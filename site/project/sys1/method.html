@@ -2,17 +2,20 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>方法 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="s1.css">
+<link rel="stylesheet" href="s1.css?v=3">
 </head><body>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　02　方法</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html" aria-current="page">02　方法</a>
 <a class="sub" href="#problem">2.1　问题定义</a>
-<a class="sub" href="#runtime">2.2　从出题到执行</a>
-<a class="sub" href="#turns-example">2.3　多轮问答示例</a>
-<a class="sub" href="#geometry">2.4　从像素到抓取位姿</a>
-<a class="sub" href="#latency">2.5　何时需要多轮</a>
+<a class="sub" href="#ambiguity">2.2　欠定的两层含义</a>
+<a class="sub" href="#sets">2.3　约束与观测的区别</a>
+<a class="sub" href="#runtime">2.4　从出题到执行</a>
+<a class="sub" href="#turns-example">2.5　多轮问答示例</a>
+<a class="sub" href="#geometry">2.6　从像素到抓取位姿</a>
+<a class="sub" href="#relative">2.7　相对位姿与跨本体</a>
+<a class="sub" href="#latency">2.8　何时需要多轮</a>
 <a href="training.html">03　数据与训练</a>
 <a href="libero.html">04　LIBERO 实验</a>
 <a href="ablation.html">05　消融计划</a>
@@ -21,11 +24,15 @@
 </nav></details>
 <article><span class="kicker">02　/　METHOD　·　研究方案</span><h1>把操作写成可验证的小问题</h1><p class="intro">Sys2 负责组织解题过程。Sys1 是共享策略，每轮只回答当前问题。多轮对话由运行程序推进，仅在目标变化或分支耗尽时重新规划。</p>
 <section id="problem"><span class="kicker">2.1</span><h2>问题定义</h2><p>传统策略常写成 aₜ = πθ(oₜ, l, sₜ)。当相机、工具或接触状态未知时，同一组输入可能对应不同的可行动作。Dhow S1 将当前决策显式写成一道题。</p><div class="formula">Pₜ = (g, Eₜ, Cₜ, Qₜ)<br>(yₜ, eₜ) = Sθ(Pₜ)</div><p>g 是目标，Eₜ 是截至当前的证据，Cₜ 是约束，Qₜ 规定这一轮要回答什么。yₜ 可以是对象、点位、相对位姿、稀疏轨迹或参数化动作。eₜ 表示继续、完成、缺证据或失败。输入可以是一页说明书、几帧图像，也可以只有力觉历史。</p><p>若多个可能状态仍有共同可执行的解，就允许行动。若可行解没有交集，优先补充能区分这些状态的观测。首期用候选可行性与观测有效性近似这一判断，不假设能枚举所有物理状态。</p></section>
-<section id="runtime"><span class="kicker">2.2</span><h2>从出题到执行</h2><div class="timeline"><div class="step"><span class="indexno">1</span><h3>Sys2 写出提问和分支</h3><p>读取目标、传感器能力与工具说明，生成受限的取证流程。每一轮指定可用证据、问题、答案形式、通过条件和失败分支。只在开始、目标改变或分支耗尽时重新规划。</p></div><div class="step"><span class="indexno">2</span><h3>程序持续更新题面</h3><p>保留指令和已确认的目标，刷新带时间戳的图像、深度、工具姿态或接触历史。物体移动后，旧抓点立即作废。传给下一轮的是已验证的事实，避免不断追加整段对话。</p></div><div class="step"><span class="indexno">3</span><h3>Sys1 填空、选择或简答</h3><p>“左边的是 __”“哪一对接触点避开盘沿？”“提起后碗还在桌上吗？”允许回答看不清、没有合适候选，或提出所缺观测。题面可自由组合，答案由本轮约定，无需生成长推理。</p></div><div class="step"><span class="indexno">4</span><h3>执行一小步，再验答案</h3><p>深度和标定把选中的像素或抓点映射到机器人坐标。结合工具偏移生成预抓位姿，检查可达性和碰撞。Sys0 跟踪短轨迹，回传新观测。提起后若碗仍在桌面，就回到选抓点这一步。</p></div></div></section>
-<section id="turns-example"><span class="kicker">2.3</span><h2>多轮问答示例</h2><table><thead><tr><th>运行程序提供的证据</th><th>Sys2 预设的问题</th><th>Sys1 短答</th></tr></thead><tbody><tr><td data-col="运行程序提供的证据">指令与场景图</td><td data-col="Sys2 预设的问题">要拿盘子左侧的哪只碗？</td><td data-col="Sys1 短答">A</td></tr><tr><td data-col="运行程序提供的证据">A 的局部深度缺失</td><td data-col="Sys2 预设的问题">可以确定抓取高度吗？</td><td data-col="Sys1 短答">缺深度，补腕部视角</td></tr><tr><td data-col="运行程序提供的证据">腕部新图与抓点对</td><td data-col="Sys2 预设的问题">哪一对避开盘沿？</td><td data-col="Sys1 短答">第 2 对</td></tr><tr><td data-col="运行程序提供的证据">试提后的图像与夹爪开度</td><td data-col="Sys2 预设的问题">碗是否随夹爪抬起？</td><td data-col="Sys1 短答">否，重新选点</td></tr></tbody></table><p>题目中不能提前写入正确目标或抓点。若几何计算已经能唯一确定答案，直接调用工具。若所有候选都不可行，允许拒选，禁止强行选一个。</p></section>
-<section id="geometry"><span class="kicker">2.4</span><h2>从像素到抓取位姿</h2><p>给定选中像素 (u,v)、相机轴向深度 z 和内参 K，先反投影到相机系，再用采样时刻的外参变换到基座系。</p><div class="formula">pᶜ = z K⁻¹ [u, v, 1]ᵀ<br>pᵇ = Rᵇᶜ pᶜ + tᵇᶜ</div><p>单点只能给位置。平行夹爪的闭合轴由接触点对确定，接近方向还要结合局部表面和可用空间。计算工具偏移、检查夹爪宽度与可达性后，Sys0 才执行。执行器不能自行换目标来掩盖选错。</p></section>
-<section id="latency"><span class="kicker">2.5</span><h2>何时需要多轮</h2><p>目标清楚、几何可用时，合并独立小题，一次返回目标和局部抓点。涉及新观测的步骤串行执行。静态前缀复用缓存，过期观测不得执行。连续两次取证仍无解就暂停，交还 Sys2。</p><p>首期把 200–400 ms 设为单次 Sys1 调用的设计目标，另测从采样到下发的 P95、每次行动前的轮数和整项任务耗时。即使单题很快，多轮累积仍可能输给一次预测。</p></section>
-<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v2</time></footer></article></div></main>
+<section id="ambiguity"><span class="kicker">2.2</span><h2>欠定的两层含义</h2><p>记 X 为图像、指令和可见本体状态，z 为没有写进输入的条件。两个示范可能看起来几乎相同，却因相机外参、工具构型、接触状态、物体属性或操作偏好不同，产生完全不同的动作。对学习者而言，示范分布混合了这些条件。</p><div class="formula">p(a | X) = ∫ p(a | X, z) p(z | X) dz</div><p><strong>第一层，任务允许多解。</strong> 固定真实条件 z，仍可能有连续多条合格轨迹。分布模型可以保留多种动作模式。能生成多条路线，并不能告诉我们当前必须走哪一条。</p><p><strong>第二层，输入无法辨别条件。</strong> 例如同一幅图对应两份通行要求，且两条允许路线互斥。若要求等概率出现，输入中没有任何线索，任何只看图和相同指令的策略在二选一时平均最多答对一半。读到要求后，这个限制才解除。</p><p>欠定也会出现在学习层面。若训练中从来只有左侧通道获准，“永远向左”和“按工艺单选择”对训练数据的解释同样好。只有提供能区分两条规则的数据，才有机会学到可迁移的那一条。</p></section>
+<section id="sets"><span class="kicker">2.3</span><h2>怎样定义“缩小解空间”</h2><p>设 Ω₀ 为任务目标下的候选轨迹集合。若新条件 c 是可靠且必须满足的约束，就保留通过检查的轨迹。</p><div class="formula">Ωₖ₊₁ = { τ ∈ Ωₖ : cₖ₊₁(τ) 成立 } ⊆ Ωₖ</div><p>这是集合包含关系。即使收缩前后都有无穷多个元素，也能排除一整片不合格的路线。对有限候选可直接测保留比例；同时要测是否误删了所有正确解。若得到空集，应检查证据冲突、候选覆盖和任务可行性。</p><p>观测还有另一种作用。令 Z(E) 表示现有证据无法排除的物理状态，A(z) 是各状态下可行的下一步。希望稳妥执行时，选择所有可能状态都允许的动作。</p><div class="formula">A共同(E) = ⋂<sub>z∈Z(E)</sub> A(z)</div><p>测量越充分，可能状态越少，共同可行动作反而可能增多。例如深度未知时无法下探，测准后可以从两个方向接近。<strong>增加约束会筛掉路线，补充观测会消除猜测。</strong> 两者都能降低决策难度，但集合的变化方向不一定相同。</p><p>同一张图的裁剪、标注或重新描述可能让模型更容易计算，却不能凭空恢复被遮挡的真实状态。新视角、历史动作的实测结果或外部说明才能提供原输入中没有的证据。实验将两类效果分开统计。</p></section>
+<section id="runtime"><span class="kicker">2.4</span><h2>从出题到执行</h2><div class="timeline"><div class="step"><span class="indexno">1</span><h3>Sys2 写出提问和分支</h3><p>读取目标、传感器能力与工具说明，生成受限的取证流程。每一轮指定可用证据、问题、答案形式、通过条件和失败分支。只在开始、目标改变或分支耗尽时重新规划。</p></div><div class="step"><span class="indexno">2</span><h3>程序持续更新题面</h3><p>保留指令和已确认的目标，刷新带时间戳的图像、深度、工具姿态或接触历史。物体移动后，旧抓点立即作废。传给下一轮的是已验证的事实，避免不断追加整段对话。</p></div><div class="step"><span class="indexno">3</span><h3>Sys1 填空、选择或简答</h3><p>“左边的是 __”“哪一对接触点避开盘沿？”“提起后碗还在桌上吗？”允许回答看不清、没有合适候选，或提出所缺观测。题面可自由组合，答案由本轮约定，无需生成长推理。</p></div><div class="step"><span class="indexno">4</span><h3>执行一小步，再验答案</h3><p>深度和标定把选中的像素或抓点映射到机器人坐标。结合工具偏移生成预抓位姿，检查可达性和碰撞。Sys0 跟踪短轨迹，回传新观测。提起后若碗仍在桌面，就回到选抓点这一步。</p></div></div></section>
+<section id="turns-example"><span class="kicker">2.5</span><h2>多轮问答示例</h2><table><thead><tr><th>运行程序提供的证据</th><th>Sys2 预设的问题</th><th>Sys1 短答</th></tr></thead><tbody><tr><td data-col="运行程序提供的证据">指令与场景图</td><td data-col="Sys2 预设的问题">要拿盘子左侧的哪只碗？</td><td data-col="Sys1 短答">A</td></tr><tr><td data-col="运行程序提供的证据">A 的局部深度缺失</td><td data-col="Sys2 预设的问题">可以确定抓取高度吗？</td><td data-col="Sys1 短答">缺深度，补腕部视角</td></tr><tr><td data-col="运行程序提供的证据">腕部新图与抓点对</td><td data-col="Sys2 预设的问题">哪一对避开盘沿？</td><td data-col="Sys1 短答">第 2 对</td></tr><tr><td data-col="运行程序提供的证据">试提后的图像与夹爪开度</td><td data-col="Sys2 预设的问题">碗是否随夹爪抬起？</td><td data-col="Sys1 短答">否，重新选点</td></tr></tbody></table><p>题目中不能提前写入正确目标或抓点。若几何计算已经能唯一确定答案，直接调用工具。若所有候选都不可行，允许拒选，禁止强行选一个。</p></section>
+<section id="geometry"><span class="kicker">2.6</span><h2>从像素到抓取位姿</h2><p>给定选中像素 (u,v)、相机轴向深度 z 和内参 K，先反投影到相机系，再用采样时刻的外参变换到基座系。</p><div class="formula">pᶜ = z K⁻¹ [u, v, 1]ᵀ<br>pᵇ = Rᵇᶜ pᶜ + tᵇᶜ</div><p>单点只能给位置。平行夹爪的闭合轴由接触点对确定，接近方向还要结合局部表面和可用空间。计算工具偏移、检查夹爪宽度与可达性后，Sys0 才执行。执行器不能自行换目标来掩盖选错。</p></section>
+<section id="relative"><span class="kicker">2.7</span><h2>相对位姿能消除什么差异？</h2><p>在不同基座下表达同一局部运动，绝对坐标会变化。设 Tₜ 是工具中心点在基座中的位姿。把下一个目标写在当前工具坐标系中，采用右乘约定。</p><div class="formula">ΔTₜ = Tₜ⁻¹ Tₜ₊₁<br>Tₜ₊₁ = Tₜ ΔTₜ</div><p>例如“沿工具轴退出 2 厘米”可以共享同一个局部标签。需要短轨迹时，输出 1–3 个相对目标和时间戳。相对坐标不能补回相机标定、夹爪几何或接触历史。底层仍需关节状态、限位和碰撞检查。</p></section>
+<section id="latency"><span class="kicker">2.8</span><h2>何时需要多轮</h2><p>目标清楚、几何可用时，合并独立小题，一次返回目标和局部抓点。涉及新观测的步骤串行执行。静态前缀复用缓存，过期观测不得执行。连续两次取证仍无解就暂停，交还 Sys2。</p><p>首期把 200–400 ms 设为单次 Sys1 调用的设计目标，另测从采样到下发的 P95、每次行动前的轮数和整项任务耗时。即使单题很快，多轮累积仍可能输给一次预测。</p></section>
+
+<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v3</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
