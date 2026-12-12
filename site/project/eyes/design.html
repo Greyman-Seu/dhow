@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>系统与模块设计 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　系统与模块设计</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html" aria-current="page">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script defer src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>系统与模块设计</h1>
+<p class="intro">首轮要回答一个问题。Q3U 装上机器人后，电脑能否持续拿到同一时刻的左右图，并把图上的目标定位到当时的机器人坐标系？</p>
+<div class="note"><b>设计草案 · 等待样机验证</b><br>先用未转码原片跑通离线流程，再分别验证无线和 USB。只有断开无线后仍能从 USB 实时读取双眼、校验时间并复现机器人状态，才进入有线定位测试。</div>
+<div class="flowline"><a href="#rig">整机</a><i>→</i><a href="#input">采集</a><i>→</i><a href="#clock">对时</a><i>→</i><a href="#frame">双目帧</a><i>→</i><a href="#vision">几何与防抖</a><i>→</i><a href="#output">应用</a></div>
+<h2 id="rig">01　整机安装与热稳定</h2>
+<p>固定整机，给 USB 线留弯曲余量并在支架上固定。登记机身、镜头朝向、固件、安装位置和结构版本。记录冷机标定结果，按以下顺序排查问题。</p>
+<ol><li>固定场景下分开测电池录像、外接电源录像、Wi‑Fi 推流和 USB 数据连接。记录供电、电量变化、温度、重启和丢帧，确认传输时电池能否维持电量。</li><li>每档先跑 30 分钟，通过后延长至 1 小时。冷机、热机、冷却后拍同一标定板，复查垂直残差和尺度。出现过热告警或异常断电即终止该档测试。</li><li>静态通过后再上车。拆装后复核外参。加装软减振件后，先量相机相对机身的运动，再判断固定外参是否仍可用。</li></ol>
+<h2 id="input">02　相机接入与录制</h2>
+<table><thead><tr><th>输入</th><th>实现顺序</th><th>能确认什么</th></tr></thead><tbody><tr><td data-col="输入">原片</td><td data-col="实现顺序">读取未转码文件，保留编码参数、PTS、DTS 和时间基。分别遮挡镜头确认眼序、旋转和裁切。</td><td data-col="能确认什么">检查双眼成像及元数据。按源时间回放，不能据此计算现场采集延迟。</td></tr>
+<tr><td data-col="输入">局域网</td><td data-col="实现顺序">通过获授权的相机接口取未拼接码流，先验证双眼和时间信息，再选传输协议。</td><td data-col="能确认什么">独立记录无线链路的实际分辨率、帧率和冻结。第三方直播只作参考。</td></tr>
+<tr><td data-col="输入">USB</td><td data-col="实现顺序">关闭相机和主机无线及其他传输路径。记录 USB 枚举结果与接收字节，交替遮镜并拔线复测。</td><td data-col="能确认什么">必须看到两眼实时变化、拔线停流、重连恢复。若仅能读文件，停止有线分支。</td></tr></tbody></table>
+<p>入口按会话保存原码流、参数集和缺帧索引。录制与推理分队列，写盘过慢时标记数据缺口。解码器按依赖顺序解码，推理只拿最新完整帧对。参考帧损坏时等待可独立解码的随机访问点，重连开启新会话。</p>
+<h2 id="clock">03　采集时钟与机器人状态</h2>
+<p>双眼共用 PTS 只能说明画面被封装在一起。用机器人时钟记录编码闪灯，在两眼对应的传感器行比较曝光，分别报告偏差和测量分辨率。测量误差无法区分 1 ms 时，双眼同步结论保留为未知。</p>
+<p>为视频、IMU、主机分别保存原始时钟。用多次共同事件拟合 <b>机器人时间 = a × 设备时间 + b</b>，用留出的事件检查误差与漂移。对照视觉旋转和陀螺仪验证相机与 IMU 时间差。重连或时钟跳变后重新拟合。</p>
+<p>把左眼中心行曝光中点映射到机器人时钟，作为整对图像的参考时刻。保留右眼偏差。用前后两条有效状态插值关节和末端位姿，禁止跨断流插值。动作命令单独按发出时间保存，不能代替实际执行状态。</p>
+<h2 id="frame">04　统一帧结构与回放</h2>
+<p>离线和在线共用 <code>observe()</code>。每次返回一个 FrameBundle。下表是应用层约定，字段缺失时保留空值和原因，不能用主机收包时间补曝光时间。</p>
+<table><thead><tr><th>字段组</th><th>最小内容</th><th>约束</th></tr></thead><tbody><tr><td data-col="字段组">来源</td><td data-col="最小内容">session_id、frame_id、calib_id、输入模式</td><td data-col="约束">会话与帧号联合唯一。派生结果保留这两个键。</td></tr>
+<tr><td data-col="字段组">双眼</td><td data-col="最小内容">左右图、每眼尺寸、眼序、投影、序号</td><td data-col="约束">一眼丢失则整对无效，不能借用上一帧。</td></tr>
+<tr><td data-col="字段组">时间</td><td data-col="最小内容">双眼曝光中点、曝光时长、行读出方向和时长、时钟域、映射版本及误差</td><td data-col="约束">保留原始时间基。映射后用 ns，另记主机收包和解码完成时间。</td></tr>
+<tr><td data-col="字段组">运动</td><td data-col="最小内容">IMU 样本区间、角速度、加速度、机器人状态索引</td><td data-col="约束">各样本带独立时标和单位，覆盖曝光窗口后才启用逐行补偿。</td></tr>
+<tr><td data-col="字段组">有效性</td><td data-col="最小内容">配对、时钟、标定和运动数据各自的状态及原因</td><td data-col="约束">缺 IMU 可保留原片与静态几何验证。缺时钟映射时禁止输出机器人执行坐标。</td></tr></tbody></table>
+<p>一次会话归档原码流、帧索引、IMU、本体状态与命令、标定和运行配置。支持逐帧检查和按源时间回放。同一片段重放两次，核对帧号、缺口、配对关系与标定版本，并比较深度差异。</p>
+<h2 id="vision">05　深度与观看分路</h2>
+<p>先校正双眼到统一几何参考，再分两路。深度分支保留真实视线，观看分支平滑旋转。若在稳定图上选中周转箱，须用同一帧的重映射找到校正左图坐标，再查询深度。图像边界、遮挡或无有效深度时返回未知。</p>
+<p><a href="stereo.html">几何、卷帘与深度实现 →</a>　<a href="fisheye-depth.html#training">高分辨率训练计划 →</a></p>
+<h2 id="output">06　机器人与头显输出</h2>
+<table><thead><tr><th>用途</th><th>第一版行为</th><th>失败处理</th></tr></thead><tbody><tr><td data-col="用途">机器人</td><td data-col="第一版行为">用曝光时刻的变换把目标从校正左目系转换到机身系。输出位置、时间、源帧、置信度和状态。</td><td data-col="失败处理">目标身份不清、深度无效或结果过期时拒绝定位。<a href="sys1.html">接口与状态码</a></td></tr>
+<tr><td data-col="用途">Vision Pro</td><td data-col="第一版行为">先验证本地 VR180 眼序和投影，再尝试电脑在局域网内转发。头部旋转在头显端取景。</td><td data-col="失败处理">保留离线回放。头显瞳距调节不会改变拍摄基线。首版不模拟头部平移。</td></tr>
+<tr><td data-col="用途">低速 RC</td><td data-col="第一版行为">固定相机，依次测静止、转弯、过坎和弱网。分开报告场景到显示的延迟与本地转头响应。</td><td data-col="失败处理">过期立即标示，断流 0.5 秒内显示失联并暂停驾驶测试。降码率或分辨率时保留双眼配对。</td></tr></tbody></table>
+<h2 id="review">首轮评审要看什么</h2>
+<p>提交一段可重放的会话、一次断线重连记录和一份分段时延报告。若只有原片可用，继续离线深度和 VR180，在线对照改用同步 USB 双目。若无线通过而有线失败，机器人 USB 需求仍未通过。</p>
+<p><a href="prototype.html#choice">选型证据与预算</a>　<a href="tests.html#latency">各阶段验收口径</a>　<a href="research.html#examples">图传调研</a></p>
+<nav class="pages" aria-label="翻页"><a href="prototype.html">← 原型与预算</a><a href="stereo.html">防抖与深度 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-13">2026.12.13</time></footer></main></body></html>
