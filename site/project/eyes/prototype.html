@@ -16,18 +16,29 @@
 <main class="wrap" id="main"><div class="layout">
 <details open class="side"><summary>目录　/　原型与预算</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html" aria-current="page">原型与预算</a><div class="group">技术方案</div><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
 <script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>原型与预算</h1><p class="intro">以改装机为例估算验证成本和周期。以下为六周试验草案，图传设备和协议待选。</p>
-<h2>样机配置</h2><table><thead><tr><th>项目</th><th>选择与检查</th></tr></thead><tbody><tr><td data-col="项目">相机</td><td data-col="选择与检查">QooCam 3 Ultra 双目改装版。先检查左右清晰度、镜头固定、眼序和垂直视差。</td></tr>
-<tr><td data-col="项目">计算</td><td data-col="选择与检查">Ubuntu 工作站与外置 GPU。同步记录原图、IMU、标定版本和算法输出。</td></tr>
-<tr><td data-col="项目">显示</td><td data-col="选择与检查">先在桌面端检查投影和时间戳，再用 Vision Pro 或 Quest 验证沉浸观看。</td></tr>
-</tbody></table><h2>预算估算</h2><table><thead><tr><th>项目</th><th>金额假设</th><th>边界</th></tr></thead><tbody><tr><td data-col="项目">Q3U 改装整机</td><td data-col="金额假设">¥1,800</td><td data-col="边界">用户提供的二手报价，待验机。未计入第三方软件许可。</td></tr>
-<tr><td data-col="项目">安装与测量</td><td data-col="金额假设">¥200–500</td><td data-col="边界">刚性支架、减震件、标定板、线缆及存储。</td></tr>
-<tr><td data-col="项目">RC 分支 · 可选</td><td data-col="金额假设">¥500–1,000</td><td data-col="边界">仅在图传可用后采购。优先借用车体做封闭场地测试。</td></tr>
-<tr><td data-col="项目">合计</td><td data-col="金额假设">核心 ¥2,000–2,300；含车 ¥2,500–3,300</td><td data-col="边界">按已有 Ubuntu 工作站及可借用头显、机器人计算。不含人工、备用相机、Mac、头显购置及量产成本。</td></tr>
-</tbody></table><h2>阶段计划</h2><table><thead><tr><th>时间与负责人角色</th><th>可检查的交付物</th><th>继续条件与备选路径</th></tr></thead><tbody><tr><td data-col="时间与负责人角色">第 1 周 · 设备接入</td><td data-col="可检查的交付物">实机版本、双眼原片、标定板、静置与摇摆样本、视频和 IMU 时间轴。</td><td data-col="继续条件与备选路径">能取到可配对的实时双目及姿态样本就继续。若仅有录像，保留 Q3U 做 VR 样机，同时借用有同步接口的双目设备。</td></tr>
+<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>原型与预算</h1><p class="intro">第一代原型选用看到 QooCam 3 Ultra（Q3U）同向双目改装机。先验证机器人采集和在线推理，再评估 VR180 回看、Vision Pro 实时观看和低速 RC 图传。</p>
+<div class="note"><b>2026.12.13　已选型，待验机</b><br>整机报价 ¥2,200，预算上限 ¥3,000。最大风险是自研程序能否持续获得带采集时间的双目视频和 IMU，并经 USB 送到 Ubuntu。尚不能确认可替代 RealSense。</div>
+<p><a href="#choice">选型依据</a>　<a href="#budget">预算</a>　<a href="#check">验机清单</a>　<a href="#data">数据链路</a>　<a href="tests.html#q3u">接入测试</a></p>
+<h2 id="choice">同价为什么选 Q3U？</h2><p>目标是在约 65 mm 基线上保留双眼大视场和单眼 4K 级录像，同时探索高分辨率实时传输。X4 更容易接入 USB 预览，Q3U 已有高分辨率无线直播案例。这轮优先验证后者，接受自研实时接口可能无法打通的风险。</p>
+<table><thead><tr><th>平台</th><th>已有证据</th><th>待验证与取舍</th></tr></thead><tbody><tr><td data-col="平台">Q3U · 已选</td><td data-col="已有证据"><a href="https://github.com/silverqsy/VR180-Silver-Bullet/blob/main/CHANGELOG.md">Silver Bullet</a> 解析了上下排列的 3840 × 7680 HEVC 原片、镜头参数、时间戳、曝光及 IMU。<a href="https://www.reddit.com/r/VR180Film/comments/1yh30hv/q3u_live_streaming_is_getting_better/">VRadical 作者</a>报告了 8K30 F135 无线直播测试。</td><td data-col="待验证与取舍">每眼 3840 × 3840 是录像画布。边缘细节、180° 全视场实时输出和延迟待测。直播测试中 USB 用于供电。</td></tr>
+<tr><td data-col="平台">影石 X4 · 备选</td><td data-col="已有证据"><a href="https://onlinemanual.insta360.com/developer/zh-cn/resource/integration">官方 SDK</a> 支持 USB 预览，分辨率固定。<a href="https://github.com/giacomotambe/INSTA360-X4-ROS2/blob/main/src/main.cpp">ROS 2 驱动</a>默认请求 1920 × 960，若左右等分则每眼 960 × 960。</td><td data-col="待验证与取舍">默认请求值不能当作实测上限。该驱动以主机接收时间打戳，曝光回调为空。机器人采集还需保留设备时间并校验时差。</td></tr>
+<tr><td data-col="平台">ZED Mini · 对照</td><td data-col="已有证据"><a href="https://github.com/stereolabs/zed-open-capture">Open Capture</a> 可读 USB 双目视频、标定和 IMU。63 mm 基线，双眼各 1080p30。</td><td data-col="待验证与取舍">适合验证采集、时序和深度。视场小于 180°，可借用做对照。</td></tr></tbody></table>
+<p><b>UMI 的参考价值</b>　<a href="https://github.com/real-stanford/universal_manipulation_interface">原版 UMI</a> 用 GoPro 和 HDMI 采集卡，<a href="https://github.com/fukexue/HandUMI">HandUMI</a> 使用 X4，<a href="https://arxiv.org/abs/2610.09857">MILD</a> 使用 X5 做鱼眼视觉惯性定位。全景采集能扩大视野，同向测深还需左右共同视场、曝光同步和重新标定。</p>
+<h2 id="budget">首轮预算</h2><table><thead><tr><th>项目</th><th>计划金额</th><th>范围</th></tr></thead><tbody><tr><td data-col="项目">二手 Q3U 改装整机</td><td data-col="计划金额">¥2,200</td><td data-col="范围">本轮询价，待验机。未成交。</td></tr>
+<tr><td data-col="项目">存储、供电和线材</td><td data-col="计划金额">¥200</td><td data-col="范围">先核对随机器材，按缺项补齐。</td></tr>
+<tr><td data-col="项目">安装与散热</td><td data-col="计划金额">¥100</td><td data-col="范围">利用现有 3D 打印机制作刚性支架。</td></tr>
+<tr><td data-col="项目">研发预留</td><td data-col="计划金额">¥500</td><td data-col="范围">按测试结果决定用途。</td></tr>
+<tr><td data-col="项目">合计上限</td><td data-col="计划金额">¥3,000</td><td data-col="范围">复用 Ubuntu 工作站、RTX 4070 和头显。暂不购入 VRadical、云台或 RC 车。</td></tr></tbody></table>
+<h2 id="check">付款前检查</h2><ol><li>确认是改装整机，索取固件版本、镜头中心距、安装和散热照片。记录是否保留原壳与拆下的零件，保留当前固件供复测。</li><li>索取未转码的 8K30 原片。依次遮挡两眼确认眼序，再拍近远标靶、静止纹理和快速横移。核对每眼清晰度、垂直偏差、是否有坏帧及运动畸变。</li><li>检查原片能否读出时间戳、曝光和 IMU。索取连续录像的时长、温度和异常记录。短片只用于检查格式和成像。</li><li>向<a href="https://www.kandaovr.com/qoocam-sdk-apply">看到申请 SDK</a>，确认具体固件是否允许自研应用访问未拼接主码流、曝光时刻、陀螺仪及有线传输。若 USB 是成交前提，要求关闭 Wi‑Fi 后在电脑上演示实时画面。</li></ol>
+<p>自行改装备查　<a href="https://www.bilibili.com/video/BV1DRAVeWEyt/">中文拆装记录</a> · <a href="https://www.thingiverse.com/thing:6904247">打印模型</a> · <a href="https://makerworld.bblmw.com/makerworld/model/DSM00000001734973/design/2025-08-26_fa63d70d60551.pdf">VR180 标定说明</a>。拆机影响保修和防水，转卖残值未计入预算。</p>
+<h2 id="data">从原片到实时双目</h2><p><b>离线先行</b>　拆分双鱼眼，按实测基线重标内外参。用同一段运动原片比较原始深度和稳定视图。Q3U 有卷帘快门读出效应，记录 HDR、曝光和行读出时间，避免把运动形变当成双目误差。</p>
+<p><b>实时接入</b>　优先自研。先在局域网经 Wi‑Fi 验证取流和解码，再断开无线独测 USB。两条路径都要保留帧号、采集时间、曝光和 IMU。Ubuntu 端用 NVDEC 解码，分别输出原始观测供深度计算、稳定视图供人观看。</p>
+<p><b>带宽估算</b>　双眼各 3840 × 3840、30 fps、8 位 YUV420 约需 10.62 Gbps，已超过 USB 10 Gbps 标称速率。双眼各 1080p30 约需 1.49 Gbps，均未计协议开销。高清档优先测试相机硬编 HEVC，另测码率、编解码耗时和排队延迟。</p>
+<div class="note"><b>停止条件</b>　<a href="https://www.kandaovr.com/support/qoocam-3-ultra">官方 FAQ</a> 未提供 USB 视频输出。能拷贝文件、开启 ADB 或播放录像都不能证明能实时取流。若只能读录像，保留离线深度和 VR180 用途，或考虑转卖。机器人在线实验改用可同步的 USB 双目设备。</div>
+<h2>六周试验草案</h2><table><thead><tr><th>时间与负责人角色</th><th>可检查的交付物</th><th>继续条件与备选路径</th></tr></thead><tbody><tr><td data-col="时间与负责人角色">第 1 周 · 设备接入</td><td data-col="可检查的交付物">实机版本、双眼原片、标定板、静置与摇摆样本、视频和 IMU 时间轴。</td><td data-col="继续条件与备选路径">能取到可配对的实时双目及姿态样本就继续。若仅有录像，保留 Q3U 做 VR 样机，同时借用有同步接口的双目设备。</td></tr>
 <tr><td data-col="时间与负责人角色">第 2 周 · 视觉算法</td><td data-col="可检查的交付物">完成眼序、内外参、相机与 IMU 时差校验。输出原始 RGB-D 及基线报告。</td><td data-col="继续条件与备选路径">垂直残差或尺度不合格时，先修正标定及安装刚度，再测稳定算法。</td></tr>
 <tr><td data-col="时间与负责人角色">第 3–4 周 · 系统研发</td><td data-col="可检查的交付物">交付实时旋转防抖、原始与稳定视图并排回放、三组对照报告。</td><td data-col="继续条件与备选路径">B 未优于 A 时，拆解模糊、视场损失、同步和目标尺度。若仅人看着舒服，保留观看分支。</td></tr>
 <tr><td data-col="时间与负责人角色">第 5 周 · 模型接入</td><td data-col="可检查的交付物">完成货架指令定位与拒答测试；条件允许时演示 VR 回看和低速 RC 直播。</td><td data-col="继续条件与备选路径">借第二套设备复测。若 Sys1 超时，分开记录几何与语义耗时，不降低定位指标掩盖瓶颈。</td></tr>
 <tr><td data-col="时间与负责人角色">第 6 周 · 产品评审</td><td data-col="可检查的交付物">两家外部团队试用记录、接口问题清单、原始测试数据及下一版报价意向。</td><td data-col="继续条件与备选路径">技术通过且至少一家愿意付费试点，进入第二轮工程化。否则先调整客户或功能范围。</td></tr>
 </tbody></table>
-<nav class="pages" aria-label="翻页"><a href="prd.html">← 产品需求</a><a href="stereo.html">防抖与深度 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-06">2026.12.06</time></footer></main></body></html>
+<nav class="pages" aria-label="翻页"><a href="prd.html">← 产品需求</a><a href="stereo.html">防抖与深度 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-13">2026.12.13</time></footer></main></body></html>
