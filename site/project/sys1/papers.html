@@ -20,9 +20,9 @@
 <a class="sub" href="#fast-rua">7.5　Fast-RUA</a>
 <a class="sub" href="#embo-harness">7.6　Embo-Harness</a>
 <a class="sub" href="#show-harness">7.7　Show-Harness</a>
-<a class="sub" href="#more">7.8　基础工作</a>
+<a class="sub" href="#more">7.8　已有工作与贡献边界</a>
 </nav></details>
-<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>六篇论文，三个设计选择</h1><p class="intro">推理放在哪一层？谁决定获取什么证据？动作接口承担多少任务知识？以下按这三个问题比较工作，每节最后给出 Dhow S1 的对照实验。</p>
+<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>动态上下文与机器人决策</h1><p class="intro">重点比较三个问题：谁组织证据，谁给出动作，换任务后哪些能力可以复用？路线对照之后，六节分别讨论重点工作，最后回到多模态提示、程序与动作层级的已有研究。文中实验建议属于 Dhow S1。</p>
 <section id="overview"><span class="kicker">7.1</span><h2>路线对照</h2><table><thead><tr><th>问题</th><th>已有路线</th><th>Dhow S1 要验证</th></tr></thead><tbody><tr><td data-col="问题">推理与迁移</td><td data-col="已有路线">PEAR 直接预测位姿，ZAP 研究基本技能组合</td><td data-col="Dhow S1 要验证">小题能否跨任务复用</td></tr><tr><td data-col="问题">取证与延迟</td><td data-col="已有路线">EviPilot 主动调用工具，Fast-RUA 压缩推理</td><td data-col="Dhow S1 要验证">预先编排与按需追问能否兼顾时效</td></tr><tr><td data-col="问题">动作接口</td><td data-col="已有路线">Embo-Harness 分析系统组件，Show-Harness 使用语义动作</td><td data-col="Dhow S1 要验证">统一接口能否减少换臂成本</td></tr></tbody></table></section>
 <section id="pear"><span class="kicker">7.2</span><h2>PEAR · 强模型直接解位姿，拆题还有用吗？</h2><p><a href="https://arxiv.org/abs/2611.18562">PEAR</a> 用纯仿真强化学习训练 27B 推理模型，不依赖示范，模型观察环境、推理并直接给出下一末端位姿。这给直接预测提供了一个强参照。</p><p>把直接预测组限制为零推理会夸大拆题的收益。给它同等时间检查自己的答案，再按遮挡和空间歧义分组，看拆题在哪些条件下仍有优势。</p></section>
 <section id="zap"><span class="kicker">7.3</span><h2>ZAP · 学会单步，能否组合出新任务？</h2><p><a href="https://arxiv.org/abs/2610.35817">ZAP</a> 利用预训练模型已有的语义能力，从简单仿真任务的成功尝试中学习运动控制。它支持先研究基本能力的组合迁移，尚不能说明问答形式本身有用。</p><p>把“开抽屉”和“放入物品”分开训练，留出两者的组合。失败时检查模型是没有切换阶段，还是知道该做什么却没有抓稳。</p></section>
@@ -30,8 +30,9 @@
 <section id="fast-rua"><span class="kicker">7.5</span><h2>Fast-RUA · 短答案能节省多少时间？</h2><p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 借助三维工具减少空间计算，再用简洁示范和仿真强化学习缩短推理。与这里最接近的是把几何计算交给工具。</p><p>缩短单次推理与减少调用次数是两个变量。固定工具，分别测试直接填空、一句理由加答案、按需追问。把图像编码和工具等待一起计时。</p></section>
 <section id="embo-harness"><span class="kicker">7.6</span><h2>Embo-Harness · 哪些步骤拆了反而更差？</h2><p><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a> 拆开研究提示、规划、执行与工具使用，强调利用模型已有的视觉推理与工具能力。这提醒我们，预先指定过细的步骤可能限制模型。</p><p>对目标已知的简单任务保留直接回答路径。比较固定三问、一次回答和条件追问，统计每一轮真正改变动作的比例。</p></section>
 <section id="show-harness"><span class="kicker">7.7</span><h2>Show-Harness · 换臂时谁承担适配成本？</h2><p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 用离散语义动作连接模型和本体解释器。统一接口能减少输出难度，也可能把任务知识藏进解释器。</p><p>给两台机器人同一批问题，只允许修改标定、运动学和控制接口。审查是否增加对象特例或任务分支，并对比局部位姿与语义动作的成功率。</p></section>
-<section id="more"><span class="kicker">7.8</span><h2>基础工作</h2><p>　<a href="https://arxiv.org/abs/2207.05608">Inner Monologue · 环境反馈</a>　<a href="https://arxiv.org/abs/2306.03310">LIBERO · 迁移评测</a></p></section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v3</time></footer></article></div></main>
+<section id="more"><span class="kicker">7.8</span><h2>既有研究已经覆盖了哪些部分？</h2><p><a href="https://arxiv.org/abs/2210.03094">VIMA</a> 研究用多模态提示表达不同操作任务。Dhow S1 还要验证，执行过程中持续更新的证据，相比任务开始时给定的提示能带来什么。</p><p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> 让语言模型生成能处理感知结果、调用控制接口的程序。这里限制生成程序的权限，让它提供材料与问题，把现场动作留给 Sys1。用规则替换 Sys1，检查程序是否已把任务解完。</p><p><a href="https://arxiv.org/abs/2403.01823">RT-H</a> 用语言描述的中间运动连接任务与动作。Dhow S1 则允许中间答案是状态判断、缺失证据、目标点或局部轨迹。可用固定语言运动层作为对照，验证多种答案形式是否值得保留。</p><p><a href="https://arxiv.org/abs/2207.05608">Inner Monologue</a> 将环境反馈引入规划。我们的对照是相同反馈下，比较每步重新规划与复用取证程序的效果和耗时。<a href="https://arxiv.org/abs/2306.03310">LIBERO</a> 提供迁移评测基础；本项目的双路线与组合留出另行标注。</p><p><strong>待验证的贡献</strong>是把动态取证、短问题和共享动作策略结合后，在同等预算下改善未见组合的闭环表现。单独使用多模态提示、程序或层级动作已有先例，当前对比不能证明首创或性能优势。</p></section>
+
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v4</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

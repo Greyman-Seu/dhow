@@ -20,8 +20,8 @@
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html">07　相关工作</a>
 </nav></details>
-<article><span class="kicker">01　/　INTRODUCTION　·　研究方案</span><h1>Dhow S1 · 通用具身求解器</h1><p class="intro">一张图、一句指令，往往对应无穷多条可行轨迹。Dhow S1 尝试用上下文缩小解空间，再让同一个模型反复求解简单的局部问题。最终检验是换一道没见过的题，机器人还能不能做。</p>
-<section id="motivation"><span class="kicker">1.1</span><h2>一条示范，为什么教不会所有情况？</h2><p>桌上只有一只碗和一个盘子。指令很清楚，“把碗放到盘子里”。即使目标完全确定，机器人仍可以夹碗沿的不同位置，从不同方向接近，以不同高度和速度搬运。只要轨迹周围留有余量，把中间一个点挪动一点，任务仍然能成功。连续改变这个点，就得到无穷多条解。</p><p>示范者只走了其中一条。假设他从左边绕，训练记录给出了每一帧的动作，却未必记录了<strong>为什么从左边绕</strong>。是右侧有障碍、工具只能从左边伸入，还是他恰好习惯这样做？这些解释都能拟合这一条示范。下次把障碍移到左侧，它们会导出相反的动作。</p><p>在一类常见的 VLA 训练设置中，模型根据图像、指令和本体状态预测下一段动作。从这组输入直接学习坐标，模型要同时推断目标、还原三维几何、选择操作策略，并把策略换算到当前机器人的坐标系。哪一步缺了条件，都会反映在同一串坐标误差里。</p></section>
+<article><span class="kicker">01　/　INTRODUCTION　·　研究方案</span><h1>Dhow S1 · 通用具身求解器</h1><p class="intro">一张图、一句指令，往往对应无穷多条可行轨迹。Dhow S1 让 Sys2 按任务组织条件，让同一个 Sys1 根据最新证据求出下一步。目标是换任务时只换指令和现场材料，冻结模型，不再为每道新题训练一次。</p>
+<section id="motivation"><span class="kicker">1.1</span><h2>一条示范，为什么教不会所有情况？</h2><p>桌上只有一只碗和一个盘子。指令很清楚，“把碗放到盘子里”。即使目标完全确定，机器人仍可以夹碗沿的不同位置，从不同方向接近，以不同高度和速度搬运。只要轨迹周围留有余量，把中间一个点挪动一点，任务仍然能成功。连续改变这个点，就得到无穷多条解。</p><p>示范者只走了其中一条。假设他从左边绕，训练记录给出了每一帧的动作，却未必记录了<strong>为什么从左边绕</strong>。是右侧有障碍、工具只能从左边伸入，还是他恰好习惯这样做？这些解释都能拟合这一条示范。下次把障碍移到左侧，它们会导出相反的动作。</p><p>在一类常见的 VLA 训练设置中，模型根据图像、指令和本体状态预测下一段动作。从这组输入直接学习坐标，模型要同时推断目标、还原三维几何、选择操作策略，并把策略换算到当前机器人的坐标系。哪一步缺了条件，都会反映在同一串坐标误差里。</p><p><strong>无穷多解本身并不意味着模型一定会背题。</strong> 若每条路线都合格，能稳定选一条就够了。难点出现在训练集里只见过一种做法，而决定它是否合适的条件既没写进输入，也没在数据中变化。此时，记住场景和学会规则都能拿到低训练误差。</p></section>
 <section id="space"><span class="kicker">1.2</span><h2>补一个条件，排除哪些解？</h2><p>现在碗已经抓稳。保持起点、盘子和机械臂不变，只改变机器人知道的条件。切换下图，观察哪几条轨迹还满足要求。</p><div class="demo route"><svg viewBox="0 0 580 250" role="img" aria-label="从已抓稳的碗到盘子，七条示意路径经过上方、中央或下方。切换条件查看哪些路径仍然可用。">
 <g fill="#304c66" stroke="#7a92a7" stroke-dasharray="4 5"><rect x="264" y="22" width="52" height="74" rx="6"/><rect x="264" y="150" width="52" height="74" rx="6"/></g>
 <g fill="#d3dfec" font-size="14" text-anchor="middle"><text x="290" y="16">4</text><text x="290" y="242">5</text></g>
@@ -31,18 +31,19 @@
 <g fill="white" font-size="17" text-anchor="middle"><text x="58" y="181">碗</text><text x="522" y="181">盘子</text></g></svg>
 <div class="sheet"><div class="controls" role="group" aria-label="改变搬运约束"><button aria-pressed="true">只给目标</button><button aria-pressed="false">加入障碍</button><button aria-pressed="false">须经 4 区</button><button aria-pressed="false">改经 5 区</button></div>
 <div id="route-answer" aria-live="polite">7 条示例轨迹都能到达。仅凭终点，无法推断示范者为什么选某一条。</div>
-<small>俯视示意，固定搬运高度。青色为可行示例，灰色为已排除示例。路径数量用于讲解，不代表真实解空间大小。</small></div></div><p><strong>多解可以保留。</strong> 如果上下两侧都可通行，选哪一条都能完成任务。强制模型复现示范者的路线，会把另一条正确路线算成错误。</p><p><strong>欠定需要补条件。</strong> 如果工艺单规定必须走某个区域，而当前图片里看不到这条规定，模型无法凭图判断该走哪边。此时该读取工艺单。若只缺下一段路的可通行性，就换视角检查那一段。</p><p>真正要缩小的是当前决策中尚未排除的选项。即使后面仍有无穷多条完整轨迹，只要它们共享一个有效的下一步，机器人就能先做这一步。</p></section>
+<small>俯视示意，固定搬运高度。障碍范围已计入搬运物的外形余量，青色为当前条件下保留的候选，灰色为已排除示例。路径数量用于讲解，不代表真实解空间大小。</small></div></div><p><strong>多解可以保留。</strong> 如果上下两侧都可通行，选哪一条都能完成任务。强制模型复现示范者的路线，会把另一条正确路线算成错误。</p><p><strong>欠定需要补条件。</strong> 如果工艺单规定必须走某个区域，而当前图片里看不到这条规定，模型无法凭图判断该走哪边。此时该读取工艺单。若只缺下一段路的可通行性，就换视角检查那一段。</p><p>真正要缩小的是当前决策中尚未排除的选项。即使后面仍有无穷多条完整轨迹，只要共享的下一步不会让后续目标变得不可达，机器人就能先做这一步。</p></section>
 <section id="reason"><span class="kicker">1.3</span><h2>做对了，怎么知道没有背题？</h2><p>一个孩子反复练习“小明有 8 颗糖，送出 3 颗，还剩几颗？”他每次都答 5。把问题改成“小明送出 3 颗糖后还剩 8 颗，原来有几颗？”数字和关键词都没变，答案却变成了 11。</p><div class="formula">原有 − 送出 = 剩余<br>第一题　8 − 3 = □<br>第二题　□ − 3 = 8</div><p>如果孩子只记住“看到送出就把两个数相减”，第二题仍会答 5。老师可以先问“8 是原有的，还是剩下的？”再让孩子把已知数填到对应位置。两道题共用同一个数量关系，变化的是未知量。</p><p>机器人也可能学到“看到这张桌子就向左绕”。要区分它学的是场景习惯还是通行规则，必须让熟悉的画面要求不同动作，也要让陌生的画面要求同一个判断。只在原来的布置上多跑几次，分不出这两种能力。</p></section>
-<section id="decompose"><span class="kicker">1.4</span><h2>让 Sys2 读题，Sys1 每次只解一步</h2><p>新任务到来时，Sys2 读取指令、参考图、设备说明和可调用的接口，找出影响下一步的条件，生成取证和提问程序。程序按现场反馈推进。Sys1 处理一个个短问题，答案可以是选择、填空、简短描述，也可以是一个局部动作。</p><table><thead><tr><th>当前要弄清什么</th><th>这一轮给 Sys1 的题</th><th>答案怎样被使用</th></tr></thead><tbody><tr><td data-col="当前要弄清什么">读懂约束</td><td data-col="这一轮给 Sys1 的题">工艺单和区域图中，哪条通道允许通行？</td><td data-col="答案怎样被使用">选出区域，保留同区的多条路线。</td></tr><tr><td data-col="当前要弄清什么">判断证据</td><td data-col="这一轮给 Sys1 的题">腕部画面里，碗沿到障碍的间隙是否看清？</td><td data-col="答案怎样被使用">看不清就补拍，不向前盲走。</td></tr><tr><td data-col="当前要弄清什么">选择下一步</td><td data-col="这一轮给 Sys1 的题">结合局部深度与夹爪宽度，哪个候选点可通过？</td><td data-col="答案怎样被使用">选点或拒选，程序换算位姿并检查。</td></tr><tr><td data-col="当前要弄清什么">确认结果</td><td data-col="这一轮给 Sys1 的题">对比前后两帧，碗是否仍随夹爪移动？</td><td data-col="答案怎样被使用">继续搬运，或停下重新定位。</td></tr></tbody></table><p>若工艺单已明确写出区域编号，程序直接传递它。若工具能算出间隙，直接计算。只有还需要理解和判断的部分才交给 Sys1。这样，任务不同，仍可共享“找对象、判断相对关系、选可行点、核实结果”这些能力。</p></section>
+<section id="decompose"><span class="kicker">1.4</span><h2>让 Sys2 读题，Sys1 每次只解一步</h2><p>新任务到来时，Sys2 读取指令、参考图、设备说明和可调用的接口，找出影响下一步的条件，生成取证和提问程序。程序按现场反馈推进。Sys1 处理一个个短问题，答案可以是选择、填空、简短描述，也可以是一个局部动作。</p><table><thead><tr><th>当前要弄清什么</th><th>这一轮给 Sys1 的题</th><th>答案怎样被使用</th></tr></thead><tbody><tr><td data-col="当前要弄清什么">读懂约束</td><td data-col="这一轮给 Sys1 的题">工艺单和区域图中，哪条通道允许通行？</td><td data-col="答案怎样被使用">选出区域，保留同区的多条路线。</td></tr><tr><td data-col="当前要弄清什么">判断证据</td><td data-col="这一轮给 Sys1 的题">腕部画面里，碗沿到障碍的间隙是否看清？</td><td data-col="答案怎样被使用">看不清就补拍，不向前盲走。</td></tr><tr><td data-col="当前要弄清什么">选择下一步</td><td data-col="这一轮给 Sys1 的题">结合局部深度与夹爪宽度，哪个候选点可通过？</td><td data-col="答案怎样被使用">选点或拒选，程序换算位姿并检查。</td></tr><tr><td data-col="当前要弄清什么">确认结果</td><td data-col="这一轮给 Sys1 的题">对比前后两帧，碗是否仍随夹爪移动？</td><td data-col="答案怎样被使用">继续搬运，或停下重新定位。</td></tr></tbody></table><p>若工艺单已明确写出区域编号，程序直接传递它。若工具能算出间隙，直接计算。只有还需要理解和判断的部分才交给 Sys1。这样，任务不同，仍可共享“找对象、判断相对关系、选可行点、核实结果”这些能力。</p><p>分步是给难题提供支撑的方式。若腕部图像、局部坐标和目标已齐，Sys1 可以一次输出下一段带时间的末端轨迹。若只差一个事实，就先回答那一个问题。两种情况共享权重，区别在于这一步还缺什么。</p></section>
 <section id="question"><span class="kicker">1.5</span><h2>再往前一步，连目标也没说清时</h2><p>刚才假定碗已经抓稳。现在回到抓取前，桌上有两个碗，指令是“把指定的碗放到盘子里”。切换指代和深度条件，看同一个求解器应该回答什么。</p><div class="demo"><div class="scene"><img src="scene.svg" alt="俯视示意图，盘子左侧为碗 A，右侧为碗 B"></div>
 <div class="sheet"><div class="controls" aria-label="切换题目条件"><button aria-pressed="true">未指定</button><button aria-pressed="false">左边</button><button aria-pressed="false">右边</button><button aria-pressed="false">深度失效</button></div>
 <div id="turns" aria-live="polite">Sys2 问，能确定要拿哪个碗吗？Sys1 答，缺少指代，请补充方位。</div>
 <small>固定场景，切换条件。对话和候选抓点均为示意，未运行模型。</small></div></div>
 <p><strong>什么时候才需要追问？</strong> 如果指令是“任选一个碗”，两个都符合要求，选一个可抓的就行。只有缺失的条件会改变可行解，且找不到共同有效的动作时，才值得再问。</p>
 </section>
-<section id="claims"><span class="kicker">1.6</span><h2>什么结果才算学会了迁移？</h2><p>短题也能被背下来。如果正确抓点总排第一，Sys1 只要学会选第一个就能得到高分。分步只是把需要学习的关系暴露出来，还要用成对训练和留出实验检验模型是否真的用到了这些关系。</p><table><thead><tr><th>假设</th><th>可观测的预测</th></tr></thead><tbody><tr><td data-col="假设">补充条件</td><td data-col="可观测的预测">换掉决定目标的线索，答案随之改变。删除无关信息，动作保持稳定。</td></tr><tr><td data-col="假设">分步求解</td><td data-col="可观测的预测">给定相同证据、解算器与时间预算，按需追问能减少错误执行。</td></tr><tr><td data-col="假设">组合迁移</td><td data-col="可观测的预测">训练时只见过分开的技能，冻结权重后能完成未见过的组合。</td></tr></tbody></table><p>首期在 LIBERO 上验证，随后换相机和机械臂复测。下文均为研究设计，尚无机器人实验结果。</p><p>具体见<a href="libero.html#routes">双路线实验</a>和<a href="ablation.html#logic">泛化判据</a>。</p></section>
+<section id="claims"><span class="kicker">1.6</span><h2>什么结果才算学会了迁移？</h2><p>短题也能被背下来。如果正确抓点总排第一，Sys1 只要学会选第一个就能得到高分。分步只是把需要学习的关系暴露出来，还要用成对训练和留出实验检验模型是否真的用到了这些关系。</p><table><thead><tr><th>假设</th><th>可观测的预测</th></tr></thead><tbody><tr><td data-col="假设">补充条件</td><td data-col="可观测的预测">换掉决定目标的线索，答案随之改变。删除无关信息，动作保持稳定。</td></tr><tr><td data-col="假设">分步求解</td><td data-col="可观测的预测">给定相同证据、动作接口与时间预算，分解问题能提高闭环成功率。额外取证另测。</td></tr><tr><td data-col="假设">组合迁移</td><td data-col="可观测的预测">训练时只见过分开的技能，冻结权重后能完成未见过的组合。</td></tr></tbody></table><p>首期在 LIBERO 上验证，随后换相机和机械臂复测。下文均为研究设计，尚无机器人实验结果。</p><p>具体见<a href="libero.html#routes">双路线实验</a>和<a href="ablation.html#logic">泛化判据</a>。</p></section>
 
-<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v3</time></footer></article></div></main>
+
+<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-12">2026.12.12　/　v4</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 const legacy={method:'method',learn:'training',sim:'libero',real:'real',papers:'papers'};
@@ -57,7 +58,7 @@ function example(i) {
   const rows = i===0 ? ['只说了“指定的碗”。现在能选 A 或 B 吗？','无法确定。请补充方位或参考图。','收到“左边”后，应该选 __。','A。目标已确认，下一步检查抓点。'] :
   ['拿盘子'+(i===2?'右':'左')+'侧的碗。目标是 __。',id+'。',...(i===3?
   ['目标边缘没有有效深度。现在能下探吗？','不能。请从腕部视角重新测量碗沿。','换视角后仍无有效读数，下一步是 __。','暂停并上报，保留已确认的目标 A。']:
-  ['新观测中，抓点 1 靠近盘沿，抓点 2 在碗的外侧，只有外侧有足够间隙。选 __。',id+' 的抓点 2。','试提后碗仍在桌上。是否移向盘子？','否，空抓。刷新抓点后重试。'])];
+  ['新观测中，两处间隙分别为 '+(i===1?'8 和 24':'24 和 8')+' 毫米。夹爪至少需要 15 毫米。可用的是第 __ 处。',id+' 的第 '+(i===1?'2':'1')+' 处。','试提后碗仍在桌上。是否移向盘子？','否，空抓。刷新抓点后重试。'])];
   turns.replaceChildren(...rows.map((s,j)=>{
     const line=document.createElement('div'),tag=document.createElement('b');
     tag.textContent=j%2?'Sys1':'Sys2';line.append(tag,s);return line;
@@ -68,7 +69,7 @@ example(0);
 
 const routeButtons=document.querySelectorAll('.route button');
 const masks=[[0,1,2,3,4,5,6],[0,1,4,5,6],[0,1],[4,5,6]];
-const captions=['7 条示例轨迹都能到达。仅凭终点，无法推断示范者为什么选某一条。','5 条仍可用。深度观测揭示两处障碍，排除了两条穿过障碍的路线。','2 条仍可用。工艺单要求经过 4 区。满足要求即可，无需复现唯一坐标。','3 条仍可用。画面和障碍都没变，只改工艺要求，正确路线就换到了另一侧。'];
+const captions=['7 条示例轨迹都连到终点，沿途尚未核验。仅凭终点，无法推断示范者为什么选某一条。','5 条仍可用。深度观测揭示两处障碍，排除了两条穿过障碍的路线。','2 条仍可用。工艺单要求经过 4 区。满足要求即可，无需复现唯一坐标。','3 条仍可用。画面和障碍都没变，只改工艺要求，正确路线就换到了另一侧。'];
 routeButtons.forEach((button,i)=>button.addEventListener('click',()=>{
  routeButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  document.querySelector('#barriers').setAttribute('opacity',i?1:0);
