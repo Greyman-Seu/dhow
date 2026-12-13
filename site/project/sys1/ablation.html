@@ -31,7 +31,7 @@
 <tr><td data-col="组别">A　直接预测</td><td data-col="从输入到动作">给出指令、RGB 图像、必要的本体状态和工具定义，直接预测动作。</td><td data-col="与上一组比较">建立基线。</td></tr>
 <tr><td data-col="组别">B　补充条件</td><td data-col="从输入到动作">增加可用的深度、历史、说明或工具结果，按固定顺序提供。</td><td data-col="与上一组比较">这一批额外信息有没有帮助？</td></tr>
 <tr><td data-col="组别">C　一次答完</td><td data-col="从输入到动作">用 B 的全部事实，按子问题编排。模型在一次调用内依次作答并给出动作。</td><td data-col="与上一组比较">组织材料和拆题合起来有没有帮助？</td></tr>
-<tr><td data-col="组别">D　分轮回答</td><td data-col="从输入到动作">沿用 C 的材料和提问顺序。每轮单独调用同一模型，下一轮可以看到前一轮的答案。</td><td data-col="与上一组比较">仅改变调用方式，效果如何？</td></tr>
+<tr><td data-col="组别">D　分轮回答</td><td data-col="从输入到动作">沿用 C 的材料和提问顺序。同一轮动作推理内分次调用模型，后续问题可见前面的答案。</td><td data-col="与上一组比较">仅改变调用方式，效果如何？</td></tr>
 </tbody>
 </table>
 <p>四组使用相同的冻结权重、初态清单、总时限和生成预算，都直接输出当前工具坐标系下的六自由度相对位姿与夹爪命令。允许回答缺少信息。不给候选抓点、参考轨迹或正确路线。</p>
@@ -85,7 +85,7 @@
 <tr><td data-col="单独改变的因素">新观测</td><td data-col="比较方式">固定画面、预先采集、按需补拍</td><td data-col="记录什么">遗漏的必要观测、补拍次数、总耗时</td></tr>
 <tr><td data-col="单独改变的因素">问题组织</td><td data-col="比较方式">固定通用模板、Sys2 自动编排</td><td data-col="记录什么">未见任务成功率、生成程序的成本</td></tr>
 <tr><td data-col="单独改变的因素">Sys2 更新方式</td><td data-col="比较方式">仅启动时生成、阶段内定时检查、Sys1 反馈触发、两种触发并用</td><td data-col="记录什么">调用次数、代码更新次数、失败恢复率和等待时间</td></tr>
-<tr><td data-col="单独改变的因素">Sys1 推理节奏</td><td data-col="比较方式">固定 2、5、10 Hz 与按需调用。保持 Sys0 控制频率不变。</td><td data-col="记录什么">实际推理频率、动作更新频率、观测到执行的时延和成功率</td></tr>
+<tr><td data-col="单独改变的因素">Sys1 动作输出频率</td><td data-col="比较方式">比较固定 2、5、10 Hz 与按需变频输出位姿或轨迹。保持 Sys0 控制频率不变。</td><td data-col="记录什么">实际输出频率、每轮子问题数、观测到执行的时延和成功率</td></tr>
 <tr><td data-col="单独改变的因素">回答长度</td><td data-col="比较方式">只给答案、另给一句依据</td><td data-col="记录什么">成功率与第 95 百分位时延</td></tr>
 <tr><td data-col="单独改变的因素">动作表达</td><td data-col="比较方式">直接位姿、稀疏轨迹、候选编号</td><td data-col="记录什么">执行效果和外部程序做了哪些计算</td></tr>
 <tr><td data-col="单独改变的因素">能力迁移</td><td data-col="比较方式">熟悉组合、未见组合</td><td data-col="记录什么">按任务与技能分别报告差距</td></tr>
@@ -100,7 +100,7 @@
 <p>首轮暂定，D 比 C 的成功率提高至少 5 个百分点，配对差值的 95% 置信区间下界大于零，且中位任务耗时增加不超过 20%，才扩大多轮训练。区间跨零时结论仍不确定。这是选择多轮实现的工程门槛，不能用它判定整个研究方向。</p>
 <p>若手工核验的问题能做对，自动生成的问题经常失败，先检查 Sys2 漏了什么。若换编号就选错，先排查数据中的捷径。若改进只发生在熟悉任务上，暂不能宣称具备跨任务泛化能力。</p>
 </section>
-<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6.1</time></footer></article></div></main>
+<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6.2</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
