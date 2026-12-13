@@ -8,12 +8,10 @@
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　01　想法与动机</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html" aria-current="page">01　想法与动机</a>
-<a class="sub" href="#motivation">1.1　为什么换场景会出错</a>
-<a class="sub" href="#reason">1.2　从背题到求解</a>
-<a class="sub" href="#decompose">1.3　谁出题，谁做决定</a>
-<a class="sub" href="#question">1.4　抓取前 · 还缺什么</a>
-<a class="sub" href="#space">1.5　搬运中 · 哪条路可走</a>
-<a class="sub" href="#claims">1.6　怎样验证泛化</a>
+<a class="sub" href="#motivation">1.1　动机 · 泛化的困难</a>
+<a class="sub" href="#reason">1.2　思路 · 像教孩子解题</a>
+<a class="sub" href="#decompose">1.3　方法 · 通用具身求解器</a>
+<a class="sub" href="#claims">1.4　目标 · 跨任务与跨本体</a>
 <a href="method.html">02　方法</a>
 <a href="training.html">03　数据与训练</a>
 <a href="libero.html">04　LIBERO 实验</a>
@@ -22,28 +20,32 @@
 <a href="papers.html">07　相关工作</a>
 </nav></details>
 <article><span class="kicker">01　/　INTRODUCTION　·　研究方案</span><h1>Dhow S1 · 通用具身求解器</h1>
-<p class="intro">机器人学会了把碗放到盘子里。换一台机械臂，或是换个任务去搬试管架，还要从头教一遍吗？</p>
-<p>我们希望机器人<strong>换了任务也能用同一个模型，不必每次重新训练。</strong>我们的做法像老师带孩子解题。先弄清已知条件和要求，把难题拆成几个简单问题，再让模型根据现场信息一步步作答。</p>
+<p class="intro">Dhow S1 的研究目标是将具身操作从直接动作预测转化为<strong>动态上下文条件下的决策求解</strong>，通过降低问题的欠定性和单步求解复杂度，实现跨任务、跨本体的泛化。</p>
+<p>最终目标是一个通用具身求解器（Generalist Embodied Solver）。换任务、换机械臂时，同一个模型能根据新条件解新题，无需重新训练。</p>
 <section id="motivation">
-<span class="kicker">1.1</span>
-<h2>同样是搬碗，为什么换个场景就出错？</h2>
-<p>在常见的视觉语言动作模型（VLA）中，机器人根据图像、指令和自身状态预测下一段动作。如果机器人伸错了方向，可能有三种原因。</p>
-<p><strong>缺了决定方向的条件。</strong>把机器人收到的三张图、指令和自身状态原样交给你，你能做对吗？图里，碗在夹爪右边。假如相机倒装，画面里的“向右”对应的机械臂运动方向就会反过来。若输入里找不到朝向线索，人也无法判断该沿机械臂底座上的 X 轴往正方向走，还是往负方向走。<strong>同样的输入，在两种可能的现场却要求相反的动作。</strong>这就是<a href="method.html#ambiguity">决策欠定</a>。</p>
-<p><strong>一步要做的判断太多。</strong>即使标定准确，要一次给出抓取位姿，模型仍得认出目标、找到能夹住的碗沿、避开盘子，再把图上的位置换算成机械臂的运动。只看最后一串坐标，很难判断错在哪一步。</p>
-<p><strong>示范中藏着捷径。</strong>如果训练时右边总有障碍，“每次走左边”和“走畅通的一边”都能成功。把障碍移到左边，才看得出机器人学会了哪条规则。</p>
+<span class="kicker">1.1　/　动机</span>
+<h2>为什么 VLA 换个环境就可能出错？</h2>
+<p>假设模型在陌生环境中收到三张 RGB 图像、机械臂状态和一句指令“把碗放到盘子里”。现在要求它输出下一时刻的末端位姿，也就是夹爪的位置和朝向。</p>
+<p><strong>信息欠定。</strong>把这些输入原样交给人，他能稳定做对吗？图里碗在夹爪右边。如果没有线索能判断相机怎么装，同样的画面可能要求机械臂沿相反方向移动。<a href="method.html#ambiguity">两种情况各有解，却没有共同解。</a></p>
+<p><strong>单步求解复杂度高。</strong>哪怕条件齐全，模型也要同时理解指令、定位碗沿、判断夹爪能否夹稳、避开盘子，再把抓取方案换算成机械臂能执行的动作。</p>
+<p><strong>容易学到统计捷径。</strong>如果训练时右边总有障碍，“总走左边”和“走畅通的一边”都能成功。把障碍移到左边，才看得出模型学会了哪条规则。</p>
+<p>传统视觉语言动作模型（VLA）可以从大量示范中隐式学到相机、工具与动作效果之间的关系。相机换了朝向，或夹爪换了尺寸，训练时成立的关系就可能失效。</p>
+<p class="note"><strong>我们尝试把一部分环境知识从模型参数转移到推理时的上下文中。</strong>例如，部署时测出这台机械臂的运动怎样影响画面，再让模型根据这份记录判断该往哪边走。<a href="method.html#hidden-conditions">查看五类隐含条件</a></p>
 </section>
 <section id="reason">
-<span class="kicker">1.2</span>
-<h2>同样是 8 和 3，为什么答案会从 5 变成 11？</h2>
+<span class="kicker">1.2　/　核心思想</span>
+<h2>像教小学生做数学题一样教机器人</h2>
 <p>小明有 8 颗糖，送出 3 颗，还剩几颗？换个问法，小明送出 3 颗后还剩 8 颗，原来有几颗？</p>
 <div class="lesson"><strong>原有 − 送出 = 剩余</strong><span>求剩余</span><b>8 − 3 = <em>5</em></b><span>求原有</span><b><em>11</em> − 3 = 8</b></div>
 <p>孩子如果记住了“看到送出就做减法”，第二题也会答 5。老师可以先让他判断，8 颗是原来有的，还是送完剩下的？把已知数放对位置，两道题就能用同一个数量关系来解。</p>
-<p>搬碗和搬试管架也有一道共同的题。通道宽 18 厘米，连同夹爪和两侧的余量，搬碗需要 12 厘米，搬试管架需要 22 厘米。按当前姿势，碗能通过，试管架得换条路。我们希望模型学会<strong>比较搬运所需的宽度和通道宽度</strong>，换了物体也会判断。</p>
+<p><strong>补充必要条件，让问题可解。</strong>看不出相机朝向，就补一段已知位移前后的画面。测不出碗沿高度，就换个视角再看。</p>
+<p><strong>分解复杂问题，让每步容易求解。</strong>先问“哪只碗”，再问“哪段碗沿能夹住”。当夹爪已对准碗沿，距离 60 毫米，要停在上方 20 毫米处，下一步就只剩一道填空题。还要下移多少？</p>
+<p><strong>学习可复用的逻辑。</strong>通道宽 18 厘米，算上夹爪和余量，搬碗需要 12 厘米，搬试管架需要 22 厘米。只要会比较所需宽度和通道宽度，就能判断碗能通过，试管架得换条路。</p>
 </section>
 <section id="decompose">
-<span class="kicker">1.3</span>
+<span class="kicker">1.3　/　方法</span>
 <h2>Sys2 出题，Sys1 求解，Sys0 执行</h2>
-<p>Dhow S1 是整套方案，Sys1 是其中负责做决定的模型。换设备时，机器人先核对相机、夹爪和控制接口。比如让夹爪沿基座 X 轴正方向移动一小段，看它在图里向左还是向右。这样就补上了前面缺失的方向信息。只要设备没变、运动还在测过的范围内，后续任务就能复用这些<a href="method.html#grounding">环境信息</a>。</p>
+<p>Sys1 是跨任务共享的求解器。部署时先辨识环境，记录相机映射、工具能力和控制接口。新任务到来后，Sys2 组织问题，程序持续补充现场信息。<a href="method.html#contexts">这三层上下文</a>随设备、任务和实时状态分别更新。</p>
 <div class="timeline">
 <div class="step"><span class="indexno">1</span><h3>Sys2 读懂任务，安排先问什么</h3><p>上层大模型（如 GPT）读指令和设备说明，生成一段小程序。程序持续读取传感器，按现场情况组织问题。例如先确认是哪只碗，再检查是否看得清碗沿。无需每次动作前都重新调用上层大模型。</p>
 </div>
@@ -54,19 +56,27 @@
 </div>
 <p>条件齐全、问题简单时，一次回答就够了。难题可以分步问，需要新观测时再补拍。<a href="method.html#turns-example">看搬碗时每一步怎么问、怎么答</a></p>
 </section>
-<section id="question">
-<span class="kicker">1.4</span>
-<h2>“指定一只”和“任选一只”，差别在哪？</h2>
+<section id="claims">
+<span class="kicker">1.4　/　最终目标</span>
+<h2>同一个 Sys1，能否跨任务、跨本体求解？</h2>
+<p><strong>跨任务。</strong>训练时分别学过开抽屉和放物品，第一次遇到“打开抽屉，把碗放进去”，能否组合已有能力完成新任务？</p>
+<p><strong>跨本体。</strong>保持任务不变，更换机械臂或末端工具。给出新设备的几何关系和运动限制，同一个求解器能否据此调整抓点和轨迹？</p>
+<p>这两项目标都要在冻结 Sys1 权重后验证。允许统一的环境辨识和 Sys2 自动出题。需要人工改提示、补示范或编写专用脚本的结果单独报告。<a href="libero.html#experiment0">仿真方案</a> · <a href="ablation.html">消融计划</a> · <a href="real.html">真机迁移</a></p>
+</section>
+<details class="fold" id="s1-examples"><summary>动手试一试　改变抓取条件与搬运路线</summary>
+<div id="question">
+<span class="kicker">交互示例　/　抓取</span>
+<h3>“指定一只”和“任选一只”，差别在哪？</h3>
 <p>桌上有两只碗。试着切换指令，再看看指定了左碗、却测不出深度时，机器人应该怎么办。</p>
 <div class="demo"><div class="scene"><img src="scene.svg" alt="俯视示意图，盘子左侧为碗 A，右侧为碗 B"></div>
 <div class="sheet"><div class="controls" role="group" aria-label="选择任务条件"><button aria-pressed="true">未指定</button><button aria-pressed="false">任选</button><button aria-pressed="false">左边</button><button aria-pressed="false">右边</button><button aria-pressed="false">深度失效</button></div>
 <div id="turns" aria-live="polite">只说“指定的碗”时，机器人需要知道具体指哪一只。</div>
 <small>问题由 Sys2 预先编排的程序提出。对话是示意，未运行模型。</small></div></div>
 <p>“任选”时两只碗都可能是正确答案，选一只可抓的就行。如果要求拿指定的那只，却没告诉机器人是哪只，猜中一次也不能说明模型理解了指令。<strong>允许多种正确做法，和缺少判断对错的依据，是两件事。</strong></p>
-</section>
-<section id="space">
-<span class="kicker">1.5</span>
-<h2>碗已抓稳，换个条件还走原路吗？</h2>
+</div>
+<div id="space">
+<span class="kicker">交互示例　/　搬运</span>
+<h3>碗已抓稳，换个条件还走原路吗？</h3>
 <p>起点和终点不变。先查看障碍，再切换通行要求，观察哪些路线还符合条件。</p>
 <div class="demo route"><svg viewBox="0 0 580 250" role="img" aria-label="从已抓稳的碗到盘子，七条示意路径经过上方、中央或下方。切换条件查看哪些路径仍然可用。">
 <g fill="#304c66" stroke="#7a92a7" stroke-dasharray="4 5"><rect x="264" y="22" width="52" height="74" rx="6"/><rect x="264" y="150" width="52" height="74" rx="6"/></g>
@@ -78,22 +88,9 @@
 <div class="sheet"><div class="controls" role="group" aria-label="改变搬运约束"><button aria-pressed="true">只给目标</button><button aria-pressed="false">查看障碍</button><button aria-pressed="false">须经 4 区</button><button aria-pressed="false">改经 5 区</button></div>
 <div id="route-answer" aria-live="polite">7 条线都通向盘子。还没看过沿途情况，暂时无法确定哪些能走。</div>
 <small>俯视示意，搬运高度固定。青色是保留的路线，灰色是排除的路线。橙色表示障碍及搬碗所需的避让空间。</small></div></div><p>看见障碍，机器人就能排除会撞上的路线。把要求从“经过 4 区”改成“经过 5 区”，障碍没动，路线却要换到另一侧。即使还剩几条合格路线，也不必猜示范者当初走了哪一条。</p>
-</section>
-<section id="claims">
-<span class="kicker">1.6</span>
-<h2>换任务后，怎样才算真的学会了？</h2>
-<p>测试前冻结模型权重，允许机器人按统一流程了解设备。新任务开始后，Sys2 可以自动组织问题。若研究者要为这道题修改提示、编写专用脚本或补充示范，就单独报告这部分适配。</p>
-<table>
-<thead><tr><th scope="col">研究假设</th><th scope="col">怎样检验</th></tr></thead>
-<tbody>
-<tr><td data-col="研究假设">补足条件，减少猜测</td><td data-col="怎样检验">换一个相机朝向，补上已知运动记录。机器人能否据此选对运动方向？同一份记录能支持几项新任务？</td></tr>
-<tr><td data-col="研究假设">拆开问题，降低单步难度</td><td data-col="怎样检验">用同一批观测和相同的时间预算，比较直接给动作、一次解完几个小问题、分轮回答。哪种方式更准确、更快？</td></tr>
-<tr><td data-col="研究假设">复用关系，解决新组合</td><td data-col="怎样检验">训练时分别练过开抽屉和放物品，测试时才要求打开抽屉再把物品放进去。随后单独改变工具或机械臂。</td></tr>
-</tbody>
-</table>
-<p>这些假设还需验证。我们计划先做<a href="libero.html#experiment0">环境辨识</a>和<a href="libero.html#routes">双路线测试</a>，再用<a href="ablation.html">对照实验</a>分析成功率为何变化，最后看这些能力能否<a href="real.html">迁移到真机</a>。</p>
-</section>
-<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6</time></footer></article></div></main>
+</div>
+</details>
+<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 const legacy={method:'method',learn:'training',sim:'libero',real:'real',papers:'papers'};
@@ -134,6 +131,14 @@ routeButtons.forEach((button,i)=>button.addEventListener('click',()=>{
  document.querySelector('#route-answer').textContent=captions[i];
 }));
 
+function revealExample(){
+ if (['#question','#space'].includes(location.hash)){
+  document.getElementById('s1-examples').open=true;
+  document.querySelector(location.hash).scrollIntoView();
+ }
+}
+window.addEventListener('hashchange',revealExample);
+revealExample();
 const sections = Array.from(document.querySelectorAll('article section'));
 function mark(){
  const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();

@@ -24,12 +24,22 @@
 
 <article><span class="kicker">02　/　METHOD　·　研究方案</span>
 <h1>具身操作即决策求解</h1>
-<p class="intro">把复杂操作拆成几道简单题。换任务时，更新问题和上下文，让同一个模型继续求解。</p>
+<p class="intro">给定三张 RGB 图像、机械臂状态和一句指令，如何在陌生环境中求出下一时刻的末端位姿？</p>
 <section id="problem">
 <span class="kicker">2.1</span>
 <h2>从动作预测到决策求解</h2>
 <p>常见的视觉语言动作模型（VLA）可以根据当前观测 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math>、语言指令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>ℓ</mo><annotation encoding="application/x-tex">\ell</annotation></semantics></math> 和机器人自身状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math>，直接预测动作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math>。</p>
 <div class="equation" id="eq-baseline"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><mo>ℓ</mo><mo>,</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_t=\pi_\theta(o_t,\ell,s_t)</annotation></semantics></math></div>
+<p>在固定工位上，模型可以通过训练把相机朝向、夹爪行程等规律隐式编码在参数里。部署到另一台设备后，图像看起来很相似，正确动作却可能改变。</p>
+<p>我们希望<strong>让模型学会如何利用条件求解，把随部署环境变化的知识放进推理时的上下文</strong>。以搬碗为例，下面五类条件会影响下一步。</p>
+<dl class="distinctions" id="hidden-conditions">
+<dt>空间关系</dt><dd>碗沿在机械臂基座系中的什么位置？结合相机内外参和深度，把图上的点换算到基座系。</dd>
+<dt>运动与观测</dt><dd>夹爪沿基座 +X 移动，图像中的标记往哪边走？用一次已知位移和前后图像判断方向。</dd>
+<dt>末端能力</dt><dd>夹爪能张开多宽，指尖能否伸进碗和盘子之间？结合工具尺寸与现场间隙判断。</dd>
+<dt>物理效果</dt><dd>合爪后碗会随手抬起，还是从指间滑落？用试提画面、夹爪开度和触觉反馈核实。</dd>
+<dt>环境约束</dt><dd>两条路看起来都能走，哪条已为其他工序预留？读取当前调度单。</dd>
+</dl>
+<p>有些条件可以直接读取，有些需要主动观测，还有些要等动作执行后才能确认。每轮只需提供能影响当前答案的条件。</p>
 <p>在 Dhow S1 中，Sys2 决定这一步问什么、提供哪些条件。Sys1 读取观测历史 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">O_{\le t}</annotation></semantics></math> 和当前状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math>，结合上下文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>t</mi></msub><annotation encoding="application/x-tex">C_t</annotation></semantics></math> 回答本轮问题 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>t</mi></msub><annotation encoding="application/x-tex">Q_t</annotation></semantics></math>。</p>
 <div class="equation" id="eq-solver"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><msub><mi>Y</mi><mi>t</mi></msub><mo>,</mo><msub><mi>E</mi><mi>t</mi></msub><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow><mo>=</mo><msub><mi>S</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><msub><mi>O</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>C</mi><mi>t</mi></msub><mo>,</mo><msub><mi>Q</mi><mi>t</mi></msub><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow></mrow><annotation encoding="application/x-tex">(Y_t,E_t)=S_\theta(O_{\le t},s_t,C_t,Q_t)</annotation></semantics></math></div>
 <p id="outputs"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">Y_t</annotation></semantics></math> 是答案，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>t</mi></msub><annotation encoding="application/x-tex">E_t</annotation></semantics></math> 表示继续、完成、求助或失败。</strong>问“抓哪只碗”，答案可以是图中的一个点。问“夹爪下一步去哪”，答案可以是目标位姿或一小段轨迹。如果看不清碗沿，Sys1 可以报告信息不足，指出需要补拍的位置。</p>
@@ -38,7 +48,7 @@
 <span class="kicker">2.2</span>
 <h2>同样的输入，人能做对吗？</h2>
 <p id="human-check">判断一步决策是否欠定，先把模型收到的信息原样交给熟悉操作的人。给他相同的工具，要求相同的输出精度，看他能否稳定做对。</p>
-<p id="extrinsics">例如，三张静态图里，红点都在夹爪右边 100 像素。两点深度相同，每 2 像素对应 1 毫米。图像横轴与机械臂基座的 X 轴平行，却看不出相机是正装还是倒装。</p>
+<p id="extrinsics">先只考虑相机朝向。三张静态图里，红点都在夹爪右边 100 像素。两点深度相同，每 2 像素对应 1 毫米。图像横轴与机械臂基座的 X 轴平行，却看不出相机是正装还是倒装。</p>
 <p><strong>距离是 50 毫米。该沿基座 +X 还是 −X 移动？</strong>试着切换下方的探测记录。</p>
 <div class="demo axis-demo">
 <svg viewBox="0 0 560 218" role="img" aria-label="相机画面中红色目标在末端标记右边 100 像素。切换下方记录，查看沿基座正 X 方向运动时标记在图像中会怎样移动。">
@@ -95,7 +105,7 @@
 <p>从搬碗换到搬试管架，目标、抓点和所需空间都变了，但“哪里能抓、还要移动多远、物体是否跟着夹爪抬起”这些判断可以复用。</p>
 <p id="latency">验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="real.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
 </section>
-<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v8.1</time></footer></article></div></main>
+<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v8.2</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
