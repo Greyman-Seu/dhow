@@ -9,7 +9,7 @@
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　01　想法与动机</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html" aria-current="page">01　想法与动机</a>
 <a class="sub" href="#motivation">1.1　动机 · 泛化的困难</a>
-<a class="sub" href="#reason">1.2　思路 · 像教孩子解题</a>
+<a class="sub" href="#reason">1.2　思路 · 从背题到举一反三</a>
 <a class="sub" href="#decompose">1.3　方法 · 通用具身求解器</a>
 <a class="sub" href="#claims">1.4　目标 · 跨任务与跨本体</a>
 <a href="method.html">02　方法</a>
@@ -34,13 +34,14 @@
 </section>
 <section id="reason">
 <span class="kicker">1.2　/　核心思想</span>
-<h2>像教小学生做数学题一样教机器人</h2>
-<p>小明有 8 颗糖，送出 3 颗，还剩几颗？换个问法，小明送出 3 颗后还剩 8 颗，原来有几颗？</p>
-<div class="lesson"><strong>原有 − 送出 = 剩余</strong><span>求剩余</span><b>8 − 3 = <em>5</em></b><span>求原有</span><b><em>11</em> − 3 = 8</b></div>
-<p>孩子如果记住了“看到送出就做减法”，第二题也会答 5。老师可以先让他判断，8 颗是原来有的，还是送完剩下的？把已知数放对位置，两道题就能用同一个数量关系来解。</p>
-<p><strong>补充必要条件，让问题可解。</strong>看不出相机朝向，就补一段已知位移前后的画面。测不出碗沿高度，就换个视角再看。</p>
-<p><strong>分解复杂问题，让每步容易求解。</strong>先问“哪只碗”，再问“哪段碗沿能夹住”。当夹爪已对准碗沿，距离 60 毫米，要停在上方 20 毫米处，下一步就只剩一道填空题。还要下移多少？</p>
-<p><strong>学习可复用的逻辑。</strong>通道宽 18 厘米，算上夹爪和余量，搬碗需要 12 厘米，搬试管架需要 22 厘米。只要会比较所需宽度和通道宽度，就能判断碗能通过，试管架得换条路。</p>
+<h2>会背“三四十二”，就理解乘法了吗？</h2>
+<p>一个孩子能熟练背出“三四十二”。给他看一盘鸡蛋，排成 3 行，每行 4 个。他马上答出有 12 个。只看这一次答对，很难知道他是否理解了乘法。</p>
+<p>现在拿走两颗鸡蛋，托盘不变。再问他两个问题。</p>
+<div class="lesson"><strong>同一个托盘，3 行，每行 4 个格子</strong><span>能装几颗？</span><b>3 × 4 = <em>12</em></b><span>现在有几颗？</span><b>12 − 2 = <em>10</em></b></div>
+<p>如果两次都答 12，就问他<strong>“这里的 3 个 4，数的是格子，还是鸡蛋？”</strong>每行有 4 个格子，3 行就是 3 个 4。拿走两颗鸡蛋，格子总数没变，鸡蛋的数量变了。</p>
+<p>机器人也可能背下整道题。假设训练时托盘总是空的，指令总是“把托盘装满”。按固定顺序放 12 次，每次都能成功。换成眼前这盘鸡蛋，同一句指令只需要放两次。</p>
+<p><strong>换成试管架，还会做吗？</strong>鸡蛋和试管的抓法不同，托盘和试管架的形状也不同，但“装满”有同一个判断标准。每个需要填充的位置上，都放好了对应的物品。</p>
+<p>Sys2 可以把任务拆成几道小题，让 Sys1 逐步回答。哪些位置还空着？下一个放在哪里？放稳了吗？看不清就补拍，每次放好后再检查。<strong>能在新场景里复用这些判断，才是我们想验证的举一反三。</strong></p>
 </section>
 <section id="decompose">
 <span class="kicker">1.3　/　方法</span>
@@ -90,7 +91,7 @@
 <small>俯视示意，搬运高度固定。青色是保留的路线，灰色是排除的路线。橙色表示障碍及搬碗所需的避让空间。</small></div></div><p>看见障碍，机器人就能排除会撞上的路线。把要求从“经过 4 区”改成“经过 5 区”，障碍没动，路线却要换到另一侧。即使还剩几条合格路线，也不必猜示范者当初走了哪一条。</p>
 </div>
 </details>
-<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7</time></footer></article></div></main>
+<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7.1</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 const legacy={method:'method',learn:'training',sim:'libero',real:'real',papers:'papers'};
