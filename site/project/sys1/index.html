@@ -34,14 +34,13 @@
 </section>
 <section id="reason">
 <span class="kicker">1.2　/　核心思想</span>
-<h2>会背“三四十二”，就理解乘法了吗？</h2>
-<p>一个孩子能熟练背出“三四十二”。给他看一盘鸡蛋，排成 3 行，每行 4 个。他马上答出有 12 个。只看这一次答对，很难知道他是否理解了乘法。</p>
-<p>现在拿走两颗鸡蛋，托盘不变。再问他两个问题。</p>
-<div class="lesson"><strong>同一个托盘，3 行，每行 4 个格子</strong><span>能装几颗？</span><b>3 × 4 = <em>12</em></b><span>现在有几颗？</span><b>12 − 2 = <em>10</em></b></div>
-<p>如果两次都答 12，就问他<strong>“这里的 3 个 4，数的是格子，还是鸡蛋？”</strong>每行有 4 个格子，3 行就是 3 个 4。拿走两颗鸡蛋，格子总数没变，鸡蛋的数量变了。</p>
-<p>机器人也可能背下整道题。假设训练时托盘总是空的，指令总是“把托盘装满”。按固定顺序放 12 次，每次都能成功。换成眼前这盘鸡蛋，同一句指令只需要放两次。</p>
-<p><strong>换成试管架，还会做吗？</strong>鸡蛋和试管的抓法不同，托盘和试管架的形状也不同，但“装满”有同一个判断标准。每个需要填充的位置上，都放好了对应的物品。</p>
-<p>Sys2 可以把任务拆成几道小题，让 Sys1 逐步回答。哪些位置还空着？下一个放在哪里？放稳了吗？看不清就补拍，每次放好后再检查。<strong>能在新场景里复用这些判断，才是我们想验证的举一反三。</strong></p>
+<h2>从 2 × 2 背到 2 × 9，为什么遇到 2 × 11 就不会了？</h2>
+<p>一个孩子把乘法口诀背得很熟。从 2 × 2 到 2 × 9，随便抽一道，他都能立刻答对。可问他 2 × 11 等于多少，他却说“这道题没背过”。</p>
+<p>他记住了每道题的答案，却没理解 <strong>2 × 11 就是 11 个 2 相加</strong>。老师可以从他会的那道题问起。</p>
+<div class="lesson"><strong>9 个 2 是 18。再添一个 2 呢？再添一个呢？</strong><span>9 个 2</span><b>2 × 9 = 18</b><span>10 个 2</span><b>18 + 2 = 20</b><span>11 个 2</span><b>20 + 2 = <em>22</em></b></div>
+<p>会背口诀的孩子和理解乘法的孩子，在背过的题上都能拿满分。换一道没背过的题，才看得出他能否用已知的关系推出新答案。</p>
+<p>机器人也可能这样“背题”。假设训练时见过 2 到 9 个槽位的零件架，每次都能把它们装满。换成 11 个槽位的架子，装完第 9 个，它会停下来，还是会发现还有两个空位？</p>
+<p>Sys2 可以把“装满”拆成几个简单问题，交给 Sys1 反复求解。还有空位吗？下一个零件放在哪？放好了吗？每次放置后，程序更新画面，再问下一轮。<strong>架子的大小变了，判断下一步和何时停止的逻辑仍然适用。</strong></p>
 </section>
 <section id="decompose">
 <span class="kicker">1.3　/　方法</span>
@@ -91,7 +90,7 @@
 <small>俯视示意，搬运高度固定。青色是保留的路线，灰色是排除的路线。橙色表示障碍及搬碗所需的避让空间。</small></div></div><p>看见障碍，机器人就能排除会撞上的路线。把要求从“经过 4 区”改成“经过 5 区”，障碍没动，路线却要换到另一侧。即使还剩几条合格路线，也不必猜示范者当初走了哪一条。</p>
 </div>
 </details>
-<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7.1</time></footer></article></div></main>
+<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7.2</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 const legacy={method:'method',learn:'training',sim:'libero',real:'real',papers:'papers'};
