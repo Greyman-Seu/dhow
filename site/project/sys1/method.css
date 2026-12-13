@@ -1,0 +1,60 @@
+/* Mathematical notation is native MathML, with TeX source in each annotation. */
+article math {
+  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+  font-size: 1.1em;
+}
+article h1 {font-size:clamp(1.8rem,3.1vw,2.24rem)}
+article .intro {margin:18px 0 12px}
+article section {margin-top:36px}
+article section > h3 {font-weight:600}
+article .equation {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  margin:16px 0;
+  padding:17px 19px;
+  background:#eef3f8;
+  border-radius:7px;
+  break-inside:avoid;
+}
+article .equation:target {box-shadow:inset 3px 0 var(--accent)}
+.expressions {min-width:0;overflow-x:auto}
+.expressions > div {width:max-content;min-width:100%;padding:4px 1px}
+.expressions > div + div {margin-top:6px}
+.equation math {font-size:1.24rem}
+a.eq-number {font:13px/1.5 var(--mono);text-decoration:none;color:var(--muted)}
+a.eq-number:hover,.equation:target .eq-number{color:var(--accent)}
+article .criterion {border-left:3px solid var(--accent);margin:24px 0 16px;padding:0 0 0 18px}
+.criterion h3 {font-size:1.09rem;font-weight:600}
+.criterion .equation {margin:12px 0 0}
+.distinctions {display:grid;grid-template-columns:auto 1fr;margin:22px 0;gap:0 22px}
+.distinctions dt, .distinctions dd {margin:0;padding:11px 0;border-top:1px solid var(--rule)}
+.distinctions dt {font-weight:600;color:var(--accent)}
+article .timeline {margin-top:25px}
+article .fold summary {line-height:1.65}
+article .note, article .criterion {break-inside:avoid}
+@media(max-width:760px){
+  article h1 {font-size:1.69rem}
+  article .criterion {padding-left:12px}
+  article .equation {padding:13px 12px;gap:7px}
+  .equation math {font-size:1.14rem}
+  .distinctions {column-gap:16px}
+  .distinctions dd {font-size:.96rem}
+}
+@media(max-width:540px){
+  article .equation {grid-template-columns: minmax(0,1fr);gap:1px;padding:11px 9px 9px}
+  .expressions > div + div {margin-top:5px}
+  a.eq-number {justify-self:end;padding:3px 3px 0;font-size:11px}
+}
+@media(max-width:374px){
+  .equation math {font-size:1.03rem}
+  .distinctions {grid-template-columns:1fr;gap:0}
+  .distinctions dt {padding:9px 0 1px}
+  .distinctions dd {border:0;padding:0 0 9px}
+}
+@media print {
+  .expressions {overflow:visible}
+  .equation math {font-size:12pt}
+  article h2, article h3 {break-after:avoid}
+}
