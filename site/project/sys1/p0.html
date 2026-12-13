@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>P0 黑碗抓放 · Dhow S1</title>
+<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="s1.css?v=6">
+<style>
+pre{font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f4f9;border-radius:8px;padding:16px;color:#1c3855;user-select:text}
+code,article{overflow-wrap:anywhere}code{font: .9em var(--mono);color:#184d72}
+#viewer{padding:0 clamp(10px,3vw,24px) 12px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#122337;padding:12px 8px;border-radius:8px;color:white}
+.shots figure{margin:0;text-align:center}.shots img{width:100%;max-width:180px;aspect-ratio:1;display:block;margin:auto}
+figcaption{font-size:12px;padding-top:7px}
+#scrub{min-width:60px;flex:1;accent-color:#a65228}
+#jumps button{padding:5px 10px}
+#viewer h3{margin:8px 0;font-size:1.1rem}
+#sensors,#rotation{font-size:14px;color:#526378}.answer{background:#edf5ff;color:#124c7c;border-radius:8px;padding:12px;font:15px/1.8 var(--mono)}
+button:disabled{opacity:.45}
+@media(max-width:500px){.shots{padding:6px 3px;gap:3px}figcaption{font-size:11px}#jumps button{font-size:13px;padding:4px 9px}}
+</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　04　P0 黑碗抓放</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<a href="method.html">02　方法</a>
+<a href="training.html">03　数据与训练</a>
+<a href="libero.html">04　P0 黑碗抓放</a>
+<a href="p0.html" aria-current="page">P0　黑碗抓放实录</a><a href="#demo" class="sub">01　逐轮看示范</a><a href="#program" class="sub">02　上下文程序</a><a href="#live" class="sub">03　在线调用</a><a href="#run" class="sub">04　运行实验</a><a href="#sources" class="sub">05　数据来源</a><a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　真机迁移</a>
+<a href="papers.html">07　相关工作</a>
+</nav></details>
+<article><span class="kicker">04　/　P0　·　LIBERO SPATIAL</span>
+<h1>两只黑碗，抓哪一只？</h1>
+<p class="intro">把桌子中央的黑碗放到盘子上。盘边还有一只同款黑碗。第一轮要看全桌，才能选对碗。等夹爪遮住碗沿，问题就变成了「两指有没有夹住它」。同一条指令，下一步需要的证据一直在变。</p>
+<p><a href="#run">下载代码并运行 ↓</a>　<a href="#program">看 Sys2 程序</a>　<a href="#live">看一次在线调用</a></p>
+<section id="demo"><span class="kicker">01　/　DEMO_0　·　20 Hz</span>
+<h2>沿着官方示范走完 25 轮</h2>
+<p>用滑块逐轮查看。照片和本体状态来自 LIBERO，提问与分段由我们标注。蓝色数字是从本段末帧反算的<strong>参考答案</strong>，用于检查接口。尚未用 27B 跑出这条轨迹。</p>
+<div class="demo" id="viewer">
+<div id="jumps" class="controls"></div>
+<div class="shots"><figure><img id="front" alt="外部相机"><figcaption>外部相机</figcaption></figure><figure><img id="wrist" alt="腕部相机"><figcaption id="wlabel"></figcaption></figure><figure><img id="extra" alt="对照图"><figcaption id="elabel"></figcaption></figure></div>
+<div class="controls"><button id="back" aria-label="上一轮">←</button><input id="scrub" type="range" min="0" max="24" value="0" aria-label="示范轮次"><button id="forward" aria-label="下一轮">→</button></div>
+<details hidden id="prior"><summary>查看第 25 轮用到的上一轮全景</summary><img id="priorImg" alt="第 94 帧全景"></details><div id="number" class="kicker" aria-live="polite"></div>
+<h3 id="question"></h3><div id="sensors"></div>
+<p id="fact"></p>
+<div class="answer"><b id="action"></b><div id="rotation"></div></div>
+<details class="fold"><summary>展开本轮输入与参考输出 JSON</summary><pre id="io"></pre></details>
+</div>
+<p>第 10 轮开始闭合时，两指相距约 79 mm。到第 12 轮只剩 21 mm，仍不能确定抓稳。第 13 轮再看前后两帧，末端上升约 17 mm，开度缩到约 15 mm。此时要核对碗有没有跟着上升。若碗还在桌面，就不该继续搬运。</p>
+<p>图中「仅供对照」的画面不进入本轮输入。历史仅取此前两轮，第 25 轮另附上一轮全景，末帧只供核验。25 轮由人工按示范切分，在线由模型自己选择下一阶段和动作跨度。例如第 12 轮从第 44 帧到第 49 帧，世界系高度上升，工具系 Z 位移却是负数，因为此时夹爪朝下。这里的帧间隔无法用来估算模型速度。</p>
+</section>
+<section id="program"><span class="kicker">02　/　SYS2 → HARNESS</span>
+<h2>Sys2 写一段能反复运行的取数程序</h2>
+<p>任务开始时，Sys2 收到原指令、可用视角、七个阶段名和输出约束。下面是人工审过的样例程序。每行表示「当前阶段匹配时，取哪几张图、问什么」。例如连续三次处于对齐阶段，Harness 就用三次最新观测执行同一行。</p>
+<pre>find front 桌面中央的黑碗在哪里？与盘边那只有何区别？
+align wrist 夹爪与目标碗沿的接触点是否对齐？
+grip wrist 碗沿在两指之间吗？夹爪闭合到什么程度？
+lift pair 试提前后碗与夹爪是否一起移动？
+carry front 盘子中心在哪里？碗是否仍被夹住？
+lower wrist 碗底与盘面的间隙是否允许松爪？
+check pair 是否可松爪？松爪后目标碗是否独立留在盘上？</pre>
+<p><b>front</b> 取当前全景。<b>wrist</b> 再取腕图。<b>pair</b> 还加上上一段执行前的全景，便于比较。每次都附指令、当前末端位姿、夹爪开度和最近两轮记录。取数程序不接受任意 Python，也没有写入控制器的权限。</p>
+<pre>view, question = plan[stage]
+images = [front_now]
+if view == "pair" and previous_front is not None:
+    images.append(previous_front)
+if view in ("pair", "wrist"):
+    images.append(wrist_now)
+# 当前阶段由上一轮 Sys1 的 next 指定
+# 第一轮从 find 开始</pre>
+<p>程序只规定可用的问题，执行顺序由观测决定。举例说，试提后发现碗没动，Sys1 可以把下一阶段退回 align。若仍缺证据，可返回 <code>{"need":"外部相机看不到两指之间，请补腕图"}</code>。Harness 把阶段、原程序和缺项交回 Sys2，换成带腕图的规则后重新求解。最多更新两次，仍缺信息就停下。本例只能重读已有视角，不能凭空获得新的拍摄角度。</p>
+<p>这个最小版本先把阶段词表固定在抓放任务内，便于追查出错位置。它无法证明 Sys2 能自行发现新任务的分解方法。正式实验还要检查生成的问题有没有暗示正确动作。语法检查只能限制格式。</p>
+</section>
+<section id="live"><span class="kicker">03　/　ONE DECISION</span>
+<h2>同一轮里，先指位置，再给位姿</h2>
+<p>下面来自一次独立的仿真接口测试。用模拟响应代替模型，验证程序收到什么、调用什么、执行什么。它与上方 HDF5 示范的初态不同。</p>
+<ol><li><b>Sys1 先要信息。</b>第一轮只有外部图，接口返回缺腕图。Sys2 将 <code>find front</code> 改为 <code>find pair</code>。当前还没有上一帧，所以 Harness 只送全景和腕图，仿真仍在第 0 步。</li>
+<li><b>Sys1 指出候选点。</b>辅助回答包含短判断和 <code>uv=[64,73]</code>。坐标取自 128 × 128 外部图，左上角为原点。此处是测试点，未验证它适合抓取。</li>
+<li><b>Harness 填入缺失条件。</b>查同一时刻的 3 × 3 深度窗口，若极差超过 25 mm 则返回空值。否则取中位深度，经内参反投影、外参转换，再换到当前工具系。实际测得该点相对末端为 <code>[105.4, 0.1, 263.1] mm</code>。测到表面上的一个点后，还需要判断从哪里接近、夹爪朝向和距离。</li>
+<li><b>Sys1 第二次回答。</b>两张图、状态、上一条回答和三维测量一起送入。模拟接口只要求先移 10 mm，保持张开。</li></ol>
+<pre>{"mm":[10,0,0], "mrad":[0,0,0],
+ "grip":-1, "ticks":4, "next":"align"}</pre>
+<p><b>Sys0 执行。</b>用起点的工具姿态将平移旋转到世界系，用当前姿态右乘增量旋转得到固定目标。每一步根据实测误差生成 OSC_POSE 七维命令。此配置下平移除以 0.05 m，旋转误差向量除以 0.5 rad，剩余两步及以上时将指令减半并限幅。第七维 −1 张开、+1 闭合。4 个 20 Hz 接口步对应 0.2 秒仿真时间，只计一次 Sys1 位姿输出。</p>
+<p>下一轮模拟接口故意返回 <code>{"done":true}</code>，环境判定为假。记录为误报完成。在线模式只在模型报告完成且环境目标成立时计成功。官方目标只判断指定碗在盘上，若要验证松爪后稳定两秒，还须单独增加保持测试。</p>
+<p class="note"><b>计时边界</b>　当前脚本先跑通串行闭环，等待网络响应时仿真暂停。20 Hz 是动作接口的仿真频率。真实部署的异步调度、过期目标处理与 <a href="method.html#timing">2–10 Hz 位姿输出</a> 仍需独立验证。</p>
+</section>
+<section id="run"><span class="kicker">04　/　RUN</span>
+<h2>从示范复算到在线闭环</h2>
+<p><a href="p0.py" download>下载 p0.py</a>　<a href="p0-requirements.txt" download>下载依赖清单</a>　<a href="p0-replay.jsonl" download>103 步重放日志</a></p>
+<p><b>第一步 · 无模型复算。</b>在 Linux、Python 3.12 的空目录执行。HDF5 约 590 MB，脚本按 SHA-256 校验。只需要查看示范时，运行到这里即可。</p>
+<pre>python3.12 -m venv .venv
+source .venv/bin/activate
+base=https://dhow.top/project/sys1
+curl -fLO "$base/p0.py"
+curl -fLO "$base/p0-requirements.txt"
+pip install numpy==1.26.4 scipy==1.17.1 h5py==3.16.0 pillow==13.0.0
+curl -fL 'https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/resolve/f13aa24a3da8c43c7225569f28c562979fa0e35a/libero_spatial/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate_demo.hdf5' -o bowl.hdf5
+python p0.py offline --out demo.jsonl</pre>
+<p>预期 27 行，依次为元信息、25 轮和末帧。文件里的 <code>reference</code> 是未来实测位姿相对起点的位移与旋转向量。第 i 帧是执行动作 i 后的图像，所以从 i 到 j 的夹爪命令取 i+1 至 j。相对旋转由两帧旋转矩阵求得，不能直接相减轴角。</p>
+<p><b>第二步 · 核对物理执行。</b>需要可用的 EGL / OpenGL 环境。这里只用 LIBERO 环境层，不安装训练栈。首次导入时选择默认目录。</p>
+<pre>git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git
+git -C LIBERO checkout 8f1084e3132a39270c3a13ebe37270a43ece2a01
+pip install -r p0-requirements.txt
+pip install --no-deps robosuite==1.4.1
+export PYTHONPATH="$PWD/LIBERO:$PYTHONPATH"
+export LIBERO_CONFIG_PATH="$PWD/libero-config"
+export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl NUMBA_DISABLE_JIT=1
+printf 'n\n' | python -c 'import libero.libero'
+python p0.py replay --out replay.jsonl</pre>
+<p>本次从 <code>demo_0/states[0]</code> 恢复并执行全部 103 条原始动作。索引 91 首次满足环境目标，索引 102 仍为真。回放直接执行数据集动作，不经过 Sys1，不能据此认定 25 段参考位姿也能完成抓取。</p>
+<p><b>第三步 · 换成自己的模型。</b>准备兼容 Chat Completions 的服务。Sys1 要支持多图和 JSON 输出，Sys2 要能返回纯文本。下面的端口和模型名均为示例，鉴权可用 S1_KEY 和 S2_KEY。在线模式不加载示范文件。</p>
+<pre>export S1_URL=http://localhost:8000/v1 S1_MODEL=your-vision-model
+export S2_URL=http://localhost:8001/v1 S2_MODEL=your-planner
+python p0.py reviewed --seed 0 --out reviewed-0.jsonl
+for seed in {0..9}; do
+  for mode in fixed dynamic; do
+    python p0.py "$mode" --seed "$seed" --out "$mode-$seed.jsonl"
+  done
+done</pre>
+<p><b>先看哪组出错？</b> reviewed 使用上面的人工程序检查接口。fixed 每轮给相同的问题和所有可用视角。dynamic 由 Sys2 生成新程序，遇到缺项可再生成。后两组共 20 回合，先核对同种子的 initial_sha256 是否相同。初态不一致时不能算配对。脚本拒绝覆盖已有日志。</p>
+<p>比较首次成功数、提前报完成次数、缺项反馈次数和有效动作回答的 reply_time_s 间隔。每回合最多 60 次循环、两次缺项反馈，默认 90 秒墙钟预算。此版不会自动发起独立的第二次尝试。固定组和动态组同时改变了图像选择与问题组织，若动态组领先，再用<a href="ablation.html#main-test">同信息对照</a>定位原因。其余两道开发题需要另接任务和阶段词表，本页脚本只覆盖这道题。</p>
+</section>
+<section id="sources"><span class="kicker">05　/　SOURCES</span>
+<h2>哪些信息可以给模型？</h2>
+<p>原始示范没有深度。在线用模拟相机额外渲染深度，并读取相机标定。这个条件应单独报告。对象真值、内部名称、未来状态和成功判据只留给环境与评分器。真机需用现场标定和实测深度替代模拟接口，并重新测量延迟。</p>
+<p><a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/8f1084e3132a39270c3a13ebe37270a43ece2a01/libero/libero/bddl_files/libero_spatial/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl">原任务 BDDL</a>　<a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/8f1084e3132a39270c3a13ebe37270a43ece2a01/scripts/create_dataset.py">数据采集代码</a>　<a href="https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/tree/main/libero_spatial">LIBERO 数据集</a>　<a href="p0-LICENSE.txt">Apache 2.0</a></p>
+<p>本页使用 LIBERO 团队发布的 50 条示范中的第一条。抽帧后上下翻转、转为 JPEG 并加上人工分段和参考标签。三维测量工具参考 <a href="https://arxiv.org/html/2612.06021v3">Fast-RUA</a>。分轮提问、阶段规则和时间预算是 Dhow S1 的实验设计。</p>
+</section>
+<nav class="pages"><a href="libero.html#pilot">← 返回 P0 计划</a><a href="ablation.html">消融计划 →</a></nav></article></div></main><script src="../nav.js"></script>
+<script src="p0-data.js"></script>
+<script>
+const get=id=>document.getElementById(id);
+const stageNames=['选碗','对齐','闭合','试提','搬运','下放','松爪'];
+const starts=[0,5,9,11,13,19,24];
+const notes=[
+'先找桌面中央的黑碗，排除盘旁的干扰碗。','保留目标身份，向上方接近。','从全景核对左右偏差。','夹爪进入目标上方，开始下降。','继续接近，下一轮补腕图。',
+'看局部碗沿，夹爪保持张开。','沿碗沿下探，当前还未闭合。','接近接触位置，比较两指与碗沿。','缩短这一段，避免把闭合前后的动作平均。',
+'此刻仍张开，下一段发闭合命令。','两指间距缩小，继续闭合。','开度变小，先试提，再看碗有没有跟上。','对比前一帧，核对夹持是否稳定。',
+'转向盘子，保持夹爪闭合。','核对搬运路径和盘子位置。','边抬高边向盘子移动。','移动到较高位置，检查目标。','逐渐转入下降。','接近盘子上方，下一轮加入腕图。',
+'观察碗底与盘面的距离。','边下降边修正横向偏差。','接近盘面，仍保持夹持。','小幅下放，不能仅凭高度宣布完成。','接近静止，继续检查支撑。','发张开命令。末帧供事后检查，数据尚不足以确认长时间稳定。'];
+const number=a=>a.map(x=>x.toFixed(1)).join(', ');
+function show(i){
+ i=Math.max(0,Math.min(i,24)); get('scrub').value=i;
+ const row=frames[i],c=row.input,y=row.reference,k=starts.filter(x=>x<=i).length-1;
+ get('back').disabled=i===0; get('forward').disabled=i===24;
+ document.querySelectorAll('#jumps button').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+ const prev=c.view==='pair';
+ for(const [id,data] of [['front',row.front],['wrist',row.wrist],['extra',frames[i+(prev?-1:1)].front]])get(id).src='data:image/jpeg;base64,'+data;
+ get('wlabel').textContent=c.view==='front'?'腕图 · 仅供对照':'腕部相机';
+ get('elabel').textContent=prev?'上一轮全景':'段末 · 仅供对照';
+ get("prior").hidden=i!==24;if(i===24){get("priorImg").src="data:image/jpeg;base64,"+frames[23].front;get('extra').src='data:image/jpeg;base64,'+frames[25].front;get('elabel').textContent='末帧 · 仅供对照'}
+ get('number').textContent='第 '+(i+1)+' / 25 轮　·　帧 '+c.frame+' → '+row.end+'　·　'+y.ticks*50+' ms';
+ get('question').textContent=c.question;
+ get('sensors').textContent='世界系末端 ['+number(c.world_mm)+'] mm　·　开度 '+c.width_mm.toFixed(1)+' mm';
+ get('fact').textContent=notes[i];
+ get('action').textContent='工具系位移 ['+number(y.mm)+'] mm　·　'+(y.grip===1?'闭合':'张开');
+ get('rotation').textContent='旋转向量 ['+number(y.mrad)+'] mrad';
+ get('io').textContent=JSON.stringify({input:{task:'Pick the akita black bowl from table center and place it on the plate',...c},reference:y},null,2);
+}
+starts.forEach((n,i)=>{const b=document.createElement('button');b.textContent=stageNames[i];b.onclick=()=>show(n);get('jumps').append(b)});
+get('scrub').oninput=e=>show(+e.target.value);
+get('back').onclick=()=>show(+get('scrub').value-1);
+get('forward').onclick=()=>show(+get('scrub').value+1);
+show(0);
+</script></body></html>

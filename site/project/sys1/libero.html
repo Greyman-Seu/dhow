@@ -19,12 +19,13 @@
 <a class="sub" href="#test">4.6　任务数与统计</a>
 <a class="sub" href="#dev">4.7　四周安排</a>
 <a class="sub" href="#pilot">4.8　首轮闭环实验</a>
+<a class="sub" href="p0.html">P0　黑碗抓放实录 ↗</a>
 <a href="ablation.html">05　消融计划</a>
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html">07　相关工作</a>
 </nav></details>
 <article><span class="kicker">04　/　EXPERIMENTAL SETUP　·　研究方案</span><h1>换个环境，换道题，机器人还能做对吗？</h1>
-<p class="intro">第一步用<a href="#pilot">60 回合开发实验</a>跑通从观测到执行的闭环。正式评测先看机器人能否摸清新设备的运动规律，再看通行条件变化时它会不会改路线，最后才测完整任务。三类实验分别计分，测试期间都冻结模型权重。</p>
+<p class="intro"><a href="p0.html">先看黑碗抓放的完整示范与代码</a>。第一步用<a href="#pilot">60 回合开发实验</a>跑通从观测到执行的闭环。正式评测先看机器人能否摸清新设备的运动规律，再看通行条件变化时它会不会改路线，最后才测完整任务。三类实验分别计分，测试期间都冻结模型权重。</p>
 <section id="split">
 <span class="kicker">4.1</span>
 <h2>先把练习题和测试题分开</h2>
@@ -109,6 +110,7 @@
 <section id="pilot">
 <span class="kicker">4.8</span>
 <h2>先用 60 回合找出第一个瓶颈</h2>
+<p><a href="p0.html">完整案例 · 从两只黑碗中选对目标，逐轮看 25 段示范与运行代码 →</a></p>
 <p>从开发集选三道题，分别覆盖单物抓放、干扰物中选目标、先开抽屉再放物。每题固定 10 个初态，各跑固定上下文和动态上下文两组。先冻结同一个 27B 基座。每回合最多 90 秒，允许一次失败重试，两组共用观测权限、生成上限与控制器。开发题不再用于报告零样本成绩。</p>
 <p><strong>固定组</strong>按相同顺序刷新全景、深度、末端状态和最近动作。<strong>动态组</strong>由 Sys2 根据指令生成取数与提问代码，Harness 持续运行。两组都能调用同样的测量工具。工具能回答某个像素对应的三维位置，不能回答该抓哪个物体或直接完成抓放。</p>
 <h3>以把碗放进盘子为例</h3>
