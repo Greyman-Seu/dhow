@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><title>问题定义与方法 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="s1.css?v=6">
-<link rel="stylesheet" href="method.css?v=9">
+<link rel="stylesheet" href="method.css?v=10">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
@@ -124,10 +124,39 @@
 </section>
 <section id="scheduling">
 <span class="kicker">2.5</span>
-<h2>一次动作推理，四个模块如何协作？</h2>
-<p><strong>Sys1 的推理频率按新目标位姿（target pose）或新轨迹的输出次数计算。</strong>抓碗时，即使中途需要补测、求助或更新代码，只要最后输出一个接近位姿，就只计一次。</p>
+<h2>从移动到抓取，Sys1 的输出节奏怎样变化？</h2>
+<p>看同一段 3 秒的示例。Sys1 每输出一个新目标位姿（target pose），图上就多一个蓝点。越接近抓取，判断所需的观测越多，蓝点逐渐变疏。下方 Sys0 的绿色刻度始终等距。</p>
 <figure id="timing" class="timing" data-mode="update" aria-labelledby="timing-title">
-<figcaption id="timing-title"><b>抓碗 · 一轮动作推理</b><span>时间向下 ↓</span></figcaption>
+<figcaption id="timing-title"><b>移动到抓取 · 共享时间轴</b><span>示意 · 非实测</span></figcaption>
+<div id="rate-chart" class="clock">
+<div class="clock-grid">
+<div class="clock-key">阶段</div>
+<div class="clock-stage"><b>Move</b><b>接近碗沿</b><b>抓取</b></div>
+<div class="clock-key">时间</div>
+<div class="clock-scale"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span></div>
+<div class="clock-key">Sys2</div>
+<div class="clock-row planner"><span>下发 v1</span><span>待命</span><span class="seq-update">反馈更新</span><span class="seq-reuse">待命</span></div>
+<div class="clock-key">Harness</div>
+<div class="clock-row sources"><span>位姿偏差</span><span>局部深度</span><span>力觉与触觉</span></div>
+<div class="clock-key">Sys1<small>新位姿</small></div>
+<div class="clock-row poses" aria-label="三秒内依次输出 8、5、2 个新位姿">
+<div class="rates"><strong>8 Hz</strong><strong>5 Hz</strong><strong>2 Hz</strong></div>
+<div class="pose-line"></div>
+<div class="intervals"><span>125 ms</span><span>200 ms</span><span>500 ms</span></div>
+</div>
+<div class="clock-key">Sys0<small>控制周期</small></div>
+<div class="clock-row servo" aria-label="三秒内每 25 毫秒执行一次控制，共 120 次"><div class="ticks"></div><b>40 Hz · 每 25 ms 一次</b></div>
+<div class="clock-path" aria-hidden="true"><i></i></div>
+</div>
+<div class="clock-controls">
+<button type="button" id="run-clock">播放</button>
+<input type="range" id="clock-time" aria-label="查看示例时间（毫秒）" min="0" max="3000" step="5" value="3000">
+<output for="clock-time">3.00 s</output>
+</div>
+<div class="clock-readout"><span>累计</span><b>Sys1 <em>15</em> 个位姿</b><b>Sys0 <em>120</em> 次控制</b></div>
+</div>
+<small>可播放或拖动时间轴。每个阶段各占 1 秒。示例中，Sys1 两次输出之间的间隔从 125 毫秒延长到 500 毫秒，Sys0 仍然每 25 毫秒读取反馈并执行控制。40 Hz 仅用于画图，实际控制频率由设备决定。</small>
+<div class="clock-zoom"><b>放大看 · 抓取阶段的第一轮决策</b><p>2.0–2.5 秒之间，Sys0 执行 20 次控制，Sys1 只在 2.5 秒时输出一个新位姿。切换补测结果，看看这次输出之前发生了什么。</p></div>
 <div class="seq-switch" role="group" aria-label="选择取证情形">
 <button type="button" data-case="update" aria-pressed="true">补测失败，更新代码</button>
 <button type="button" data-case="reuse" aria-pressed="false">补测成功，沿用代码</button>
@@ -159,13 +188,10 @@
 <div class="seq-update"><b>4 个子问题 · 1 次动作输出</b>腕部补测也失败了。Sys1 报告原因，Harness 转交给 Sys2。Sys2 给代码增加侧视测距分支。Harness 切换到 v2，保留目标 A，从已标定的侧视相机测得距离为 60 毫米。Sys1 要保留 20 毫米间隙，因此下移 40 毫米。</div>
 <div class="seq-reuse"><b>3 个子问题 · 1 次动作输出</b>原有代码已能读取腕部深度。Harness 补齐距离后直接交给 Sys1，Sys2 继续待命。</div>
 </div>
-<small>圈号表示同一轮内的子问题。绿色高亮行标出本轮唯一一次动作输出。右侧等距刻度表示 Sys0 的固定控制周期。图示只表达事件顺序，间距不代表实测耗时。</small>
+<small>圈号表示同一轮内的子问题。绿色高亮行标出本轮唯一一次动作输出。右侧等距刻度表示 Sys0 的固定控制周期。放大图自上而下表示事件顺序，行距和刻度数不按比例绘制。</small>
 </figure>
 <p>图中由 Sys1 反馈触发更新。Sys2 也可以在某个阶段定期检查进展。Harness 在两次调用之间持续运行，Sys0 按固定周期跟踪有效目标，目标过期时按设备策略保持或停止。</p>
-<h3 id="latency">为什么移动时可能更快，抓取时反而变慢？</h3>
-<p><strong>自由移动。</strong>夹爪向碗上方移动时，目标已确定，路径通畅。Harness 只需刷新当前位姿和目标偏差，Sys1 就能给出下一段轨迹。</p>
-<p><strong>接触操作。</strong>到了碗沿，能不能继续下探取决于局部深度。闭爪后能不能提起，还要结合夹爪开度、腕力和接触历史。若要等新观测或多问几次，下一次目标位姿就会晚些输出。此时 Sys0 仍按固定周期响应接触变化。</p>
-<p>例如，移动时每 125 ms 输出一段新轨迹是 8 Hz，抓取时每 400 ms 输出一个新位姿是 2.5 Hz。两个数字仅作示意。<strong>频率随每轮所需的上下文和求解时间变化</strong>，移动途中遇到遮挡也可能变慢。<a href="libero.html#loop">2–10 Hz 是待验证的输出频率目标。</a></p>
+<p id="latency"><strong>决定输出间隔的是这一轮要解决的问题。</strong>自由移动时，刷新位姿偏差就能继续。接近碗沿要确认深度，抓取还可能要等接触反馈。移动中遇到遮挡也会变慢。<a href="libero.html#loop">Sys1 的设计目标是 2–10 Hz</a>，各阶段没有预设的固定频率。</p>
 </section>
 <section id="generalization">
 <span class="kicker">2.6</span>
@@ -174,7 +200,7 @@
 <p>从搬碗换到搬试管架，目标、抓点和所需空间都变了，但“哪里能抓、还要移动多远、物体是否跟着夹爪抬起”这些判断可以复用。</p>
 <p>验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="real.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
 </section>
-<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v9.2</time></footer></article></div></main>
+<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v10</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
@@ -185,6 +211,59 @@ cases.forEach(button => button.addEventListener('click', () => {
   timing.dataset.mode = button.dataset.case;
   cases.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
 }));
+
+// Each event is counted at the end of its interval, on one shared clock.
+const chart = document.querySelector('#rate-chart');
+const poseTimes = [8, 5, 2].flatMap((rate, phase) =>
+  Array.from({length: rate}, (_, i) => phase * 1000 + (i + 1) * 1000 / rate));
+const controlTimes = Array.from({length:120}, (_, i) => (i+1)*25);
+function placeEvents(selector, times) {
+  const rail = chart.querySelector(selector);
+  return times.map(ms => {
+    const mark = document.createElement('i');
+    mark.style.left = (ms / 30) + '%';
+    mark.setAttribute('aria-hidden', 'true');
+    rail.append(mark);
+    return mark;
+  });
+}
+const poseMarks = placeEvents('.pose-line', poseTimes);
+const tickMarks = placeEvents('.ticks', controlTimes);
+const slider = chart.querySelector('input');
+const playClock = chart.querySelector('button');
+const totals = chart.querySelectorAll('em');
+let clockFrame = 0;
+function showClock(ms) {
+  slider.value = ms;
+  chart.style.setProperty('--elapsed', (ms/30)+'%');
+  chart.querySelector('output').textContent = (ms/1000).toFixed(3)+' s';
+  const count = poseTimes.filter(t => t <= ms).length;
+  totals[0].textContent = count;
+  totals[1].textContent = Math.floor(ms/25);
+  poseMarks.forEach((dot,i) => dot.classList.toggle('pending', i >= count));
+  tickMarks.forEach((tick,i) => tick.classList.toggle('pending', controlTimes[i] > ms));
+  chart.classList.toggle('seeking', ms < 3000);
+}
+function pauseClock() {
+  cancelAnimationFrame(clockFrame);
+  clockFrame = 0;
+  playClock.textContent = +slider.value === 3000 ? '重播' : '播放';
+}
+playClock.addEventListener('click', () => {
+  if (clockFrame) return pauseClock();
+  const base = performance.now() - (+slider.value % 3000);
+  playClock.textContent='暂停';
+  function step(now) {
+    const ms = Math.max(0,Math.min(3000,Math.floor((now-base)/5)*5));
+    showClock(ms);
+    if (ms === 3000) return pauseClock();
+    clockFrame = requestAnimationFrame(step);
+  }
+  clockFrame = requestAnimationFrame(step);
+});
+slider.addEventListener('input', () => { pauseClock(); showClock(+slider.value); });
+document.addEventListener('visibilitychange', () => { if(document.hidden && clockFrame) pauseClock(); });
+showClock(3000);
 
 const probes = document.querySelectorAll('.axis-demo button');
 const probe = document.getElementById('axis-probe');
