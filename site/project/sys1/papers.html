@@ -60,6 +60,9 @@
 <span class="kicker">7.5</span>
 <h2>Fast-RUA · 少说几句话，机器人就会快吗？</h2>
 <p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 把部分三维计算交给工具，并用简短的专家推理示范和仿真强化学习训练模型。它同时改变了模型要计算的内容和要生成的文字长度。</p>
+<p><strong>能迁移到什么程度？</strong>　<a href="https://arxiv.org/pdf/2612.06021v3">论文 v3 §4.4</a> 的五项真机任务各测十次。同一套工具下，基座完成 9/50，训练后完成 35/50。作者没有用真机轨迹训练策略，但 PDF 提到为真机版本补采了与目标平台配置相近的 RoboLab 仿真轨迹。这个结果支持仿真训练迁移到真机，跨未见本体还要另测。</p>
+<p><strong>借用工具，保留决策。</strong>　仿真与真机都提供带时间戳的观测、局部三维测量、坐标变换与可达性检查。Dhow S1 让 Sys2 编写上下文程序，Sys1 选择抓取位置并输出位姿，Sys0 执行。Fast-RUA 的一次调用可以包含多个动作，不能据其亚秒延迟推算我们的位姿更新频率。</p>
+<p><a href="https://tenstep.top/wiki/synthesis/rua-training-and-evaluation">TenStep 的 RUA 横向调研</a>还给出另一条线索。<a href="https://arxiv.org/abs/2610.41216">TinyAstral</a> 在 RoboTwin 上保持教师模型不变，仅更换演化后的 Harness，成功率从 33.4% 升到 63.6%。因此<a href="real.html#first-run">真机实验</a>先固定权重比较两种上下文，再固定动态程序的生成机制比较训练前后。测试期间禁止跨题积累工具。</p>
 <p><strong>我们的对照</strong>　固定工具和调用次数，先比较只给答案与附一句依据，再比较一次和多次调用。分别计时图像编码、模型生成、工具等待和命令下发。一次工具调用的耗时无法代表整轮决策的耗时。</p>
 </section>
 <section id="embo-harness">
@@ -94,7 +97,7 @@
 <p><a href="https://arxiv.org/abs/2207.05608">Inner Monologue</a> 把环境反馈引入规划。我们会给两组相同的反馈渠道，比较每步重新规划与复用提问程序的成本。<a href="https://arxiv.org/abs/2306.03310">LIBERO</a> 提供迁移评测基础。自建的双路线测试和组合划分单独报告。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6</time></footer></article></div></main>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
