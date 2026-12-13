@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><title>问题定义与方法 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="s1.css?v=6">
-<link rel="stylesheet" href="method.css?v=8">
+<link rel="stylesheet" href="method.css?v=9">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
@@ -14,7 +14,7 @@
 <a class="sub" href="#ambiguity">2.2　欠定、多解与消歧</a>
 <a class="sub" href="#contexts">2.3　Harness 与上下文</a>
 <a class="sub" href="#turns-example">2.4　搬碗的多轮问答</a>
-<a class="sub" href="#scheduling">2.5　异步调度与反馈</a>
+<a class="sub" href="#scheduling">2.5　异步时序与反馈</a>
 <a class="sub" href="#generalization">2.6　执行与跨任务泛化</a>
 <a href="training.html">03　数据与训练</a>
 <a href="libero.html">04　LIBERO 实验</a>
@@ -124,13 +124,45 @@
 </section>
 <section id="scheduling">
 <span class="kicker">2.5</span>
-<h2>三个系统如何异步运行？</h2>
-<dl class="distinctions">
-<dt>Sys2</dt><dd>不设全程固定频率。任务启动时生成代码，进入需要持续复核的阶段时可开启定时检查。Sys1 反馈证据冲突、反复失败或需要新工具时，也可以立即触发 Sys2。若现有代码能处理请求，Harness 直接执行该分支。</dd>
-<dt>Sys1</dt><dd>活跃阶段的推理目标为 2–10 Hz。可按任务阶段设定节拍，也可在新观测到达或上一轮答完后继续提问。一次推理可以回答多个问题，一次动作也可能需要多轮推理。</dd>
-<dt>Sys0</dt><dd>控制频率由设备和控制器确定。每个固定周期读取反馈，跟踪有效的位姿或轨迹。等待新决策时，若旧目标已失效，控制器按设备策略保持或停止，不继续执行过期动作。</dd>
-</dl>
-<p id="latency"><strong>推理频率与动作频率分开统计。</strong>例如，1 秒内 Sys1 完成 6 次推理，其中 4 次判断状态或请求观测，2 次给出新轨迹。该秒推理频率为 6 Hz，轨迹更新频率为 2 Hz，Sys0 的控制周期保持不变。这里是调度示例，实际性能待测。</p>
+<h2>四条时间线，什么时候需要再调用 Sys2？</h2>
+<p>沿用抓碗的例子。桌面相机看不清碗沿，Sys1 请求补测。切换下面两种情况，看看 Harness 能否用现有代码解决问题。</p>
+<figure id="timing" class="timing" data-mode="update" aria-labelledby="timing-title">
+<figcaption id="timing-title"><b>抓碗 · 异步交互时序</b><span>时间向下 ↓</span></figcaption>
+<div class="seq-switch" role="group" aria-label="选择取证情形">
+<button type="button" data-case="update" aria-pressed="true">补测失败，更新代码</button>
+<button type="button" data-case="reuse" aria-pressed="false">补测成功，沿用代码</button>
+</div>
+<div class="seq-head"><div>Sys2<span>按需调用</span></div><div>Harness<span>持续运行</span></div><div>Sys1<span>目标 2–10 Hz</span></div><div>Sys0<span>定频控制</span></div></div>
+<div class="seq-body">
+<div class="rails" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="seq-row code"><span class="seq-arrow forth col0 span1" role="img" aria-label="Sys2 发给 Harness，下发代码 v1"><span>下发代码 v1</span></span><span class="seq-aside col3">保持位姿</span></div>
+<div class="seq-row "><span class="seq-arrow forth col1 span1" role="img" aria-label="Harness 发给 Sys1，① 拿哪只碗？"><span>① 拿哪只碗？</span></span></div>
+<div class="seq-row reply"><span class="seq-arrow back col1 span1" role="img" aria-label="Sys1 发给 Harness，选中左碗 A"><span>选中左碗 A</span></span></div>
+<div class="seq-row "><span class="seq-arrow forth col1 span1" role="img" aria-label="Harness 发给 Sys1，② 深度无效"><span>② 深度无效</span></span><span class="seq-aside col0">待命</span></div>
+<div class="seq-row reply"><span class="seq-arrow back col1 span1" role="img" aria-label="Sys1 发给 Harness，请求腕部补测"><span>请求腕部补测</span></span></div>
+<div class="seq-update">
+<div class="seq-row "><span class="seq-arrow forth col1 span1" role="img" aria-label="Harness 发给 Sys1，③ 仍有反光"><span>③ 仍有反光</span></span></div>
+<div class="seq-row alert"><span class="seq-arrow back col1 span1" role="img" aria-label="Sys1 发给 Harness，补测失败，求助"><span>补测失败，求助</span></span></div>
+<div class="seq-row alert"><span class="seq-arrow back col0 span1" role="img" aria-label="Harness 发给 Sys2，反馈触发更新"><span>反馈触发更新</span></span><span class="seq-aside col3">暂停下探</span></div>
+<div class="seq-row work"><span>改写代码</span><span>继续采样</span><span>等待证据</span><span>定频保持</span></div>
+<div class="seq-row code"><span class="seq-arrow forth col0 span1" role="img" aria-label="Sys2 发给 Harness，下发代码 v2"><span>下发代码 v2</span></span></div>
+<div class="seq-row "><span class="seq-arrow forth col1 span1" role="img" aria-label="Harness 发给 Sys1，④ 侧视 60 mm"><span>④ 侧视 60 mm</span></span><span class="seq-aside col0">待命</span></div>
+</div>
+<div class="seq-reuse">
+<div class="seq-row "><span class="seq-arrow forth col1 span1" role="img" aria-label="Harness 发给 Sys1，③ 腕部 60 mm"><span>③ 腕部 60 mm</span></span><span class="seq-aside col0">待命</span></div>
+</div>
+<div class="seq-row act"><span class="seq-arrow forth col2 span1" role="img" aria-label="Sys1 发给 Sys0，下移 40 mm"><span>下移 40 mm</span></span></div>
+<div class="seq-row reply"><span class="seq-arrow back col1 span2" role="img" aria-label="Sys0 发给 Harness，回传实际位姿与接触状态"><span>回传实际位姿与接触状态</span></span></div>
+<div class="seq-row "><span class="seq-arrow forth col1 span1" role="img" aria-label="Harness 发给 Sys1，到位了吗？"><span>到位了吗？</span></span></div>
+</div>
+<div class="seq-detail" aria-live="polite">
+<div class="seq-update"><b>4 轮推理 · 1 次代码更新</b>腕部补测也失败了。Sys1 报告原因，Harness 转交给 Sys2。Sys2 给代码增加侧视测距分支。Harness 切换到 v2，保留目标 A，从已标定的侧视相机测得距离为 60 毫米。Sys1 要保留 20 毫米间隙，因此下移 40 毫米。</div>
+<div class="seq-reuse"><b>3 轮推理 · 无需更新代码</b>原有代码已能读取腕部深度。Harness 补齐距离后直接交给 Sys1，Sys2 继续待命。</div>
+</div>
+<small>圈号标出下移前的 Sys1 推理轮次。右侧等距刻度表示 Sys0 的固定控制周期。图示只表达事件顺序，间距不代表实测耗时。</small>
+</figure>
+<p>图中由 Sys1 反馈触发更新。Sys2 也可以在某个阶段定期检查进展。Harness 在两次调用之间持续运行，Sys0 按固定周期跟踪有效目标，目标过期时按设备策略保持或停止。</p>
+<p id="latency">Sys1 活跃阶段的推理目标为 2–10 Hz，可按需变频。一轮可回答多个问题，多轮也可能只产生一个运动目标。<a href="libero.html#loop">实验中分别统计推理频率、动作更新频率和控制周期。</a></p>
 </section>
 <section id="generalization">
 <span class="kicker">2.6</span>
@@ -139,10 +171,17 @@
 <p>从搬碗换到搬试管架，目标、抓点和所需空间都变了，但“哪里能抓、还要移动多远、物体是否跟着夹爪抬起”这些判断可以复用。</p>
 <p>验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="real.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
 </section>
-<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v8.4</time></footer></article></div></main>
+<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v9</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
+
+const timing = document.getElementById('timing');
+const cases = timing.querySelectorAll('[data-case]');
+cases.forEach(button => button.addEventListener('click', () => {
+  timing.dataset.mode = button.dataset.case;
+  cases.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+}));
 
 const probes = document.querySelectorAll('.axis-demo button');
 const probe = document.getElementById('axis-probe');

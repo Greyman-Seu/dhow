@@ -24,3 +24,52 @@ article .equation {
   .equation math {font-size:12pt}
   article h2 {break-after:avoid}
 }
+
+/* Asynchronous control sequence. The arrows share the lifelines' grid. */
+.timing{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:12px;overflow:hidden;container-type:inline-size;--teal:#14685f;--warm:#a3411c}
+.timing figcaption,.seq-switch{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px}
+.timing figcaption span,.timing small{font-size:13px;color:var(--muted)}
+.seq-switch{justify-content:start;gap:7px;padding:0 20px 16px}
+.seq-switch button{min-height:38px}
+.timing[data-mode=update] .seq-reuse,.timing[data-mode=reuse] .seq-update{display:none}
+.seq-head,.rails,.seq-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.seq-head{padding:11px 0;background:#eaf0f6;font:600 16px/1.45 var(--mono)}
+.seq-head span{display:block;font:400 13px/1.55 system-ui;color:var(--muted)}
+.seq-body{position:relative;isolation:isolate;padding:6px 0 15px}
+.rails{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.rails i{justify-self:center;width:0;border-left:1px dashed #a8bad0}
+.rails i:nth-child(2){border:0;width:5px;background:#d0deec}
+.rails i:last-child{width:13px;border:0;background:linear-gradient(#78aca8,#78aca8) center/2px 100% no-repeat,repeating-linear-gradient(transparent 0 8px,#78aca8 8px 10px)}
+.seq-row{position:relative;align-items:center;min-height:39px;line-height:1.3;font-size:14px;--line:#234b77}
+.seq-row.reply{--line:var(--teal)}
+.seq-row.alert{--line:var(--warm);background:#fff3ebaa}
+.seq-row.code,.seq-row.act{font-weight:650}
+.seq-row.act{--line:var(--teal)}
+.seq-row .col0{grid-column-start:1}.seq-row .col1{grid-column-start:2}.seq-row .col2{grid-column-start:3}.seq-row .col3{grid-column-start:4}
+.seq-row .span1{grid-column-end:span 1}.seq-row .span2{grid-column-end:span 2}
+.seq-arrow{grid-row:1;position:relative;color:var(--line);border-bottom:2px solid currentColor;padding-bottom:4px;transform:translateX(50%)}
+.seq-arrow.span2{transform:translateX(25%)}
+.seq-arrow:after{content:'';position:absolute;bottom:-5px;border:4px solid transparent}
+.seq-arrow.forth:after{right:-1px;border-left:8px solid currentColor;border-right:0}
+.seq-arrow.back:after{left:-1px;border-right:8px solid currentColor;border-left:0}
+.seq-arrow.span2 span,.seq-aside,.work span{background:white;padding:2px 5px}
+.seq-aside,.work span{grid-row:1;color:var(--muted);justify-self:center;font-size:13px}
+.work{background:#fff3ebaa;min-height:46px}
+.work span{background:#fff3eb;color:var(--warm);font-weight:600}
+.seq-detail{border-top:1px solid var(--rule);background:#f3f7fa;padding:14px 20px;font-size:15px}
+.seq-detail b{display:block;color:var(--teal);margin-bottom:4px}
+.timing small{padding:12px 20px;margin:0}
+@container(max-width:600px){
+ .timing figcaption,.seq-switch,.seq-detail,.timing small{padding-inline:10px}
+ .seq-head{font-size:14px}.seq-head span{font-size:11px}
+ .seq-switch{gap:4px}.seq-switch button{padding:6px 2px;font-size:13px;flex:1}
+ .seq-row{font-size:13px;min-height:43px}
+ .seq-aside,.work span{font-size:12px;padding:2px}
+ .seq-arrow{padding:5px 1px 4px;text-wrap:balance}
+ .seq-detail{font-size:14px}
+}
+@container(max-width:380px){
+ .seq-arrow{font-size:12px}
+ .seq-head span{font-size:10.5px}
+ .seq-row{min-height:42px}
+}
