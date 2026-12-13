@@ -68,9 +68,21 @@
 </div></div>
 <p id="sets"><strong>决策欠定。</strong>记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> 为图像、指令和本体状态，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 为输入中无法确定的条件。这里 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 是相机朝向。若每种朝向下的合格动作集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>z</mi></msub><annotation encoding="application/x-tex">A_z</annotation></semantics></math> 都非空，但 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>⋂</mo><mi>z</mi></msub><msub><mi>A</mi><mi>z</mi></msub><mo>=</mo><mi>⌀</mi></mrow><annotation encoding="application/x-tex">\bigcap_z A_z=\varnothing</annotation></semantics></math>，这一步就欠定。两种情况下各有解，却没有一个位移能保证都做对。</p>
 <h3 id="probability">为什么补一条运动记录就有用？</h3>
-<p>只看 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>，模型要同时考虑两种相机朝向。动作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 的条件概率可以写成两种情况的加权平均。</p>
+<p>看图已经知道目标在右边。真正缺的是另一条信息。<strong>给机械臂发一条 +X 指令，画面里的夹爪会往右走，还是往左走？</strong></p>
+<p>设想有两台机器人。你看到的三张图、指令和机械臂状态完全一样，目标都在夹爪右边 100 像素。相机的安装方向却刚好相反。</p>
+<table><thead><tr><th>机器人</th><th>沿 +X 试移 10 毫米</th><th>回到起点后，怎样对准目标？</th></tr></thead><tbody>
+<tr><td>甲</td><td data-col="试移动作的结果">画面里向右移 20 像素</td><td data-col="正确动作">沿 +X 移动 50 毫米</td></tr>
+<tr><td>乙</td><td data-col="试移动作的结果">画面里向左移 20 像素</td><td data-col="正确动作">沿 −X 移动 50 毫米</td></tr>
+</tbody></table>
+<p><strong>没看试移记录时，</strong>假设随机选中甲或乙的机会各占一半。选 +X，只有碰到甲才对。选 −X，只有碰到乙才对。无论选哪边，猜对的概率都是 50%。</p>
+<p><strong>看到试移记录后，</strong>如果发出 +X 指令时夹爪在画面里向右走，就知道这台是甲。目标也在右边，所以回到起点后应沿 +X 移动。多看几张静态图仍可能分不清甲乙，一次试移却把<strong>指令方向和画面方向</strong>对应了起来。</p>
+<h3>公式里的“加权平均”算的是什么？</h3>
+<p>没看试移记录时，<strong>选 +X 有多大概率是对的？</strong>把原始输入记作 <i>X</i>，相机朝向记作 <i>z</i>，正确的运动方向记作 <i>a</i>。</p>
 <div class="equation" id="eq-mixture" style="padding-inline:2px"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>a</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>z</mi></munder><mi>p</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>a</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow><mspace width="0.167em"></mspace><mi>p</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>z</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(a\mid X)=\sum_z p(a\mid X,z)\,p(z\mid X)</annotation></semantics></math></div>
-<p>权重 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>z</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(z\mid X)</annotation></semantics></math> 表示每种朝向的可能性。若两种朝向等可能，选 +X 或 −X 都只有 50% 的机会选对。补上可靠的探测记录 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>，看到夹爪沿 +X 移动时标记向右，就能排除另一种朝向。这就是<strong>消歧</strong>。</p>
+<p>竖线“∣”读作“已知”。右边的 <i>p(z ∣ X)</i> 表示遇到这种相机朝向的概率，<i>p(a ∣ X, z)</i> 表示在这种朝向下，某个方向是正确答案的概率。求和符号 ∑ 表示把两种情况的贡献加起来。</p>
+<div class="lesson"><strong>选 +X 答对的概率</strong><span>遇到甲</span><b>100% × 50% = 50%</b><span>遇到乙</span><b>0% × 50% = 0%</b><span>合计</span><b>50% + 0% = <em>50%</em></b></div>
+<p>这里加权的是<strong>答对的概率</strong>。如果把 +50 毫米和 −50 毫米直接取平均，得到的是原地不动，两台机器人都够不到目标。</p>
+<p>把试移记录记作 <i>C</i>。在这个无噪声的例子里，一旦确认是甲，甲和乙的权重就从各占一半变成 100% 和 0%。选 +X 的正确率也就从 50% 变成了 100%。</p>
 <p>对“向哪边走”这个离散决策 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>，平均不确定性满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>D</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo>,</mo><mi>C</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow><mo>≤</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>D</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow></mrow><annotation encoding="application/x-tex">H(D\mid X,C)\le H(D\mid X)</annotation></semantics></math>。关键在于新信息能否区分这两种情况。把原图再描述一遍，方向仍然未知。</p>
 <p><strong>多解仍然可以保留。</strong>方向确定后，若目标是 +50 毫米，允许误差为 ±2 毫米，+49 和 +51 毫米都合格。机器人选一个就能完成这一步。</p>
 </section>
@@ -105,7 +117,7 @@
 <p>从搬碗换到搬试管架，目标、抓点和所需空间都变了，但“哪里能抓、还要移动多远、物体是否跟着夹爪抬起”这些判断可以复用。</p>
 <p id="latency">验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="real.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
 </section>
-<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v8.2</time></footer></article></div></main>
+<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v8.3</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
