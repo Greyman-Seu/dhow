@@ -56,11 +56,13 @@
 <div id="axis-answer" aria-live="polite">能算出相距 50 mm，但不能确定正负。两种安装方式都能产生这张图。</div>
 <small>白圈是起点，浅绿色标记表示探测结束时的位置。每次探测后，末端都回到起点。</small>
 </div></div>
-<dl class="distinctions" id="sets">
-<dt>欠定</dt><dd>同样的输入对应两种可能的现场，各自有解，却没有共同的正确答案。这里相机朝向不同，机械臂就得反着走。</dd>
-<dt>消歧</dt><dd>让夹爪沿 +X 试移一次，观察标记往哪边走，就能确定方向。这就补上了缺少的方向信息，无需先求出完整外参。</dd>
-<dt>多解</dt><dd>方向确定后，若目标位移是 +50 毫米，允许误差为 ±2 毫米，那么 +49 和 +51 毫米都合格。任选一个即可。</dd>
-</dl>
+<p id="sets"><strong>决策欠定。</strong>记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> 为图像、指令和本体状态，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 为输入中无法确定的条件。这里 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 是相机朝向。若每种朝向下的合格动作集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>z</mi></msub><annotation encoding="application/x-tex">A_z</annotation></semantics></math> 都非空，但 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>⋂</mo><mi>z</mi></msub><msub><mi>A</mi><mi>z</mi></msub><mo>=</mo><mi>⌀</mi></mrow><annotation encoding="application/x-tex">\bigcap_z A_z=\varnothing</annotation></semantics></math>，这一步就欠定。两种情况下各有解，却没有一个位移能保证都做对。</p>
+<h3 id="probability">为什么补一条运动记录就有用？</h3>
+<p>只看 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>，模型要同时考虑两种相机朝向。动作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 的条件概率可以写成两种情况的加权平均。</p>
+<div class="equation" id="eq-mixture" style="padding-inline:2px"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>a</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>z</mi></munder><mi>p</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>a</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow><mspace width="0.167em"></mspace><mi>p</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>z</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(a\mid X)=\sum_z p(a\mid X,z)\,p(z\mid X)</annotation></semantics></math></div>
+<p>权重 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>z</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(z\mid X)</annotation></semantics></math> 表示每种朝向的可能性。若两种朝向等可能，选 +X 或 −X 都只有 50% 的机会选对。补上可靠的探测记录 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>，看到夹爪沿 +X 移动时标记向右，就能排除另一种朝向。这就是<strong>消歧</strong>。</p>
+<p>对“向哪边走”这个离散决策 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>，平均不确定性满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>D</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo>,</mo><mi>C</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow><mo>≤</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix" lspace="0" rspace="0">(</mo><mi>D</mi><mo lspace="0.13em" rspace="0.13em">∣</mo><mi>X</mi><mo stretchy="true" form="postfix" lspace="0" rspace="0">)</mo></mrow></mrow><annotation encoding="application/x-tex">H(D\mid X,C)\le H(D\mid X)</annotation></semantics></math>。关键在于新信息能否区分这两种情况。把原图再描述一遍，方向仍然未知。</p>
+<p><strong>多解仍然可以保留。</strong>方向确定后，若目标是 +50 毫米，允许误差为 ±2 毫米，+49 和 +51 毫米都合格。机器人选一个就能完成这一步。</p>
 </section>
 <section id="contexts">
 <span class="kicker">2.3</span>
@@ -93,7 +95,7 @@
 <p>从搬碗换到搬试管架，目标、抓点和所需空间都变了，但“哪里能抓、还要移动多远、物体是否跟着夹爪抬起”这些判断可以复用。</p>
 <p id="latency">验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="real.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
 </section>
-<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v8</time></footer></article></div></main>
+<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v8.1</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
