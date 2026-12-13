@@ -23,79 +23,98 @@ button:disabled{opacity:.45}
 <details class="side" open><summary>目录　/　04　P0 黑碗抓放</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html">02　方法</a>
 <a href="training.html">03　数据与训练</a>
-<a href="libero.html">04　P0 黑碗抓放</a>
+<a href="libero.html">04　仿真实验</a>
 <a href="p0.html" aria-current="page">P0　黑碗抓放实录</a><a href="#demo" class="sub">01　逐轮看示范</a><a href="#program" class="sub">02　上下文程序</a><a href="#live" class="sub">03　在线调用</a><a href="#run" class="sub">04　运行实验</a><a href="#sources" class="sub">05　数据来源</a><a href="ablation.html">05　消融计划</a>
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html">07　相关工作</a>
 </nav></details>
 <article><span class="kicker">04　/　P0　·　LIBERO SPATIAL</span>
-<h1>两只黑碗，抓哪一只？</h1>
-<p class="intro">把桌子中央的黑碗放到盘子上。盘边还有一只同款黑碗。第一轮要看全桌，才能选对碗。等夹爪遮住碗沿，问题就变成了「两指有没有夹住它」。同一条指令，下一步需要的证据一直在变。</p>
-<p><a href="#run">下载代码并运行 ↓</a>　<a href="#program">看 Sys2 程序</a>　<a href="#live">看一次在线调用</a></p>
-<section id="demo"><span class="kicker">01　/　DEMO_0　·　20 Hz</span>
-<h2>沿着官方示范走完 25 轮</h2>
-<p>用滑块逐轮查看。照片和本体状态来自 LIBERO，提问与分段由我们标注。蓝色数字是从本段末帧反算的<strong>参考答案</strong>，用于检查接口。尚未用 27B 跑出这条轨迹。</p>
+<h1>谁决定下一步要看什么？</h1>
+<p class="intro">把桌子中央的黑碗放到盘子上。桌上有两只黑碗，看全景才能分清。等手指靠近碗沿，全景又看不清指间的缝隙。机器人何时该换视角，何时该比较前后两帧？</p>
+<p>每接到一个任务，<strong>Sys2 根据指令和可用传感器写一个 Python 函数</strong>。Harness 把实时观测和 Sys1 的短答传给它，函数决定这次给 Sys1 哪些证据、问什么。信息够了，Sys1 才给出下一个目标位姿。全程没有预设的动作阶段或转移顺序。</p>
+<p><a href="#program">看两版 Python</a>　<a href="#run">下载完整代码</a>　<a href="#live">换成开抽屉任务</a></p>
+<section id="demo"><span class="kicker">01　/　LIBERO SPATIAL　·　DEMO_0</span>
+<h2>逐轮看一次完整抓放</h2>
+<p>先看第 6 轮。Sys1 请求腕图，Sys2 改写函数，Harness 在同一帧重新取图。再看第 13 轮。同一段代码读到夹爪变窄，自动调出上一帧。这次无需再调用 Sys2。</p>
 <div class="demo" id="viewer">
 <div id="jumps" class="controls"></div>
-<div class="shots"><figure><img id="front" alt="外部相机"><figcaption>外部相机</figcaption></figure><figure><img id="wrist" alt="腕部相机"><figcaption id="wlabel"></figcaption></figure><figure><img id="extra" alt="对照图"><figcaption id="elabel"></figcaption></figure></div>
-<div class="controls"><button id="back" aria-label="上一轮">←</button><input id="scrub" type="range" min="0" max="24" value="0" aria-label="示范轮次"><button id="forward" aria-label="下一轮">→</button></div>
-<details hidden id="prior"><summary>查看第 25 轮用到的上一轮全景</summary><img id="priorImg" alt="第 94 帧全景"></details><div id="number" class="kicker" aria-live="polite"></div>
-<h3 id="question"></h3><div id="sensors"></div>
-<p id="fact"></p>
-<div class="answer"><b id="action"></b><div id="rotation"></div></div>
-<details class="fold"><summary>展开本轮输入与参考输出 JSON</summary><pre id="io"></pre></details>
+<div class="controls"><button id="back" aria-label="上一轮">←</button><input id="scrub" type="range" min="0" max="25" value="0" aria-label="示范轮次"><button id="forward" aria-label="下一轮">→</button></div>
+<div id="number" class="kicker" aria-live="polite"></div>
+<div class="shots" id="shots"></div>
+<p id="sensors"></p><div id="calls"></div>
+<details><summary>展开本轮完整输入输出 · JSON</summary><pre id="raw"></pre></details>
 </div>
-<p>第 10 轮开始闭合时，两指相距约 79 mm。到第 12 轮只剩 21 mm，仍不能确定抓稳。第 13 轮再看前后两帧，末端上升约 17 mm，开度缩到约 15 mm。此时要核对碗有没有跟着上升。若碗还在桌面，就不该继续搬运。</p>
-<p>图中「仅供对照」的画面不进入本轮输入。历史仅取此前两轮，第 25 轮另附上一轮全景，末帧只供核验。25 轮由人工按示范切分，在线由模型自己选择下一阶段和动作跨度。例如第 12 轮从第 44 帧到第 49 帧，世界系高度上升，工具系 Z 位移却是负数，因为此时夹爪朝下。这里的帧间隔无法用来估算模型速度。</p>
+<p><strong>如何读这份记录</strong>　图像与读数来自 LIBERO。两版函数和短答是人工编写的示例，选图、计算和追问由函数实际运行产生。位姿由示范后帧相对当前帧反算，末帧标记示范结束。25 个间隔只用于离线对照，在线程序看不到分段、后帧或答案。这些数据不代表模型成绩。</p>
+<p>方向按当前工具坐标系表达，旋转用毫弧度旋转向量。每个控制步为 50 ms。JSON 中图片名对应上方图像，<code>answers</code> 是本轮已得到的短答。只有第 1、6 轮附有 Sys2 的输入与示例输出。</p>
 </section>
 <section id="program"><span class="kicker">02　/　SYS2 → HARNESS</span>
-<h2>Sys2 写一段能反复运行的取数程序</h2>
-<p>任务开始时，Sys2 收到原指令、可用视角、七个阶段名和输出约束。下面是人工审过的样例程序。每行表示「当前阶段匹配时，取哪几张图、问什么」。例如连续三次处于对齐阶段，Harness 就用三次最新观测执行同一行。</p>
-<pre>find front 桌面中央的黑碗在哪里？与盘边那只有何区别？
-align wrist 夹爪与目标碗沿的接触点是否对齐？
-grip wrist 碗沿在两指之间吗？夹爪闭合到什么程度？
-lift pair 试提前后碗与夹爪是否一起移动？
-carry front 盘子中心在哪里？碗是否仍被夹住？
-lower wrist 碗底与盘面的间隙是否允许松爪？
-check pair 是否可松爪？松爪后目标碗是否独立留在盘上？</pre>
-<p><b>front</b> 取当前全景。<b>wrist</b> 再取腕图。<b>pair</b> 还加上上一段执行前的全景，便于比较。每次都附指令、当前末端位姿、夹爪开度和最近两轮记录。取数程序不接受任意 Python，也没有写入控制器的权限。</p>
-<pre>view, question = plan[stage]
-images = [front_now]
-if view == "pair" and previous_front is not None:
-    images.append(previous_front)
-if view in ("pair", "wrist"):
-    images.append(wrist_now)
-# 当前阶段由上一轮 Sys1 的 next 指定
-# 第一轮从 find 开始</pre>
-<p>程序只规定可用的问题，执行顺序由观测决定。举例说，试提后发现碗没动，Sys1 可以把下一阶段退回 align。若仍缺证据，可返回 <code>{"need":"外部相机看不到两指之间，请补腕图"}</code>。Harness 把阶段、原程序和缺项交回 Sys2，换成带腕图的规则后重新求解。最多更新两次，仍缺信息就停下。本例只能重读已有视角，不能凭空获得新的拍摄角度。</p>
-<p>这个最小版本先把阶段词表固定在抓放任务内，便于追查出错位置。它无法证明 Sys2 能自行发现新任务的分解方法。正式实验还要检查生成的问题有没有暗示正确动作。语法检查只能限制格式。</p>
-</section>
-<section id="live"><span class="kicker">03　/　ONE DECISION</span>
-<h2>同一轮里，先指位置，再给位姿</h2>
-<p>下面来自一次独立的仿真接口测试。用模拟响应代替模型，验证程序收到什么、调用什么、执行什么。它与上方 HDF5 示范的初态不同。</p>
-<ol><li><b>Sys1 先要信息。</b>第一轮只有外部图，接口返回缺腕图。Sys2 将 <code>find front</code> 改为 <code>find pair</code>。当前还没有上一帧，所以 Harness 只送全景和腕图，仿真仍在第 0 步。</li>
-<li><b>Sys1 指出候选点。</b>辅助回答包含短判断和 <code>uv=[64,73]</code>。坐标取自 128 × 128 外部图，左上角为原点。此处是测试点，未验证它适合抓取。</li>
-<li><b>Harness 填入缺失条件。</b>查同一时刻的 3 × 3 深度窗口，若极差超过 25 mm 则返回空值。否则取中位深度，经内参反投影、外参转换，再换到当前工具系。实际测得该点相对末端为 <code>[105.4, 0.1, 263.1] mm</code>。测到表面上的一个点后，还需要判断从哪里接近、夹爪朝向和距离。</li>
-<li><b>Sys1 第二次回答。</b>两张图、状态、上一条回答和三维测量一起送入。模拟接口只要求先移 10 mm，保持张开。</li></ol>
-<pre>{"mm":[10,0,0], "mrad":[0,0,0],
- "grip":-1, "ticks":4, "next":"align"}</pre>
-<p><b>Sys0 执行。</b>用起点的工具姿态将平移旋转到世界系，用当前姿态右乘增量旋转得到固定目标。每一步根据实测误差生成 OSC_POSE 七维命令。此配置下平移除以 0.05 m，旋转误差向量除以 0.5 rad，剩余两步及以上时将指令减半并限幅。第七维 −1 张开、+1 闭合。4 个 20 Hz 接口步对应 0.2 秒仿真时间，只计一次 Sys1 位姿输出。</p>
-<p>下一轮模拟接口故意返回 <code>{"done":true}</code>，环境判定为假。记录为误报完成。在线模式只在模型报告完成且环境目标成立时计成功。官方目标只判断指定碗在盘上，若要验证松爪后稳定两秒，还须单独增加保持测试。</p>
-<p class="note"><b>计时边界</b>　当前脚本先跑通串行闭环，等待网络响应时仿真暂停。20 Hz 是动作接口的仿真频率。真实部署的异步调度、过期目标处理与 <a href="method.html#timing">2–10 Hz 位姿输出</a> 仍需独立验证。</p>
-</section>
+<h2>Sys2 写的是取证逻辑</h2>
+<p>Sys2 首次收到任务原文、末端状态、相机列表和工具说明。它可以选择直接给图，也可以先让 Sys1 找目标。下面是这道题的一种写法。</p>
+<h3>V1 · 先用全景区分两只黑碗</h3><pre>def build(s):
+    q = None
+    if not s[&#x27;answers&#x27;]:
+        q = &#x27;指令中的黑碗是哪只？夹爪与它的相对位置如何？&#x27;
+    return {&#x27;images&#x27;:[&#x27;front&#x27;], &#x27;facts&#x27;:{}, &#x27;ask&#x27;:q}</pre>
+<p>第一次调用时还没有短答。Sys1 回答后，Harness 将回答写入 <code>answers</code>，立即重跑函数。此时 <code>ask=None</code>，Sys1 收到全景和刚才的回答，求解下一步位姿。</p>
+<h3>V2 · 正面看不清，怎样补证据？</h3>
+<p>第 6 轮，Sys1 返回 <code>need</code>。Harness 暂停下发目标，把缺失的信息、原函数和当前读数交回 Sys2。新函数增加腕图，并在指间距变化明显或已很窄时取上一轮全景，检查碗是否跟着手走。</p><pre>def build(s):
+    views = [&#x27;front&#x27;,&#x27;wrist&#x27;]
+    facts = {}
+    if s[&#x27;history&#x27;]:
+        last = s[&#x27;history&#x27;][-1]
+        dz = round(s[&#x27;world_mm&#x27;][2] - last[&#x27;world_mm&#x27;][2], 1)
+        dw = round(s[&#x27;width_mm&#x27;] - last[&#x27;width_mm&#x27;], 1)
+        facts = {&#x27;dz_mm&#x27;:dz, &#x27;dwidth_mm&#x27;:dw}
+        if abs(dw) &gt; 3 or s[&#x27;width_mm&#x27;] &lt; 30:
+            views = views + [&#x27;prev_front&#x27;]
+    q = None
+    if not s[&#x27;answers&#x27;]:
+        q = &#x27;结合腕图，描述目标碗、夹爪和盘子的相对位置。&#x27;
+    elif len(s[&#x27;answers&#x27;]) == 1 and &#x27;prev_front&#x27; in views:
+        q = &#x27;结合前后帧和读数，能否确认碗随夹爪移动？&#x27;
+    return {&#x27;images&#x27;:views, &#x27;facts&#x27;:facts, &#x27;ask&#x27;:q}</pre>
+<p>例如第 13 轮，指间距从 20.78 mm 缩到 14.83 mm。手指合拢也可能是夹空了。只有比较抬手前后碗沿与指尖的位置，才能进一步判断是否抓住。代码中的 3 mm 和 30 mm 是示例阈值，换夹爪需重新判断。在线入口不会加载这两个示例函数。</p>
+<details><summary>查看在线生成代码的完整提示词</summary><pre>Write a Python function def build(s): that prepares evidence for a robot solver.
+Generate it for THIS task from the instruction and sensor inventory. No predetermined stages.
+s is a dict: task (str), world_mm (XYZ list), tool_to_world_xyzw (list), width_mm (float),
+history (up to 3 previous observations, oldest first; each has world_mm, width_mm, answers),
+answers (current short answers, each has fact and optional uv and point_tool_mm),
+available (image names front,wrist and, if history exists, prev_front,prev_wrist),
+feedback (missing evidence string), depth (bool). No raw pixels in s.
+Return a dict: images (nonempty list chosen from available), facts (dict of derived observations),
+ask (one short question or None when ready for a decision). Example shape only:
+{&quot;images&quot;:[&quot;front&quot;],&quot;facts&quot;:{},&quot;ask&quot;:None}
+The harness calls build again after every short answer. Ask 0-3 questions, then ask=None.
+You may ask for pixel coordinates on current front to measure depth, if available.
+Select informative views, compute changes, branch on evidence and previous answers.
+Never supply actions, solutions, coordinates of goals, scripts for a time sequence or task IDs.
+Plain Python only. Local assignments, if/else, return, subscripts, comparisons, bools,
+lists, dicts, arithmetic + - * /, len, abs, min, max, round only. No imports,
+methods, loops, annotations, decorators or markdown. Use short Chinese questions.</pre></details>
+<details><summary>查看 Sys1 的短答和位姿输出约定</summary><pre>Return JSON {&quot;fact&quot;:&quot;short observation&quot;} or {&quot;fact&quot;:&quot;short&quot;,&quot;uv&quot;:[u,v]} for an observable surface in the current front image only. Pixels [0,0] top left to [127,127]. If missing necessary evidence return {&quot;need&quot;:&quot;specific missing information&quot;}.
+
+Solve only the next target for the task, given the evidence. Panda parallel jaws, +Z up in world. Return JSON {&quot;mm&quot;:[x,y,z],&quot;mrad&quot;:[rx,ry,rz],&quot;grip&quot;:-1,&quot;ticks&quot;:4}. Translation and rotation vector relative to the current TOOL, norms &lt;=90 mm and &lt;=400 mrad. -1 open or +1 close, 2..10 ticks at 20 Hz. Surface measurements are not targets. Use {&quot;need&quot;:&quot;missing information&quot;} if underdetermined or {&quot;done&quot;:true} if the observed task goal is already satisfied. No markdown.</pre></details></section>
+<section id="live"><span class="kicker">03　/　ONLINE</span>
+<h2>换成开抽屉，哪些部分会变？</h2>
+<p>换一条指令，Sys2 从空白开始写函数。例如「打开中间抽屉」，它可以先请 Sys1 找到中层把手，再比较把手和柜体的相对运动。手臂后退而把手没动，可能是手滑了。此时腕图比重复询问抽屉在哪儿更有用。Harness 仍只负责读取、测量和传递结果。</p>
+<p><strong>一轮可以问零到三个问题。</strong>在线时，Sys1 短答可附上全景像素 <code>uv</code>。Harness 用同帧深度和标定把表面点转到工具系，写回 <code>point_tool_mm</code>。表面点还没有包含抓取偏移、朝向和避碰条件，最终目标由 Sys1 决定。</p>
+<p><strong>只有目标进入 Sys0。</strong>每次下发一组相对位姿、夹爪命令和 2–10 个控制步。追问和请求补证据都不计作位姿更新。P0 在仿真里串行执行，20 Hz 是仿真控制频率，实际推理耗时单独记录。每回合最多改写两次，信息仍不足就停止。Sys1 报告完成后还要通过环境检查。</p>
+<p>生成的代码在独立 Linux 子进程中执行，限制语法、资源和返回字段，只允许读取传入的数据。运行前应另做隔离和日志审查，尤其检查问题里是否暗含动作答案。此版本仅用于仿真。</p></section>
 <section id="run"><span class="kicker">04　/　RUN</span>
 <h2>从示范复算到在线闭环</h2>
-<p><a href="p0.py" download>下载 p0.py</a>　<a href="p0-requirements.txt" download>下载依赖清单</a>　<a href="p0-replay.jsonl" download>103 步重放日志</a></p>
+<p><a href="p0.py" download>p0.py 主程序</a>　<a href="p0_runtime.py" download>p0_runtime.py 执行器</a>　<a href="p0_demo.py" download>p0_demo.py 离线示例</a>　<a href="p0-requirements.txt" download>下载依赖清单</a>　<a href="p0-replay.jsonl" download>103 步重放日志</a></p>
 <p><b>第一步 · 无模型复算。</b>在 Linux、Python 3.12 的空目录执行。HDF5 约 590 MB，脚本按 SHA-256 校验。只需要查看示范时，运行到这里即可。</p>
 <pre>python3.12 -m venv .venv
 source .venv/bin/activate
 base=https://dhow.top/project/sys1
 curl -fLO "$base/p0.py"
+curl -fLO "$base/p0_runtime.py"
+curl -fLO "$base/p0_demo.py"
 curl -fLO "$base/p0-requirements.txt"
 pip install numpy==1.26.4 scipy==1.17.1 h5py==3.16.0 pillow==13.0.0
 curl -fL 'https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/resolve/f13aa24a3da8c43c7225569f28c562979fa0e35a/libero_spatial/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate_demo.hdf5' -o bowl.hdf5
 python p0.py offline --out demo.jsonl</pre>
-<p>预期 27 行，依次为元信息、25 轮和末帧。文件里的 <code>reference</code> 是未来实测位姿相对起点的位移与旋转向量。第 i 帧是执行动作 i 后的图像，所以从 i 到 j 的夹爪命令取 i+1 至 j。相对旋转由两帧旋转矩阵求得，不能直接相减轴角。</p>
+<p>预期 27 行，依次为元信息、25 轮和末帧。每轮最后一条 <code>events[-1].output</code> 中的位姿 是未来实测位姿相对起点的位移与旋转向量。第 i 帧是执行动作 i 后的图像，所以从 i 到 j 的夹爪命令取 i+1 至 j。相对旋转由两帧旋转矩阵求得，不能直接相减轴角。</p>
 <p><b>第二步 · 核对物理执行。</b>需要可用的 EGL / OpenGL 环境。这里只用 LIBERO 环境层，不安装训练栈。首次导入时选择默认目录。</p>
 <pre>git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git
 git -C LIBERO checkout 8f1084e3132a39270c3a13ebe37270a43ece2a01
@@ -107,58 +126,64 @@ export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl NUMBA_DISABLE_JIT=1
 printf 'n\n' | python -c 'import libero.libero'
 python p0.py replay --out replay.jsonl</pre>
 <p>本次从 <code>demo_0/states[0]</code> 恢复并执行全部 103 条原始动作。索引 91 首次满足环境目标，索引 102 仍为真。回放直接执行数据集动作，不经过 Sys1，不能据此认定 25 段参考位姿也能完成抓取。</p>
-<p><b>第三步 · 换成自己的模型。</b>准备兼容 Chat Completions 的服务。Sys1 要支持多图和 JSON 输出，Sys2 要能返回纯文本。下面的端口和模型名均为示例，鉴权可用 S1_KEY 和 S2_KEY。在线模式不加载示范文件。</p>
-<pre>export S1_URL=http://localhost:8000/v1 S1_MODEL=your-vision-model
-export S2_URL=http://localhost:8001/v1 S2_MODEL=your-planner
-python p0.py reviewed --seed 0 --out reviewed-0.jsonl
-for seed in {0..9}; do
-  for mode in fixed dynamic; do
-    python p0.py "$mode" --seed "$seed" --out "$mode-$seed.jsonl"
-  done
-done</pre>
-<p><b>先看哪组出错？</b> reviewed 使用上面的人工程序检查接口。fixed 每轮给相同的问题和所有可用视角。dynamic 由 Sys2 生成新程序，遇到缺项可再生成。后两组共 20 回合，先核对同种子的 initial_sha256 是否相同。初态不一致时不能算配对。脚本拒绝覆盖已有日志。</p>
-<p>比较首次成功数、提前报完成次数、缺项反馈次数和有效动作回答的 reply_time_s 间隔。每回合最多 60 次循环、两次缺项反馈，默认 90 秒墙钟预算。此版不会自动发起独立的第二次尝试。固定组和动态组同时改变了图像选择与问题组织，若动态组领先，再用<a href="ablation.html#main-test">同信息对照</a>定位原因。其余两道开发题需要另接任务和阶段词表，本页脚本只覆盖这道题。</p>
-</section>
+<p><b>第三步 · 接入两个模型服务。</b>用支持多图和 JSON 的 Sys1、能写 Python 的 Sys2。以下为兼容 Chat Completions 的示例配置，按部署修改，可通过 S1_KEY、S2_KEY 鉴权。每次运行使用新的日志文件名。</p>
+<pre>export S1_URL=http://localhost:8000/v1 S1_MODEL=solver
+export S2_URL=http://localhost:8001/v1 S2_MODEL=planner
+python p0.py dynamic --seed 0 --out dynamic-0.jsonl
+python p0.py fixed --seed 0 --out fixed-0.jsonl
+python p0.py dynamic --seed 0 --out drawer-0.jsonl \
+  --task libero_goal/open_the_middle_drawer_of_the_cabinet</pre>
+<p><strong>先验证收益来自哪里。</strong>按<a href="libero.html#pilot">三道题、每题十个初态</a>配对，检查两组初态哈希一致。固定组每轮都给全部可用图并问同一个问题。动态组自主选图、计算和追问。冻结权重，限制每回合 90 秒、60 轮，同时记录成功率、请求补证据次数、图像数、调用数和相邻位姿输出间隔。超时和无效代码计失败。</p>
+<p>若动态组更好，再把首次生成的函数保存成 <code>first.py</code>，运行 <code>python p0.py reviewed --program first.py --out frozen.jsonl</code>，保持动态取数但禁止改写。与完整组比较，单独检验反馈改写是否值得额外延迟。</p></section>
 <section id="sources"><span class="kicker">05　/　SOURCES</span>
 <h2>哪些信息可以给模型？</h2>
 <p>原始示范没有深度。在线用模拟相机额外渲染深度，并读取相机标定。这个条件应单独报告。对象真值、内部名称、未来状态和成功判据只留给环境与评分器。真机需用现场标定和实测深度替代模拟接口，并重新测量延迟。</p>
 <p><a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/8f1084e3132a39270c3a13ebe37270a43ece2a01/libero/libero/bddl_files/libero_spatial/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl">原任务 BDDL</a>　<a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/8f1084e3132a39270c3a13ebe37270a43ece2a01/scripts/create_dataset.py">数据采集代码</a>　<a href="https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/tree/main/libero_spatial">LIBERO 数据集</a>　<a href="p0-LICENSE.txt">Apache 2.0</a></p>
-<p>本页使用 LIBERO 团队发布的 50 条示范中的第一条。抽帧后上下翻转、转为 JPEG 并加上人工分段和参考标签。三维测量工具参考 <a href="https://arxiv.org/html/2612.06021v3">Fast-RUA</a>。分轮提问、阶段规则和时间预算是 Dhow S1 的实验设计。</p>
+<p>本页使用 LIBERO 团队发布的 50 条示范中的第一条。抽帧后上下翻转、转为 JPEG 并加上人工分段和参考标签。三维测量工具参考 <a href="https://arxiv.org/html/2612.06021v3">Fast-RUA</a>。分轮提问、动态选图和时间预算是 Dhow S1 的实验设计。</p>
 </section>
 <nav class="pages"><a href="libero.html#pilot">← 返回 P0 计划</a><a href="ablation.html">消融计划 →</a></nav></article></div></main><script src="../nav.js"></script>
-<script src="p0-data.js"></script>
+<script src="p0-data.js?v=dynamic2"></script>
 <script>
-const get=id=>document.getElementById(id);
-const stageNames=['选碗','对齐','闭合','试提','搬运','下放','松爪'];
-const starts=[0,5,9,11,13,19,24];
-const notes=[
-'先找桌面中央的黑碗，排除盘旁的干扰碗。','保留目标身份，向上方接近。','从全景核对左右偏差。','夹爪进入目标上方，开始下降。','继续接近，下一轮补腕图。',
-'看局部碗沿，夹爪保持张开。','沿碗沿下探，当前还未闭合。','接近接触位置，比较两指与碗沿。','缩短这一段，避免把闭合前后的动作平均。',
-'此刻仍张开，下一段发闭合命令。','两指间距缩小，继续闭合。','开度变小，先试提，再看碗有没有跟上。','对比前一帧，核对夹持是否稳定。',
-'转向盘子，保持夹爪闭合。','核对搬运路径和盘子位置。','边抬高边向盘子移动。','移动到较高位置，检查目标。','逐渐转入下降。','接近盘子上方，下一轮加入腕图。',
-'观察碗底与盘面的距离。','边下降边修正横向偏差。','接近盘面，仍保持夹持。','小幅下放，不能仅凭高度宣布完成。','接近静止，继续检查支撑。','发张开命令。末帧供事后检查，数据尚不足以确认长时间稳定。'];
-const number=a=>a.map(x=>x.toFixed(1)).join(', ');
+(()=>{
+const el=id=>document.getElementById(id), slider=el('scrub')
+const names={front:'全景',wrist:'腕图',prev_front:'上一轮全景'}
 function show(i){
- i=Math.max(0,Math.min(i,24)); get('scrub').value=i;
- const row=frames[i],c=row.input,y=row.reference,k=starts.filter(x=>x<=i).length-1;
- get('back').disabled=i===0; get('forward').disabled=i===24;
- document.querySelectorAll('#jumps button').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
- const prev=c.view==='pair';
- for(const [id,data] of [['front',row.front],['wrist',row.wrist],['extra',frames[i+(prev?-1:1)].front]])get(id).src='data:image/jpeg;base64,'+data;
- get('wlabel').textContent=c.view==='front'?'腕图 · 仅供对照':'腕部相机';
- get('elabel').textContent=prev?'上一轮全景':'段末 · 仅供对照';
- get("prior").hidden=i!==24;if(i===24){get("priorImg").src="data:image/jpeg;base64,"+frames[23].front;get('extra').src='data:image/jpeg;base64,'+frames[25].front;get('elabel').textContent='末帧 · 仅供对照'}
- get('number').textContent='第 '+(i+1)+' / 25 轮　·　帧 '+c.frame+' → '+row.end+'　·　'+y.ticks*50+' ms';
- get('question').textContent=c.question;
- get('sensors').textContent='世界系末端 ['+number(c.world_mm)+'] mm　·　开度 '+c.width_mm.toFixed(1)+' mm';
- get('fact').textContent=notes[i];
- get('action').textContent='工具系位移 ['+number(y.mm)+'] mm　·　'+(y.grip===1?'闭合':'张开');
- get('rotation').textContent='旋转向量 ['+number(y.mrad)+'] mrad';
- get('io').textContent=JSON.stringify({input:{task:'Pick the akita black bowl from table center and place it on the plate',...c},reference:y},null,2);
+ slider.value=i
+ el('back').disabled=!i
+ el('forward').disabled=i===25
+ const {front,wrist,...row}=frames[i],events=row.events, x=events.at(-1).input
+ el('number').textContent=i===25?'终点检查 · 帧 102':'第 '+(i+1)+' / 25 轮 · 帧 '+row.frame+' → '+row.end
+ el('shots').style.gridTemplateColumns='repeat('+x.images.length+',minmax(0,1fr))'
+ el('shots').replaceChildren()
+ for(const v of x.images){
+  const f=document.createElement('figure'),im=new Image(),cap=document.createElement('figcaption')
+  im.src='data:image/jpeg;base64,'+(v==='prev_front'?frames[i-1].front:frames[i][v])
+  im.alt=cap.textContent=names[v]+(i===5&&v==='wrist'?' · V2 补入':'')
+  f.append(im,cap);el('shots').append(f)
+ }
+ el('sensors').textContent='末端 XYZ ['+x.world_mm.map(n=>n.toFixed(1)).join(', ')+'] mm　指间距 '+x.width_mm+' mm'+('dz_mm' in x.facts?'　较上一轮 ΔZ '+x.facts.dz_mm+' mm，开度变化 '+x.facts.dwidth_mm+' mm':'')
+ el('calls').replaceChildren()
+ function line(tag,str,cls=''){
+  const item=document.createElement(tag);item.className=cls;item.textContent=str;el('calls').append(item)
+ }
+ if(i===0)line('h3','Sys2 · 根据指令生成 V1')
+ for(const {input:t,output:y,version} of events){
+  if(t.ask)line('p','V'+version+' · '+t.images.map(v=>names[v]).join(' + ')+'　'+t.ask)
+  if(y.need){
+   line('p','Sys1 请求补充　'+y.need)
+   line('h3','Sys2 改写为 V2 · 保持第 20 帧')
+  }else if(y.fact)line('p','示例短答　'+y.fact)
+  else if(y.done)line('p','示范结束 · done = true，不下发位姿。','answer')
+  else line('p','参考位姿　Δp ['+y.mm.join(', ')+'] mm　旋转 ['+y.mrad.join(', ')+'] mrad　'+(y.grip===1?'闭合':'张开')+' · '+y.ticks+' 步 / '+y.ticks*50+' ms','answer')
+ }
+ el('raw').textContent=JSON.stringify(row,null,2)
 }
-starts.forEach((n,i)=>{const b=document.createElement('button');b.textContent=stageNames[i];b.onclick=()=>show(n);get('jumps').append(b)});
-get('scrub').oninput=e=>show(+e.target.value);
-get('back').onclick=()=>show(+get('scrub').value-1);
-get('forward').onclick=()=>show(+get('scrub').value+1);
-show(0);
+for(const [i,t] of [[0,'首轮'],[5,'第 6 轮 · 改写'],[12,'第 13 轮 · 追问'],[24,'第 25 轮'],[25,'终点']]){
+ const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);el('jumps').append(b)
+}
+slider.oninput=()=>show(+slider.value)
+el('back').onclick=()=>show(+slider.value-1)
+el('forward').onclick=()=>show(+slider.value+1)
+show(0)
+})()
 </script></body></html>
