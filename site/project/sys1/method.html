@@ -162,7 +162,10 @@
 <small>圈号表示同一轮内的子问题。绿色高亮行标出本轮唯一一次动作输出。右侧等距刻度表示 Sys0 的固定控制周期。图示只表达事件顺序，间距不代表实测耗时。</small>
 </figure>
 <p>图中由 Sys1 反馈触发更新。Sys2 也可以在某个阶段定期检查进展。Harness 在两次调用之间持续运行，Sys0 按固定周期跟踪有效目标，目标过期时按设备策略保持或停止。</p>
-<p id="latency"><strong>例如，1 秒内输出 5 段新轨迹，Sys1 推理频率就是 5 Hz。</strong>每段轨迹包含几个点、中途问了几次、Sys0 插值执行了多少步，都不改变这个计数。2–10 Hz 是可变频的设计目标，<a href="libero.html#loop">实际输出频率由实验测量</a>。</p>
+<h3 id="latency">为什么移动时可能更快，抓取时反而变慢？</h3>
+<p><strong>自由移动。</strong>夹爪向碗上方移动时，目标已确定，路径通畅。Harness 只需刷新当前位姿和目标偏差，Sys1 就能给出下一段轨迹。</p>
+<p><strong>接触操作。</strong>到了碗沿，能不能继续下探取决于局部深度。闭爪后能不能提起，还要结合夹爪开度、腕力和接触历史。若要等新观测或多问几次，下一次目标位姿就会晚些输出。此时 Sys0 仍按固定周期响应接触变化。</p>
+<p>例如，移动时每 125 ms 输出一段新轨迹是 8 Hz，抓取时每 400 ms 输出一个新位姿是 2.5 Hz。两个数字仅作示意。<strong>频率随每轮所需的上下文和求解时间变化</strong>，移动途中遇到遮挡也可能变慢。<a href="libero.html#loop">2–10 Hz 是待验证的输出频率目标。</a></p>
 </section>
 <section id="generalization">
 <span class="kicker">2.6</span>
@@ -171,7 +174,7 @@
 <p>从搬碗换到搬试管架，目标、抓点和所需空间都变了，但“哪里能抓、还要移动多远、物体是否跟着夹爪抬起”这些判断可以复用。</p>
 <p>验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="real.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
 </section>
-<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v9.1</time></footer></article></div></main>
+<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v9.2</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

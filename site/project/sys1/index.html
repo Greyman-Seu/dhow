@@ -65,7 +65,7 @@
 <p>三个系统各自按需要运行。Sys2 生成构造上下文的代码，Harness 持续运行这段代码。即使 Sys2 暂时没有被调用，Sys1 仍能拿到最新的现场信息。</p>
 <div class="timeline">
 <div class="step"><span class="indexno">1</span><h3>Sys2 按需更新代码</h3><p>任务开始时，Sys2 根据 Harness 提供的传感器和工具接口，写出该读什么、问什么、怎样验收。执行中可以在某个阶段定期检查进展，也可以由 Sys1 的反馈随时触发更新。</p></div>
-<div class="step"><span class="indexno">2</span><h3>Sys1 的位姿或轨迹输出目标为 2–10 Hz</h3><p>Sys1 每输出一次新的目标位姿或一段轨迹，计为一轮动作推理。识别空位、请求补拍、判断能否放置，都为这一轮提供信息。问题多时可以放慢节奏，条件齐全时直接输出。</p></div>
+<div class="step"><span class="indexno">2</span><h3>Sys1 的位姿或轨迹输出目标为 2–10 Hz</h3><p>Sys1 每输出一次新的目标位姿或一段轨迹，计为一轮动作推理。自由移动时，更新位姿偏差就能继续规划。抓取时可能还要补测深度、确认接触，输出频率随之降低。<a href="method.html#latency">这些中间判断都属于同一轮。</a></p></div>
 <div class="step"><span class="indexno">3</span><h3>Sys0 定频控制</h3><p>底层控制器按固定周期读取本体和力触觉反馈，跟踪当前有效的运动目标。上层多问一轮，底层仍按原来的节拍运行。</p></div>
 </div>
 <p><a href="method.html#runtime">查看 Harness 如何构造上下文</a> · <a href="method.html#scheduling">查看三层调度与反馈</a></p>
@@ -104,7 +104,7 @@
 <small>俯视示意，搬运高度固定。青色是保留的路线，灰色是排除的路线。橙色表示障碍及搬碗所需的避让空间。</small></div></div><p>看见障碍，机器人就能排除会撞上的路线。把要求从“经过 4 区”改成“经过 5 区”，障碍没动，路线却要换到另一侧。即使还剩几条合格路线，也不必猜示范者当初走了哪一条。</p>
 </div>
 </details>
-<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7.6</time></footer></article></div></main>
+<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7.7</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 const legacy={method:'method',learn:'training',sim:'libero',real:'real',papers:'papers'};
