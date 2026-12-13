@@ -26,11 +26,20 @@
 <span class="kicker">1.1　/　动机</span>
 <h2>为什么 VLA 换个环境就可能出错？</h2>
 <p>假设模型在陌生环境中收到三张 RGB 图像、机械臂状态和一句指令“把碗放到盘子里”。现在要求它输出下一时刻的末端位姿，也就是夹爪的位置和朝向。</p>
-<p><strong>信息欠定。</strong>把这些输入原样交给人，他能稳定做对吗？图里碗在夹爪右边。如果没有线索能判断相机怎么装，同样的画面可能要求机械臂沿相反方向移动。<a href="method.html#ambiguity">两种情况各有解，却没有共同解。</a></p>
+<p id="hidden-conditions"><strong>把同样的输入交给人，他能稳定做对吗？</strong>哪怕只是伸手拿碗，也要知道一些图像和指令未必能告诉我们的条件。</p>
+<ul>
+<li><strong>空间关系。</strong>相机装在哪里？碗沿相对机械臂基座在哪个位置？</li>
+<li><strong>运动与观测。</strong>机械臂沿基座 X 轴正方向移动时，画面里的夹爪往哪边走？</li>
+<li><strong>末端执行器的能力。</strong>夹爪能张开多宽？指尖能伸进碗和盘子之间吗？</li>
+<li><strong>动作的物理效果。</strong>从这一侧合爪，能夹稳碗沿，还是会把碗推开？</li>
+<li><strong>环境约束。</strong>搬运时要避开哪些障碍？哪些通道必须留给其他设备？</li>
+</ul>
+<p><strong>核心问题是欠定。</strong>图里碗在夹爪右边。若无法判断相机朝向，同样的画面可能要求机械臂沿相反方向移动。<a href="method.html#ambiguity">两种情况各有解，却没有共同解。</a></p>
+<p>传统视觉语言动作模型（VLA）可以通过大量训练数据隐式学到其中一部分规律。换了相机朝向、机械臂或夹爪，训练时成立的对应关系就可能失效。</p>
+<p class="note"><strong>Dhow S1 尝试把一部分环境知识从模型参数转移到推理时的上下文中。</strong>例如，部署时测出机械臂的运动怎样影响画面，再让模型根据这份记录判断该往哪边走。<a href="method.html#hidden-conditions">怎样获取这些条件？</a></p>
+<h3>补齐条件后，还有两道难关</h3>
 <p><strong>单步求解复杂度高。</strong>哪怕条件齐全，模型也要同时理解指令、定位碗沿、判断夹爪能否夹稳、避开盘子，再把抓取方案换算成机械臂能执行的动作。</p>
 <p><strong>容易学到统计捷径。</strong>如果训练时右边总有障碍，“总走左边”和“走畅通的一边”都能成功。把障碍移到左边，才看得出模型学会了哪条规则。</p>
-<p>传统视觉语言动作模型（VLA）可以从大量示范中隐式学到相机、工具与动作效果之间的关系。相机换了朝向，或夹爪换了尺寸，训练时成立的关系就可能失效。</p>
-<p class="note"><strong>我们尝试把一部分环境知识从模型参数转移到推理时的上下文中。</strong>例如，部署时测出这台机械臂的运动怎样影响画面，再让模型根据这份记录判断该往哪边走。<a href="method.html#hidden-conditions">查看五类隐含条件</a></p>
 </section>
 <section id="reason">
 <span class="kicker">1.2　/　核心思想</span>
@@ -98,7 +107,7 @@
 <small>俯视示意，搬运高度固定。青色是保留的路线，灰色是排除的路线。橙色表示障碍及搬碗所需的避让空间。</small></div></div><p>看见障碍，机器人就能排除会撞上的路线。把要求从“经过 4 区”改成“经过 5 区”，障碍没动，路线却要换到另一侧。即使还剩几条合格路线，也不必猜示范者当初走了哪一条。</p>
 </div>
 </details>
-<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7.3</time></footer></article></div></main>
+<nav class="pages"><a href="../">← 项目记录</a><a href="method.html">方法 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7.4</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 const legacy={method:'method',learn:'training',sim:'libero',real:'real',papers:'papers'};
