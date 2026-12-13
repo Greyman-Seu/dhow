@@ -2,8 +2,9 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>相关工作 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="s1.css?v=3">
+<link rel="stylesheet" href="s1.css?v=6">
 </head><body>
+<a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　07　相关工作</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
@@ -13,31 +14,90 @@
 <a href="ablation.html">05　消融计划</a>
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html" aria-current="page">07　相关工作</a>
-<a class="sub" href="#overview">7.1　路线对照</a>
+<a class="sub" href="#overview">7.1　按问题选读</a>
 <a class="sub" href="#pear">7.2　PEAR</a>
 <a class="sub" href="#zap">7.3　ZAP</a>
 <a class="sub" href="#evipilot">7.4　EviPilot</a>
 <a class="sub" href="#fast-rua">7.5　Fast-RUA</a>
 <a class="sub" href="#embo-harness">7.6　Embo-Harness</a>
 <a class="sub" href="#show-harness">7.7　Show-Harness</a>
-<a class="sub" href="#grounding-literature">7.8　环境辨识与上下文记忆</a>
-<a class="sub" href="#more">7.9　已有工作与贡献边界</a>
+<a class="sub" href="#grounding-literature">7.8　环境辨识与任务记忆</a>
+<a class="sub" href="#more">7.9　已有工作与研究边界</a>
 </nav></details>
-<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>动态上下文与机器人决策</h1><p class="intro">重点比较三个问题：谁组织证据，谁给出动作，换任务后哪些能力可以复用？六篇重点工作之外，单列环境辨识、视觉伺服与上下文记忆的研究。文中实验建议属于 Dhow S1。</p>
-<section id="overview"><span class="kicker">7.1</span><h2>路线对照</h2><table><thead><tr><th>问题</th><th>已有路线</th><th>Dhow S1 要验证</th></tr></thead><tbody><tr><td data-col="问题">推理与迁移</td><td data-col="已有路线">PEAR 直接预测位姿，ZAP 研究基本技能组合</td><td data-col="Dhow S1 要验证">小题能否跨任务复用</td></tr><tr><td data-col="问题">取证与延迟</td><td data-col="已有路线">EviPilot 主动调用工具，Fast-RUA 压缩推理</td><td data-col="Dhow S1 要验证">预先编排与按需追问能否兼顾时效</td></tr><tr><td data-col="问题">动作接口</td><td data-col="已有路线">Embo-Harness 分析系统组件，Show-Harness 使用语义动作</td><td data-col="Dhow S1 要验证">统一接口能否减少换臂成本</td></tr></tbody></table></section>
-<section id="pear"><span class="kicker">7.2</span><h2>PEAR · 强模型直接解位姿，拆题还有用吗？</h2><p><a href="https://arxiv.org/abs/2611.18562">PEAR</a> 用纯仿真强化学习训练 27B 推理模型，不依赖示范，模型观察环境、推理并直接给出下一末端位姿。这给直接预测提供了一个强参照。</p><p>把直接预测组限制为零推理会夸大拆题的收益。给它同等时间检查自己的答案，再按遮挡和空间歧义分组，看拆题在哪些条件下仍有优势。</p></section>
-<section id="zap"><span class="kicker">7.3</span><h2>ZAP · 学会单步，能否组合出新任务？</h2><p><a href="https://arxiv.org/abs/2610.35817">ZAP</a> 利用预训练模型已有的语义能力，从简单仿真任务的成功尝试中学习运动控制。它支持先研究基本能力的组合迁移，尚不能说明问答形式本身有用。</p><p>把“开抽屉”和“放入物品”分开训练，留出两者的组合。失败时检查模型是没有切换阶段，还是知道该做什么却没有抓稳。</p></section>
-<section id="evipilot"><span class="kicker">7.4</span><h2>EviPilot · 谁决定下一步该看什么？</h2><p><a href="https://arxiv.org/abs/2612.05163">EviPilot</a> 让模型在持续存在的 Python 工作区调用工具、检查结果并修正计算。它展示了固定视觉输入下也能学习交互式取证。</p><p>本项目把常用取证路径提前交给 Sys2 编排。让模型自主选工具、程序预取和缺证据才补取三种方式使用同一工具集，比较漏取率、冗余调用和总时间。</p></section>
-<section id="fast-rua"><span class="kicker">7.5</span><h2>Fast-RUA · 短答案能节省多少时间？</h2><p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 借助三维工具减少空间计算，再用简洁示范和仿真强化学习缩短推理。与这里最接近的是把几何计算交给工具。</p><p>缩短单次推理与减少调用次数是两个变量。固定工具，分别测试直接填空、一句理由加答案、按需追问。把图像编码和工具等待一起计时。</p></section>
-<section id="embo-harness"><span class="kicker">7.6</span><h2>Embo-Harness · 哪些步骤拆了反而更差？</h2><p><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a> 拆开研究提示、规划、执行与工具使用，强调利用模型已有的视觉推理与工具能力。这提醒我们，预先指定过细的步骤可能限制模型。</p><p>对目标已知的简单任务保留直接回答路径。比较固定三问、一次回答和条件追问，统计每一轮真正改变动作的比例。</p></section>
-<section id="show-harness"><span class="kicker">7.7</span><h2>Show-Harness · 换臂时谁承担适配成本？</h2><p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 用离散语义动作连接模型和本体解释器。统一接口能减少输出难度，也可能把任务知识藏进解释器。</p><p>给两台机器人同一批问题，只允许修改标定、运动学和控制接口。审查是否增加对象特例或任务分支，并对比局部位姿与语义动作的成功率。</p></section>
-
-<section id="grounding-literature"><span class="kicker">7.8</span><h2>哪些规律可以在任务开始前获得？</h2><p><strong>相机与背景捷径。</strong> <a href="https://arxiv.org/abs/2510.02268">Do You Know Where Your Camera Is?</a> 在 RoboSuite 和 ManiSkill 中把背景线索与相机姿态分开，研究用逐像素射线表示相机几何。固定背景可能让策略猜到相机位置。Dhow S1 因此同时测试“换相机、保留背景”和“换背景、保留相机”。这项工作研究已知外参的使用，外参未知时如何取证仍需单测。</p><p><strong>局部映射的边界。</strong> Chaumette 与 Hutchinson 的 <a href="https://web.mit.edu/amcp/OldFiles/drg/Chaumette_Part_I.pdf">Visual Servo Control, Part I</a> 介绍视觉特征变化与运动之间的关系。P0 把它简化为固定相机下的局部平面估计。求一个雅可比矩阵已有成熟方法，实验要回答的是同一份估计能否服务多种陌生任务。</p><p><strong>指令和真实运动可能不同。</strong> <a href="https://arxiv.org/abs/2611.28308">Probing Invisible Actuation Shifts</a> 在执行任务前用主动探测辨识执行偏差并补偿后续命令。它提醒我们分别记录指令、实际位移与像素变化。否则，控制器响应变化可能被误当成相机变化。</p><p><strong>任务经验和环境规律。</strong> <a href="https://arxiv.org/abs/2611.12885">World In-Context Learning</a> 的 RoboScript 从单个任务示范出发，在仿真中演练，将反馈写入任务记忆，再部署到新场景。Dhow S1 的实验反过来固定环境、切换任务。先不提供测试任务示范，测一次初始化能否支持多项任务。两者的经验来源不同，不能直接比较成功率。</p><p>对应设计见<a href="method.html#contexts">三层上下文</a>、<a href="libero.html#experiment0">实验 0</a>与<a href="real.html#grounded-zero-shot">真机报告协议</a>。</p></section>
-<section id="more"><span class="kicker">7.9</span><h2>既有研究已经覆盖了哪些部分？</h2><p><a href="https://arxiv.org/abs/2210.03094">VIMA</a> 研究用多模态提示表达不同操作任务。Dhow S1 还要验证，执行过程中持续更新的证据，相比任务开始时给定的提示能带来什么。</p><p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> 让语言模型生成能处理感知结果、调用控制接口的程序。这里限制生成程序的权限，让它提供材料与问题，把现场动作留给 Sys1。用规则替换 Sys1，检查程序是否已把任务解完。</p><p><a href="https://arxiv.org/abs/2403.01823">RT-H</a> 用语言描述的中间运动连接任务与动作。Dhow S1 则允许中间答案是状态判断、缺失证据、目标点或局部轨迹。可用固定语言运动层作为对照，验证多种答案形式是否值得保留。</p><p><a href="https://arxiv.org/abs/2207.05608">Inner Monologue</a> 将环境反馈引入规划。我们的对照是相同反馈下，比较每步重新规划与复用取证程序的效果和耗时。<a href="https://arxiv.org/abs/2306.03310">LIBERO</a> 提供迁移评测基础；本项目的双路线与组合留出另行标注。</p><p><strong>待验证的贡献</strong>是把动态取证、短问题和共享动作策略结合后，在同等预算下改善未见组合的闭环表现。单独使用多模态提示、程序或层级动作已有先例，当前对比不能证明首创或性能优势。</p></section>
-
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v5.1</time></footer></article></div></main>
+<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
+<p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
+<section id="overview">
+<span class="kicker">7.1</span>
+<h2>从哪篇读起？</h2>
+<table>
+<thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
+<tbody>
+<tr><td data-col="研究问题">缺什么条件会让动作难以确定？</td><td data-col="建议先读"><a href="#grounding-literature">相机外参、视觉伺服与执行偏差</a></td><td data-col="回到 Dhow S1">把换相机、换背景和换控制器分开测。</td></tr>
+<tr><td data-col="研究问题">复杂操作适合怎样拆解？</td><td data-col="建议先读"><a href="#pear">PEAR</a>、<a href="#evipilot">EviPilot</a>、<a href="#fast-rua">Fast-RUA</a>、<a href="#embo-harness">Embo-Harness</a></td><td data-col="回到 Dhow S1">固定证据、时间预算和动作接口，再改变提问方式。</td></tr>
+<tr><td data-col="研究问题">哪些经验能够迁移？</td><td data-col="建议先读"><a href="#zap">ZAP</a>、<a href="#show-harness">Show-Harness</a>、<a href="#wicl">WICL</a></td><td data-col="回到 Dhow S1">分别统计任务示范、环境探测和换臂适配成本。</td></tr>
+</tbody>
+</table>
+</section>
+<section id="pear">
+<span class="kicker">7.2</span>
+<h2>PEAR · 直接预测位姿，能走多远？</h2>
+<p><a href="https://arxiv.org/abs/2611.18562">PEAR</a> 是面向机器人操作的后训练框架。研究者让一个 27B 推理模型在仿真中通过强化学习训练，不用专家示范。模型根据观测推理，直接给出下一时刻的末端位姿。</p>
+<p><strong>我们的对照</strong>　直接预测组也应有机会检查自己的答案。用相同的模型和时间预算，比较直接预测、自检、分步作答在无遮挡和遮挡场景中的表现。若直接预测已经足够好，就没必要强制多轮。</p>
+</section>
+<section id="zap">
+<span class="kicker">7.3</span>
+<h2>ZAP · 简单动作能组合成新任务吗？</h2>
+<p><a href="https://arxiv.org/abs/2610.35817">ZAP</a> 利用预训练模型已有的语义能力，让模型从简单仿真任务的成功尝试中学习运动控制。它提供了一条从简单技能走向复杂任务的路径。分步问答是否额外有用，还需单独检验。</p>
+<p><strong>我们的对照</strong>　训练时分开练习开抽屉、放入物品，测试时才要求组合完成。失败时，先查模型是否意识到抽屉已经打开，再查它能否抓稳物品并放到正确位置。</p>
+</section>
+<section id="evipilot">
+<span class="kicker">7.4</span>
+<h2>EviPilot · 谁来决定下一步看什么？</h2>
+<p><a href="https://arxiv.org/abs/2612.05163">EviPilot</a> 让模型在同一个 Python 工作区里调用工具，保留中间结果并修正计算。后训练时即使视觉输入固定，模型也能多次分析已有图像。被遮住的区域则可能需要新视角。</p>
+<p><strong>我们的对照</strong>　先固定画面和工具，比较模型自行调用工具与 Sys2 预先编排程序。再单独允许补拍，记录哪些决策因此改变、用了多少次调用、花了多少时间。</p>
+</section>
+<section id="fast-rua">
+<span class="kicker">7.5</span>
+<h2>Fast-RUA · 少说几句话，机器人就会快吗？</h2>
+<p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 把部分三维计算交给工具，并用简短的专家推理示范和仿真强化学习训练模型。它同时改变了模型要计算的内容和要生成的文字长度。</p>
+<p><strong>我们的对照</strong>　固定工具和调用次数，先比较只给答案与附一句依据，再比较一次和多次调用。分别计时图像编码、模型生成、工具等待和命令下发。一次工具调用的耗时无法代表整轮决策的耗时。</p>
+</section>
+<section id="embo-harness">
+<span class="kicker">7.6</span>
+<h2>Embo-Harness · 拆到哪一步就该停？</h2>
+<p><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a> 分别研究提示、规划、执行方式和工具调用如何影响机器人操作。程序替模型规定的步骤越来越多，有时也会限制模型利用视觉信息的能力。</p>
+<p><strong>我们的对照</strong>　在目标已经明确的任务上，比较直接回答、固定三问和条件不足才追问。记录额外一轮有多少次纠正了错误，又有多少次把原本正确的动作改错。</p>
+</section>
+<section id="show-harness">
+<span class="kicker">7.7</span>
+<h2>Show-Harness · 换臂后，适配工作交给了谁？</h2>
+<p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 让模型输出离散的语义动作，再由每台设备的程序翻译成本机命令。统一的动作词汇便于复用，但要检查转换程序里是否写进了任务特例。</p>
+<p><strong>我们的对照</strong>　两台机器人接收相同的问题，分别预测相对位姿和语义动作。记录标定、运动学、控制接口所需的工作量，以及有没有为某个物体或任务新增程序分支。</p>
+</section>
+<section id="grounding-literature">
+<span class="kicker">7.8</span>
+<h2>机器人在开始任务前能学到什么？</h2>
+<h3>从画面猜相机位置，还是读取真实标定？</h3>
+<p><a href="https://arxiv.org/abs/2510.02268">Do You Know Where Your Camera Is?</a> 在 RoboSuite 和 ManiSkill 中分别改变背景和相机姿态，研究如何把相机外参编码进策略。若桌面始终相同，模型可能凭背景猜出相机位置。我们会分别测“只换背景”和“只换相机”，并在没有外参时加入主动运动记录。</p>
+<h3>局部视觉映射能用多远？</h3>
+<p>Chaumette 与 Hutchinson 的 <a href="https://web.mit.edu/amcp/OldFiles/drg/Chaumette_Part_I.pdf">Visual Servo Control, Part I</a> 介绍了图像特征变化与运动之间的关系。我们的<a href="method.html#visual-map">平面定位例子</a>只估计局部映射。要验证的是同一份估计能服务多少项操作，以及何时必须重测。</p>
+<h3>画面变了，还是机器人没按指令移动？</h3>
+<p><a href="https://arxiv.org/abs/2611.28308">Probing Invisible Actuation Shifts</a> 提出的 PEA 在任务执行前主动探测机器人的实际响应，用来估计和补偿执行偏差。我们会把控制命令、实测位移和像素变化分开记录，避免把控制器变化误判成相机移动。每回合重新探测和一次探测跨任务复用，也要分开报告。</p>
+<h3 id="wicl">换场景能复用的经验，换任务还能用吗？</h3><p><a href="https://arxiv.org/abs/2611.12885">World In-Context Learning</a>（WICL）中的 RoboScript 从每个任务的一条示范出发，在仿真中演练，把反馈写入任务记忆，以便换场景后继续使用。Dhow S1 的<a href="libero.html#experiment0">实验 0</a>先不透露测试任务，完成环境辨识后再换任务。两者复用的知识和使用的示范不同，成功率不能直接横比。</p>
+</section>
+<section id="more">
+<span class="kicker">7.9</span>
+<h2>哪些做法已有先例？</h2>
+<p><a href="https://arxiv.org/abs/2210.03094">VIMA</a> 用多模态提示表达不同操作任务。Dhow S1 要进一步比较的是，在执行时都能获得新观测的前提下，按需改写当前问题能否带来收益。</p>
+<p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> 让语言模型生成能处理感知结果并调用控制接口的程序。我们限制程序权限，让程序组织材料，保留 Sys1 对现场动作的判断。再用简单规则替换 Sys1，检查程序本身能完成多少工作。</p>
+<p><a href="https://arxiv.org/abs/2403.01823">RT-H</a> 用语言描述中间运动，连接高层任务与低层动作。我们还允许用状态判断、缺失信息、目标点或轨迹作答，计划比较固定的中间动作描述和多种答案形式。</p>
+<p><a href="https://arxiv.org/abs/2207.05608">Inner Monologue</a> 把环境反馈引入规划。我们会给两组相同的反馈渠道，比较每步重新规划与复用提问程序的成本。<a href="https://arxiv.org/abs/2306.03310">LIBERO</a> 提供迁移评测基础。自建的双路线测试和组合划分单独报告。</p>
+<p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
+
 
 const sections = Array.from(document.querySelectorAll('article section'));
 function mark(){

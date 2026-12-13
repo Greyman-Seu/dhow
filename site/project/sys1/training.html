@@ -2,38 +2,96 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>数据与训练 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="s1.css?v=3">
+<link rel="stylesheet" href="s1.css?v=6">
 </head><body>
+<a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　03　数据与训练</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html">02　方法</a>
 <a href="training.html" aria-current="page">03　数据与训练</a>
-<a class="sub" href="#sources">3.1　按证据可靠性分配监督</a>
-<a class="sub" href="#pairs">3.2　一段轨迹如何生成多道题</a>
-<a class="sub" href="#logic">3.3　如何降低背题风险</a>
-<a class="sub" href="#loss">3.4　如何训练短答案</a>
-<a class="sub" href="#freeze">3.5　冻结什么，允许改变什么</a>
+<a class="sub" href="#pairs">3.1　从示范生成问题</a>
+<a class="sub" href="#logic">3.2　用成对例子检验规则</a>
+<a class="sub" href="#sources">3.3　不同数据能教什么</a>
+<a class="sub" href="#loss">3.4　训练与评分</a>
+<a class="sub" href="#freeze">3.5　测试前固定哪些内容</a>
 <a href="libero.html">04　LIBERO 实验</a>
 <a href="ablation.html">05　消融计划</a>
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html">07　相关工作</a>
 </nav></details>
-<article><span class="kicker">03　/　DATA & TRAINING　·　研究方案</span><h1>一次训练，多种任务复用</h1><p class="intro">先冻结预训练模型，检验补充上下文是否真的改变决策。只有确认了跨任务反复出现的错误，才用混合数据训练一版共享策略。未见任务仅用于最后评测。</p>
-<section id="sources"><span class="kicker">3.1</span><h2>按证据可靠性分配监督</h2><table><thead><tr><th>数据</th><th>适合生成的题目</th><th>边界</th></tr></thead><tbody><tr><td data-col="数据">仿真</td><td data-col="适合生成的题目">抓点、位姿、反事实、失败恢复</td><td data-col="边界">隐藏状态只用于制标和验解</td></tr><tr><td data-col="数据">UMI</td><td data-col="适合生成的题目">工具相对运动、抓放时序</td><td data-col="边界">先核验尺度、坐标系与同步</td></tr><tr><td data-col="数据">第一视角与互联网</td><td data-col="适合生成的题目">指代、操作部位、阶段和关系</td><td data-col="边界">缺几何依据时不标绝对位姿</td></tr><tr><td data-col="数据">真机</td><td data-col="适合生成的题目">滑落、接触、执行偏差</td><td data-col="边界">与纯仿真训练的结果分列</td></tr></tbody></table></section>
-<section id="pairs"><span class="kicker">3.2</span><h2>一段轨迹如何生成多道题</h2>
-<p><strong>指代。</strong> 同一帧换“左侧”和“右侧”，答案应翻转。调换编号，目标物体应保持不变。</p>
-<p><strong>几何。</strong> 从可见点云采样抓取候选，重放验证可行集合。多个抓点有效时，训练目标最大化有效答案的总概率，避免只认示范那一个。</p>
-<p><strong>缺失。</strong> 删除深度或遮住参照物，先检查历史和其他视角能否消歧。仍然缺证据时，才标注下一项有用的观测。再删掉无关信息，训练模型在仍能行动时继续。</p>
-<p><strong>反馈。</strong> 加入空抓、滑落和成功片段，依据执行前后的证据判断继续或重试。在仿真中回放错误分支，补足只看正确历史学不到的恢复样本。</p></section>
-<section id="logic"><span class="kicker">3.3</span><h2>让同一个问题有不同答案，让不同问题共享一条规则</h2><p>把同一份经验变成一组彼此约束的题。训练时既要出现“画面相同、答案不同”，也要出现“画面不同、规则相同”。每组先定义什么应当变化，再生成题面并验证答案。</p><table><thead><tr><th>保留什么</th><th>改变什么</th><th>训练目标</th></tr></thead><tbody><tr><td data-col="保留什么">相同场景、相同终点</td><td data-col="改变什么">把工艺要求从 4 区改成 5 区</td><td data-col="训练目标">路线必须随要求切换。</td></tr><tr><td data-col="保留什么">相同物理路线</td><td data-col="改变什么">同步置换图上编号与单据编号，打乱候选顺序</td><td data-col="训练目标">跟随工艺单和地图，不能靠固定方向或序号。</td></tr><tr><td data-col="保留什么">相同几何关系</td><td data-col="改变什么">替换碗、托盘、背景与任务措辞</td><td data-col="训练目标">在新外观下保留正确关系。</td></tr><tr><td data-col="保留什么">相同目标</td><td data-col="改变什么">删除关键观测，再补回有效观测</td><td data-col="训练目标">先请求必要证据，获得证据后恢复行动。</td></tr><tr><td data-col="保留什么">相同操作过程</td><td data-col="改变什么">分别问下一步、成功与否、失败原因</td><td data-col="训练目标">在不同题型间复用对物理状态的理解。</td></tr></tbody></table><p>教师模型可以把说明书和示范改写成短问答。只允许问题引用决策时已经可见的信息；未来帧可以用于事后验标。翻转约束后必须重新规划或回放验证，不能把原轨迹直接配给相反指令。</p><p>先保持 Sys2 与工具不变，比较直接动作监督、普通短问答、加入成对变化的短问答三种训练方式。按原始轨迹数和训练预算对齐。若只在熟悉问法上提高，就没有证据说明模型学到了关系。</p><p><strong>同一条规则跨任务，同一项任务跨环境。</strong> 对同一套相机和工具，用一份初始化记录配对抓取、推移等不同任务。再把同一指令放到不同配置下，按各自的标定与执行结果重新验标。背景与相机姿态独立变化，避免模型仅凭桌面纹理猜出坐标轴方向。</p></section>
-<section id="loss"><span class="kicker">3.4</span><h2>如何训练短答案</h2><p>优先验证 Qwen 系列 27B 级视觉语言模型，实验前记录确切检查点与推理配置。仿真提供可验证的动作和分支，通用图文、第一视角视频补充指代与状态判断。强模型可改写问法，几何和执行结果负责验标。按题型均衡采样，仅监督短答案和必要的观察描述，保留通用视觉问答回归集。</p><p>首期同时保留无候选的局部位姿、短轨迹和有候选的选择题。连续动作统一到当前工具系，保留尺度和时间；用有符号数值短答做监督微调。按位置误差、旋转角误差、约束满足率与闭环成功率评分。多条路线都有效时，分别保留已验证的动作样本，不把不同路线平均为一条。需要连续接触调节的任务交给高频控制层，单独评估。</p><p>离散候选的有效集合记为 V，使用 −log ∑ᵢ∈V pθ(i | Pₜ)。证据充分却没有有效候选时标拒选；证据不足以判断时标明需要补什么。自由简答用答案 token 的交叉熵。按底层轨迹划分训练与测试，避免同一动作的改写跨集合泄漏。</p><p>默认只输出答案。短理由实验只保留当前可见事实和决定性约束。训练前后用同一批通用视觉、空间关系与简单数学题检查能力退化，避免机器人题得分提高却丢掉原有能力。</p></section>
-<section id="freeze"><span class="kicker">3.5</span><h2>冻结什么，允许改变什么</h2><p>冻结 Sys1 权重、Sys2 版本与提示、工具清单和取证预算。允许 Sys2 按新指令自动生成不同问题和分支。凡人工补写任务脚本、追加示范或根据测试失败改提示，均转入适配实验。</p><p>测试集按原始任务、场景和轨迹分组隔离。加入真实操作示范、UMI 或第一视角视频时分别报告数据来源。对公开基座无法核实的预训练重叠标为未知，不能把本轮留出写成模型从未见过。</p><p>环境辨识允许更新外部规则记录，冻结的模型参数和任务无关的探测流程不变。按机器人、相机、工具配置和任务组合分别建立留出清单。同一配置的探测帧不能跨越要求配置隔离的训练与测试边界。测试配置仅在部署时采集探测记录，不回流训练。</p></section>
-
-
-<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">LIBERO 实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v5.1</time></footer></article></div></main>
+<article><span class="kicker">03　/　DATA & TRAINING　·　研究方案</span><h1>一段示范能教会机器人什么？</h1>
+<p class="intro">拿碗和推零件都要判断哪条路能走，但需要的末端动作不同。训练的目标是让同一个模型学会这些能跨任务复用的判断，也能在没有候选答案时给出动作。</p>
+<section id="pairs">
+<span class="kicker">3.1</span>
+<h2>把一次抓碗拆成四道题</h2>
+<p>设想一段抓碗录像，配有同步的深度、夹爪位姿和开合记录。截取不同时间点，就能训练不同的能力。每道题只能使用机器人在那一刻已经得到的信息。</p>
+<table>
+<thead><tr><th scope="col">时刻</th><th scope="col">给模型的问题</th><th scope="col">怎样确定答案</th></tr></thead>
+<tbody>
+<tr><td data-col="时刻">抓取前</td><td data-col="给模型的问题">指令所说的左碗在哪里？</td><td data-col="怎样确定答案">用可见区域核对目标点或框。</td></tr>
+<tr><td data-col="时刻">接近时</td><td data-col="给模型的问题">下一步夹爪该移到哪里，朝向如何？</td><td data-col="怎样确定答案">把实测位姿换到当前工具坐标系，记录到达时间。另用回放检查其他可行解。</td></tr>
+<tr><td data-col="时刻">碗沿被遮挡时</td><td data-col="给模型的问题">还缺什么才能决定下探高度？</td><td data-col="怎样确定答案">先查历史和其他视角。仍无法判断时，才标注需要补拍的位置。</td></tr>
+<tr><td data-col="时刻">试提后</td><td data-col="给模型的问题">碗跟着夹爪抬起来了吗？</td><td data-col="怎样确定答案">对照前后图像、夹爪开度和接触反馈，判断是否继续。</td></tr>
+</tbody>
+</table>
+<p>成功示范没有展示空抓之后怎么办。可以在仿真中从接近阶段重新开始，改变抓点，生成滑落、空抓和恢复的片段。未来画面可用于核对上一时刻的标签，不能提前交给模型。</p>
+</section>
+<section id="logic">
+<span class="kicker">3.2</span>
+<h2>哪些条件一变，答案就该变？</h2>
+<p>从同一段操作生成一对题，每次只改一个因素。先写清正确动作是否应该改变，再生成并核验样本。</p>
+<table>
+<thead><tr><th scope="col">只改这一项</th><th scope="col">预期行为</th><th scope="col">检查什么</th></tr></thead>
+<tbody>
+<tr><td data-col="只改这一项">把预留通道从上方换到下方</td><td data-col="预期行为">选择另一条通道</td><td data-col="检查什么">是否真的读取通行条件</td></tr>
+<tr><td data-col="只改这一项">同步交换地图和通知中的区域编号</td><td data-col="预期行为">保持原来的物理路线</td><td data-col="检查什么">是否把固定编号当成答案</td></tr>
+<tr><td data-col="只改这一项">打乱候选抓点的顺序</td><td data-col="预期行为">仍选中可行抓点，不跟着序号走</td><td data-col="检查什么">是否总选排第一的选项</td></tr>
+<tr><td data-col="只改这一项">只换桌面纹理</td><td data-col="预期行为">几何与通行判断保持稳定</td><td data-col="检查什么">是否依赖背景猜方向</td></tr>
+<tr><td data-col="只改这一项">拿掉唯一能确定方向的记录</td><td data-col="预期行为">请求能确定方向的观测，补回后再行动</td><td data-col="检查什么">是否知道何时信息不足</td></tr>
+</tbody>
+</table>
+<p>改变了约束，原动作就可能失效。需要重新规划或回放验证，不能直接给旧轨迹配上相反指令。另做删除无关信息的对照，避免模型学成“一缺东西就拒答”。</p>
+<p>同一套设备上的不同任务可以共用一份环境记录。同一任务也应在多套设备上出现，按各自标定重新核对动作。独立改变相机姿态和背景，减少两者总是一起出现的机会。</p>
+</section>
+<section id="sources">
+<span class="kicker">3.3</span>
+<h2>哪类数据适合教哪种能力？</h2>
+<table>
+<thead><tr><th scope="col">数据来源</th><th scope="col">适合训练</th><th scope="col">使用条件</th></tr></thead>
+<tbody>
+<tr><td data-col="数据来源">仿真</td><td data-col="适合训练">抓点、位姿、规则变化和失败恢复</td><td data-col="使用条件">隐藏状态只供制作标签与评分，不能进入题面。</td></tr>
+<tr><td data-col="数据来源">手持采集装置（UMI）</td><td data-col="适合训练">工具相对运动、抓放时序</td><td data-col="使用条件">核对尺度、工具坐标系和同步误差。单列真实示范来源。</td></tr>
+<tr><td data-col="数据来源">第一视角视频与互联网图文</td><td data-col="适合训练">物体指代、操作部位、阶段与关系</td><td data-col="使用条件">缺少尺度或标定时，不标机器人基座系的绝对坐标。</td></tr>
+<tr><td data-col="数据来源">真机操作</td><td data-col="适合训练">接触变化、滑落与执行偏差</td><td data-col="使用条件">分别报告目标机器人和其他机器人的数据量。</td></tr>
+</tbody>
+</table>
+<p>强模型可以改写问法、提取说明书中的条件。坐标和动作是否正确，仍由几何关系、回放或真实执行结果核对。</p>
+</section>
+<section id="loss">
+<span class="kicker">3.4</span>
+<h2>先测冻结模型，再决定补练什么</h2>
+<p>第一期计划先试用 Qwen 系列的 27B 级视觉语言模型。先固定权重，记录具体版本和推理配置，检查错误是否跨任务反复出现。相机标定有误就先纠正标定。若模型在多项任务中都分不清接触状态，再集中补充这类样本。</p>
+<p><strong>怎么训练。</strong>按题型混合采样，做一次共享的监督微调。默认只训练短答案。需要解释的对照组只补一句决定动作的事实。用相同的原始轨迹和相近的训练预算，比较直接动作监督、普通短问答、加入成对样本的短问答。</p>
+<p><strong>怎么评分。</strong>对直接动作，检查位置和旋转误差、是否满足约束，以及机器人实际能否完成任务。两条路线都合法时，分别保留可行示范，避免把它们平均成一条穿过障碍的轨迹。</p>
+<details class="fold"><summary>多个答案都可接受时，如何计算训练损失？</summary>
+<p>对离散选项，令 V 为当前问题下所有可接受答案组成的非空集合。训练时提高模型分配给整个集合的总概率。</p>
+<div class="formula">L = −log ∑<sub>i ∈ V</sub> p<sub>θ</sub>(i | 本轮输入)</div>
+<p>若已确认所有候选动作都不可行，把“全部拒选”作为合格答案。若证据不足，则接受具体的补观测请求。没有可靠标签的样本不计算这项损失。自由简答和带单位、正负号的数值序列用答案部分的交叉熵训练。</p>
+</details>
+<p>训练前后复测相同的通用视觉问答、空间关系和基础数学题。机器人成功率与通用能力变化同时报告。</p>
+</section>
+<section id="freeze">
+<span class="kicker">3.5</span>
+<h2>怎样防止测试题提前进入训练？</h2>
+<p>先按任务、场景和原始轨迹划分数据，再出题。同一次操作产生的所有改写、裁剪和失败分支放在同一组。测试新设备时，把对应的相机、机械臂或工具配置整体留出，测试时采集的探测帧不回流训练。</p>
+<p>测试前固定 Sys1 权重、Sys2 版本与提示、工具权限和观测预算。Sys2 可以根据新指令自动生成不同的程序。研究者若在看过测试失败后改提示、加示范或写任务脚本，结果归入适配实验。</p>
+<p>对公开基座模型无法核实的预训练重叠，标为未知。“未见组合”只承诺它在本项目的训练和开发集中没有出现。</p>
+</section>
+<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">LIBERO 实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
+
 
 const sections = Array.from(document.querySelectorAll('article section'));
 function mark(){

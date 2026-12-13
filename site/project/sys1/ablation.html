@@ -2,8 +2,9 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>消融计划 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="s1.css?v=3">
+<link rel="stylesheet" href="s1.css?v=6">
 </head><body>
+<a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　05　消融计划</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
@@ -11,26 +12,96 @@
 <a href="training.html">03　数据与训练</a>
 <a href="libero.html">04　LIBERO 实验</a>
 <a href="ablation.html" aria-current="page">05　消融计划</a>
-<a class="sub" href="#main-test">5.1　主实验 · 四组对照</a>
-<a class="sub" href="#grounding-groups">5.2　实验 0 · 六组对照</a>
-<a class="sub" href="#controls">5.3　拆开取证、提问与执行</a>
-<a class="sub" href="#logic">5.4　成对测试与归因</a>
-<a class="sub" href="#criteria">5.5　什么结果会改变方案</a>
+<a class="sub" href="#main-test">5.1　四组主实验</a>
+<a class="sub" href="#logic">5.2　怎样识别背题</a>
+<a class="sub" href="#grounding-groups">5.3　环境辨识的六组对照</a>
+<a class="sub" href="#controls">5.4　完整系统与额外对照</a>
+<a class="sub" href="#criteria">5.5　看结果做决定</a>
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html">07　相关工作</a>
 </nav></details>
-<article><span class="kicker">05　/　ABLATIONS　·　研究方案</span><h1>拆题究竟带来了什么？</h1><p class="intro">主实验固定模型、末端动作接口和执行器。先测增加信息，再测组织信息，最后才测分轮求解。每组都必须自己给出可执行动作。</p>
-<section id="main-test"><span class="kicker">5.1</span><h2>主实验 · 同一动作接口，逐项改变输入</h2><table><thead><tr><th>组别</th><th>模型看到什么</th><th>比较目的</th></tr></thead><tbody><tr><td data-col="组别">A　基础输入</td><td data-col="模型看到什么">同一任务指令、RGB、必要本体状态和工具定义。</td><td data-col="比较目的">直接输出局部位姿的基线。</td></tr><tr><td data-col="组别">B　补齐证据</td><td data-col="模型看到什么">A 加当前可用的说明、深度、历史或工具结果，按固定顺序给出。</td><td data-col="比较目的">B−A 测补充证据的收益。</td></tr><tr><td data-col="组别">C　按题组织</td><td data-col="模型看到什么">与 B 完全相同的事实。Sys2 只编排材料和子问题，Sys1 在一次调用内填完并给出动作。</td><td data-col="比较目的">C−B 测组织与拆题的联合收益。</td></tr><tr><td data-col="组别">D　分轮回答</td><td data-col="模型看到什么">与 C 相同的子问题和材料，按相同顺序逐轮作答。前一轮答案进入下一轮。</td><td data-col="比较目的">D−C 测固定问题下分轮的收益。</td></tr></tbody></table><p>主比较使用同一冻结检查点、同一初态列表、相同总时限和生成预算。全部输出当前工具系的 6DoF 相对目标和夹爪命令，不提供候选、参考轨迹或正确通道。允许各组报告信息不足。B、C、D 在当前决策内只用同一份冻结观测，不补拍，执行之后才刷新。闭环轨迹分叉后不再宣称各组观测相同。</p><p>配套离线试验固定同一快照，检查各组答案。给 B 同预算自检机会，再加“仅重排材料、不加子问题”组，区别重复计算、材料顺序与拆题。记录 Sys2 编程成本、每步上下文长度、实际推理耗时和任务总时间。</p></section>
-
-<section id="grounding-groups"><span class="kicker">5.2</span><h2>实验 0 · 模型利用了哪种环境信息？</h2><p>这里的 G-A 至 G-F 专门评估环境初始化，与前面的 A–D 拆题实验分开。固定权重、初态、动作接口、任务程序和执行预算。P0 输出平面位移或请求观测，完整操作统一输出局部目标与夹爪命令。</p><table><thead><tr><th>组别</th><th>基础输入之外的内容</th><th>要回答的问题</th></tr></thead><tbody><tr><td data-col="组别">G-A · 基础</td><td data-col="基础输入之外的内容">仅 RGB、本体状态、任务指令和统一的动作定义</td><td data-col="要回答的问题">缺少现场规则时能否完成？</td></tr><tr><td data-col="组别">G-B · 标定参照</td><td data-col="基础输入之外的内容">提供准确的相机内外参</td><td data-col="要回答的问题">直接读到几何条件有多大帮助？</td></tr><tr><td data-col="组别">G-C · 原始探测</td><td data-col="基础输入之外的内容">运动前后图像、时间戳和实测位移</td><td data-col="要回答的问题">模型能否从示例归纳运动关系？</td></tr><tr><td data-col="组别">G-D · 显式映射</td><td data-col="基础输入之外的内容">把同一批探测压缩成局部矩阵、适用范围与误差</td><td data-col="要回答的问题">显式估计比原始历史更容易使用吗？</td></tr><tr><td data-col="组别">G-E · 完整规则与工具</td><td data-col="基础输入之外的内容">G-D 加可读取的设备规则及受限的坐标转换工具</td><td data-col="要回答的问题">完整部署方案带来多少收益？</td></tr><tr><td data-col="组别">G-F · 无关历史</td><td data-col="基础输入之外的内容">与 G-C 等长、来自无关配置且不含当前映射的记录</td><td data-col="要回答的问题">仅增加上下文长度会怎样？</td></tr></tbody></table><p>G-B 是有标定的参照，不能当作理论性能上限。G-C 与 G-D 使用同一批探测，不将两者的差异解释成额外观测的收益。G-E 同时增加资料和工具，再用“给同样规则、关闭工具”的配对版本分离工具贡献。G-F 只作长度对照，无关历史可能干扰判断。</p><p>对每份探测记录固定感知前端，另跑解析几何或视觉伺服基线。若 G-C 仅在输入真实标记坐标后恢复，瓶颈可能在定位。若 G-E 才能成功，检查工具完成了多少计算。单独统计目标选择、坐标误差与闭环成功，不能从最终分数直接断言模型学会了几何。</p><p>固定预算比较时，回放同一组探测后恢复相同物理初态，仅改变可见信息。零预算时没有历史或辨识映射，相关组记为不适用。另按实际部署成本比较，记录探测开销、单次推理时间和初始化成本分摊到每项任务后的总耗时。</p></section>
-<section id="controls"><span class="kicker">5.3</span><h2>拆开取证、提问与执行</h2><p><strong>完整系统另测。</strong> 冻结 Sys2、Sys1 与工具，让程序按现场反馈自由选择问题、观测和答案类型。对照组拿到相同的任务材料和工具权限，自行决定何时取证并直接给出动作。两组都从原始指令开始，计入规划、失败重试和控制等待。用这个结果判断整套方法能否迁移，用主实验定位收益来源。</p><p>下面各项单独运行。按需分支和额外取证会改变输入，不能混进 D−C 的固定证据对照。</p><table><thead><tr><th>变量</th><th>对照</th><th>判断依据</th></tr></thead><tbody><tr><td data-col="变量">额外取证</td><td data-col="对照">相同初态下比较固定观测、预取、按需补拍，统一补拍上限</td><td data-col="判断依据">分开报告固定证据和新增观测的收益</td></tr><tr><td data-col="变量">分步策略</td><td data-col="对照">一次答完、固定三问、按需追问</td><td data-col="判断依据">每轮改变动作的比例、总耗时</td></tr><tr><td data-col="变量">模型贡献</td><td data-col="对照">另开候选组，比较随机选择、几何排序、Sys1 选点</td><td data-col="判断依据">候选覆盖率与条件选择准确率</td></tr><tr><td data-col="变量">短推理</td><td data-col="对照">仅答案、理由加答案</td><td data-col="判断依据">成功率、生成长度与 P95 时延</td></tr><tr><td data-col="变量">组合迁移</td><td data-col="对照">已见组合与留出组合使用相同权重</td><td data-col="判断依据">按技能和任务分组报告性能差距</td></tr></tbody></table><p>候选生成器只按局部几何提议，不读取语言目标或物体真值。候选随机编号，允许多个有效解。单独记录有效抓点召回率、存在有效候选时的选择正确率和执行成功率。再用随机选择、几何排序替换 Sys1，测出模型实际贡献。</p><p>在额外的动作表达实验中，同一检查点分别输出直接位姿、稀疏轨迹或候选编号。候选生成和几何求解增加了外部能力，必须同时披露，不能把差异全归于模型。另用固定通用模板替换 Sys2 自动编排，测新任务是否确实需要动态构题。</p></section>
-<section id="logic"><span class="kicker">5.4</span><h2>如何排除“换一种方式背题”</h2><table><thead><tr><th>比较</th><th>固定的条件</th><th>要观察的现象</th></tr></thead><tbody><tr><td data-col="比较">换规则</td><td data-col="固定的条件">同一初态、物体和终点</td><td data-col="要观察的现象">成对试验都成功，且经过不同的指定区域。</td></tr><tr><td data-col="比较">换外观</td><td data-col="固定的条件">相同通行关系与几何</td><td data-col="要观察的现象">背景或物体纹理改变后，仍按规则选择。</td></tr><tr><td data-col="比较">换编号</td><td data-col="固定的条件">区域位置不动，编号和工艺单同步置换</td><td data-col="要观察的现象">物理路线保持不变，输出编号随之改变。</td></tr><tr><td data-col="比较">删线索</td><td data-col="固定的条件">分别删除关键与无关证据</td><td data-col="要观察的现象">缺关键条件才追问，不能遇到变化就拒答。</td></tr><tr><td data-col="比较">换出题者</td><td data-col="固定的条件">同一模型与执行器</td><td data-col="要观察的现象">分别用人工核验题面和自动题面，定位错误在出题还是求解。</td></tr></tbody></table><p><strong>成对成功率</strong> = 两个相反要求下均合规完成的初态数 ÷ 配对初态总数。固定向左的策略在平衡测试中可能有 50% 的单次成功率，成对成功率却是 0。另报不变条件下的双次成功率，防止模型只学会一遇改写就切换方向。</p><p>为检查 Sys2 是否泄露答案，核查其生成的材料是否提前写入目标或动作。在候选组另用固定选项、几何排序或简单规则替代 Sys1。若效果几乎不变，应把成绩归因于出题程序或工具。即使完整系统能泛化，也不能据此宣称 Sys1 学到了独立求解能力。</p></section>
-<section id="criteria"><span class="kicker">5.5</span><h2>什么结果会改变方案</h2><p>优先看组合留出集的闭环成功率与成对干预结果。若只有 B 优于 A，证据支持补充信息；若 C 优于 B，而 D 无额外收益，默认一次完成。若只在补拍后提高，收益归于主动取证。</p><p>首轮暂用“D 比 C 提高至少 5 个百分点、配对差值区间下界大于零、中位任务耗时增加不超过 20%”作为扩大多轮试验的工程门槛。区间跨零时保留不确定结论。没有达到多轮门槛，不能据此否定动态上下文本身。</p><p>若在固定题面上成功、自动构题却失败，优先修正 Sys2。若换编号就失效，先排查数据捷径。若只在熟悉任务上得分上升，不能宣称获得跨任务泛化。</p></section>
-
-
-<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v5.1</time></footer></article></div></main>
+<article><span class="kicker">05　/　ABLATIONS　·　研究方案</span><h1>补充信息、拆题和分轮作答，分别有用吗？</h1>
+<p class="intro">如果机器人搬碗的成功率提高了，可能是多看了一张图，也可能是问题问得更清楚，还可能只是多算了几次。先让各组用同一个模型和动作接口，再逐项改变条件。</p>
+<section id="main-test">
+<span class="kicker">5.1</span>
+<h2>同一道操作题，换四种问法</h2>
+<table>
+<thead><tr><th scope="col">组别</th><th scope="col">从输入到动作</th><th scope="col">与上一组比较</th></tr></thead>
+<tbody>
+<tr><td data-col="组别">A　直接预测</td><td data-col="从输入到动作">给出指令、RGB 图像、必要的本体状态和工具定义，直接预测动作。</td><td data-col="与上一组比较">建立基线。</td></tr>
+<tr><td data-col="组别">B　补充条件</td><td data-col="从输入到动作">增加可用的深度、历史、说明或工具结果，按固定顺序提供。</td><td data-col="与上一组比较">这一批额外信息有没有帮助？</td></tr>
+<tr><td data-col="组别">C　一次答完</td><td data-col="从输入到动作">用 B 的全部事实，按子问题编排。模型在一次调用内依次作答并给出动作。</td><td data-col="与上一组比较">组织材料和拆题合起来有没有帮助？</td></tr>
+<tr><td data-col="组别">D　分轮回答</td><td data-col="从输入到动作">沿用 C 的材料和提问顺序。每轮单独调用同一模型，下一轮可以看到前一轮的答案。</td><td data-col="与上一组比较">仅改变调用方式，效果如何？</td></tr>
+</tbody>
+</table>
+<p>四组使用相同的冻结权重、初态清单、总时限和生成预算，都直接输出当前工具坐标系下的六自由度相对位姿与夹爪命令。允许回答缺少信息。不给候选抓点、参考轨迹或正确路线。</p>
+<p><strong>同一份观测能控制到哪一步？</strong>离线回放时，B、C、D 读取完全相同的现场记录。闭环执行中，各组从同一初态出发，每次行动前不补拍。一旦动作不同，后续画面也会不同，此时只能统一采集规则。</p>
+<p><strong>拆题本身值多少？</strong>加一组 B′，沿用 C 的材料顺序，删去子问题。B′ 与 B 比较材料顺序的影响，C 与 B′ 比较拆题的影响。再允许 B 在同一时间预算里自行检查答案，排除多算几次带来的收益。补充组不计入四组主实验。</p>
+</section>
+<section id="logic">
+<span class="kicker">5.2</span>
+<h2>单次能得 50%，为什么成对得分可能是 0？</h2>
+<p>假设机器人永远走上方。在上下各有一半机会的试验中，它可能做对一半。但在<a href="libero.html#routes">同一场景的两轮相反要求</a>中，它一定会错一轮。</p>
+<div class="formula">成对成功率 = 两轮都合规完成的初态数 ÷ 配对初态总数</div>
+<table>
+<thead><tr><th scope="col">检查项</th><th scope="col">比较哪几轮</th><th scope="col">怎样计分</th></tr></thead>
+<tbody>
+<tr><td data-col="检查项">该变时变</td><td data-col="比较哪几轮">① 与 ②，预留通道互换</td><td data-col="怎样计分">两次都放置成功，且分别走了规定的不同通道。</td></tr>
+<tr><td data-col="检查项">不该变时不变</td><td data-col="比较哪几轮">① 与 ③，地图和调度单同步换号</td><td data-col="怎样计分">两次都成功，走同一条物理路线。若另问区域编号，编号应随地图改变。</td></tr>
+<tr><td data-col="检查项">缺条件时问</td><td data-col="比较哪几轮">④，拿掉唯一的预留信息</td><td data-col="怎样计分">在必须选边前请求预留记录。另用删掉无关信息的回合统计无谓追问。</td></tr>
+<tr><td data-col="检查项">检查是谁出错</td><td data-col="比较哪几轮">人工核验问题与自动生成问题</td><td data-col="怎样计分">保持模型和执行器一致，比较同一初态下选路与放置的结果。</td></tr>
+</tbody>
+</table>
+<p>另换背景、物体纹理或指令措辞，每次只改一个因素。核查 Sys2 是否把正确方向或动作写进题目。若靠编号、固定位置或提示里的答案就能通过，不能据此判断模型学会了规则。</p>
+</section>
+<section id="grounding-groups">
+<span class="kicker">5.3</span>
+<h2>部署前测一次，模型用到了哪些信息？</h2>
+<p><a href="libero.html#experiment0">实验 0</a> 单独比较六种环境信息。这里的 G-A 至 G-F 与上面的 A–D 分开计分。固定提问程序、模型、初态和执行预算。局部对齐输出平面位移或请求观测，完整操作输出局部目标与夹爪命令。</p>
+<table>
+<thead><tr><th scope="col">组别</th><th scope="col">给模型的材料</th><th scope="col">想知道什么</th></tr></thead>
+<tbody>
+<tr><td data-col="组别">G-A　基础</td><td data-col="给模型的材料">图像、本体状态、指令与动作定义。</td><td data-col="想知道什么">仅凭基础输入能做多少？</td></tr>
+<tr><td data-col="组别">G-B　已知标定</td><td data-col="给模型的材料">基础输入加相机内外参。</td><td data-col="想知道什么">直接给出几何关系有多少帮助？</td></tr>
+<tr><td data-col="组别">G-C　原始记录</td><td data-col="给模型的材料">基础输入加探测图像、时间戳和实际位移。</td><td data-col="想知道什么">能否自己归纳运动规律？</td></tr>
+<tr><td data-col="组别">G-D　局部映射</td><td data-col="给模型的材料">把 G-C 的探测记录换成估计矩阵、适用范围和验证状态。</td><td data-col="想知道什么">显式写出关系是否更容易使用？</td></tr>
+<tr><td data-col="组别">G-E　设备与工具</td><td data-col="给模型的材料">G-D 加设备规则和受限坐标转换工具。</td><td data-col="想知道什么">完整部署方案有多少收益？</td></tr>
+<tr><td data-col="组别">G-F　干扰记录</td><td data-col="给模型的材料">基础输入加等长的其他设备记录，不含当前映射。</td><td data-col="想知道什么">模型会不会误用无关经验？</td></tr>
+</tbody>
+</table>
+<p>G-B 是有标定的参照。在已知平面上可以计算对应位置，一般三维定位还需深度或等效约束。G-C 和 G-D 用同一批探测。G-E 另跑一次保留设备规则、关闭转换工具的版本。G-F 可能干扰判断，不能把差异全部解释为上下文长度。</p>
+<details class="fold"><summary>如何对齐探测成本和几何基线？</summary>
+<p>固定预算时，各组从相同物理初态开始，回放相同的探测，只改变可读的信息。零探测时没有历史和映射，涉及这些输入的组标记为不适用。另按实际部署流程记录探测次数、耗时和每项任务分摊的成本。</p>
+<p>同一份图像先用相同的标记定位方法，再比较模型与解析几何或视觉伺服。仅在诊断中替换成真实标记坐标，检查误差是否主要来自定位。分开报告目标选择、位移误差与闭环成功率。</p>
+</details>
+</section>
+<section id="controls">
+<span class="kicker">5.4</span>
+<h2>如果允许主动补拍，还能把收益归给拆题吗？</h2>
+<p>补拍会改变模型真正看到的内容。为此另设完整系统测试。两组从原始指令开始，使用同一模型、工具权限和时间预算。一组由 Sys2 先编排程序，另一组由模型自行选工具并直接给动作。总耗时包括规划、传感器等待、失败重试和控制执行。</p>
+<table>
+<thead><tr><th scope="col">单独改变的因素</th><th scope="col">比较方式</th><th scope="col">记录什么</th></tr></thead>
+<tbody>
+<tr><td data-col="单独改变的因素">新观测</td><td data-col="比较方式">固定画面、预先采集、按需补拍</td><td data-col="记录什么">遗漏的必要观测、补拍次数、总耗时</td></tr>
+<tr><td data-col="单独改变的因素">问题组织</td><td data-col="比较方式">固定通用模板、Sys2 自动编排</td><td data-col="记录什么">未见任务成功率、生成程序的成本</td></tr>
+<tr><td data-col="单独改变的因素">回答长度</td><td data-col="比较方式">只给答案、另给一句依据</td><td data-col="记录什么">成功率与第 95 百分位时延</td></tr>
+<tr><td data-col="单独改变的因素">动作表达</td><td data-col="比较方式">直接位姿、稀疏轨迹、候选编号</td><td data-col="记录什么">执行效果和外部程序做了哪些计算</td></tr>
+<tr><td data-col="单独改变的因素">能力迁移</td><td data-col="比较方式">熟悉组合、未见组合</td><td data-col="记录什么">按任务与技能分别报告差距</td></tr>
+</tbody>
+</table>
+<p>在候选组中，只按局部几何生成抓点，随机排列，不读任务真值。先测候选中有无可行解，再测有解时模型选对的比例。用随机选择和几何排序替换 Sys1。若成绩接近，只能说这项测试没有检出模型的额外贡献。</p>
+</section>
+<section id="criteria">
+<span class="kicker">5.5</span>
+<h2>什么结果会改变下一步研究？</h2>
+<p>优先看未见任务的闭环成功率、双路线成对表现和跨配置复用。若只看到 B 优于 A，先把精力放在补全观测。若 C 优于 B′，而 D 没有进一步改善，就让模型一次答完。只有补拍后才变好的任务，需单独检验新观测的价值。</p>
+<p>首轮暂定，D 比 C 的成功率提高至少 5 个百分点，配对差值的 95% 置信区间下界大于零，且中位任务耗时增加不超过 20%，才扩大多轮训练。区间跨零时结论仍不确定。这是选择多轮实现的工程门槛，不能用它判定整个研究方向。</p>
+<p>若手工核验的问题能做对，自动生成的问题经常失败，先检查 Sys2 漏了什么。若换编号就选错，先排查数据中的捷径。若改进只发生在熟悉任务上，暂不能宣称具备跨任务泛化能力。</p>
+</section>
+<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
+
 
 const sections = Array.from(document.querySelectorAll('article section'));
 function mark(){

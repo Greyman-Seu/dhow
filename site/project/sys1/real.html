@@ -2,8 +2,9 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>真机迁移 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="s1.css?v=3">
+<link rel="stylesheet" href="s1.css?v=6">
 </head><body>
+<a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　06　真机迁移</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
@@ -12,28 +13,67 @@
 <a href="libero.html">04　LIBERO 实验</a>
 <a href="ablation.html">05　消融计划</a>
 <a href="real.html" aria-current="page">06　真机迁移</a>
-<a class="sub" href="#hardware">6.1　先验证几何与控制</a>
-<a class="sub" href="#grounded-zero-shot">6.2　零样本与环境辨识</a>
-<a class="sub" href="#transfer">6.3　分开测新任务和新本体</a>
-<a class="sub" href="#pairs">6.4　P2 · 真机成对验证</a>
-<a class="sub" href="#limits">6.5　哪些失败需要补能力</a>
+<a class="sub" href="#hardware">6.1　检查几何与执行</a>
+<a class="sub" href="#grounded-zero-shot">6.2　零样本的边界</a>
+<a class="sub" href="#transfer">6.3　一次只换一个因素</a>
+<a class="sub" href="#pairs">6.4　真机双路线测试</a>
+<a class="sub" href="#limits">6.5　适用范围</a>
 <a href="papers.html">07　相关工作</a>
 </nav></details>
-<article><span class="kicker">06　/　SIM TO REAL　·　研究方案</span><h1>冻结策略后，逐项改变条件</h1><p class="intro">第一台机械臂先做桌面抓放。保持题面接口、求解器、工具集合与评分规则不变，把渲染图像换成相机实测，把仿真增量控制换成真实控制器。只在单独的校准场景检查坐标、夹爪和跟踪误差。</p>
-<section id="hardware"><span class="kicker">6.1</span><h2>先验证几何与控制</h2>
-<p><strong>先测观测差异。</strong> 在仿真中加入深度孔洞、反光、视角偏差和延迟。真机先离线回放，再做无物体的低速跟踪，最后在受控工作区做抓放。越界、过期、碰撞风险或异常接触时停止并记录。</p><p>仿真中比较渲染深度与加噪深度。真机中对同一帧分别使用传感器估计与独立测量的目标位置，比较预测偏差。只有闭环复测才统计操作成功。若校正几何输入后恢复成功，先处理感知与标定，再判断是否需要更新策略。</p></section>
-
-<section id="grounded-zero-shot"><span class="kicker">6.2</span><h2>Zero-shot with Environment Grounding</h2><p>报告时明确写出“冻结策略，允许部署前环境辨识”。模型没有用目标任务示范或目标域数据更新权重，但机器人接触过目标设备，并为此付出了标定和探测成本。与完全不做现场适配的结果分列。</p><table><thead><tr><th>协议</th><th>部署前允许做什么</th><th>需披露什么</th></tr></thead><tbody><tr><td data-col="协议">无主动辨识</td><td data-col="部署前允许做什么">读取共同必需的动作与设备接口</td><td data-col="需披露什么">已有标定、目标设备是否参与训练</td></tr><tr><td data-col="协议">统一环境辨识</td><td data-col="部署前允许做什么">在获知测试指令前按同一流程探测，随后跨任务复用</td><td data-col="需披露什么">探测次数、耗时、失败率和每份记录支持的任务数</td></tr><tr><td data-col="协议">环境变化后更新</td><td data-col="部署前允许做什么">检测到支架移动、换工具或映射失效后重测相关项</td><td data-col="需披露什么">触发条件、误触发率、恢复时间与更新后成功率</td></tr></tbody></table><p>先在相机不动时连续换任务，检查是否出现不必要的重新辨识。再单独改变相机位置，比较“继续用旧记录”和“检测后更新”对位移预测的影响。旧记录组用离线回放评估错误命令，真机只执行通过控制检查的目标。为某项测试任务专门演练、补示范或改提示的结果另列。</p></section>
-<section id="transfer"><span class="kicker">6.3</span><h2>分开测新任务和新本体</h2><table><thead><tr><th>组别</th><th>唯一改变的条件</th><th>保持固定</th></tr></thead><tbody><tr><td data-col="组别">新摆放</td><td data-col="唯一改变的条件">位置与朝向</td><td data-col="保持固定">对象、任务与本体</td></tr><tr><td data-col="组别">新组合</td><td data-col="唯一改变的条件">已知技能的组合顺序</td><td data-col="保持固定">物体集合与控制接口</td></tr><tr><td data-col="组别">新视角</td><td data-col="唯一改变的条件">相机位置及对应标定</td><td data-col="保持固定">任务与机械臂</td></tr><tr><td data-col="组别">新本体</td><td data-col="唯一改变的条件">机械臂及必要适配</td><td data-col="保持固定">任务、题目生成规则与模型</td></tr></tbody></table>
-<p><strong>再测迁移。</strong> 先建立原任务对照，再分别测试表中四项变化。每组预先固定 5 个任务 × 10 次摆放。单列首次尝试和允许一次重试的成功率，保存整条问答与执行记录。</p>
-<p><strong>明确成本。</strong> 公开目标本体是否见过、是否在目标本体仿真训练、是否使用其他机器人或目标本体的真机示范、换臂新增的适配代码与标定工时。运行时由固定 Sys2 自行生成问题属于测试流程。人工改提示、加入专用技能或看过失败后改权重，都另列为适配后结果。</p><p>“新任务零样本”指测试任务没有专门示范或更新；“新本体零样本”还要求目标本体未参与策略训练，另列标定与接口适配。若只换了夹爪，就报告换工具。若只换了任务却沿用旧机械臂，就报告换任务。新对象和新工具另做扩展，不混入四组主比较。</p></section>
-<section id="pairs"><span class="kicker">6.4</span><h2>P2 · 把同一道关系题搬到真机</h2><p>先用同一只碗和两块可见区域标记复现双路线试验。固定相机和机械臂，按随机顺序给出配对的两份工艺要求。用独立录像复核是否经过指定区域、是否成功放置。真实重置有误差，预先规定位置容差，随机化两种要求的测试顺序。</p><p>先只改标记布局，保持碗不变。恢复原布局后，单独将碗换为带柄杯。保持出题流程和模型权重冻结。若选区正确但抓不稳，记录为抓取失败；若稳定抓取后仍按旧方向走，优先排查是否依赖背景与位置。最后换臂，单列控制适配成本。</p></section>
-<section id="limits"><span class="kicker">6.5</span><h2>哪些失败需要补能力</h2><p class="note">目标是让已掌握的能力自由组合。若新任务需要从未学过的接触技能，或传感器根本看不到关键状态，分步提问仍然无法补足。此时应报告能力缺口，集中补一类能力，再用新的留出集验证。</p><p>第一期桌面成功不能外推到力控装配。下一阶段在相近视觉状态下改变接触结果，对比只看图像、加入位姿历史、再加入腕力与触觉。保持 Sys0 控制器不变，检验 Sys1 是否能依据反馈切换继续、回退或求助。</p></section>
-
-
-<nav class="pages"><a href="ablation.html">← 消融计划</a><a href="papers.html">相关工作 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v5.1</time></footer></article></div></main>
+<article><span class="kicker">06　/　SIM TO REAL　·　研究方案</span><h1>换任务和换机械臂，分开验证</h1>
+<p class="intro">机器人第一次接入设备时，可以按统一流程了解相机和工具。此后连续更换任务，沿用同一份环境记录，冻结模型权重。我们要看的是，换一道新指令后，机器人能否在没有人工改写程序的情况下完成任务。</p>
+<section id="hardware">
+<span class="kicker">6.1</span>
+<h2>先查坐标偏差，再看任务成败</h2>
+<p>在仿真中分别加入深度缺失、反光、视角偏差和传感器延迟，记录错误从哪一步开始。真机先做离线回放，再低速空载跟踪，最后在受控工作区执行抓放。观测过期、接近边界、存在碰撞风险或接触异常时停止并记录。</p>
+<p>对同一帧画面，分别使用相机估计的位置和独立测量的位置，比较两次预测。若修正位置就能消除偏差，先检查标定和感知。离线回放只能定位故障，任务成功必须由实际执行确认。</p>
+</section>
+<section id="grounded-zero-shot">
+<span class="kicker">6.2</span>
+<h2>允许现场标定，还能叫零样本吗？</h2>
+<p>我们会明确写出“冻结策略，允许部署前环境辨识”（Zero-shot with Environment Grounding）。这意味着不用目标任务示范或目标域数据更新权重，但机器人接触过设备，可能花时间做过标定。下面三种条件分别报告。</p>
+<table>
+<thead><tr><th scope="col">条件</th><th scope="col">现场允许做什么</th><th scope="col">必须报告什么</th></tr></thead>
+<tbody>
+<tr><td data-col="条件">无主动探测</td><td data-col="现场允许做什么">读取必要的设备接口和已有标定。</td><td data-col="必须报告什么">已提供哪些资料，训练时是否见过该设备。</td></tr>
+<tr><td data-col="条件">统一环境辨识</td><td data-col="现场允许做什么">在接收测试指令前探测，换任务后复用。</td><td data-col="必须报告什么">探测次数、耗时、失败率和能支持的任务数。</td></tr>
+<tr><td data-col="条件">环境变化后更新</td><td data-col="现场允许做什么">换工具或相机位置改变时，重新核验受影响的规则。</td><td data-col="必须报告什么">触发原因、误触发率、恢复时间与成功率。</td></tr>
+</tbody>
+</table>
+<p>先让相机保持不动，检查换任务时是否触发了不必要的探测。再单独移动相机，在离线回放中比较沿用旧记录和更新记录后的位移误差。旧映射产生的错误命令不在真机上执行。</p>
+</section>
+<section id="transfer">
+<span class="kicker">6.3</span>
+<h2>哪些变化由同一个模型处理？</h2>
+<table>
+<thead><tr><th scope="col">测试项</th><th scope="col">只改变什么</th><th scope="col">保持什么不变</th></tr></thead>
+<tbody>
+<tr><td data-col="测试项">新摆放</td><td data-col="只改变什么">物体的位置和朝向</td><td data-col="保持什么不变">物体、任务和机器人</td></tr>
+<tr><td data-col="测试项">新组合</td><td data-col="只改变什么">已学过的技能组合或顺序</td><td data-col="保持什么不变">物体集合、机器人和控制接口</td></tr>
+<tr><td data-col="测试项">新视角</td><td data-col="只改变什么">相机位置及相应标定</td><td data-col="保持什么不变">任务、机械臂和工具</td></tr>
+<tr><td data-col="测试项">新机械臂</td><td data-col="只改变什么">机械臂及必需的运动学与接口适配</td><td data-col="保持什么不变">任务、出题规则和模型权重</td></tr>
+</tbody>
+</table>
+<p>先建立原始条件下的对照，每个测试组预先选定 5 项任务，每项 10 次摆放，共 50 回合。报告首次尝试成功数，以及在时限内允许一次重试后的累计成功数，分母均为 50。超时、停止和未完成的回合均保留。正常补拍不算重试，失败后重新发起该操作才算。</p>
+<p><strong>任务和机器人分别说明。</strong>新任务测试不提供该任务的专门示范、调参或人工脚本。新机械臂测试还要说明该机型是否参加过仿真或真机策略训练、是否使用其他机器人的示范，以及新增代码和标定工时。预训练覆盖无法确认时标为未知。只换夹爪就报告换工具，不能据此声称跨机械臂成功。</p>
+</section>
+<section id="pairs">
+<span class="kicker">6.4</span>
+<h2>把仿真中的同一道题搬到真机</h2>
+<p>沿用<a href="libero.html#routes">双路线测试</a>，从已经抓稳碗的位置起步。两条路都能走，保持指令不变，只用调度单指定哪一条留给其他工序。两次调度要求相反，机器人都走对并放稳，才算这一对成功。明确告诉机器人“走 4 区”的情况只检查执行能力。</p>
+<p>提前规定初始位置允许的偏差，随机安排两种要求的顺序，用独立录像核对路线、掉落和放置情况。随后只换标记布局，恢复原布局后再只把碗换成带柄杯。这个诊断与上面的 50 回合统计分开。</p>
+<p>最后从空夹爪开始测完整抓放。若选路正确但抓不稳，记录抓取失败。若每次都抓得稳，却反复走旧路线，重点检查模型是否真的读取了调度单。</p>
+</section>
+<section id="limits">
+<span class="kicker">6.5</span>
+<h2>哪些失败不能靠多问几句解决？</h2>
+<p>如果新任务要求模型从未掌握的接触技能，或者设备根本观测不到关键状态，就要记录能力缺口。集中补充这一类能力后，另选一批新任务测试。已经用来改进系统的任务不能继续当作未见测试。</p>
+<p>桌面抓放成功还不能说明机器人能做力控装配。下一阶段可保持 Sys0 控制器不变，让视觉相近的场景产生不同接触结果，依次加入位姿历史、腕力和触觉，检验 Sys1 会不会据此选择继续、回退或求助。</p>
+</section>
+<nav class="pages"><a href="ablation.html">← 消融计划</a><a href="papers.html">相关工作 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
+
 
 const sections = Array.from(document.querySelectorAll('article section'));
 function mark(){

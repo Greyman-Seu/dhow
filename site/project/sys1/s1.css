@@ -40,3 +40,43 @@ article .intro{margin-bottom:18px}
 .formula{overflow-wrap:anywhere}
 .side a.sub{line-height:1.45}
 @media(max-width:440px){.route .sheet{padding:0 10px 14px}.route button{font-size:12px;padding:6px}.route .controls{gap:3px}}
+
+/* Reading order and worked examples */
+article .intro {margin-bottom:14px;color:var(--ink);line-height:1.8}
+article section > h2 {font-size:clamp(1.22rem,2.2vw,1.48rem);line-height:1.52;margin:5px 0 15px;text-wrap:pretty}
+article section > h3 {font-size:1.06rem;line-height:1.55;margin:1.4em 0 .4em}
+article .step h3 {font-size:1.04rem;line-height:1.55}
+article .step p {font-size:1rem}
+article p {line-height:1.85;margin:12px 0;text-wrap:pretty}
+article h3 + p {margin-top:6px}
+article .demo {margin:18px 0}
+article .formula {font-size: .96rem;margin:14px 0}
+article .lesson {display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:28px;row-gap:6px;margin:18px 0;padding:16px 22px;background:#edf2f7;border-radius:8px}
+.lesson strong {grid-column:1/-1;font-size:1rem;margin-bottom:3px}
+.lesson span {font-size:.92rem;color:var(--muted)}
+.lesson b {font:500 1.16rem/1.55 var(--mono)}
+.lesson em {font-style:normal;color:var(--accent);font-weight:bold}
+.axis-demo svg {display:block;width:100%;max-height:270px;background:#142a44}
+#axis-answer {min-height:3.5em}
+#turns div {grid-template-columns:3em 1fr}
+.controls button {min-height:40px}
+.route path[data-route] {transition:stroke .15s}
+.side a.sub {padding-left:10px;margin-left:12px}
+article .fold summary {color:var(--accent);font-size:.94rem}
+article .fold p {color:var(--ink)}
+@media(max-width:760px){
+ .side[open]{max-height:74vh;overflow:auto}
+ .side a{padding:8px 10px}
+ .side a.sub{padding:8px 12px;font-size:14px}
+ article .controls{gap:6px}
+ article td:first-child{font-weight:600;margin-bottom:3px}
+ article td:not(:first-child):before{display:inline-block}
+ article table td{line-height:1.74}
+ article .sheet{padding:0 14px 14px}
+ article .controls button{font-size:14px;padding:5px 10px}
+ #question .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .route .controls{display:grid;grid-template-columns:1fr 1fr}
+ .axis-demo .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .axis-demo .controls button{font-size:13px;padding:6px 2px}
+}
+@media(prefers-reduced-motion:reduce){.route path[data-route]{transition:none}}
