@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>WAA · 动作能预演，决策该怎么学？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="World Action Agent 的多视角画布、几何预演、技能演化与 9B 离线蒸馏。用抓取和插入案例区分 WAA 的工具调用监督与 Dhow-S1 的求解监督。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article section{scroll-margin-top:12px} .refs{line-height:2} .flow svg{font-family:system-ui,sans-serif} .note{border-left:3px solid #aec8e6;padding-left:15px} @media(max-width:540px){article code{word-break:break-word}.flow summary{white-space:normal}}
+</style>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#waa">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　WAA</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#waa">← 相关工作总页</a>
+<a href="#main" aria-current="page">WAA</a>
+<a class="sub" href="#question">01　从放碗看问题</a>
+<a class="sub" href="#architecture">02　三个 Agent 的分工</a>
+<a class="sub" href="#policy">03　一次决策的定义</a>
+<a class="sub" href="#canvas">04　Contact Views</a>
+<a class="sub" href="#rehearsal">05　动作预演</a>
+<a class="sub" href="#correction">06　图像空间局部修正</a>
+<a class="sub" href="#tools">07　14 个预置接口</a>
+<a class="sub" href="#skills">08　多模态经验</a>
+<a class="sub" href="#evolution">09　技能演化与复核</a>
+<a class="sub" href="#results">10　LIBERO-Pro 结果</a>
+<a class="sub" href="#transfer">11　迁移与真机边界</a>
+<a class="sub" href="#cost">12　代价与失败案例</a>
+<a class="sub" href="#training">13　离线 SFT 还是在线 RL？</a>
+<a class="sub" href="#loss">14　样本与损失掩码</a>
+<a class="sub" href="#recovery">15　成功与恢复数据</a>
+<a class="sub" href="#pilot">16　9B 训练配置与泛化</a>
+<a class="sub" href="#compare">17　和其他 Harness 对读</a>
+<a class="sub" href="#solver">18　Sys1 的职责边界</a>
+<a class="sub" href="#samples">19　提取独立求解样本</a>
+<a class="sub" href="#collection">20　双角色采集与归档</a>
+<a class="sub" href="#integration">21　预演与 D0 衔接</a>
+<a class="sub" href="#experiments">22　四组验证实验</a>
+<a class="sub" href="#dagger">23　SFT 后的验证路线</a>
+<a class="sub" href="#conclusion">24　模型规模与判断</a>
+</nav></details>
+<article>
+<span class="kicker">07　/　RELATED WORK　·　论文解读</span>
+<h1>World Action Agent · 动作能预演，决策该怎么学？</h1>
+<p class="intro">机器人把碗举到盘子上方。从正面看，两个中心已经重合。换个方向，碗还偏在盘沿。现在应该松开夹爪，还是先把碗挪一点？WAA 让模型在看见偏差的那张图上直接指出修正方向。</p>
+<p>这篇论文值得分两次读。第一次看它怎样让通用视觉语言模型看清接触、预演动作和修正误差。第二次看它怎样用 112 条成功轨迹训练一个 9B 模型，以及这套训练方法有多少适用于 Dhow-S1。</p>
+<p class="note"><strong>先分清两个学习目标。</strong> WAA 用离线监督微调教学生接管 Main Agent，标签是下一次工具调用。Dhow-S1 关注给定动态上下文后，当前问题的解是什么。可以保存完整交互轨迹，再从中提取求解样本。工具调度和上下文构造继续由 Sys2 与 Harness 承担。</p>
+<nav class="jump-links" aria-label="重点讨论"><a href="#canvas">动态视角</a><a href="#rehearsal">动作预演</a><a href="#tools">预置工具</a><a href="#results">实验表</a><a href="#training">是不是在线 RL？</a><a href="#solver">Sys1 的职责</a><a href="#samples">从轨迹提取训练样本</a></nav>
+<section id="question"><span class="kicker">01　/　WORLD ACTION AGENT</span>
+<h2>看懂“往右一点”，为什么还会放偏？</h2>
+<p lang="en"><strong>World Action Agent: Harnessing VLMs for Robot Manipulation via World Action Rehearsal</strong></p>
+<p class="source">Yehang Zhang 等 · 香港科技大学（广州）、香港中文大学、Knowin AI · 2026 年 9 月 24 日　<a href="https://arxiv.org/html/2609.29964v1">论文 v1 ↗</a>　<a href="https://arxiv.org/abs/2609.29964v1">摘要 ↗</a></p>
+<p>把碗放到盘子中心，至少有三个容易被混在一起的问题。全局图像能帮模型找到盘子，却可能看不清碗底和盘沿的间隙。夹爪真正伸过去之前，模型很难判断候选姿态是否合适。即使已经看出碗偏了，模型还得考虑相机与基座之间的变换，以及碗在夹爪里有没有滑动。</p>
+<table><thead><tr><th scope="col">困难</th><th scope="col">WAA 的做法</th><th scope="col">模型现在要判断什么</th></tr></thead><tbody><tr><td data-col="困难">局部关系看不清</td><td data-col="WAA 的做法">根据当前交互位置选两个 Contact Views</td><td data-col="模型现在要判断什么">哪个方向仍有偏差，哪个位置被遮挡？</td></tr><tr><td data-col="困难">动作发出后才暴露问题</td><td data-col="WAA 的做法">先渲染虚拟机器人，返回规划结果</td><td data-col="模型现在要判断什么">候选动作可达吗，接触位置合适吗？</td></tr><tr><td data-col="困难">看到误差，却难以给出精确位姿</td><td data-col="WAA 的做法">让模型在图中标记起点和终点</td><td data-col="模型现在要判断什么">哪个可见点应该往哪里移？</td></tr></tbody></table>
+<p>三项设计共用一套带标定信息的视觉工作空间。这样，模型看到的物体、预演的夹爪、执行后需要修正的误差，都能放回同一组视图里比较。</p>
+</section>
+<section id="architecture"><span class="kicker">02　/　WORLD ACTION AGENT</span>
+<h2>观察、提案、执行，谁有权移动机器人？</h2>
+<figure class="flow" id="fig-1"><figcaption>图 1　三个 Agent 如何共享同一个视觉工作空间<button hidden type="button" class="zoom" aria-label="放大查看图 1　三个 Agent 如何共享同一个视觉工作空间">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 1　三个 Agent 如何共享同一个视觉工作空间" viewBox="0 0 875 935" width="875" height="935" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M237,320 L319.5,320" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="AB"/><path d="M400,60 L400,83" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="CD"/><path d="M400,127 L400,151" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="DE"/><path d="M400,195 L400,220" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="EF"/><path d="M400,264 L400,298" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="FB"/><path d="M668,195 L668,220" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="GH"/><path d="M488,242 L588,242" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="FH"/><path d="M480.5,320 L638,320 L638,264 L668,264" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="BH"/><path d="M708,264 L708,374 L515,374 L515,334 L480.5,334" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="HB"/><path d="M400,342 L400,410" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="BI"/><path d="M301.5,432 L216.5,432" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="IJ"/><path d="M132,410 L132,369 L54,369 L54,242 L312,242" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="JF"/><path d="M400,454 L400,499" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="IK"/><path d="M400,543 L400,581" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="KL"/><path d="M400,625 L400,663" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="LM"/><path d="M309.5,685 L35,685 L35,254 L312,254" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="MF"/><path d="M480.5,308 L744,308 L744,499" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="BN"/><path d="M679,543 L679,581" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="NO"/><path d="M586,603 L500,603" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="OL"/><path d="M490.5,685 L555,685 L555,521 L585,521" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="MN"/><path d="M585,531 L543,531 L543,391 L455,391 L455,342" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="NB"/><path d="M316,454 L316,466 L252,466 L252,740 L152,740 L152,778" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="IP"/><path d="M345,454 L345,486 L287,486 L287,742 L400,742 L400,778" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="IQ"/><path d="M498.5,432 L822,432 L822,740 L660,740 L660,778" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="IR"/><path d="M152,822 L152,892 L300,892" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="PS"/><path d="M400,822 L400,870" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="QS"/><path d="M660,822 L660,892 L500,892" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="RS"/><path d="M300,902 L13,902 L13,38 L317,38" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip1)" data-link="SC"/><rect x="83" y="298" width="154" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="160" y="325">自然语言任务</tspan></text><rect x="319.5" y="298" width="161" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="325">Main Agent</tspan></text><rect x="317" y="16" width="166" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="43">机器人状态与观测</tspan></text><rect x="320.5" y="83" width="159" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="110">三维场景点云</tspan></text><rect x="285" y="151" width="230" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="178">动态选择 Contact Views</tspan></text><rect x="312" y="220" width="176" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="247">多视角 Canvas</tspan></text><rect x="563" y="151" width="210" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="668" y="178">多模态 Skill Library</tspan></text><rect x="588" y="220" width="160" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="668" y="247">Skill Agent</tspan></text><rect x="301.5" y="410" width="197" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="400" y="437">当前需要什么？</tspan></text><rect x="47.5" y="410" width="169" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="132" y="437">目标检测与空间定位</tspan></text><rect x="311" y="499" width="178" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="526">Action Proposal</tspan></text><rect x="300" y="581" width="200" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="608">IK 与 cuRobo 运动规划</tspan></text><rect x="309.5" y="663" width="181" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="690">虚拟机器人叠加渲染</tspan></text><rect x="585" y="499" width="188" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="679" y="526">Imagination Agent</tspan></text><rect x="586" y="581" width="186" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="679" y="608">平移与旋转虚拟目标</tspan></text><rect x="63.5" y="778" width="177" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="152" y="805">Execute Action</tspan></text><rect x="300" y="778" width="200" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="805">图像拖动与局部旋转</tspan></text><rect x="570" y="778" width="180" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="660" y="805">打开或关闭夹爪</tspan></text><rect x="300" y="870" width="200" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="400" y="897">机器人执行</tspan></text><rect x="503.5" y="308" width="95" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="551" y="324.5" font-size="13" fill="#235797">请求操作经验</text><rect x="533" y="362" width="160" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="613" y="378.5" font-size="13" fill="#235797">适用性、差异与不确定性</text><rect x="224.5" y="420" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="259" y="436.5" font-size="13" fill="#235797">获取信息</text><rect x="365.5" y="465" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="400" y="481.5" font-size="13" fill="#235797">构造动作</text><rect x="709.5" y="406" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="744" y="422.5" font-size="13" fill="#235797">委托预演</text><rect x="489.5" y="463" width="121" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="550" y="479.5" font-size="13" fill="#235797">返回修正后的动作</text><rect x="157.5" y="728" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="192" y="744.5" font-size="13" fill="#235797">执行规划</text><rect x="306.5" y="730" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="341" y="746.5" font-size="13" fill="#235797">局部修正</text><rect x="787.5" y="643" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="822" y="659.5" font-size="13" fill="#235797">夹爪操作</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["自然语言任务"]
+    B["Main Agent"]
+    C["机器人状态与观测"]
+    D["三维场景点云"]
+    E["动态选择 Contact Views"]
+    F["多视角 Canvas"]
+    G["多模态 Skill Library"]
+    H["Skill Agent"]
+    I{"当前需要什么？"}
+    J["目标检测与空间定位"]
+    K["Action Proposal"]
+    L["IK 与 cuRobo 运动规划"]
+    M["虚拟机器人叠加渲染"]
+    N["Imagination Agent"]
+    O["平移与旋转虚拟目标"]
+    P["Execute Action"]
+    Q["图像拖动与局部旋转"]
+    R["打开或关闭夹爪"]
+    S["机器人执行"]
+    A --&gt; B
+    C --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; B
+    G --&gt; H
+    F --&gt; H
+    B --&gt;|"请求操作经验"| H
+    H --&gt;|"适用性、差异与不确定性"| B
+    B --&gt; I
+    I --&gt;|"获取信息"| J
+    J --&gt; F
+    I --&gt;|"构造动作"| K
+    K --&gt; L
+    L --&gt; M
+    M --&gt; F
+    B --&gt;|"委托预演"| N
+    N --&gt; O
+    O --&gt; L
+    M --&gt; N
+    N --&gt;|"返回修正后的动作"| B
+    I --&gt;|"执行规划"| P
+    I --&gt;|"局部修正"| Q
+    I --&gt;|"夹爪操作"| R
+    P --&gt; S
+    Q --&gt; S
+    R --&gt; S
+    S --&gt; C</pre></details></figure>
+<table><thead><tr><th scope="col">角色</th><th scope="col">看到什么</th><th scope="col">可以决定什么</th></tr></thead><tbody><tr><td data-col="角色">Main Agent</td><td data-col="看到什么">任务、当前画布、有效空间引用、最近反馈和技能指导</td><td data-col="可以决定什么">选择目标、提出或放弃动作，决定何时执行和是否继续调整。</td></tr><tr><td data-col="角色">Imagination Agent</td><td data-col="看到什么">主模型给出的空间意图、虚拟目标与规划反馈</td><td data-col="可以决定什么">在独立上下文里反复修改候选，返回预演结果，不能移动机器人。</td></tr><tr><td data-col="角色">Skill Agent</td><td data-col="看到什么">当前画面、技能文字、状态目录与按需检索的历史参考图</td><td data-col="可以决定什么">报告适用性、差异和无法确认的关系，无权控制机器人。</td></tr><tr><td data-col="角色">Harness</td><td data-col="看到什么">点云、投影标定、机器人几何及控制状态</td><td data-col="可以决定什么">生成画布、求解 IK、运行运动规划、维护引用并执行获准的动作。</td></tr></tbody></table>
+<p>按决策方式分类，这是一种 Agent as Policy。模型在交互中反复选择工具与参数。具体运动由数值规划器和控制器实现，主循环无需生成整份 Python 策略，也没有依赖下游 VLA 来生成动作。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S3">原文图 2 与 §3.1</a>　下文流程图按论文机制和讨论重绘。涉及 Dhow-S1 的图是研究设想。</p>
+</section>
+<section id="policy"><span class="kicker">03　/　WORLD ACTION AGENT</span>
+<h2>这轮策略输出的是工具名和参数</h2>
+<p>论文式（1）把当前决策写成</p>
+<div class="equation"><math display="block" aria-label="u_{t}∼π_{θ}(·∣g,C_{t},m_{t})"><mrow><msub><mi>u</mi><mrow><mi>t</mi></mrow></msub><mo>∼</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><mo>·</mo><mo>∣</mo><mi>g</mi><mo>,</mo><msub><mi>C</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>m</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></mrow></math></div>
+<table><thead><tr><th scope="col">变量</th><th scope="col">在任务里的含义</th></tr></thead><tbody><tr><td data-col="变量">g</td><td data-col="在任务里的含义">语言指令，例如把手中的碗放到指定盘子上。</td></tr><tr><td data-col="变量">Cₜ</td><td data-col="在任务里的含义">多视角 Canvas，包含全局环境和当前交互关系。</td></tr><tr><td data-col="变量">mₜ</td><td data-col="在任务里的含义">有效的点、区域和动作引用，待执行提案以及最近的执行反馈。</td></tr><tr><td data-col="变量">uₜ</td><td data-col="在任务里的含义">一次工具调用和对应参数。</td></tr><tr><td data-col="变量">πθ</td><td data-col="在任务里的含义">在工作空间里决策的视觉语言模型。</td></tr></tbody></table>
+<p>一次决策可以只查询信息，也可以修改虚拟目标，还可以让机械臂真正运动。前两类调用改变模型可见的信息或控制上下文，物理场景保持原样。因此，论文里的 1,774 个决策样本不能直接当成 1,774 个运动指令。</p>
+<h3>以一个抓取候选为例</h3>
+<p>先定位区域获得 region_id，再请求一组带 seed_id 的候选。挑中一个候选后，预览工具将它变成有 action_id 的待执行计划。主模型检查后才能提交执行。移动完成还需另行闭合夹爪，并结合新观测确认物体有没有随手抬起。</p>
+</section>
+<section id="canvas"><span class="kicker">04　/　WORLD ACTION AGENT</span>
+<h2>怎样把决定成败的局部关系放大给模型看？</h2>
+<p>固定相机适合定位物体。到了手指即将接触物体的时刻，决定成败的可能只有几毫米到几厘米。WAA 从当前三维点云中渲染虚拟视角。虚拟相机可以随交互区域移动，无需再架设两台随时变换机位的实体相机。</p>
+<table><thead><tr><th scope="col">视图</th><th scope="col">主要用途</th></tr></thead><tbody><tr><td data-col="视图">Global View</td><td data-col="主要用途">保留任务环境、物体身份与相对布局。</td></tr><tr><td data-col="视图">Contact View A</td><td data-col="主要用途">近距离检查目标、夹爪与接触位置。</td></tr><tr><td data-col="视图">Contact View B</td><td data-col="主要用途">从互补方向检查第一个视角中难以看出的偏移。</td></tr></tbody></table>
+<figure class="flow" id="fig-2"><figcaption>图 2　Contact Views 如何随交互区域变化<button hidden type="button" class="zoom" aria-label="放大查看图 2　Contact Views 如何随交互区域变化">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 2　Contact Views 如何随交互区域变化" viewBox="0 0 750 519" width="750" height="519" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M96,59 L96,81 L300,81 L300,102" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="AD"/><path d="M280,59 L280,90 L340,90 L340,102" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="BD"/><path d="M470,59 L470,90 L410,90 L410,102" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="CD"/><path d="M656,59 L656,81 L450,81 L450,102" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="PD"/><path d="M300,146 L300,162 L96,162 L96,187" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="DE"/><path d="M340,146 L340,177 L280,177 L280,193" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="DF"/><path d="M410,146 L410,177 L470,177 L470,193" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="DG"/><path d="M450,146 L450,162 L656,162 L656,193" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="DH"/><path d="M96,243 L96,269 L300,269 L300,285" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="EI"/><path d="M280,237 L280,257 L340,257 L340,285" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="FI"/><path d="M470,237 L470,257 L410,257 L410,285" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="GI"/><path d="M656,237 L656,269 L450,269 L450,285" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="HI"/><path d="M335,329 L335,352 L288,352 L288,375" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="IJ"/><path d="M415,329 L415,352 L510,352 L510,375" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="IK"/><path d="M93,419 L93,484 L197,484" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="LM"/><path d="M288,419 L288,462" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="JM"/><path d="M510,419 L510,440.5 L348,440.5 L348,462" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="KM"/><path d="M379,484 L467,484" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip2)" data-link="MN"/><rect x="9" y="15" width="174" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="96" y="42">当前场景三维点云</tspan></text><rect x="195.5" y="15" width="169" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="280" y="42">机器人与夹爪几何</tspan></text><rect x="377" y="15" width="186" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="470" y="42">当前关注的交互区域</tspan></text><rect x="574.5" y="15" width="163" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="656" y="42">上一轮相机参数</tspan></text><rect x="269.5" y="102" width="211" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="375" y="129">Contact View 优化</tspan></text><rect x="12" y="187" width="168" height="56" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="96" y="210.5">检查目标与夹爪</tspan><tspan x="96" y="229.5">可见性</tspan></text><rect x="195" y="193" width="170" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="280" y="220">优化局部画面构图</tspan></text><rect x="383" y="193" width="174" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="470" y="220">减少视角信息重复</tspan></text><rect x="572" y="193" width="168" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="656" y="220">减少视角剧烈跳变</tspan></text><rect x="273" y="285" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="375" y="312">选择两个互补视角</tspan></text><rect x="199.5" y="375" width="177" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="288" y="402">Contact View A</tspan></text><rect x="421.5" y="375" width="177" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="510" y="402">Contact View B</tspan></text><rect x="16.5" y="375" width="153" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="93" y="402">Global View</tspan></text><rect x="197" y="462" width="182" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="288" y="489">统一 Canvas</tspan></text><rect x="467" y="462" width="158" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="546" y="489">VLM 决策</tspan></text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["当前场景三维点云"]
+    B["机器人与夹爪几何"]
+    C["当前关注的交互区域"]
+    P["上一轮相机参数"]
+    D["Contact View 优化"]
+    E["检查目标与夹爪 可见性"]
+    F["优化局部画面构图"]
+    G["减少视角信息重复"]
+    H["减少视角剧烈跳变"]
+    I["选择两个互补视角"]
+    J["Contact View A"]
+    K["Contact View B"]
+    L["Global View"]
+    M["统一 Canvas"]
+    N["VLM 决策"]
+    A --&gt; D
+    B --&gt; D
+    C --&gt; D
+    P --&gt; D
+    D --&gt; E
+    D --&gt; F
+    D --&gt; G
+    D --&gt; H
+    E --&gt; I
+    F --&gt; I
+    G --&gt; I
+    H --&gt; I
+    I --&gt; J
+    I --&gt; K
+    L --&gt; M
+    J --&gt; M
+    K --&gt; M
+    M --&gt; N</pre></details></figure>
+<h3>视角如何选？</h3>
+<p>以下将原文式（2）拆成评分与选择两步。评分依赖当前基座坐标系下的场景点云、机器人几何、交互区域及上一轮视角。为便于阅读，略去各项的输入参数。</p>
+<div class="equation"><math display="block" aria-label="J(c)=S_{vis}+λ_{1}S_{frame}−λ_{2}E_{red}−λ_{3}E_{stab}"><mrow><mi>J</mi><mo>(</mo><mi>c</mi><mo>)</mo><mo>=</mo><msub><mi>S</mi><mrow><mtext>vis</mtext></mrow></msub><mo>+</mo><msub><mi>λ</mi><mrow><mn>1</mn></mrow></msub><msub><mi>S</mi><mrow><mtext>frame</mtext></mrow></msub><mo>−</mo><msub><mi>λ</mi><mrow><mn>2</mn></mrow></msub><msub><mi>E</mi><mrow><mtext>red</mtext></mrow></msub><mo>−</mo><msub><mi>λ</mi><mrow><mn>3</mn></mrow></msub><msub><mi>E</mi><mrow><mtext>stab</mtext></mrow></msub></mrow></math></div>
+<div class="equation"><math display="block" aria-label="c_{t}^{*}=argmax_{c∈Ω}J(c)"><mrow><msubsup><mi>c</mi><mrow><mi>t</mi></mrow><mrow><mo>*</mo></mrow></msubsup><mo>=</mo><msub><mtext>argmax</mtext><mrow><mi>c</mi><mo>∈</mo><mi>Ω</mi></mrow></msub><mi>J</mi><mo>(</mo><mi>c</mi><mo>)</mo></mrow></math></div>
+<table><thead><tr><th scope="col">评分项</th><th scope="col">直觉</th></tr></thead><tbody><tr><td data-col="评分项">可见性 Sᵥᵢₛ</td><td data-col="直觉">让夹爪和交互点尽量少被遮挡。</td></tr><tr><td data-col="评分项">构图 Sframe</td><td data-col="直觉">让局部细节占据足够多像素，避免目标太小。</td></tr><tr><td data-col="评分项">冗余 Ered</td><td data-col="直觉">防止两个视角反复呈现同一个方向的信息。</td></tr><tr><td data-col="评分项">稳定性 Estab</td><td data-col="直觉">避免视点跳变过大，以免前后画面很难比较。</td></tr></tbody></table>
+<p>可行域 Ω 还约束两个视角观察方向在水平面上的投影彼此正交。这里自动变化的是视角参数，选择目标、评分函数和几何工具由开发者预先设计。</p>
+<h3>为什么它和欠定问题有关？</h3>
+<p>设物体相对期望位置存在三维误差。为了看清原理，先假设两幅图是已知尺度的理想正交投影，并且匹配到了同一个物体点。</p>
+<div class="equation"><math display="block" aria-label="Δp=(Δx,Δy,Δz)^{T}"><mrow><mi>Δ</mi><mi>p</mi><mo>=</mo><mo>(</mo><mi>Δ</mi><mi>x</mi><mo>,</mo><mi>Δ</mi><mi>y</mi><mo>,</mo><mi>Δ</mi><mi>z</mi><msup><mo>)</mo><mrow><mi>T</mi></mrow></msup></mrow></math></div>
+<div class="equation"><math display="block" aria-label="e_{A}=(Δx,Δz)^{T}"><mrow><msub><mi>e</mi><mrow><mi>A</mi></mrow></msub><mo>=</mo><mo>(</mo><mi>Δ</mi><mi>x</mi><mo>,</mo><mi>Δ</mi><mi>z</mi><msup><mo>)</mo><mrow><mi>T</mi></mrow></msup></mrow></math></div>
+<div class="equation"><math display="block" aria-label="e_{B}=(Δy,Δz)^{T}"><mrow><msub><mi>e</mi><mrow><mi>B</mi></mrow></msub><mo>=</mo><mo>(</mo><mi>Δ</mi><mi>y</mi><mo>,</mo><mi>Δ</mi><mi>z</mi><msup><mo>)</mo><mrow><mi>T</mi></mrow></msup></mrow></math></div>
+<div class="equation"><math display="block" aria-label="将两个视角的误差组合起来，理想观测矩阵的秩为三"><mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>e</mi><mi>A</mi></msub></mtd></mtr><mtr><mtd><msub><mi>e</mi><mi>B</mi></msub></mtd></mtr></mtable><mo>]</mo><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo><mi>Δ</mi><mi>p</mi></mrow></math></div>
+<p>单看 A 无法确定 Δy。加上 B，观测矩阵的秩达到 3。这个推导是对视角设计的理想化解释。真实场景中有透视、遮挡、误标定和匹配错误。重渲染同一份点云也无法恢复原始相机根本没有看见的表面。</p>
+<p>对 Dhow-S1，值得测的是多一个视角具体解除了哪一项歧义。若证据已经可见，模型仍然抓空，还要检查跨视角信息融合。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S3.SS2">原文式（2）与图 3</a>　<a href="https://arxiv.org/html/2609.29964v1#A2">附录 B 的三种几何来源</a></p>
+</section>
+<section id="rehearsal"><span class="kicker">05　/　WORLD ACTION AGENT</span>
+<h2>手还没动，能不能先看一眼会抓在哪里？</h2>
+<p>假设目标是一只带把手的杯子。语言上“抓住把手”很清楚。实际执行还会遇到手指碰到杯身、腕部不可达、抓住后无法顺利放置等问题。WAA 先让模型提出一个可以编辑的动作。</p>
+<figure class="flow" id="fig-3"><figcaption>图 3　从候选位姿到实际执行<button hidden type="button" class="zoom" aria-label="放大查看图 3　从候选位姿到实际执行">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 3　从候选位姿到实际执行" viewBox="0 0 690 832" width="690" height="832" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M342,57 L342,86" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="AB"/><path d="M342,130 L342,159" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="BC"/><path d="M342,203 L342,232" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="CD"/><path d="M342,276 L342,305" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="DE"/><path d="M342,349 L342,378" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="EF"/><path d="M287,422 L287,438 L208,438 L208,454" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="FG"/><path d="M208,498 L208,530" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="GH"/><path d="M402,422 L402,476 L476,476 L476,530" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="FI"/><path d="M208,574 L208,591 L287,591 L287,608" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="HJ"/><path d="M476,574 L476,591 L402,591 L402,608" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="IJ"/><path d="M232.5,622 L222,622 L222,596 L110,596 L110,608" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="JK"/><path d="M232.5,639 L218,639 L218,676 L110,676 L110,652" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="JK"/><path d="M30,630 L20,630 L20,254 L235.5,254" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="KD"/><path d="M342,652 L342,698" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="JL"/><path d="M424.5,720 L469,720" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="LM"/><path d="M548,742 L548,777" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="MN"/><path d="M445,799 L405,799" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="NO"/><path d="M315,777 L315,758 L671,758 L671,108 L453,108" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="OB"/><path d="M225,799 L168.5,799" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip3)" data-link="OP"/><rect x="234.5" y="13" width="215" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="40">当前真实机器人状态</tspan></text><rect x="231" y="86" width="222" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="113">构造多视角 Canvas</tspan></text><rect x="236" y="159" width="212" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="186">VLM 提出候选动作</tspan></text><rect x="235.5" y="232" width="213" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="259">构造虚拟目标位姿</tspan></text><rect x="260.5" y="305" width="163" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="332">逆运动学求解</tspan></text><rect x="239.5" y="378" width="205" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="405">cuRobo 运动规划</tspan></text><rect x="106" y="454" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="208" y="481">虚拟机器人叠加渲染</tspan></text><rect x="106" y="530" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="208" y="557">重新观察候选动作</tspan></text><rect x="374" y="530" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="476" y="557">运动学与规划反馈</tspan></text><rect x="232.5" y="608" width="219" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="342" y="635">动作是否合适？</tspan></text><rect x="30" y="608" width="160" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="110" y="635">修正位置或旋转</tspan></text><rect x="259.5" y="698" width="165" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="725">提交执行</tspan></text><rect x="469" y="698" width="158" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="548" y="725">真实机器人运动</tspan></text><rect x="445" y="777" width="206" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="548" y="804">获取新的真实观测</tspan></text><rect x="225" y="777" width="180" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="315" y="804">任务完成？</tspan></text><rect x="39.5" y="777" width="129" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="104" y="804">结束</tspan></text><rect x="75.5" y="584" width="121" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="136" y="600.5" font-size="13" fill="#235797">不可达或发生干涉</text><rect x="69" y="664" width="134" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="136" y="680.5" font-size="13" fill="#235797">可达但接触位置不佳</text><rect x="275" y="673" width="134" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="342" y="689.5" font-size="13" fill="#235797">动作可行且符合任务</text><rect x="654" y="339" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="669" y="355.5" font-size="13" fill="#235797">否</text><rect x="184" y="787" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="199" y="803.5" font-size="13" fill="#235797">是</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["当前真实机器人状态"]
+    B["构造多视角 Canvas"]
+    C["VLM 提出候选动作"]
+    D["构造虚拟目标位姿"]
+    E["逆运动学求解"]
+    F["cuRobo 运动规划"]
+    G["虚拟机器人叠加渲染"]
+    H["重新观察候选动作"]
+    I["运动学与规划反馈"]
+    J{"动作是否合适？"}
+    K["修正位置或旋转"]
+    L["提交执行"]
+    M["真实机器人运动"]
+    N["获取新的真实观测"]
+    O{"任务完成？"}
+    P["结束"]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G
+    G --&gt; H
+    F --&gt; I
+    H --&gt; J
+    I --&gt; J
+    J --&gt;|"不可达或发生干涉"| K
+    J --&gt;|"可达但接触位置不佳"| K
+    K --&gt; D
+    J --&gt;|"动作可行且符合任务"| L
+    L --&gt; M
+    M --&gt; N
+    N --&gt; O
+    O --&gt;|"否"| B
+    O --&gt;|"是"| P</pre></details></figure>
+<p>Harness 根据画布里的目标点和位姿参数求解逆运动学，再用 cuRobo 进行运动规划。预定目标构型以半透明的紫色机器人叠加在各个视角。主模型可以检查手指位置、接近方向和周围间隙。规划可行只说明有可执行路径，手指是否对着合适的位置还需判断。</p>
+<h3>什么时候交给 Imagination Agent？</h3>
+<p>主模型可以给出“让两指分居把手两侧，同时给杯身留出间隙”这样的意图。预演 Agent 单独工作，编辑虚拟目标，重新规划，再检查画面。每次调用最多六轮。返回 ready 只表示提案已经准备好，真正执行的决定仍在 Main Agent。</p>
+<figure class="flow" id="fig-4"><figcaption>图 4　Imagination Agent 如何修改虚拟目标<button hidden type="button" class="zoom" aria-label="放大查看图 4　Imagination Agent 如何修改虚拟目标">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 4　Imagination Agent 如何修改虚拟目标" viewBox="0 0 706 567" width="706" height="567" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M350,57 L350,89" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="AB"/><path d="M350,133 L350,165" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="BC"/><path d="M350,209 L350,225 L302,225 L302,241" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="CD"/><path d="M237,285 L237,307 L122,307 L122,343" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="DE"/><path d="M308,285 L308,343" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="DF"/><path d="M367,285 L367,307 L560,307 L560,343" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="DG"/><path d="M382,263 L473.5,263" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="DH"/><path d="M122,387 L122,406 L167,406 L167,425" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="EI"/><path d="M308,387 L308,406 L263,406 L263,425" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="FI"/><path d="M215,469 L215,502" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="IJ"/><path d="M91,524 L15,524 L15,187 L217.5,187" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="JC"/><path d="M560,387 L560,425" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="GK"/><path d="M583,241 L583,133" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="HL"/><path d="M560,469 L560,502" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="KM"/><path d="M662,111 L696,111 L696,524 L662.5,524" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip4)" data-link="LM"/><rect x="227" y="13" width="246" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="350" y="40">Main Agent 给出空间意图</tspan></text><rect x="241" y="89" width="218" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="350" y="116">Imagination Agent</tspan></text><rect x="217.5" y="165" width="265" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="350" y="192">读取当前 Canvas 与虚拟夹爪</tspan></text><rect x="222" y="241" width="160" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="302" y="268">需要如何调整？</tspan></text><rect x="36" y="343" width="172" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="122" y="370">shift_preview</tspan></text><rect x="222.5" y="343" width="171" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="308" y="370">rotate_preview</tspan></text><rect x="449.5" y="343" width="221" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="560" y="370">finish_imagination ready</tspan></text><rect x="473.5" y="241" width="219" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="583" y="268">finish_imagination failed</tspan></text><rect x="120.5" y="425" width="189" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="452">重新进行运动规划</tspan></text><rect x="91" y="502" width="248" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="529">更新虚拟夹爪与可行性反馈</tspan></text><rect x="463.5" y="425" width="193" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="560" y="452">返回修正后的动作</tspan></text><rect x="504" y="89" width="158" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="583" y="116">放弃本次修改</tspan></text><rect x="457.5" y="502" width="205" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="560" y="529">Main Agent 最终决定</tspan></text><rect x="147.5" y="295" width="43" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="169" y="311.5" font-size="13" fill="#235797">平移</text><rect x="286.5" y="294" width="43" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="308" y="310.5" font-size="13" fill="#235797">旋转</text><rect x="471.5" y="295" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="506" y="311.5" font-size="13" fill="#235797">已经合适</text><rect x="393.5" y="251" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="428" y="267.5" font-size="13" fill="#235797">无法完成</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["Main Agent 给出空间意图"]
+    B["Imagination Agent"]
+    C["读取当前 Canvas 与虚拟夹爪"]
+    D{"需要如何调整？"}
+    E["shift_preview"]
+    F["rotate_preview"]
+    G["finish_imagination ready"]
+    H["finish_imagination failed"]
+    I["重新进行运动规划"]
+    J["更新虚拟夹爪与可行性反馈"]
+    K["返回修正后的动作"]
+    L["放弃本次修改"]
+    M["Main Agent 最终决定"]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D --&gt;|"平移"| E
+    D --&gt;|"旋转"| F
+    D --&gt;|"已经合适"| G
+    D --&gt;|"无法完成"| H
+    E --&gt; I
+    F --&gt; I
+    I --&gt; J
+    J --&gt; C
+    G --&gt; K
+    H --&gt; L
+    K --&gt; M
+    L --&gt; M</pre></details></figure>
+<h3>为什么这和学习式世界模型有区别？</h3>
+<p>下面的式子用于概括预演机制。候选位姿对应一组可行关节角，机器人几何叠加在当前已有的场景点云上。</p>
+<div class="equation"><math display="block" aria-label="q^{preview}=IK(T^{target})"><mrow><msup><mi>q</mi><mrow><mtext>preview</mtext></mrow></msup><mo>=</mo><mtext>IK</mtext><mo>(</mo><msup><mi>T</mi><mrow><mtext>target</mtext></mrow></msup><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="I^{preview}=Render(𝒫_{t},ℛ(q^{preview}))"><mrow><msup><mi>I</mi><mrow><mtext>preview</mtext></mrow></msup><mo>=</mo><mtext>Render</mtext><mo>(</mo><msub><mi>𝒫</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><mi>ℛ</mi><mo>(</mo><msup><mi>q</mi><mrow><mtext>preview</mtext></mrow></msup><mo>)</mo><mo>)</mo></mrow></math></div>
+<p>若要预测真实物体在接触后如何滑动、受力和变形，还需要求解或学习状态转移。</p>
+<div class="equation"><math display="block" aria-label="s_{t+1}≈F_{ϕ}(s_{t},a_{t})"><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≈</mo><msub><mi>F</mi><mrow><mo>ϕ</mo></mrow></msub><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></mrow></math></div>
+<table><thead><tr><th scope="col">要回答的问题</th><th scope="col">WAA 预演能提供的证据</th><th scope="col">仍然需要什么</th></tr></thead><tbody><tr><td data-col="要回答的问题">手能否够到？</td><td data-col="WAA 预演能提供的证据">逆运动学和路径规划结果。</td><td data-col="仍然需要什么">验证规划所依赖的场景几何。</td></tr><tr><td data-col="要回答的问题">手指会落在哪里？</td><td data-col="WAA 预演能提供的证据">虚拟机器人相对物体的位置。</td><td data-col="仍然需要什么">执行后再次观测实际接触。</td></tr><tr><td data-col="要回答的问题">物体会不会从手中滑落？</td><td data-col="WAA 预演能提供的证据">可观察到潜在接触位置。</td><td data-col="仍然需要什么">摩擦、受力和运动后的反馈。</td></tr><tr><td data-col="要回答的问题">柔性物体怎么变形？</td><td data-col="WAA 预演能提供的证据">能看到动作前的几何关系。</td><td data-col="仍然需要什么">接触动力学或新的物理观测。</td></tr></tbody></table>
+<p>这一区别使几何预演成为可独立验证的模块。初版可以先比较 IK、规划反馈和虚拟夹爪渲染各自减少了哪些错误，再决定是否值得引入学习式动力学预测。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S3.SS2">原文 §3.2 的动作预演</a>　<a href="https://arxiv.org/html/2609.29964v1#A3">附录 C 表 5</a></p>
+</section>
+<section id="correction"><span class="kicker">06　/　WORLD ACTION AGENT</span>
+<h2>拿着碗时，直接把碗中心拖到目标位置</h2>
+<p>若碗在夹爪中发生细小滑动，抓取前估计的 TCP 与碗的相对变换就会失准。WAA 允许把被抓物体上的可见点作为拖动起点，直接标记它应该去的位置。也可以用指垫中点作为默认起点。</p>
+<pre><code>{
+  "tool": "move_tcp_delta",
+  "axis": "horizontal",
+  "start": [426, 315],
+  "end": [452, 315]
+}</code></pre>
+<p class="source">这是按附录 C 构造的调用示例。像素值只用于说明接口。实际坐标服从当前画布的坐标定义。</p>
+<figure class="flow" id="fig-5"><figcaption>图 5　在看见偏差的视角里修正碗的位置<button hidden type="button" class="zoom" aria-label="放大查看图 5　在看见偏差的视角里修正碗的位置">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 5　在看见偏差的视角里修正碗的位置" viewBox="0 0 669 722" width="669" height="722" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M266,56 L266,87" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="AB"/><path d="M206,131 L206,150.5 L148,150.5 L148,170" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="BC"/><path d="M326,131 L326,150.5 L384,150.5 L384,170" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="BD"/><path d="M148,214 L148,232.5 L206,232.5 L206,251" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="CE"/><path d="M384,214 L384,232.5 L326,232.5 L326,251" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="DE"/><path d="M206,295 L206,343" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="EF"/><path d="M206,387 L206,418" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="FG"/><path d="M206,462 L206,493" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="GH"/><path d="M206,537 L206,568" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="HI"/><path d="M206,612 L206,652" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="IJ"/><path d="M345,674 L390.5,674" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="JK"/><path d="M589.5,674 L647,674 L647,109 L386,109" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="KB"/><path d="M381.5,273 L501,273 L501,343" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="EL"/><path d="M501,387 L501,445" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="LM"/><path d="M414.5,467 L356,467 L356,365 L311.5,365" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="MF"/><path d="M501,489 L501,543" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip5)" data-link="MN"/><rect x="176" y="12" width="180" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="266" y="39">机器人持有碗</tspan></text><rect x="146" y="87" width="240" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="266" y="114">获取两个 Contact Views</tspan></text><rect x="44" y="170" width="208" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="148" y="197">Contact A 判断对齐</tspan></text><rect x="280" y="170" width="208" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="384" y="197">Contact B 判断对齐</tspan></text><rect x="150.5" y="251" width="231" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="266" y="278">两个方向都满足要求？</tspan></text><rect x="100.5" y="343" width="211" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="206" y="370">选择存在误差的视角</tspan></text><rect x="100.5" y="418" width="211" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="206" y="445">选择碗上的参考点</tspan></text><rect x="100.5" y="493" width="211" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="206" y="520">指定参考点期望位置</tspan></text><rect x="100.5" y="568" width="211" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="206" y="595">计算图像空间位移</tspan></text><rect x="67" y="652" width="278" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="206" y="679">根据相机标定转换为末端位移</tspan></text><rect x="390.5" y="652" width="199" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="490" y="679">执行局部运动</tspan></text><rect x="396.5" y="343" width="209" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="501" y="370">检查高度与支撑关系</tspan></text><rect x="414.5" y="445" width="173" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="501" y="472">可以释放？</tspan></text><rect x="422" y="543" width="158" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="501" y="570">松开夹爪</tspan></text><rect x="191" y="307" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="206" y="323.5" font-size="13" fill="#235797">否</text><rect x="486" y="301" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="501" y="317.5" font-size="13" fill="#235797">是</text><rect x="341" y="401" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="356" y="417.5" font-size="13" fill="#235797">否</text><rect x="486" y="504" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="501" y="520.5" font-size="13" fill="#235797">是</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["机器人持有碗"]
+    B["获取两个 Contact Views"]
+    C["Contact A 判断对齐"]
+    D["Contact B 判断对齐"]
+    E{"两个方向都满足要求？"}
+    F["选择存在误差的视角"]
+    G["选择碗上的参考点"]
+    H["指定参考点期望位置"]
+    I["计算图像空间位移"]
+    J["根据相机标定转换为末端位移"]
+    K["执行局部运动"]
+    L["检查高度与支撑关系"]
+    M{"可以释放？"}
+    N["松开夹爪"]
+    A --&gt; B
+    B --&gt; C
+    B --&gt; D
+    C --&gt; E
+    D --&gt; E
+    E --&gt;|"否"| F
+    F --&gt; G
+    G --&gt; H
+    H --&gt; I
+    I --&gt; J
+    J --&gt; K
+    K --&gt; B
+    E --&gt;|"是"| L
+    L --&gt; M
+    M --&gt;|"否"| F
+    M --&gt;|"是"| N</pre></details></figure>
+<p>系统利用当前视角的投影标定，把图上位移转换为有幅度限制的末端平移。执行后取新画面，再决定继续修正、释放或转入下一个目标。交替检查两个方向可以减少单视角下“看似对齐”的误判。</p>
+<table><thead><tr><th scope="col">局部工具</th><th scope="col">论文规定的单次限制</th></tr></thead><tbody><tr><td data-col="局部工具">水平拖动</td><td data-col="论文规定的单次限制">最大 3 cm</td></tr><tr><td data-col="局部工具">竖直向下</td><td data-col="论文规定的单次限制">最大 3 cm</td></tr><tr><td data-col="局部工具">竖直向上</td><td data-col="论文规定的单次限制">最大 8 cm</td></tr><tr><td data-col="局部工具">对角拖动</td><td data-col="论文规定的单次限制">总位移不超过 8 cm</td></tr><tr><td data-col="局部工具">局部旋转</td><td data-col="论文规定的单次限制">绕工具局部 +Z 轴，−10° 至 +10°</td></tr><tr><td data-col="局部工具">虚拟提案平移</td><td data-col="论文规定的单次限制">一般每个分量绝对值不超过 3 cm，基座坐标系正向 Z 可达 8 cm。</td></tr></tbody></table>
+<p>大幅接近和搬运可以使用目标级运动规划，小范围对齐可以直接拖动。局部拖动、局部旋转和夹爪开闭会立即作用于当前机器人，并刷新观测。它们与可反复编辑的预览工具有不同的执行语义。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S3.SS2">原文图 3 的修正示例</a>　<a href="https://arxiv.org/html/2609.29964v1#A3">附录 C 的运动限制</a></p>
+</section>
+<section id="tools"><span class="kicker">07　/　WORLD ACTION AGENT</span>
+<h2>抓取、标定和执行，哪些能力系统已经备好？</h2>
+<p>延续 <a href="cap-x.html#interfaces">CaP-X 的接口分析</a>，先查工具能返回什么，再判断模型做出了哪些决定。附录 C 列出 14 个主模型接口，结束工具可通过配置移除。</p>
+<table><thead><tr><th scope="col">主模型工具</th><th scope="col">输入或作用</th><th scope="col">是否移动机器人</th></tr></thead><tbody><tr><td data-col="主模型工具"><code>detect_region</code></td><td data-col="输入或作用">按文字分割，返回区域引用，可用时给出可见点云在基座坐标系的质心。</td><td data-col="是否移动机器人">否</td></tr><tr><td data-col="主模型工具"><code>propose_grasps</code></td><td data-col="输入或作用">根据区域生成一组带 seed_id 的抓取候选。</td><td data-col="是否移动机器人">否</td></tr><tr><td data-col="主模型工具"><code>locate_point</code></td><td data-col="输入或作用">估计粗略三维锚点，在画布标出引用，可指定范围或刷新估计。</td><td data-col="是否移动机器人">否</td></tr><tr><td data-col="主模型工具"><code>consult_mmskill</code></td><td data-col="输入或作用">选择已有技能，可附带当前疑问。</td><td data-col="是否移动机器人">否</td></tr><tr><td data-col="主模型工具"><code>preview_pose</code></td><td data-col="输入或作用">参考点加基座偏移得到 TCP 位置，可选 xyzw 四元数，省略时保留当前朝向。</td><td data-col="是否移动机器人">否</td></tr><tr><td data-col="主模型工具"><code>preview_grasp</code></td><td data-col="输入或作用">从候选生成待检查的计划与动作编号，尚未闭爪。</td><td data-col="是否移动机器人">否</td></tr><tr><td data-col="主模型工具"><code>imagine_action</code></td><td data-col="输入或作用">从指定动作或当前 TCP 出发，委托预演。</td><td data-col="是否移动机器人">否</td></tr><tr><td data-col="主模型工具"><code>discard_action</code></td><td data-col="输入或作用">作废指定的待执行提案。</td><td data-col="是否移动机器人">否</td></tr><tr><td data-col="主模型工具"><code>execute_action</code></td><td data-col="输入或作用">按 action_id 执行已规划的动作并刷新观测。</td><td data-col="是否移动机器人">是</td></tr><tr><td data-col="主模型工具"><code>move_tcp_delta</code></td><td data-col="输入或作用">在 Contact View 指定起终点，执行局部拖动。</td><td data-col="是否移动机器人">是</td></tr><tr><td data-col="主模型工具"><code>rotate_tcp_delta</code></td><td data-col="输入或作用">绕工具局部 +Z 轴小角度旋转。</td><td data-col="是否移动机器人">是</td></tr><tr><td data-col="主模型工具"><code>open_gripper</code></td><td data-col="输入或作用">在当前位置松开夹爪。</td><td data-col="是否移动机器人">是</td></tr><tr><td data-col="主模型工具"><code>close_gripper</code></td><td data-col="输入或作用">在当前位置闭合夹爪。</td><td data-col="是否移动机器人">是</td></tr><tr><td data-col="主模型工具"><code>finish_task</code></td><td data-col="输入或作用">报告模型的完成判断，环境另行判定成功。</td><td data-col="是否移动机器人">否</td></tr></tbody></table>
+<table><thead><tr><th scope="col">子 Agent</th><th scope="col">专用接口</th><th scope="col">权限</th></tr></thead><tbody><tr><td data-col="子 Agent">Imagination Agent</td><td data-col="专用接口"><code>shift_preview</code>、<code>rotate_preview</code>、<code>finish_imagination</code></td><td data-col="权限">平移或旋转虚拟目标，返回 ready 或 failed。</td></tr><tr><td data-col="子 Agent">Skill Agent</td><td data-col="专用接口"><code>select_skill_evidence</code>、<code>report_skill_guidance</code></td><td data-col="权限">选择历史证据，报告适用性和不确定性。</td></tr></tbody></table>
+<p><strong>抓取候选生成已经由系统提供。</strong> 论文 v1 的表 4 没有给出足够细节来确定底层候选算法，不能据此认定它与 CaP-X 一样使用 Contact-GraspNet。模型仍要决定抓哪个物体、选哪个候选、怎样修改姿态、何时闭爪，以及怎样确认真的抓住了。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#A3">附录 C · 表 4 至表 6</a></p>
+</section>
+<section id="skills"><span class="kicker">08　/　WORLD ACTION AGENT</span>
+<h2>WAA 的 Skill 和 CaP-X 的 Skill 有什么差异？</h2>
+<table><thead><tr><th scope="col">维度</th><th scope="col">CaP-X 的九个合成函数</th><th scope="col">WAA 的多模态技能</th></tr></thead><tbody><tr><td data-col="维度">存储内容</td><td data-col="CaP-X 的九个合成函数">几何与坐标变换、插值、候选筛选等 Python 实现。</td><td data-col="WAA 的多模态技能">适用条件、操作过程、关键状态、参考图像、结果检查和恢复经验。</td></tr><tr><td data-col="维度">经验来源</td><td data-col="CaP-X 的九个合成函数">从成功执行的程序提取共用函数。</td><td data-col="WAA 的多模态技能">从专家示范及人工纠正中提取有证据支持的关系。</td></tr><tr><td data-col="维度">使用方式</td><td data-col="CaP-X 的九个合成函数">直接调用函数得到计算结果。</td><td data-col="WAA 的多模态技能">对照当前场景判断哪些经验仍然适用。</td></tr><tr><td data-col="维度">需要重新确定的内容</td><td data-col="CaP-X 的九个合成函数">函数参数、程序顺序与异常分支。</td><td data-col="WAA 的多模态技能">当前物体身份、坐标、运动幅度和接触状态。</td></tr></tbody></table>
+<h3>一份放碗经验长什么样？</h3>
+<p>附录 A 保存了正反两类视觉参考。一类显示居中放置，另一类显示一个方向看似对齐、换个方向却仍有偏差。下面将这种经验改写成便于阅读的示例，字段名仅作说明。</p>
+<pre><code>skill: place_bowl_on_plate
+applicability:
+  - 已稳定抓住碗
+  - 目标盘子可以定位
+procedure:
+  - 移到盘子上方，从互补视角检查偏差
+  - 修正中心偏移，检查高度和支撑
+  - 满足释放条件后松开夹爪
+key_states:
+  centered: 两个方向均对齐，参考成功示范图
+  off_center: 一个方向仍有偏差，参考失败示意图
+recovery:
+  - 偏心时重新对齐，支撑不明时复查高度
+success:
+  - 碗在目标位置获得稳定支撑</code></pre>
+<p>这些经验教模型看哪些关系。旧场景里的坐标、旋转值和动作编号不能照搬到当前场景。圆柱物体的抓取案例也类似，历史上倾斜且没有位于两指之间的物体，可以提醒模型检查当前接触是否稳定。</p>
+<h3>为什么参考图不直接放进主上下文？</h3>
+<figure class="flow" id="fig-6"><figcaption>图 6　Skill Agent 如何隔离历史经验和当前证据<button hidden type="button" class="zoom" aria-label="放大查看图 6　Skill Agent 如何隔离历史经验和当前证据">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 6　Skill Agent 如何隔离历史经验和当前证据" viewBox="0 0 758 852" width="758" height="852" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M100,57 L100,74 L306,74 L306,100" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="AB"/><path d="M294,57 L294,85 L348,85 L348,100" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="CB"/><path d="M483,57 L483,85 L404,85 L404,100" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="DB"/><path d="M666,57 L666,74 L446,74 L446,100" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="EB"/><path d="M376,144 L376,181" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="BF"/><path d="M321,225 L321,255 L146,255 L146,290" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="FG"/><path d="M431,225 L431,255 L504,255 L504,290" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="FH"/><path d="M504,334 L504,365" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="HI"/><path d="M504,409 L504,440" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="IJ"/><path d="M439,484 L439,501 L261,501 L261,524" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="JK"/><path d="M504,484 L504,512 L458,512 L458,524" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="JL"/><path d="M569,484 L569,501 L650,501 L650,524" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="JM"/><path d="M146,334 L146,629 L287,629" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="GN"/><path d="M261,568 L261,587.5 L320,587.5 L320,607" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="KN"/><path d="M458,568 L458,587.5 L403,587.5 L403,607" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="LN"/><path d="M650,568 L650,629 L469,629" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="MN"/><path d="M378,651 L378,682" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="NO"/><path d="M378,726 L378,764" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="OP"/><path d="M273.5,786 L235,786" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="PQ"/><path d="M143,764 L143,726" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="QR"/><path d="M33.5,704 L16,704 L16,122 L284,122" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip6)" data-link="RB"/><rect x="9.5" y="13" width="181" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="100" y="40">Main Agent 当前问题</tspan></text><rect x="211" y="13" width="166" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="294" y="40">当前 Canvas</tspan></text><rect x="393" y="13" width="180" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="483" y="40">历史 Skill 描述</tspan></text><rect x="587.5" y="13" width="157" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="666" y="40">关键状态目录</tspan></text><rect x="284" y="100" width="184" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="376" y="127">Skill Agent</tspan></text><rect x="262" y="181" width="228" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="376" y="208">文字是否足以判断？</tspan></text><rect x="43.5" y="290" width="205" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="146" y="317">直接评估适用性</tspan></text><rect x="395" y="290" width="218" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="504" y="317">选择相关关键状态</tspan></text><rect x="395" y="365" width="218" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="504" y="392">检索必要参考图像</tspan></text><rect x="395" y="440" width="218" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="504" y="467">与当前 Canvas 比较</tspan></text><rect x="173.5" y="524" width="175" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="261" y="551">判断技能是否适用</tspan></text><rect x="369" y="524" width="178" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="458" y="551">识别当前场景差异</tspan></text><rect x="557.5" y="524" width="185" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="650" y="551">识别无法确认的关系</tspan></text><rect x="287" y="607" width="182" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="378" y="634">生成技能指导</tspan></text><rect x="274.5" y="682" width="207" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="378" y="709">Main Agent 获得指导</tspan></text><rect x="273.5" y="764" width="209" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="378" y="791">结合当前观测作出决策</tspan></text><rect x="51" y="764" width="184" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="143" y="791">机器人状态变化</tspan></text><rect x="33.5" y="682" width="219" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="143" y="709">旧场景相关建议失效</tspan></text><rect x="184" y="243" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="199" y="259.5" font-size="13" fill="#235797">是</text><rect x="489" y="264" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="504" y="280.5" font-size="13" fill="#235797">否</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["Main Agent 当前问题"]
+    C["当前 Canvas"]
+    D["历史 Skill 描述"]
+    E["关键状态目录"]
+    B["Skill Agent"]
+    F{"文字是否足以判断？"}
+    G["直接评估适用性"]
+    H["选择相关关键状态"]
+    I["检索必要参考图像"]
+    J["与当前 Canvas 比较"]
+    K["判断技能是否适用"]
+    L["识别当前场景差异"]
+    M["识别无法确认的关系"]
+    N["生成技能指导"]
+    O["Main Agent 获得指导"]
+    P["结合当前观测作出决策"]
+    Q["机器人状态变化"]
+    R["旧场景相关建议失效"]
+    A --&gt; B
+    C --&gt; B
+    D --&gt; B
+    E --&gt; B
+    B --&gt; F
+    F --&gt;|"是"| G
+    F --&gt;|"否"| H
+    H --&gt; I
+    I --&gt; J
+    J --&gt; K
+    J --&gt; L
+    J --&gt; M
+    G --&gt; N
+    K --&gt; N
+    L --&gt; N
+    M --&gt; N
+    N --&gt; O
+    O --&gt; P
+    P --&gt; Q
+    Q --&gt; R
+    R --&gt; B</pre></details></figure>
+<p>主模型可以读完整的技能文字，历史参考图留在 Skill Agent 的独立上下文中。这样可以减少把历史物体当成当前物体的风险。若文字已经够用，可以不选图片。需要对照时，先从目录选择相关状态，再将选定参考图与当前画面比较。</p>
+<pre><code>{
+  "applicability": "applicable",
+  "reference_differences": ["碗的朝向与参考图不同"],
+  "uncertainty": ["侧面视角看不清碗底是否已经获得支撑"]
+}</code></pre>
+<p>上例是按表 6 整理的输出。最多选两条关键状态，图片数受配置限制，选择理由限 240 字符。场景差异与不确定性分别最多两条，每条限 120 字符。依赖当前观测或控制状态的建议在相应状态变化后失效。</p>
+<p>这给 Dhow-S1 提供了一个具体做法。把长期有效的经验与只在当前时刻成立的判断分开保存。程序可以反复取用“从侧面检查支撑”这条经验，不能反复使用“上一帧已获得支撑”这条判断。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S3.SS3">原文 §3.3</a>　<a href="https://arxiv.org/html/2609.29964v1#A1">附录 A 的正反例</a>　<a href="https://arxiv.org/html/2609.29964v1#A4.SS2">附录 D.2 的技能咨询提示</a>　<a href="cap-x.html#skills">CaP-X 九个函数</a></p>
+</section>
+<section id="evolution"><span class="kicker">09　/　WORLD ACTION AGENT</span>
+<h2>专家示范怎么变成可复用的操作经验？</h2>
+<p>初始文字技能由 Codex（GPT-5.5）根据 Harness API 编写。随后，作者对 LIBERO-90 的每个源任务使用一条专家轨迹，由 GPT-5.5 分别承担提取、编辑与复核。</p>
+<figure class="flow" id="fig-7"><figcaption>图 7　从示范提取技能，并独立复核证据<button hidden type="button" class="zoom" aria-label="放大查看图 7　从示范提取技能，并独立复核证据">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 7　从示范提取技能，并独立复核证据" viewBox="0 0 785 721" width="785" height="721" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M161,60 L161,108" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="AB"/><path d="M534,60 L534,108" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="CD"/><path d="M534,152 L534,181" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="DE"/><path d="M534,225 L534,254" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="EF"/><path d="M534,298 L534,327" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="FG"/><path d="M161,152 L161,174 L317,174 L317,299 L212,299 L212,327" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="BH"/><path d="M399.5,349 L351.5,349" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="GH"/><path d="M161,259 L161,287 L302,287 L302,327" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="IH"/><path d="M267,371 L267,414" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="HJ"/><path d="M202,458 L202,477 L99,477 L99,515" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="JK"/><path d="M282,458 L282,515" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="JL"/><path d="M332,458 L332,483 L475,483 L475,515" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="JM"/><path d="M363.5,436 L662,436 L662,515" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="JN"/><path d="M99,559 L99,582 L415,582 L415,591" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="KO"/><path d="M282,559 L282,573 L445,573 L445,591" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="LO"/><path d="M475,559 L475,591" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="MO"/><path d="M648.5,38 L766,38 L766,613 L557,613" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="CO"/><path d="M393,613 L384,613" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="OP"/><path d="M282,635 L282,666" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="PQ"/><path d="M179,688 L8,688 L8,337 L182.5,337" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="QH"/><path d="M180,613 L19,613 L19,237 L34.5,237" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip7)" data-link="PI"/><rect x="67.5" y="16" width="187" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="161" y="43">Harness API</tspan></text><rect x="33.5" y="108" width="255" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="161" y="135">GPT-5.5 生成初始文字 Skill</tspan></text><rect x="419.5" y="16" width="229" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="534" y="43">LIBERO-90 专家示范</tspan></text><rect x="449.5" y="108" width="169" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="534" y="135">Learner</tspan></text><rect x="429.5" y="181" width="209" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="534" y="208">识别关键状态变化</tspan></text><rect x="412" y="254" width="244" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="534" y="281">提取接触、运动和支撑关系</tspan></text><rect x="399.5" y="327" width="269" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="534" y="354">生成带原始帧证据的知识候选</tspan></text><rect x="182.5" y="327" width="169" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="267" y="354">Editor</tspan></text><rect x="34.5" y="215" width="253" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="161" y="242">已有多模态 Skill Library</tspan></text><rect x="170.5" y="414" width="193" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="267" y="441">如何处理新经验？</tspan></text><rect x="22" y="515" width="154" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="99" y="542">创建 Skill</tspan></text><rect x="192.5" y="515" width="179" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="282" y="542">更新已有 Skill</tspan></text><rect x="385.5" y="515" width="179" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="475" y="542">移除失效经验</tspan></text><rect x="583" y="515" width="158" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="662" y="542">暂缓修改</tspan></text><rect x="393" y="591" width="164" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="475" y="618">Reviewer</tspan></text><rect x="180" y="591" width="204" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="282" y="618">证据是否支持修改？</tspan></text><rect x="179" y="666" width="206" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="282" y="693">提出具体修改意见</tspan></text><rect x="77.5" y="483" width="43" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="99" y="499.5" font-size="13" fill="#235797">新增</text><rect x="260.5" y="472" width="43" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="282" y="488.5" font-size="13" fill="#235797">修改</text><rect x="453.5" y="476" width="43" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="475" y="492.5" font-size="13" fill="#235797">废弃</text><rect x="627.5" y="466" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="662" y="482.5" font-size="13" fill="#235797">证据不足</text><rect x="267" y="640" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="282" y="656.5" font-size="13" fill="#235797">否</text><rect x="59" y="601" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="74" y="617.5" font-size="13" fill="#235797">是</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["Harness API"]
+    B["GPT-5.5 生成初始文字 Skill"]
+    C["LIBERO-90 专家示范"]
+    D["Learner"]
+    E["识别关键状态变化"]
+    F["提取接触、运动和支撑关系"]
+    G["生成带原始帧证据的知识候选"]
+    H["Editor"]
+    I["已有多模态 Skill Library"]
+    J{"如何处理新经验？"}
+    K["创建 Skill"]
+    L["更新已有 Skill"]
+    M["移除失效经验"]
+    N["暂缓修改"]
+    O["Reviewer"]
+    P{"证据是否支持修改？"}
+    Q["提出具体修改意见"]
+    A --&gt; B
+    C --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G
+    B --&gt; H
+    G --&gt; H
+    I --&gt; H
+    H --&gt; J
+    J --&gt;|"新增"| K
+    J --&gt;|"修改"| L
+    J --&gt;|"废弃"| M
+    J --&gt;|"证据不足"| N
+    K --&gt; O
+    L --&gt; O
+    M --&gt; O
+    C --&gt; O
+    O --&gt; P
+    P --&gt;|"否"| Q
+    Q --&gt; H
+    P --&gt;|"是"| I</pre></details></figure>
+<table><thead><tr><th scope="col">角色</th><th scope="col">具体工作</th><th scope="col">怎样避免把猜测写成经验</th></tr></thead><tbody><tr><td data-col="角色">Learner</td><td data-col="具体工作">按可见状态变化切分示范，识别接触、物体运动与支撑变化。</td><td data-col="怎样避免把猜测写成经验">不先读旧技能，为候选经验引用具体来源帧。</td></tr><tr><td data-col="角色">Editor</td><td data-col="具体工作">比较候选与已有步骤、参考图，决定新增、修改、废弃或暂缓。</td><td data-col="怎样避免把猜测写成经验">保留适用条件，要求关键修改有示范支持。</td></tr><tr><td data-col="角色">Reviewer</td><td data-col="具体工作">独立对照原始证据，检查新版本。</td><td data-col="怎样避免把猜测写成经验">给出具体问题，交回 Editor 修订。</td></tr></tbody></table>
+<p>成功示范很少展示失败后怎么办。作者还提供 Canvas-GUI，人工可以从同一状态接手，用相同的拖动、预览和执行接口纠正。Learner 可以比较先前失败尝试与人工纠正，提取真正改变结果的接触位置、对齐方向或释放时机，再交由编辑和复核。</p>
+<h3>一条炉灶示范里，最有价值的修改是什么？</h3>
+<p>初始库里没有打开炉灶的专用程序。作者把一条 LIBERO-90 示范的 RGB 帧与末端姿态对齐，利用相对旋转判断手遮住旋钮时的转动方向。末端转动只记录了手的运动，还要看旋钮与炉灶的实际响应。</p>
+<p>初稿把“旋钮动了”当成成功。Reviewer 要求区分中间接触信号和任务结果，最后的技能改为检查明确的炉灶激活信号，并保存五张来源帧。冻结该技能后，LIBERO-Pro 对应任务在五个初态下各测两次，环境判定 <strong>10/10 成功</strong>。其中两次仍用了 23 和 37 步。</p>
+<p>这个案例最值得借鉴的是怎样提炼验收条件。它还有两个边界，示范除了视频还带有对齐的末端姿态，十次试验也都围绕同一任务。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#A1.SS3">附录 A.3 · 图 8 的完整案例</a></p>
+</section>
+<section id="results"><span class="kicker">10　/　WORLD ACTION AGENT</span>
+<h2>75.6% 的成功率来自哪些条件？</h2>
+<p>主模型使用 Gemini 3.7 Flash。LIBERO-Pro 包含 Object、Goal、Spatial 三类任务，各自施加初始位置交换（Pos）和任务扰动（Task）。每个划分十项任务，每项六次，WAA 每种配置共 360 个回合。技能只从 LIBERO-90 学习，进入这组评测前已冻结。</p>
+<p>下表保留表 1 的六列结果，每格依次是 Pos 与 Task 成功率，单位为 %。Show-Harness 由作者用相同主模型每划分重跑 30 次，其他基线来自相应论文。各方法的工具、试验次数和预算不完全相同。</p>
+<table><thead><tr><th scope="col">方法</th><th scope="col">Object 位置 / 任务</th><th scope="col">Goal 位置 / 任务</th><th scope="col">Spatial 位置 / 任务</th><th scope="col">平均</th></tr></thead><tbody><tr><td data-col="方法">OpenVLA</td><td data-col="Object 位置 / 任务">0 / 0</td><td data-col="Goal 位置 / 任务">0 / 0</td><td data-col="Spatial 位置 / 任务">0 / 0</td><td data-col="平均">0</td></tr><tr><td data-col="方法">π₀.₅</td><td data-col="Object 位置 / 任务">17 / 1</td><td data-col="Goal 位置 / 任务">38 / 0</td><td data-col="Spatial 位置 / 任务">20 / 1</td><td data-col="平均">12.8</td></tr><tr><td data-col="方法">CaP-Agent0（CaP-X）</td><td data-col="Object 位置 / 任务">22 / 18</td><td data-col="Goal 位置 / 任务">26 / 17</td><td data-col="Spatial 位置 / 任务">12 / 14</td><td data-col="平均">18.2</td></tr><tr><td data-col="方法">CaP-Agent0（Playful）</td><td data-col="Object 位置 / 任务">27 / 31</td><td data-col="Goal 位置 / 任务">29 / 16</td><td data-col="Spatial 位置 / 任务">13 / 23</td><td data-col="平均">23.2</td></tr><tr><td data-col="方法">RATs</td><td data-col="Object 位置 / 任务">61 / 63</td><td data-col="Goal 位置 / 任务">43 / 36</td><td data-col="Spatial 位置 / 任务">29 / 31</td><td data-col="平均">43.8</td></tr><tr><td data-col="方法">ASPIRE</td><td data-col="Object 位置 / 任务"><strong>98 / 95</strong></td><td data-col="Goal 位置 / 任务"><strong>81</strong> / 45</td><td data-col="Spatial 位置 / 任务">51 / 60</td><td data-col="平均">72.0</td></tr><tr><td data-col="方法">Show-Harness</td><td data-col="Object 位置 / 任务">13.3 / 16.7</td><td data-col="Goal 位置 / 任务">0 / 10</td><td data-col="Spatial 位置 / 任务">0 / 0</td><td data-col="平均">6.7</td></tr><tr><td data-col="方法">WAA 无技能</td><td data-col="Object 位置 / 任务">53.3 / 46.7</td><td data-col="Goal 位置 / 任务">30 / 23.3</td><td data-col="Spatial 位置 / 任务">13.3 / 6.7</td><td data-col="平均">28.9</td></tr><tr><td data-col="方法">WAA 文字种子技能</td><td data-col="Object 位置 / 任务">83.3 / 70</td><td data-col="Goal 位置 / 任务">26.7 / 40</td><td data-col="Spatial 位置 / 任务">16.7 / 23.3</td><td data-col="平均">43.3</td></tr><tr><td data-col="方法">WAA 演化技能</td><td data-col="Object 位置 / 任务">95 / 93.3</td><td data-col="Goal 位置 / 任务">63.3 / <strong>48.3</strong></td><td data-col="Spatial 位置 / 任务"><strong>80 / 73.3</strong></td><td data-col="平均"><strong>75.6</strong></td></tr><tr><td data-col="方法">演化技能 + RGB-D</td><td data-col="Object 位置 / 任务">88.3 / 91.7</td><td data-col="Goal 位置 / 任务">56.7 / 45</td><td data-col="Spatial 位置 / 任务">76.7 / 68.3</td><td data-col="平均">71.1</td></tr><tr><td data-col="方法">演化技能 + VGGT</td><td data-col="Object 位置 / 任务">90 / 88.3</td><td data-col="Goal 位置 / 任务">53.3 / 45</td><td data-col="Spatial 位置 / 任务">65 / 71.7</td><td data-col="平均">68.9</td></tr></tbody></table>
+<h3>最值得看的内部比较</h3>
+<table><thead><tr><th scope="col">技能配置</th><th scope="col">平均成功率</th><th scope="col">比无技能高</th><th scope="col">Spatial 位置 / 任务</th></tr></thead><tbody><tr><td data-col="技能配置">无技能</td><td data-col="平均成功率">28.9%</td><td data-col="比无技能高">基准</td><td data-col="Spatial 位置 / 任务">13.3% / 6.7%</td></tr><tr><td data-col="技能配置">纯文字种子技能</td><td data-col="平均成功率">43.3%</td><td data-col="比无技能高">14.4 个百分点</td><td data-col="Spatial 位置 / 任务">16.7% / 23.3%</td></tr><tr><td data-col="技能配置">演化后的多模态技能</td><td data-col="平均成功率">75.6%</td><td data-col="比无技能高">46.7 个百分点</td><td data-col="Spatial 位置 / 任务">80.0% / 73.3%</td></tr></tbody></table>
+<p>纯文字种子技能对 Goal Pos 还有小幅负作用，从 30.0% 降到 26.7%。演化后的库在六个划分都超过无技能系统，尤其改善 Spatial。这个版本同时加入专家提炼的过程、关键状态、参考图和验收条件，无法把增加的 46.7 个百分点全部归给参考图像。</p>
+<p>同样使用 Gemini 3.7 Flash、都不带技能，WAA 是 28.9%，Show-Harness 是 6.7%。这个差距支持继续研究视觉工作空间，但没有单独隔离动态视角、动作预演和图像修正各自的贡献。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S4">原文 §4.1–4.3、表 1</a></p>
+</section>
+<section id="transfer"><span class="kicker">11　/　WORLD ACTION AGENT</span>
+<h2>换点云来源、换仿真平台，能说明多少？</h2>
+<table><thead><tr><th scope="col">几何输入</th><th scope="col">LIBERO-Pro 平均</th><th scope="col">相对仿真器点云</th></tr></thead><tbody><tr><td data-col="几何输入">仿真器场景点云</td><td data-col="LIBERO-Pro 平均">75.6%</td><td data-col="相对仿真器点云">基准</td></tr><tr><td data-col="几何输入">RGB-D 融合与夹爪几何</td><td data-col="LIBERO-Pro 平均">71.1%</td><td data-col="相对仿真器点云">下降 4.5 个百分点</td></tr><tr><td data-col="几何输入">VGGT 重建</td><td data-col="LIBERO-Pro 平均">68.9%</td><td data-col="相对仿真器点云">下降 6.7 个百分点</td></tr></tbody></table>
+<p>RGB-D 配置融合全局、左、右和腕部四路观测，并加入正运动学得到的夹爪几何。VGGT 配置用八个 RGB 视角重建，没有使用实测深度或手部模型。两者仍然需要能将画布中的空间关系与机器人坐标联系起来。</p>
+<p><strong>附录 B 明确说明这些输入全部采自仿真。</strong> v1 没有报告真实机器人操作的定量结果。真实相机外参漂移、深度空洞、反光物体、抓后滑移与物理接触误差仍需单独测试。</p>
+<h3>同一份冻结技能库迁移到 robosuite</h3>
+<table><thead><tr><th scope="col">任务</th><th scope="col">CaP-Agent0 无技能</th><th scope="col">CaP-Agent0 + RATs</th><th scope="col">WAA 无技能</th><th scope="col">WAA + LIBERO 技能</th></tr></thead><tbody><tr><td data-col="任务">抬起方块</td><td data-col="CaP-Agent0 无技能">68%</td><td data-col="CaP-Agent0 + RATs">84%</td><td data-col="WAA 无技能">100%</td><td data-col="WAA + LIBERO 技能">100%</td></tr><tr><td data-col="任务">堆叠方块</td><td data-col="CaP-Agent0 无技能">46%</td><td data-col="CaP-Agent0 + RATs">60%</td><td data-col="WAA 无技能">100%</td><td data-col="WAA + LIBERO 技能">100%</td></tr><tr><td data-col="任务">重排方块</td><td data-col="CaP-Agent0 无技能">34%</td><td data-col="CaP-Agent0 + RATs">46%</td><td data-col="WAA 无技能">60%</td><td data-col="WAA + LIBERO 技能">100%</td></tr><tr><td data-col="任务">平均</td><td data-col="CaP-Agent0 无技能">49.3%</td><td data-col="CaP-Agent0 + RATs">63.3%</td><td data-col="WAA 无技能">86.7%</td><td data-col="WAA + LIBERO 技能">100%</td></tr></tbody></table>
+<p>这三项中，新增技能的主要可见收益在重排方块。抬起和堆叠在无技能时已经达到 100%。这提供了跨仿真任务的迁移案例，不能外推到所有新物体和新设备。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S4.SS3">原文表 3 与 §4.3</a>　<a href="https://arxiv.org/html/2609.29964v1#A2">附录 B · 图 9</a></p>
+</section>
+<section id="cost"><span class="kicker">12　/　WORLD ACTION AGENT</span>
+<h2>一次任务需要多久？失败时还缺什么？</h2>
+<table><thead><tr><th scope="col">每回合平均</th><th scope="col">Show-Harness</th><th scope="col">WAA</th></tr></thead><tbody><tr><td data-col="每回合平均">API 费用</td><td data-col="Show-Harness">0.5021 美元</td><td data-col="WAA">0.1996 美元</td></tr><tr><td data-col="每回合平均">模型调用</td><td data-col="Show-Harness">119.80 次</td><td data-col="WAA">31.05 次</td></tr><tr><td data-col="每回合平均">总耗时</td><td data-col="Show-Harness">874.12 秒</td><td data-col="WAA">150.47 秒</td></tr><tr><td data-col="每回合平均">输入 Token</td><td data-col="Show-Harness">347.10K</td><td data-col="WAA">193.62K</td></tr><tr><td data-col="每回合平均">输出 Token</td><td data-col="Show-Harness">62.90K</td><td data-col="WAA">5.45K</td></tr></tbody></table>
+<p>论文表 2 的平均总耗时下降约 82.8%，但一个任务仍需约两分半。150.47 除以 31.05 约为 4.85 秒，这个摊销值混合了工具、规划与执行等耗时，无法从中读出单次模型延迟。</p>
+<p>主评测每个回合在独立进程启动，上限是 50 个主模型轮次、50 次物理操作和 1 小时。每次委托预演最多允许 6 轮。比较速度时，应分别报告获取观测、构造上下文、模型决策、几何预演、执行与等待的耗时。</p>
+<h3>附录 F 的三个失败案例</h3>
+<table><thead><tr><th scope="col">失败</th><th scope="col">当时发生了什么</th><th scope="col">给 Dhow-S1 的测试问题</th></tr></thead><tbody><tr><td data-col="失败">跨视角验证失败</td><td data-col="当时发生了什么">正面看手指像是夹住布丁盒，侧面看仍有偏移。闭爪后发现抓空，重复尝试耗尽预算。</td><td data-col="给 Dhow-S1 的测试问题">两幅图证据冲突时，会不会暂停并指出无法确认的关系？</td></tr><tr><td data-col="失败">目标身份丢失</td><td data-col="当时发生了什么">任务指定起初在柜子上的花纹碗，后来模型转向炉上的碗，最终又尝试抓另一只小容器。</td><td data-col="给 Dhow-S1 的测试问题">同类物体移动或遮挡后，能否持续保持最初指令中的对象身份？</td></tr><tr><td data-col="失败">过早宣布完成</td><td data-col="当时发生了什么">松手后碗仍偏向盘沿，模型却继续判断居中，环境判定失败。</td><td data-col="给 Dhow-S1 的测试问题">能否从最新观测复核结果，区分动作已执行与目标已满足？</td></tr></tbody></table>
+<p>三例分别涉及联合解释证据、跨帧记住对象、复核完成状态。把它们做成不同的训练样本，才能区分“上下文缺了证据”与“证据已经给到但模型没有用好”。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S4.SS3">原文表 2</a>　<a href="https://arxiv.org/html/2609.29964v1#A6">附录 F · 图 10</a></p>
+</section>
+<section id="training"><span class="kicker">13　/　WAA　/　训练复盘</span>
+<h2>WAA 到底怎么训练 9B？</h2>
+<p><strong>教师在仿真环境中交互，学生在已经整理好的样本上做离线监督微调。</strong> 教师是带演化技能的 Gemini 3.7 Flash。学生是 Qwen3.5-9B。学生训练时不需要一边更新参数，一边重新进入仿真器采样、用奖励更新策略。</p>
+<figure class="flow" id="fig-8"><figcaption>图 8　WAA 从在线采集到离线 SFT<button hidden type="button" class="zoom" aria-label="放大查看图 8　WAA 从在线采集到离线 SFT">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 8　WAA 从在线采集到离线 SFT" viewBox="0 0 703 972" width="703" height="972" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M190,58 L190,113" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="AB"/><path d="M393,36 L335,36 L335,122 L292,122" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="CB"/><path d="M388.5,108 L354,108 L354,135 L292,135" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="DB"/><path d="M398.5,180 L326,180 L326,148 L292,148" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="EB"/><path d="M190,157 L190,212" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="BF"/><path d="M190,256 L190,284" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="FG"/><path d="M190,328 L190,359" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="GH"/><path d="M190,403 L190,459" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="HI"/><path d="M295,381 L514,381 L514,459" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="HJ"/><path d="M190,503 L190,534" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="IK"/><path d="M514,503 L514,534" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="JL"/><path d="M190,578 L190,594 L297,594 L297,610" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="KM"/><path d="M514,578 L514,594 L407,594 L407,610" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="LM"/><path d="M352,654 L352,681" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="MN"/><path d="M352,725 L352,752" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="NO"/><path d="M352,796 L352,823" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="OP"/><path d="M232,845 L205.5,845" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="PQ"/><path d="M106,867 L106,904" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip8)" data-link="QR"/><rect x="57" y="14" width="266" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="190" y="41">Gemini 3.7 Flash Teacher</tspan></text><rect x="88" y="113" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="190" y="140">WAA Harness</tspan></text><rect x="393" y="14" width="222" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="504" y="41">多模态 Skill Library</tspan></text><rect x="388.5" y="86" width="231" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="504" y="113">Imagination Agent</tspan></text><rect x="398.5" y="158" width="211" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="504" y="185">Skill Agent</tspan></text><rect x="79.5" y="212" width="221" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="190" y="239">LIBERO-Pro 仿真交互</tspan></text><rect x="80" y="284" width="220" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="190" y="311">记录 Agent 交互轨迹</tspan></text><rect x="85" y="359" width="210" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="190" y="386">任务是否成功？</tspan></text><rect x="74.5" y="459" width="231" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="190" y="486">筛选干净的执行轨迹</tspan></text><rect x="383.5" y="459" width="261" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="514" y="486">审核具有价值的恢复片段</tspan></text><rect x="92.5" y="534" width="195" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="190" y="561">去除冗余操作</tspan></text><rect x="410" y="534" width="208" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="514" y="561">保留有效纠错经验</tspan></text><rect x="235.5" y="610" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="352" y="637">构造离线 SFT 数据</tspan></text><rect x="244.5" y="681" width="215" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="352" y="708">112 条成功轨迹</tspan></text><rect x="247.5" y="752" width="209" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="352" y="779">1774 个决策样本</tspan></text><rect x="232" y="823" width="240" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="352" y="850">Qwen3.5-9B LoRA SFT</tspan></text><rect x="6.5" y="823" width="199" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="106" y="850">替换 Main Agent</tspan></text><rect x="6.5" y="904" width="199" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="106" y="931">重新进入仿真评测</tspan></text><rect x="168.5" y="419" width="43" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="190" y="435.5" font-size="13" fill="#235797">成功</text><rect x="460" y="419" width="108" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="514" y="435.5" font-size="13" fill="#235797">失败或发生异常</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["Gemini 3.7 Flash Teacher"]
+    B["WAA Harness"]
+    C["多模态 Skill Library"]
+    D["Imagination Agent"]
+    E["Skill Agent"]
+    F["LIBERO-Pro 仿真交互"]
+    G["记录 Agent 交互轨迹"]
+    H{"任务是否成功？"}
+    I["筛选干净的执行轨迹"]
+    J["审核具有价值的恢复片段"]
+    K["去除冗余操作"]
+    L["保留有效纠错经验"]
+    M["构造离线 SFT 数据"]
+    N["112 条成功轨迹"]
+    O["1774 个决策样本"]
+    P["Qwen3.5-9B LoRA SFT"]
+    Q["替换 Main Agent"]
+    R["重新进入仿真评测"]
+    A --&gt; B
+    C --&gt; B
+    D --&gt; B
+    E --&gt; B
+    B --&gt; F
+    F --&gt; G
+    G --&gt; H
+    H --&gt;|"成功"| I
+    H --&gt;|"失败或发生异常"| J
+    I --&gt; K
+    J --&gt; L
+    K --&gt; M
+    L --&gt; M
+    M --&gt; N
+    N --&gt; O
+    O --&gt; P
+    P --&gt; Q
+    Q --&gt; R</pre></details></figure>
+<h3>作者保存了所有 Agent 轨迹吗？</h3>
+<p>论文说明了训练样本从哪里来，也列出了进入监督的数据。它没有公布全部原始日志的存储策略、失败轨迹的保存比例、每个样本历史轮次的保留长度或完整 JSON Schema。不能从“记录了交互轨迹”推出“所有中间状态都已完整保存并参与训练”。</p>
+<table><thead><tr><th scope="col">信息</th><th scope="col">在训练中的用途</th></tr></thead><tbody><tr><td data-col="信息">动作执行前的多视角画布</td><td data-col="在训练中的用途">输入，包含全局图和局部图。</td></tr><tr><td data-col="信息">当前指令、控制上下文</td><td data-col="在训练中的用途">输入，提供目标、有效空间引用、候选动作与近期反馈。</td></tr><tr><td data-col="信息">当时可用的技能指导</td><td data-col="在训练中的用途">有则作为输入。历史参考图由 Skill Agent 管理。</td></tr><tr><td data-col="信息">教师实际作出的主模型工具调用</td><td data-col="在训练中的用途">监督标签，包含工具名及参数。</td></tr><tr><td data-col="信息">先前对话轮次</td><td data-col="在训练中的用途">若保留，可作为条件。历史轮次不计入目标损失。</td></tr><tr><td data-col="信息">教师内部推理过程</td><td data-col="在训练中的用途">未作为监督内容。</td></tr><tr><td data-col="信息">仿真器特权状态</td><td data-col="在训练中的用途">不直接作为训练样本中的状态标签。画布仍可能由仿真器点云生成。</td></tr><tr><td data-col="信息">环境奖励</td><td data-col="在训练中的用途">可以帮助判断执行成功与筛选轨迹，学生优化的是调用的对数似然。</td></tr></tbody></table>
+<h3>把“抬碗放上盘子”拆成十二次决策</h3>
+<p>下表是按接口语义构造的示意序列，省略了观测刷新和部分中间判断。真实回合长度会随反馈变化。</p>
+<table><thead><tr><th scope="col">轮次</th><th scope="col">主模型调用</th><th scope="col">发生物理运动吗</th></tr></thead><tbody><tr><td data-col="轮次">01</td><td data-col="主模型调用"><code>detect_region("bowl")</code></td><td data-col="发生物理运动吗">否，定位并分割。</td></tr><tr><td data-col="轮次">02</td><td data-col="主模型调用"><code>propose_grasps(region_id)</code></td><td data-col="发生物理运动吗">否，生成候选。</td></tr><tr><td data-col="轮次">03</td><td data-col="主模型调用"><code>preview_grasp(seed_id)</code></td><td data-col="发生物理运动吗">否，预览。</td></tr><tr><td data-col="轮次">04</td><td data-col="主模型调用"><code>imagine_action(...)</code></td><td data-col="发生物理运动吗">否，调整虚拟目标。</td></tr><tr><td data-col="轮次">05</td><td data-col="主模型调用"><code>execute_action(action_id)</code></td><td data-col="发生物理运动吗">是，移动到抓取位置。</td></tr><tr><td data-col="轮次">06</td><td data-col="主模型调用"><code>close_gripper()</code></td><td data-col="发生物理运动吗">是，闭合夹爪。</td></tr><tr><td data-col="轮次">07</td><td data-col="主模型调用"><code>move_tcp_delta(...)</code></td><td data-col="发生物理运动吗">是，局部抬起后复查。</td></tr><tr><td data-col="轮次">08</td><td data-col="主模型调用"><code>locate_point("plate")</code></td><td data-col="发生物理运动吗">否，确定目标。</td></tr><tr><td data-col="轮次">09</td><td data-col="主模型调用"><code>preview_pose(...)</code></td><td data-col="发生物理运动吗">否，预演放置。</td></tr><tr><td data-col="轮次">10</td><td data-col="主模型调用"><code>execute_action(action_id)</code></td><td data-col="发生物理运动吗">是，搬运到目标附近。</td></tr><tr><td data-col="轮次">11</td><td data-col="主模型调用"><code>move_tcp_delta(...)</code></td><td data-col="发生物理运动吗">是，按画面修正。</td></tr><tr><td data-col="轮次">12</td><td data-col="主模型调用"><code>open_gripper()</code></td><td data-col="发生物理运动吗">是，释放后仍需验证。</td></tr></tbody></table>
+<p>在 WAA 的目标下，这张表的每一行都可能贡献一个训练样本。哪怕模型刚才没让机械臂移动，决定先查目标或先预演也是它需要学习的一部分。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S3.SS3">原文 §3.3 的 Learning to pilot</a>　<a href="https://arxiv.org/html/2609.29964v1#A5">附录 E · 表 7</a></p>
+</section>
+<section id="loss"><span class="kicker">14　/　WAA　/　训练复盘</span>
+<h2>一段交互里，哪些 Token 真正算 Loss？</h2>
+<p>把执行前的画面、任务、控制上下文和可用指导放在输入端，把教师的下一次调用放在输出端。下例用三个独立记录表达同一条轨迹的不同时间点，字段为示意，不能当成作者发布的数据格式。</p>
+<h3>样本 A　先定位目标</h3>
+<pre><code>{
+  "task": "Place the bowl on the plate",
+  "canvas": ["global_000", "contact_a_000", "contact_b_000"],
+  "control_context": {"pending_action": null, "gripper": "open"},
+  "target": {"name": "detect_region", "arguments": {"query": "bowl"}}
+}</code></pre>
+<h3>样本 B　选择一个候选进行预演</h3>
+<pre><code>{
+  "task": "Place the bowl on the plate",
+  "canvas": ["global_002", "contact_a_002", "contact_b_002"],
+  "control_context": {"grasp_candidates": ["seed_1", "seed_2", "seed_3"]},
+  "target": {"name": "preview_grasp", "arguments": {"seed_id": "seed_2"}}
+}</code></pre>
+<h3>样本 C　修正物体偏差</h3>
+<pre><code>{
+  "task": "Place the bowl on the plate",
+  "canvas": ["global_010", "contact_a_010", "contact_b_010"],
+  "control_context": {"gripper": "closed", "last_action": "execute_action"},
+  "skill_guidance": {"uncertainty": ["Check lateral alignment before release"]},
+  "target": {
+    "name": "move_tcp_delta",
+    "arguments": {"axis": "horizontal", "start": [426,315], "end": [452,315]}
+  }
+}</code></pre>
+<h3>损失只覆盖当前目标调用</h3>
+<p>论文式（3）对教师调用做最大似然训练。为便于理解，用 xₜ 统称当前输入，把等价的负对数似然进一步展开到 Token 级。</p>
+<div class="equation"><math display="block" aria-label="ℒ_{SFT}=−∑_{t}log π_{θ}(u_{t}∣g,C_{t},m_{t})"><mrow><msub><mi>ℒ</mi><mrow><mtext>SFT</mtext></mrow></msub><mo>=</mo><mo>−</mo><msub><mo>∑</mo><mrow><mi>t</mi></mrow></msub><mtext>log</mtext><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>u</mi><mrow><mi>t</mi></mrow></msub><mo>∣</mo><mi>g</mi><mo>,</mo><msub><mi>C</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>m</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="ℒ=−∑_{t}∑_{j=1}^{|uₜ|}log p_{θ}(u_{t,j}∣x_{t},u_{t,&lt;j})"><mrow><mi>ℒ</mi><mo>=</mo><mo>−</mo><msub><mo>∑</mo><mrow><mi>t</mi></mrow></msub><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo>|</mo><mi>u</mi><mo>ₜ</mo><mo>|</mo></mrow></msubsup><mtext>log</mtext><msub><mi>p</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>u</mi><mrow><mi>t</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>u</mi><mrow><mi>t</mi><mo>,</mo><mo>&lt;</mo><mi>j</mi></mrow></msub><mo>)</mo></mrow></math></div>
+<table><thead><tr><th scope="col">内容</th><th scope="col">能作为模型条件吗？</th><th scope="col">计算当前样本的 Loss 吗？</th></tr></thead><tbody><tr><td data-col="内容">系统提示与工具定义</td><td data-col="能作为模型条件吗？">能</td><td data-col="计算当前样本的 Loss 吗？">否</td></tr><tr><td data-col="内容">任务指令和执行前画布</td><td data-col="能作为模型条件吗？">能</td><td data-col="计算当前样本的 Loss 吗？">否</td></tr><tr><td data-col="内容">历史观测、模型回答、工具返回</td><td data-col="能作为模型条件吗？">如保留则能</td><td data-col="计算当前样本的 Loss 吗？">否</td></tr><tr><td data-col="内容">当前控制上下文和技能指导</td><td data-col="能作为模型条件吗？">能</td><td data-col="计算当前样本的 Loss 吗？">否</td></tr><tr><td data-col="内容">当前工具调用</td><td data-col="能作为模型条件吗？">自回归生成时使用已给出的前缀</td><td data-col="计算当前样本的 Loss 吗？">是，目标调用的 Token</td></tr></tbody></table>
+<p>掩掉历史轮次的损失与删除历史输入是两件事。论文没有说明每条样本都包含完整历史，也没有给教师思维链单独设监督目标。因此可以说直接调用监督在该配置下有效，不能推出短推理或长推理一定无用。</p>
+</section>
+<section id="recovery"><span class="kicker">15　/　WAA　/　训练复盘</span>
+<h2>第一次抓空以后，学生从哪里学会恢复？</h2>
+<p>先看一条干净的成功轨迹。去除重复操作，可以避免让学生模仿教师在已经获得充分信息后的无效往返。</p>
+<figure class="flow" id="fig-9"><figcaption>图 9　一条干净的成功轨迹<button hidden type="button" class="zoom" aria-label="放大查看图 9　一条干净的成功轨迹">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 9　一条干净的成功轨迹" viewBox="0 0 430 490" width="430" height="490" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip9" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M215,57 L215,83" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip9)" data-link="AB"/><path d="M215,127 L215,153" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip9)" data-link="BC"/><path d="M215,197 L215,223" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip9)" data-link="CD"/><path d="M215,267 L215,293" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip9)" data-link="DE"/><path d="M215,337 L215,363" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip9)" data-link="EF"/><path d="M215,407 L215,433" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip9)" data-link="FG"/><rect x="98.5" y="13" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="40">定位物体</tspan></text><rect x="98.5" y="83" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="110">生成候选抓取</tspan></text><rect x="98.5" y="153" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="180">动作预演</tspan></text><rect x="98.5" y="223" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="250">执行抓取</tspan></text><rect x="98.5" y="293" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="320">验证抓取成功</tspan></text><rect x="98.5" y="363" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="390">移动并放置</tspan></text><rect x="98.5" y="433" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="460">任务成功</tspan></text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["定位物体"]
+    B["生成候选抓取"]
+    C["动作预演"]
+    D["执行抓取"]
+    E["验证抓取成功"]
+    F["移动并放置"]
+    G["任务成功"]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G</pre></details></figure>
+<p>如果只见过完美执行，学生很少见到夹爪已经闭合、物体却仍在桌面上的状态。论文还纳入单独审核的恢复片段，例如一次空抓之后重新接近物体。通过 Canvas-GUI 记录的人工纠正也可以用相同格式提供监督。</p>
+<figure class="flow" id="fig-10"><figcaption>图 10　第一次抓空后如何保留恢复经验<button hidden type="button" class="zoom" aria-label="放大查看图 10　第一次抓空后如何保留恢复经验">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 10　第一次抓空后如何保留恢复经验" viewBox="0 0 430 700" width="430" height="700" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip10" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M215,57 L215,83" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="AB"/><path d="M215,127 L215,153" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="BC"/><path d="M215,197 L215,223" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="CD"/><path d="M215,267 L215,293" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="DE"/><path d="M215,337 L215,363" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="EF"/><path d="M215,407 L215,433" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="FG"/><path d="M215,477 L215,503" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="GH"/><path d="M215,547 L215,573" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="HI"/><path d="M215,617 L215,643" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip10)" data-link="IJ"/><rect x="98.5" y="13" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="40">第一次抓取</tspan></text><rect x="98.5" y="83" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="110">夹爪闭合</tspan></text><rect x="98.5" y="153" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="180">物体仍然位于桌面</tspan></text><rect x="98.5" y="223" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="250">识别抓取失败</tspan></text><rect x="98.5" y="293" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="320">重新打开夹爪</tspan></text><rect x="98.5" y="363" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="390">重新定位</tspan></text><rect x="98.5" y="433" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="460">修改抓取位置</tspan></text><rect x="98.5" y="503" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="530">再次预演</tspan></text><rect x="98.5" y="573" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="600">重新抓取</tspan></text><rect x="98.5" y="643" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="215" y="670">验证成功</tspan></text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["第一次抓取"]
+    B["夹爪闭合"]
+    C["物体仍然位于桌面"]
+    D["识别抓取失败"]
+    E["重新打开夹爪"]
+    F["重新定位"]
+    G["修改抓取位置"]
+    H["再次预演"]
+    I["重新抓取"]
+    J["验证成功"]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G
+    G --&gt; H
+    H --&gt; I
+    I --&gt; J</pre></details></figure>
+<p>恢复样本里最重要的是<strong>发现失败时能看到什么，以及接下来该怎么做</strong>。保留失败上下文不等于把导致失败的错误调用当成正确答案。原文没有单独报告恢复片段数量、人工纠正占比或筛选阈值，复现时应记录这些信息。</p>
+<h3>对照 CaP-X 的 CaP-RL</h3>
+<table><thead><tr><th scope="col">维度</th><th scope="col">WAA 的 Pilot SFT</th><th scope="col">CaP-X 的 CaP-RL</th></tr></thead><tbody><tr><td data-col="维度">模型</td><td data-col="WAA 的 Pilot SFT">Qwen3.5-9B</td><td data-col="CaP-X 的 CaP-RL">Qwen2.5-Coder-7B</td></tr><tr><td data-col="维度">样本来源</td><td data-col="WAA 的 Pilot SFT">预先采集并筛选的教师决策</td><td data-col="CaP-X 的 CaP-RL">当前策略采样的程序和仿真结果</td></tr><tr><td data-col="维度">优化方法</td><td data-col="WAA 的 Pilot SFT">固定数据集上的监督微调</td><td data-col="CaP-X 的 CaP-RL">基于执行奖励的 GRPO</td></tr><tr><td data-col="维度">训练时是否需持续运行环境</td><td data-col="WAA 的 Pilot SFT">学生微调阶段不需要</td><td data-col="CaP-X 的 CaP-RL">需要验证采样程序的执行结果</td></tr><tr><td data-col="维度">主要预测目标</td><td data-col="WAA 的 Pilot SFT">下一次工具调用</td><td data-col="CaP-X 的 CaP-RL">可执行 Python 程序</td></tr><tr><td data-col="维度">视觉与状态</td><td data-col="WAA 的 Pilot SFT">执行前的多视角画布与上下文</td><td data-col="CaP-X 的 CaP-RL">训练使用特权状态接口，测试换成有噪感知</td></tr></tbody></table>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S3.SS3">WAA 的恢复数据与蒸馏</a>　<a href="cap-x.html#rl">CaP-RL 训练流程</a>　<a href="https://arxiv.org/html/2603.22435v1#S5">CaP-X 原文 §5</a></p>
+</section>
+<section id="pilot"><span class="kicker">16　/　WAA　/　训练复盘</span>
+<h2>1,774 个样本让 9B 学会了多少？</h2>
+<figure class="flow" id="fig-11"><figcaption>图 11　用 1,774 次主决策训练 Qwen3.5-9B<button hidden type="button" class="zoom" aria-label="放大查看图 11　用 1,774 次主决策训练 Qwen3.5-9B">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 11　用 1,774 次主决策训练 Qwen3.5-9B" viewBox="0 0 767 710" width="767" height="710" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip11" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M135,58 L135,120 L284.5,120" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="AB"/><path d="M383,58 L383,98" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="CB"/><path d="M631,58 L631,120 L481.5,120" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="DB"/><path d="M383,142 L383,173" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="BE"/><path d="M383,217 L383,248" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="EF"/><path d="M383,292 L383,323" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="FG"/><path d="M293,367 L293,383 L97,383 L97,413" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="GH"/><path d="M343,367 L343,396 L293,396 L293,413" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="GI"/><path d="M419,367 L419,396 L485,396 L485,413" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="GJ"/><path d="M472,367 L472,383 L668,383 L668,413" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="GK"/><path d="M97,457 L97,479 L293,479 L293,498" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="HL"/><path d="M293,457 L293,468 L338,468 L338,498" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="IL"/><path d="M485,457 L485,468 L419,468 L419,498" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="JL"/><path d="M668,457 L668,479 L473,479 L473,498" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="KL"/><path d="M383,542 L383,577" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="LM"/><path d="M285.5,599 L245.5,599" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="MN"/><path d="M132,621 L132,652" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip11)" data-link="NO"/><rect x="23.5" y="14" width="223" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="135" y="41">Gemini 3.7 Flash</tspan></text><rect x="277.5" y="14" width="211" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="383" y="41">多模态技能库</tspan></text><rect x="531" y="14" width="200" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="631" y="41">视觉工作空间</tspan></text><rect x="284.5" y="98" width="197" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="383" y="125">WAA Harness</tspan></text><rect x="281.5" y="173" width="203" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="383" y="200">机器人仿真交互</tspan></text><rect x="277" y="248" width="212" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="383" y="275">112 条成功轨迹</tspan></text><rect x="260" y="323" width="246" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="383" y="350">提取 1774 个决策样本</tspan></text><rect x="16" y="413" width="162" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="97" y="440">执行前 Canvas</tspan></text><rect x="198" y="413" width="190" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="293" y="440">任务与控制上下文</tspan></text><rect x="406.5" y="413" width="157" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="485" y="440">Skill 指导</tspan></text><rect x="583" y="413" width="170" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="668" y="440">实际工具调用</tspan></text><rect x="267.5" y="498" width="231" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="383" y="525">Qwen3.5-9B LoRA</tspan></text><rect x="285.5" y="577" width="195" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="383" y="604">替换 Main Agent</tspan></text><rect x="18.5" y="577" width="227" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="132" y="604">继续使用原有 Harness</tspan></text><rect x="12.5" y="652" width="239" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="132" y="679">未见种子成功率 43.3%</tspan></text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["Gemini 3.7 Flash"]
+    C["多模态技能库"]
+    D["视觉工作空间"]
+    B["WAA Harness"]
+    E["机器人仿真交互"]
+    F["112 条成功轨迹"]
+    G["提取 1774 个决策样本"]
+    H["执行前 Canvas"]
+    I["任务与控制上下文"]
+    J["Skill 指导"]
+    K["实际工具调用"]
+    L["Qwen3.5-9B LoRA"]
+    M["替换 Main Agent"]
+    N["继续使用原有 Harness"]
+    O["未见种子成功率 43.3%"]
+    A --&gt; B
+    C --&gt; B
+    D --&gt; B
+    B --&gt; E
+    E --&gt; F
+    F --&gt; G
+    G --&gt; H
+    G --&gt; I
+    G --&gt; J
+    G --&gt; K
+    H --&gt; L
+    I --&gt; L
+    J --&gt; L
+    K --&gt; L
+    L --&gt; M
+    M --&gt; N
+    N --&gt; O</pre></details></figure>
+<table><thead><tr><th scope="col">配置项</th><th scope="col">附录 E 与正文给出的设置</th></tr></thead><tbody><tr><td data-col="配置项">教师与样本</td><td data-col="附录 E 与正文给出的设置">带演化技能的 Gemini 3.7 Flash，LIBERO-Pro 六个划分的 112 个成功回合。</td></tr><tr><td data-col="配置项">决策数量</td><td data-col="附录 E 与正文给出的设置">1,774 次 Main Agent 调用，平均每回合约 15.8 次。</td></tr><tr><td data-col="配置项">学生与框架</td><td data-col="附录 E 与正文给出的设置">Qwen3.5-9B，LLaMA-Factory 0.9.5。</td></tr><tr><td data-col="配置项">微调方式</td><td data-col="附录 E 与正文给出的设置">线性层 LoRA，rank 8、α 16、dropout 0，可训练参数 21.6M。</td></tr><tr><td data-col="配置项">冻结模块</td><td data-col="附录 E 与正文给出的设置">视觉编码器、多模态投影层。</td></tr><tr><td data-col="配置项">训练轮数</td><td data-col="附录 E 与正文给出的设置">10 个 epoch，4,440 个优化步。</td></tr><tr><td data-col="配置项">学习率</td><td data-col="附录 E 与正文给出的设置">5 × 10⁻⁵，余弦调度，5% 预热。</td></tr><tr><td data-col="配置项">批量</td><td data-col="附录 E 与正文给出的设置">每张 GPU 1，全局 4。</td></tr><tr><td data-col="配置项">计算设置</td><td data-col="附录 E 与正文给出的设置">BF16、梯度检查点，关闭 Thinking。</td></tr><tr><td data-col="配置项">上下文长度</td><td data-col="附录 E 与正文给出的设置">上限 24,576，实际样本约 6.1K–14.6K Token。</td></tr><tr><td data-col="配置项">硬件与耗时</td><td data-col="附录 E 与正文给出的设置">4 张 H20，约 9.5 小时。</td></tr><tr><td data-col="配置项">模型选择</td><td data-col="附录 E 与正文给出的设置">没有单独留出验证集，使用最后一个 epoch 的适配器。</td></tr></tbody></table>
+<p>按每轮最后一个不足四条的批次也保留来算，向上取整后每轮 444 步，十轮共 4,440 步，与附录一致。判断离线训练的直接证据是论文公开的固定样本、监督目标与优化流程。</p>
+<table><thead><tr><th scope="col">主模型</th><th scope="col">训练种子范围内</th><th scope="col">未见随机种子</th></tr></thead><tbody><tr><td data-col="主模型">原始 Qwen3.5-9B</td><td data-col="训练种子范围内">0.0%</td><td data-col="未见随机种子">1.7%</td></tr><tr><td data-col="主模型">SFT 后的 Qwen3.5-9B</td><td data-col="训练种子范围内"><strong>55.0%</strong></td><td data-col="未见随机种子"><strong>43.3%</strong></td></tr><tr><td data-col="主模型">绝对提升</td><td data-col="训练种子范围内">55.0 个百分点</td><td data-col="未见随机种子">41.6 个百分点</td></tr></tbody></table>
+<h3>读这张表要带上三个条件</h3>
+<p><strong>第一，9B 只替换了 Main Agent。</strong> 预演、技能咨询等子 Agent 以及视觉定位仍用 Gemini 3.7 Flash。43.3% 属于这套混合系统。</p>
+<p><strong>第二，这里的 OOD 是未见随机种子。</strong> 技能库从 LIBERO-90 学得并冻结，学生的监督数据却来自 LIBERO-Pro。训练和评测使用同一基准，不能把结果直接外推到未见机器人、全新任务族或真实硬件。</p>
+<p><strong>第三，未验证实时性。</strong> 表 2 给的是系统级回合成本，不能据此宣称微调后的 9B 已满足 200–400 ms 的单轮目标。长视觉前缀的处理成本仍需实测。</p>
+<p>另有一个容易混淆的数字。表 1 的 <strong>43.3%</strong> 指 Gemini 配合文字种子技能的六划分均值，图 5 的 <strong>43.3%</strong> 指微调后 Qwen 主模型在未见种子上的表现，两者来自不同实验。</p>
+<p class="source"><a href="https://arxiv.org/html/2609.29964v1#S4.SS1">论文 §4.1、图 5</a>　<a href="https://arxiv.org/html/2609.29964v1#A5">附录 E · 微调明细</a></p>
+</section>
+<section id="compare"><span class="kicker">17　/　DHOW S1　/　读后分析</span>
+<h2>模型写程序、调用工具和直接求解，有什么差异？</h2>
+<table><thead><tr><th scope="col">工作</th><th scope="col">下一步主要由什么决定</th><th scope="col">最有用的对照</th></tr></thead><tbody><tr><td data-col="工作"><a href="cap-x.html">CaP-X</a></td><td data-col="下一步主要由什么决定">按轮生成的 Python 与已有工具。</td><td data-col="最有用的对照">通过接口分层区分程序能力与工程先验。</td></tr><tr><td data-col="工作"><a href="x-harness.html">X-Harness</a></td><td data-col="下一步主要由什么决定">经过迭代与回归测试的闭环程序。</td><td data-col="最有用的对照">研究程序如何形成、失败后怎样更新。</td></tr><tr><td data-col="工作"><a href="embo-harness.html">Embo-Harness</a></td><td data-col="下一步主要由什么决定">通用模型依据当前视觉状态选择空间目标并修正。</td><td data-col="最有用的对照">比较动作粒度、规划和当前观测的作用。</td></tr><tr><td data-col="工作">WAA</td><td data-col="下一步主要由什么决定">VLM 直接选择查询、动作提案和执行工具。</td><td data-col="最有用的对照">研究预演、互补视角和可迁移的操作知识。</td></tr><tr><td data-col="工作">Dhow-S1 设想</td><td data-col="下一步主要由什么决定">Sys2 构造问题，Sys1 给出解，Sys0 负责执行反馈。</td><td data-col="最有用的对照">检验同一个求解器能否处理多种输入组合和输出形式。</td></tr></tbody></table>
+<p>WAA 的视角会动态改变。需要区分的是，产生这些视角的机制已经由工程师预先定义。Dhow-S1 进一步设想根据任务生成上下文程序，让不同任务能使用不同的信息源、检验方法和答案形式。把“动态”两个字单独拿出来，无法区分这两条路线。</p>
+</section>
+<section id="solver"><span class="kicker">18　/　DHOW S1　/　核心区别</span>
+<h2>为什么不把 WAA 的整条 Agent 轨迹蒸馏给 Sys1？</h2>
+<p><strong>两种模型都做决策，承担的职责不同。</strong> 在 WAA 里，学生要接管 Main Agent。它既要判断抓取和放置，也要判断接下来是否该查技能、调感知工具或请求一次动作预演。这一角色横跨 Dhow 设想中的部分上下文管理和操作决策职责。</p>
+<figure class="flow" id="fig-12"><figcaption>图 12　WAA 的学生仍然要学习工具选择<button hidden type="button" class="zoom" aria-label="放大查看图 12　WAA 的学生仍然要学习工具选择">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 12　WAA 的学生仍然要学习工具选择" viewBox="0 0 751 435" width="751" height="435" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip12" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M364,57 L364,92" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="AB"/><path d="M364,136 L364,171" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="BC"/><path d="M289,215 L289,240 L113,240 L113,285" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="CD"/><path d="M330,215 L330,262 L280,262 L280,285" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="CE"/><path d="M396,215 L396,262 L455,262 L455,285" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="CF"/><path d="M438,215 L438,240 L632,240 L632,285" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="CG"/><path d="M470.5,193 L545.5,193" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="CH"/><path d="M113,329 L113,373 L26,373 L26,47 L240.5,47" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="DA"/><path d="M280,329 L280,412 L12,412 L12,35 L240.5,35" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="EA"/><path d="M455,329 L455,412 L741,412 L741,35 L487.5,35" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="FA"/><path d="M632,329 L632,375 L725,375 L725,47 L487.5,47" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip12)" data-link="GA"/><rect x="240.5" y="13" width="247" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="364" y="40">当前任务与观测</tspan></text><rect x="263" y="92" width="202" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="364" y="119">Qwen3.5-9B</tspan></text><rect x="257.5" y="171" width="213" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="364" y="198">决定下一步？</tspan></text><rect x="37" y="285" width="152" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="113" y="312">调用目标检测</tspan></text><rect x="202" y="285" width="156" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="280" y="312">查询历史技能</tspan></text><rect x="376.5" y="285" width="157" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="455" y="312">请求动作预演</tspan></text><rect x="549" y="285" width="166" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="632" y="312">执行机器人动作</tspan></text><rect x="545.5" y="171" width="171" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="631" y="198">判断任务完成</tspan></text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["当前任务与观测"]
+    B["Qwen3.5-9B"]
+    C{"决定下一步？"}
+    D["调用目标检测"]
+    E["查询历史技能"]
+    F["请求动作预演"]
+    G["执行机器人动作"]
+    H["判断任务完成"]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    C --&gt; E
+    C --&gt; F
+    C --&gt; G
+    C --&gt; H
+    D --&gt; A
+    E --&gt; A
+    F --&gt; A
+    G --&gt; A</pre></details></figure>
+<p>在 Dhow-S1 里，任务开始时由 Sys2 根据指令 L、工具集合 𝒯 和设备环境生成程序 G。Harness 在运行中反复执行程序，获取当前观测、工具结果与历史，组织成多模态问题。Sys1 只消费当前问题，输出这轮的解。需要实际运动时，Sys0 根据最新位姿、力触觉反馈及时执行和细化。</p>
+<div class="equation"><math display="block" aria-label="G_{τ}=Sys2(L,𝒯,𝓔)"><mrow><msub><mi>G</mi><mrow><mi>τ</mi></mrow></msub><mo>=</mo><mtext>Sys2</mtext><mo>(</mo><mi>L</mi><mo>,</mo><mi>𝒯</mi><mo>,</mo><mi>𝓔</mi><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="C_{t}=G_{τ}(o_{≤t},h_{t},𝒯)"><mrow><msub><mi>C</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>G</mi><mrow><mi>τ</mi></mrow></msub><mo>(</mo><msub><mi>o</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>h</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><mi>𝒯</mi><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="y_{t}=π_{θ}(C_{t})"><mrow><msub><mi>y</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>C</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="a_{t}=Sys0(y_{t},s_{t},f_{t})"><mrow><msub><mi>a</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><mtext>Sys0</mtext><mo>(</mo><msub><mi>y</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>f</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></mrow></math></div>
+<figure class="flow" id="fig-13"><figcaption>图 13　Dhow-S1 的职责边界<button hidden type="button" class="zoom" aria-label="放大查看图 13　Dhow-S1 的职责边界">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 13　Dhow-S1 的职责边界" viewBox="0 0 783 906" width="783" height="906" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip13" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><rect x="27" y="5" width="687" height="240" rx="12" fill="#fafcff" stroke="#dae5ef"/><text x="370.5" y="27" font-weight="600" fill="#41546a">Sys2 · GPT</text><rect x="27" y="254" width="710" height="207" rx="12" fill="#fafcff" stroke="#dae5ef"/><text x="382" y="276" font-weight="600" fill="#41546a">Harness · 持续运行</text><rect x="196" y="471" width="294" height="174" rx="12" fill="#fafcff" stroke="#dae5ef"/><text x="343" y="493" font-weight="600" fill="#41546a">Sys1 · Learned Solver</text><path d="M342,83 L342,112" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="AB"/><path d="M342,156 L342,185" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="BC"/><path d="M244,229 L244,293" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="CD"/><path d="M342,337 L342,386" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="DE"/><path d="M211.5,408 L230,408" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="FE"/><path d="M483.5,408 L454,408" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="GE"/><path d="M243,430 L243,453 L217,453 L217,503 L243,503 L243,512" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="EI"/><path d="M342,556 L342,587" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="IJ"/><path d="M287,631 L287,674 L190,674 L190,716" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="JK"/><path d="M392,631 L392,674 L467,674 L467,716" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="JL"/><path d="M456.5,609 L519.5,609" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="JM"/><path d="M190,760 L190,841" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="KN"/><path d="M81,863 L16,863 L16,315 L241,315" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="ND"/><path d="M580.5,738 L747,738 L747,315 L443,315" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="LD"/><path d="M720.5,609 L761,609 L761,134 L453,134" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip13)" data-link="MB"/><rect x="251.5" y="39" width="181" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="66">任务指令</tspan></text><rect x="231" y="112" width="222" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="139">理解任务与可用资源</tspan></text><rect x="208" y="185" width="268" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="212">动态生成上下文构造代码</tspan></text><rect x="241" y="293" width="202" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="320">调用传感器与工具接口</tspan></text><rect x="230" y="386" width="224" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="413">构造当前多模态问题</tspan></text><rect x="34.5" y="386" width="177" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="123" y="413">视觉、历史、力触觉</tspan></text><rect x="483.5" y="386" width="247" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="607" y="413">参考图片、说明书、三维信息</tspan></text><rect x="239.5" y="512" width="205" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="539">Qwen-27B</tspan></text><rect x="227.5" y="587" width="229" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="342" y="614">直接求解当前问题</tspan></text><rect x="47" y="716" width="286" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="190" y="743">目标位姿、轨迹、Meta Action</tspan></text><rect x="353.5" y="716" width="227" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="467" y="743">分类、判断、空间定位</tspan></text><rect x="519.5" y="587" width="201" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="620" y="614">信息不足或无法求解</tspan></text><rect x="81" y="841" width="218" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="190" y="868">Sys0 高频执行</tspan></text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  subgraph groupA["Sys2 · GPT"]
+    A["任务指令"]
+    B["理解任务与可用资源"]
+    C["动态生成上下文构造代码"]
+  end
+  subgraph groupD["Harness · 持续运行"]
+    D["调用传感器与工具接口"]
+    E["构造当前多模态问题"]
+    F["视觉、历史、力触觉"]
+    G["参考图片、说明书、三维信息"]
+  end
+  subgraph groupI["Sys1 · Learned Solver"]
+    I["Qwen-27B"]
+    J["直接求解当前问题"]
+  end
+    K["目标位姿、轨迹、Meta Action"]
+    L["分类、判断、空间定位"]
+    M["信息不足或无法求解"]
+    N["Sys0 高频执行"]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D --&gt; E
+    F --&gt; E
+    G --&gt; E
+    E --&gt; I
+    I --&gt; J
+    J --&gt; K
+    J --&gt; L
+    J --&gt; M
+    K --&gt; N
+    N --&gt; D
+    L --&gt; D
+    M --&gt; B</pre></details></figure>
+<table><thead><tr><th scope="col">职责</th><th scope="col">WAA 的主模型</th><th scope="col">Dhow-S1 的 Sys1</th></tr></thead><tbody><tr><td data-col="职责">选择检测接口、检索技能</td><td data-col="WAA 的主模型">需要学习何时调用。</td><td data-col="Dhow-S1 的 Sys1">由 Sys2 生成的程序与 Harness 负责。</td></tr><tr><td data-col="职责">编写或管理上下文程序</td><td data-col="WAA 的主模型">在预定义接口内选择查询，画布由 Harness 生成。</td><td data-col="Dhow-S1 的 Sys1">由 Sys2 负责程序，Sys1 不编写。</td></tr><tr><td data-col="职责">确定是否还缺证据</td><td data-col="WAA 的主模型">可以继续查工具或委托预演。</td><td data-col="Dhow-S1 的 Sys1">可以指出状态不确定、信息不足或需要上层协助。</td></tr><tr><td data-col="职责">空间关系和物理状态推断</td><td data-col="WAA 的主模型">通过画布和工具结果判断。</td><td data-col="Dhow-S1 的 Sys1">直接作为具身问题求解。</td></tr><tr><td data-col="职责">下一步动作</td><td data-col="WAA 的主模型">工具名称和参数。</td><td data-col="Dhow-S1 的 Sys1">目标位姿、带时间的稀疏轨迹、参数化 Meta Action 等。</td></tr><tr><td data-col="职责">非运动答案</td><td data-col="WAA 的主模型">任务判断、交互选择等。</td><td data-col="Dhow-S1 的 Sys1">可输出点、框、分类、VQA、完成、失败或求助。</td></tr><tr><td data-col="职责">高频反馈执行</td><td data-col="WAA 的主模型">依赖数值控制与执行工具。</td><td data-col="Dhow-S1 的 Sys1">由 Sys0 持续运行。</td></tr></tbody></table>
+<p>“侧面关系不可确认”可以是一个有效的 Sys1 答案。到底要切视角、重新定位、读哪路传感器或重新写程序，由上游处理。训练标签不必要求 Sys1 学会这些 API 的名称、参数和编排顺序。</p>
+<h3>用数学题打个比方</h3>
+<p>给定一个方程，求解器需要从已知条件得出解。出题过程可以很复杂，求解样本仍然可以独立成立。具身任务多了一层约束，求解结果会改变环境，下一轮的问题必须根据这个变化重新构造。</p>
+<div class="equation"><math display="block" aria-label="x^{2}−5x+6=0"><mrow><msup><mi>x</mi><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>5</mn><mi>x</mi><mo>+</mo><mn>6</mn><mo>=</mo><mn>0</mn></mrow></math></div>
+<div class="equation"><math display="block" aria-label="x=2 ∨ x=3"><mrow><mi>x</mi><mo>=</mo><mn>2</mn><mo>∨</mo><mi>x</mi><mo>=</mo><mn>3</mn></mrow></math></div>
+<p>这个划分还限制了上游程序的职责。假如程序已算出唯一正确的下一步位姿，再让模型照抄，就很难证明求解能力。反过来，如果缺少区分多个可行动作所必需的证据，硬给一个确定动作也会制造矛盾标签。</p>
+</section>
+<section id="samples"><span class="kicker">19　/　DHOW S1　/　数据设计</span>
+<h2>保存完整交互，训练时究竟保留哪些标签？</h2>
+<figure class="flow" id="fig-14"><figcaption>图 14　完整轨迹怎样变成求解器的独立训练样本<button hidden type="button" class="zoom" aria-label="放大查看图 14　完整轨迹怎样变成求解器的独立训练样本">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 14　完整轨迹怎样变成求解器的独立训练样本" viewBox="0 0 778 614" width="778" height="614" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip14" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M385,58 L385,89" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="AB"/><path d="M300,133 L300,151 L130,151 L130,186" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="BC"/><path d="M269,111 L15,111 L15,288 L27,288" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="BD"/><path d="M380,133 L380,186" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="BE"/><path d="M450,133 L450,151 L624,151 L624,186" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="BF"/><path d="M501,111 L758,111 L758,288 L726,288" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="BG"/><path d="M210,230 L210,246 L253,246 L253,337 L210,337 L210,358" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="CH"/><path d="M130,310 L130,358" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="DH"/><path d="M380,230 L380,403" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="EI"/><path d="M522,208 L496,208 L496,425 L487.5,425" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="FI"/><path d="M624,310 L624,358" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="GJ"/><path d="M624,402 L624,437 L487.5,437" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="JI"/><path d="M380,447 L380,483" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="IK"/><path d="M380,527 L380,559" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip14)" data-link="KL"/><rect x="253.5" y="14" width="263" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="385" y="41">GPT Agent 完成机器人任务</tspan></text><rect x="269" y="89" width="232" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="385" y="116">保存完整交互轨迹</tspan></text><rect x="27" y="186" width="206" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="130" y="213">上下文构造代码</tspan></text><rect x="27" y="266" width="206" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="130" y="293">工具调用与返回</tspan></text><rect x="274" y="186" width="212" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="380" y="213">各时刻多模态上下文</tspan></text><rect x="522" y="186" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="624" y="213">各时刻决策结果</tspan></text><rect x="522" y="266" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="624" y="293">真实执行结果</tspan></text><rect x="9.5" y="358" width="241" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="130" y="385">用于复现与优化 Sys2</tspan></text><rect x="272.5" y="403" width="215" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="380" y="430">构造 Solver 训练样本</tspan></text><rect x="522" y="358" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="624" y="385">验证决策质量</tspan></text><rect x="270.5" y="483" width="219" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="380" y="510">Qwen-27B SFT</tspan></text><rect x="273" y="559" width="214" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="380" y="586">通用具身求解器</tspan></text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["GPT Agent 完成机器人任务"]
+    B["保存完整交互轨迹"]
+    C["上下文构造代码"]
+    D["工具调用与返回"]
+    E["各时刻多模态上下文"]
+    F["各时刻决策结果"]
+    G["真实执行结果"]
+    H["用于复现与优化 Sys2"]
+    I["构造 Solver 训练样本"]
+    J["验证决策质量"]
+    K["Qwen-27B SFT"]
+    L["通用具身求解器"]
+    A --&gt; B
+    B --&gt; C
+    B --&gt; D
+    B --&gt; E
+    B --&gt; F
+    B --&gt; G
+    C --&gt; H
+    D --&gt; H
+    E --&gt; I
+    F --&gt; I
+    G --&gt; J
+    J --&gt; I
+    I --&gt; K
+    K --&gt; L</pre></details></figure>
+<p>同一条轨迹可以服务多个目的。上下文构造程序、工具返回和失败记录用于复现与检查 Sys2。动作执行前的上下文与验证过的决策构成 Sys1 的样本。执行结果用于评价和筛选，不能提前放进本轮输入。</p>
+<table><thead><tr><th scope="col">一次交互中的事件</th><th scope="col">保留在原始轨迹中</th><th scope="col">作为 Sys1 答案</th></tr></thead><tbody><tr><td data-col="一次交互中的事件">Sys2 生成点云裁剪程序</td><td data-col="保留在原始轨迹中">保留程序与版本。</td><td data-col="作为 Sys1 答案">不作为求解标签。</td></tr><tr><td data-col="一次交互中的事件">程序调用相机、检测器和标定模块</td><td data-col="保留在原始轨迹中">保留参数、时间戳和结果。</td><td data-col="作为 Sys1 答案">按需求把结果作为题目证据。</td></tr><tr><td data-col="一次交互中的事件">Teacher 判断当前碗仍偏向盘沿</td><td data-col="保留在原始轨迹中">保留当前画面与判断。</td><td data-col="作为 Sys1 答案">可以监督空间关系或完成状态。</td></tr><tr><td data-col="一次交互中的事件">Teacher 输出下一目标位姿</td><td data-col="保留在原始轨迹中">保留坐标系、单位、时间和执行结果。</td><td data-col="作为 Sys1 答案">验证有效后作为目标答案。</td></tr><tr><td data-col="一次交互中的事件">Teacher 调用预演接口</td><td data-col="保留在原始轨迹中">保存预演条件、候选与返回。</td><td data-col="作为 Sys1 答案">可以提取“哪个候选更合适”，无需监督调工具的语法。</td></tr><tr><td data-col="一次交互中的事件">执行后物体滑落</td><td data-col="保留在原始轨迹中">保留结果与恢复过程。</td><td data-col="作为 Sys1 答案">筛除错误动作，或用于下一轮的故障识别与恢复样本。</td></tr></tbody></table>
+<h3>插入任务的一个训练样本</h3>
+<p>Sys2 生成程序，按需对齐局部视图、装配参考图、近期位姿与腕力历史。Sys1 收到的可以是下面这个具体问题。示例只展示一次输入，其他任务无需服从同一套字段。</p>
+<pre><code>context:
+  instruction: 将轴插入目标孔
+  visual: [current_wrist_image, local_contact_view, assembly_reference]
+  history_window_ms: 500
+  recent_motion:
+    commanded_z_mm: -3.0
+    actual_z_mm: -0.2
+  force_N: [2.3, -0.8, 12.5]
+  question: 当前是否还能沿原方向继续推进？能否确定横向修正方向？</code></pre>
+<p>这组数值是构造示例。期望下移 3 mm，实际只移动 0.2 mm，说明需要复查阻滞。仅凭这几个数，无法独立推出横向修正的方向。若画面仍有遮挡、坐标定义不完整，下面这样的答案比猜一个位移更诚实。</p>
+<pre><code>{"status":"insufficient_evidence",
+ "decision":"暂停推进",
+ "uncertainty":"无法确认轴相对孔的横向偏差"}</code></pre>
+<p>当坐标、几何和接触证据都齐备，而且教师动作已经在对应状态下验证，可以把下一目标位姿、局部位移或短轨迹作为监督。标签描述想要达到的结果，不要求学生复述上游如何取得证据。</p>
+<h3>未必需要先生成一整条长程轨迹</h3>
+<table><thead><tr><th scope="col">数据来源</th><th scope="col">可以构造的独立问题</th><th scope="col">使用前要核对什么</th></tr></thead><tbody><tr><td data-col="数据来源">仿真器</td><td data-col="可以构造的独立问题">根据当前状态求下一目标位姿、判断可达性。</td><td data-col="使用前要核对什么">将用于生成或验证答案的特权状态与模型输入隔离。</td></tr><tr><td data-col="数据来源">UMI</td><td data-col="可以构造的独立问题">根据视觉和动作历史预测下一段运动。</td><td data-col="使用前要核对什么">相机坐标、时间对齐与跨设备映射。</td></tr><tr><td data-col="数据来源">第一视角视频</td><td data-col="可以构造的独立问题">识别当前操作阶段和下一步意图。</td><td data-col="使用前要核对什么">没有可靠标定时，不强行标成精确机器人位姿。</td></tr><tr><td data-col="数据来源">SageVLA-D0 数据</td><td data-col="可以构造的独立问题">结合运动引导、位姿与力历史判断接触状态。</td><td data-col="使用前要核对什么">对齐采样频率，确认传感器坐标和噪声。</td></tr><tr><td data-col="数据来源">三维数据</td><td data-col="可以构造的独立问题">由多视角判断相对空间关系。</td><td data-col="使用前要核对什么">确认点对应与几何参考。</td></tr><tr><td data-col="数据来源">互联网图像</td><td data-col="可以构造的独立问题">指点、框选、区域关系或视觉问答。</td><td data-col="使用前要核对什么">区分二维证据与三维动作监督。</td></tr><tr><td data-col="数据来源">教师合成问题</td><td data-col="可以构造的独立问题">结合说明书、参考图和当前状态选择操作。</td><td data-col="使用前要核对什么">检查答案可验证性、信息是否充分、是否有多个合理解。</td></tr></tbody></table>
+<p>共享训练目标可以保持简单，样本输入和输出允许不同。</p>
+<div class="equation"><math display="block" aria-label="ℒ_{Sys1}=−log π_{θ}(y_{t}∣C_{t})"><mrow><msub><mi>ℒ</mi><mrow><mtext>Sys1</mtext></mrow></msub><mo>=</mo><mo>−</mo><mtext>log</mtext><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>y</mi><mrow><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>C</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></mrow></math></div>
+<p>独立题做得好，是否能连续完成长程任务，仍需在闭环里检验。可以把同一个求解器放回由 Sys2 动态生成问题的系统，分别统计单步判断、错误累积与恢复能力。</p>
+</section>
+<section id="collection"><span class="kicker">20　/　DHOW S1　/　数据设计</span>
+<h2>如何让强模型出题，又怎样防止答案泄漏？</h2>
+<figure class="flow" id="fig-15"><figcaption>图 15　教师分两种角色，采集可验证的求解样本<button hidden type="button" class="zoom" aria-label="放大查看图 15　教师分两种角色，采集可验证的求解样本">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 15　教师分两种角色，采集可验证的求解样本" viewBox="0 0 817 796" width="817" height="796" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip15" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M373,58 L373,88" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="AB"/><path d="M373,132 L373,162" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="BC"/><path d="M373,206 L373,236" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="CD"/><path d="M373,280 L373,310" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="DE"/><path d="M373,354 L373,383" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="EF"/><path d="M373,439 L373,479" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="FG"/><path d="M467,501 L529,501 L529,258 L492,258" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="GD"/><path d="M315,479 L315,459 L123,459 L123,479" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="GH"/><path d="M76,479 L76,332 L257.5,332" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="HE"/><path d="M373,523 L373,577" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="GI"/><path d="M373,621 L373,654" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="IJ"/><path d="M277,676 L27,676 L27,258 L254,258" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="JD"/><path d="M488.5,332 L552,332" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="EK"/><path d="M513.5,411 L541.5,411" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="FL"/><path d="M469,676 L562.5,676" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="JM"/><path d="M764,332 L798,332 L798,761 L773,761" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="KN"/><path d="M774.5,411 L778,411 L778,717 L728,717 L728,739" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="LN"/><path d="M658,698 L658,739" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip15)" data-link="MN"/><rect x="248" y="14" width="250" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="373" y="41">随机采样机器人任务</tspan></text><rect x="267" y="88" width="212" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="373" y="115">GPT 作为 Sys2</tspan></text><rect x="250" y="162" width="246" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="373" y="189">生成上下文构造程序</tspan></text><rect x="254" y="236" width="238" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="373" y="263">运行 Dynamic Harness</tspan></text><rect x="257.5" y="310" width="231" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="373" y="337">生成当前动态上下文</tspan></text><rect x="232.5" y="383" width="281" height="56" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="373" y="406.5">GPT 或 Gemini 作为</tspan><tspan x="373" y="425.5">Teacher Solver</tspan></text><rect x="279" y="479" width="188" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="373" y="506">Teacher 决策？</tspan></text><rect x="38.5" y="479" width="169" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="123" y="506">几何预演</tspan></text><rect x="287" y="577" width="172" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="373" y="604">Sys0 执行</tspan></text><rect x="277" y="654" width="192" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="373" y="681">仿真环境反馈</tspan></text><rect x="552" y="310" width="212" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="658" y="337">保存当前上下文</tspan></text><rect x="541.5" y="389" width="233" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="658" y="416">保存 Teacher 决策</tspan></text><rect x="562.5" y="654" width="191" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="658" y="681">保存执行结果</tspan></text><rect x="543" y="739" width="230" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="658" y="766">离线决策数据集</tspan></text><rect x="500.5" y="449" width="95" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="548" y="465.5" font-size="13" fill="#235797">请求更多信息</text><rect x="167.5" y="447" width="95" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="215" y="463.5" font-size="13" fill="#235797">提出候选动作</text><rect x="306" y="538" width="134" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="373" y="554.5" font-size="13" fill="#235797">输出目标位姿或轨迹</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["随机采样机器人任务"]
+    B["GPT 作为 Sys2"]
+    C["生成上下文构造程序"]
+    D["运行 Dynamic Harness"]
+    E["生成当前动态上下文"]
+    F["GPT 或 Gemini 作为 Teacher Solver"]
+    G{"Teacher 决策？"}
+    H["几何预演"]
+    I["Sys0 执行"]
+    J["仿真环境反馈"]
+    K["保存当前上下文"]
+    L["保存 Teacher 决策"]
+    M["保存执行结果"]
+    N["离线决策数据集"]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G
+    G --&gt;|"请求更多信息"| D
+    G --&gt;|"提出候选动作"| H
+    H --&gt; E
+    G --&gt;|"输出目标位姿或轨迹"| I
+    I --&gt; J
+    J --&gt; D
+    E --&gt; K
+    F --&gt; L
+    J --&gt; M
+    K --&gt; N
+    L --&gt; N
+    M --&gt; N</pre></details></figure>
+<p>教师可以由同一基础模型担当，但要分开两个角色的上下文和权限。教师 Sys2 可以检索资料、调用工具、构造输入。Teacher Solver 只看未来学生能看到的内容。若它反馈信息不足，由 Harness 调整输入。需要几何预演时，外部工具执行预演并返回证据。</p>
+<h3>哪些文件值得保存？</h3>
+<p>下面给出一份可复现采集的目录示例。这是 Dhow-S1 的建议格式，论文并未披露这样的目录。</p>
+<pre><code>episode_000001/
+  task.json
+  robot_config.json
+  camera_config.json
+  context_builder.py
+  tools.json
+  episode_result.json
+  step_000/
+    rgb_front.png
+    rgb_wrist.png
+    depth.npy
+    pointcloud.npz
+    robot_state.json
+    force_history.npy
+    context.json
+    teacher_request.json
+    teacher_response.json
+    tool_call.json
+    tool_result.json
+    action.json
+    execution_result.json
+    reward.json</code></pre>
+<p>最重要的是保存程序版本、求解器实际收到的上下文快照，以及动作执行后的真实结果。仿真还可单独保留随机种子和可恢复状态，以便从相同物理状态重新采样。特权真值只供复现、审核与打分使用。</p>
+<p>样本可以同时支持直接决策监督、短解释对照、失败恢复、偏好比较及后续策略评测。切分训练与测试时应按任务、物体、设备或整条轨迹隔离，避免相邻帧分别落入训练集和测试集。</p>
+</section>
+<section id="integration"><span class="kicker">21　/　DHOW S1　/　可选方案</span>
+<h2>在保留职责边界的前提下，如何使用动作预演？</h2>
+<figure class="flow" id="fig-16"><figcaption>图 16　将几何预演接入动态上下文的可选方案<button hidden type="button" class="zoom" aria-label="放大查看图 16　将几何预演接入动态上下文的可选方案">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 16　将几何预演接入动态上下文的可选方案" viewBox="0 0 850 982" width="850" height="982" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip16" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><rect x="8" y="4" width="820" height="218" rx="12" fill="#fafcff" stroke="#dae5ef"/><text x="418" y="26" font-weight="600" fill="#41546a">System 2 · 低频上下文构造</text><rect x="8" y="230" width="820" height="265" rx="12" fill="#fafcff" stroke="#dae5ef"/><text x="418" y="252" font-weight="600" fill="#41546a">Dynamic Harness</text><rect x="8" y="506" width="820" height="270" rx="12" fill="#fafcff" stroke="#dae5ef"/><text x="418" y="528" font-weight="600" fill="#41546a">System 1 · Learned Solver</text><rect x="8" y="788" width="341" height="186" rx="12" fill="#fafcff" stroke="#dae5ef"/><text x="178.5" y="810" font-weight="600" fill="#41546a">可选动作预演</text><rect x="361" y="788" width="467" height="186" rx="12" fill="#fafcff" stroke="#dae5ef"/><text x="594.5" y="810" font-weight="600" fill="#41546a">System 0 · 高频执行</text><path d="M159,84 L159,122 L334.5,122" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="AB"/><path d="M408,84 L408,100" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="CB"/><path d="M663,84 L663,122 L479.5,122" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="DB"/><path d="M407,144 L407,165" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="BE"/><path d="M309,209 L309,264" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="EF"/><path d="M335,308 L335,322 L140,322 L140,350" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="FG"/><path d="M377,308 L377,335 L330,335 L330,350" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="FH"/><path d="M444,308 L444,335 L512,335 L512,350" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="FI"/><path d="M487,308 L487,322 L692,322 L692,350" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="FJ"/><path d="M140,394 L140,424 L337,424 L337,435" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="GK"/><path d="M330,394 L330,411 L374,411 L374,435" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="HK"/><path d="M512,394 L512,411 L444,411 L444,435" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="IK"/><path d="M692,394 L692,424 L487,424 L487,435" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="JK"/><path d="M308,479 L308,543" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="KL"/><path d="M380,587 L380,618" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="LM"/><path d="M473,640 L799,640 L799,286 L509.5,286" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="MF"/><path d="M315,662 L315,695 L172,695 L172,720" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="MN"/><path d="M435,662 L435,677 L468,677 L468,720" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="MO"/><path d="M287,640 L22,640 L22,134 L334.5,134" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="MB"/><path d="M102,764 L102,839" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="NP"/><path d="M193,883 L193,915" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="PQ"/><path d="M76,937 L42,937 L42,457 L297.5,457" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="QK"/><path d="M429,764 L429,841" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="OR"/><path d="M618,863 L597,863" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="SR"/><path d="M495,885 L495,916" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="RT"/><path d="M590,938 L714,938 L714,885" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="TS"/><path d="M590,948 L829,948 L829,296 L509.5,296" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip16)" data-link="TF"/><rect x="72.5" y="40" width="173" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="159" y="67">任务指令</tspan></text><rect x="334.5" y="100" width="145" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="407" y="127">GPT</tspan></text><rect x="311" y="40" width="194" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="408" y="67">机器人与工具描述</tspan></text><rect x="552" y="40" width="222" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="663" y="67">历史经验与说明书</tspan></text><rect x="274" y="165" width="266" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="407" y="192">动态生成 Python 上下文程序</tspan></text><rect x="304.5" y="264" width="205" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="407" y="291">传感器与工具查询</tspan></text><rect x="54" y="350" width="172" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="140" y="377">多视角与局部图像</tspan></text><rect x="237" y="350" width="186" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="330" y="377">深度、点云与三维关系</tspan></text><rect x="429.5" y="350" width="165" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="512" y="377">力觉、触觉与历史</tspan></text><rect x="605.5" y="350" width="173" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="692" y="377">参考经验与操作条件</tspan></text><rect x="297.5" y="435" width="219" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="407" y="462">动态多模态上下文</tspan></text><rect x="267" y="543" width="226" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="380" y="570">Qwen 具身求解器</tspan></text><rect x="287" y="618" width="186" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="380" y="645">当前决策类型？</tspan></text><rect x="75" y="720" width="194" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="172" y="747">候选位姿与动作</tspan></text><rect x="326.5" y="720" width="283" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="468" y="747">位姿、轨迹与 Meta Action</tspan></text><rect x="96" y="839" width="194" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="193" y="866">运动学与可达性检查</tspan></text><rect x="76" y="915" width="234" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="193" y="942">虚拟末端与候选动作渲染</tspan></text><rect x="393" y="841" width="204" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="495" y="868">基于 D0 的动作细化</tspan></text><rect x="618" y="841" width="192" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="714" y="868">最新位姿与力触反馈</tspan></text><rect x="400" y="916" width="190" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="495" y="943">真实机器人执行</tspan></text><rect x="644.5" y="628" width="95" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="692" y="644.5" font-size="13" fill="#235797">需要更多证据</text><rect x="176.5" y="683" width="69" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="211" y="699.5" font-size="13" fill="#235797">需要预演</text><rect x="423.5" y="682" width="95" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="471" y="698.5" font-size="13" fill="#235797">可以直接执行</text><rect x="84.5" y="628" width="95" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="132" y="644.5" font-size="13" fill="#235797">无法继续求解</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  subgraph groupA["System 2 · 低频上下文构造"]
+    A["任务指令"]
+    B["GPT"]
+    C["机器人与工具描述"]
+    D["历史经验与说明书"]
+    E["动态生成 Python 上下文程序"]
+  end
+  subgraph groupF["Dynamic Harness"]
+    F["传感器与工具查询"]
+    G["多视角与局部图像"]
+    H["深度、点云与三维关系"]
+    I["力觉、触觉与历史"]
+    J["参考经验与操作条件"]
+    K["动态多模态上下文"]
+  end
+  subgraph groupL["System 1 · Learned Solver"]
+    L["Qwen 具身求解器"]
+    M{"当前决策类型？"}
+    N["候选位姿与动作"]
+    O["位姿、轨迹与 Meta Action"]
+  end
+  subgraph groupP["可选动作预演"]
+    P["运动学与可达性检查"]
+    Q["虚拟末端与候选动作渲染"]
+  end
+  subgraph groupR["System 0 · 高频执行"]
+    R["基于 D0 的动作细化"]
+    S["最新位姿与力触反馈"]
+    T["真实机器人执行"]
+  end
+    A --&gt; B
+    C --&gt; B
+    D --&gt; B
+    B --&gt; E
+    E --&gt; F
+    F --&gt; G
+    F --&gt; H
+    F --&gt; I
+    F --&gt; J
+    G --&gt; K
+    H --&gt; K
+    I --&gt; K
+    J --&gt; K
+    K --&gt; L
+    L --&gt; M
+    M --&gt;|"需要更多证据"| F
+    M --&gt;|"需要预演"| N
+    M --&gt;|"可以直接执行"| O
+    M --&gt;|"无法继续求解"| B
+    N --&gt; P
+    P --&gt; Q
+    Q --&gt; K
+    O --&gt; R
+    S --&gt; R
+    R --&gt; T
+    T --&gt; S
+    T --&gt; F</pre></details></figure>
+<p>图里的“需要更多证据”和“需要预演”描述系统如何响应问题状态。Sys1 可以给出候选动作、指出不确定关系、报告当前无法求解。是否调用预演、选择什么工具、如何重新组织上下文，由 Sys2 编写的程序和 Harness 负责。</p>
+<p>简单且证据充分时可以直接给出目标。遇到遮挡、候选可达性不明或接近余量有限时，Harness 可以先生成虚拟末端画面。求解器随后回答候选是否合理、偏差在哪个方向、是否仍缺少证据。把这个判断做成短输出样本，不要求它复制整个 Imagination Agent。</p>
+<p><strong>SageVLA-D0（I2M，Dhow 首页的 D0）</strong> 已有的任务专家负责臂手协同决策，细化专家复用低频运动引导和缓存上下文，并根据最新位姿与力历史更新手臂轨迹。把这种反馈机制接到新求解器下面仍是待验证方案。动作预演可以提前暴露几何问题，实际接触后的滑动和阻滞仍需及时处理。</p>
+<table><thead><tr><th scope="col">当前任务</th><th scope="col">Sys2 程序可组织的证据</th><th scope="col">Sys1 答案示例</th></tr></thead><tbody><tr><td data-col="当前任务">普通抓取</td><td data-col="Sys2 程序可组织的证据">多视角、物体属性和候选姿态</td><td data-col="Sys1 答案示例">选择抓取姿态或给出新位姿</td></tr><tr><td data-col="当前任务">精细插入</td><td data-col="Sys2 程序可组织的证据">局部点云、轴孔偏差与腕力历史</td><td data-col="Sys1 答案示例">修正方向或信息不足</td></tr><tr><td data-col="当前任务">拧瓶盖</td><td data-col="Sys2 程序可组织的证据">扭矩、相对旋转、历史变化</td><td data-col="Sys1 答案示例">继续、调整或结束</td></tr><tr><td data-col="当前任务">装配零件</td><td data-col="Sys2 程序可组织的证据">CAD、装配说明和当前局部图</td><td data-col="Sys1 答案示例">判断装配关系与下一目标</td></tr><tr><td data-col="当前任务">柔性物体</td><td data-col="Sys2 程序可组织的证据">形变历史、关键点与张力</td><td data-col="Sys1 答案示例">下一步操作位置或轨迹</td></tr><tr><td data-col="当前任务">按压开关</td><td data-col="Sys2 程序可组织的证据">位移与力随时间的变化</td><td data-col="Sys1 答案示例">是否已触发，可能无需图像</td></tr><tr><td data-col="当前任务">灵巧手抓取</td><td data-col="Sys2 程序可组织的证据">多指接触、触觉与物体状态</td><td data-col="Sys1 答案示例">手腕和手指协同动作</td></tr><tr><td data-col="当前任务">任务验收</td><td data-col="Sys2 程序可组织的证据">前后状态与可验证条件</td><td data-col="Sys1 答案示例">分类、完成判断或 VQA</td></tr></tbody></table>
+<p class="source"><a href="https://arxiv.org/abs/2612.02556">SageVLA-D0 原文</a>　<a href="embo-harness.html#d0">Embo-Harness 与 D0 的衔接讨论</a></p>
+</section>
+<section id="experiments"><span class="kicker">22　/　DHOW S1　/　研究建议</span>
+<h2>哪些实验能区分工作空间、求解器和执行器的贡献？</h2>
+<p>以下均为研究建议。先统一初态、工具权限、相机、动作接口、计算和总时间预算，逐项改变待测因素。用闭环成功率判断最终收益，也保留失败类别和时延分布。</p>
+<h3>实验一　预定义的动态视角，与按任务生成的程序</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">上下文构造</th></tr></thead><tbody><tr><td data-col="组别">A0</td><td data-col="上下文构造">固定全局图像</td></tr><tr><td data-col="组别">A1</td><td data-col="上下文构造">固定全局图像与腕部图像</td></tr><tr><td data-col="组别">A2</td><td data-col="上下文构造">WAA 风格的动态 Contact Views</td></tr><tr><td data-col="组别">A3</td><td data-col="上下文构造">局部视角加三维几何关系</td></tr><tr><td data-col="组别">A4</td><td data-col="上下文构造">Sys2 按任务生成上下文程序</td></tr><tr><td data-col="组别">A5</td><td data-col="上下文构造">动态程序加参考经验和操作条件</td></tr></tbody></table>
+<p>固定同一 Sys1，重点比较 A2 与 A4。两组都能使用同一组视觉和几何工具，再加一组等 Token 预算。看未见任务、相机位置变化和模态缺失下，哪些错误减少了，程序额外消耗了多少时间。</p>
+<h3>实验二　几何预演值不值得等？</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">动作执行前可获得的证据</th></tr></thead><tbody><tr><td data-col="组别">B0</td><td data-col="动作执行前可获得的证据">直接给目标位姿</td></tr><tr><td data-col="组别">B1</td><td data-col="动作执行前可获得的证据">增加 IK 检查</td></tr><tr><td data-col="组别">B2</td><td data-col="动作执行前可获得的证据">增加运动规划反馈</td></tr><tr><td data-col="组别">B3</td><td data-col="动作执行前可获得的证据">再加入虚拟夹爪渲染</td></tr><tr><td data-col="组别">B4</td><td data-col="动作执行前可获得的证据">允许反复预演和修正</td></tr><tr><td data-col="组别">B5</td><td data-col="动作执行前可获得的证据">由 Harness 根据候选和不确定性按需触发预演</td></tr></tbody></table>
+<p>报告无效动作率、首次抓取成功率、修正前后位姿误差、真实执行次数与端到端耗时。B5 可以进一步拆开固定触发与按条件触发，避免把“懂得判断不确定性”和“学会编排工具”混成同一能力。</p>
+<h3>实验三　直接决策需要多长的推理监督？</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">学生的训练目标</th></tr></thead><tbody><tr><td data-col="组别">C0</td><td data-col="学生的训练目标">未经任务训练的 Qwen</td></tr><tr><td data-col="组别">C1</td><td data-col="学生的训练目标">直接输出问题答案或动作</td></tr><tr><td data-col="组别">C2</td><td data-col="学生的训练目标">短结构化状态判断与动作</td></tr><tr><td data-col="组别">C3</td><td data-col="学生的训练目标">简短、可核验的判断依据和动作</td></tr><tr><td data-col="组别">C4</td><td data-col="学生的训练目标">较完整的教师解题说明与动作，限可获得且经过审核的说明</td></tr><tr><td data-col="组别">C5</td><td data-col="学生的训练目标">直接输出加经过审核的失败恢复样本</td></tr></tbody></table>
+<p>比较同等任务覆盖、训练预算和输出时延下的泛化。样本量可先用约 2,000 个决策点，再试 10,000、50,000、200,000。若先以轨迹采集为主，也可从约 200–500 条成功轨迹筛出 3,000–10,000 个求解样本。规模仅为起步建议，取决于每条轨迹可提取的有效问题数。</p>
+<h3>实验四　真实接触能否弥补纯几何方法的盲点？</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">输入与执行方式</th></tr></thead><tbody><tr><td data-col="组别">D0 基线</td><td data-col="输入与执行方式">只用视觉预测目标位姿，此处 D0 为实验组编号。</td></tr><tr><td data-col="组别">D1</td><td data-col="输入与执行方式">视觉与动作预演</td></tr><tr><td data-col="组别">D2</td><td data-col="输入与执行方式">视觉与历史状态</td></tr><tr><td data-col="组别">D3</td><td data-col="输入与执行方式">视觉、位姿及力觉历史</td></tr><tr><td data-col="组别">D4</td><td data-col="输入与执行方式">动态视觉、力觉与触觉</td></tr><tr><td data-col="组别">D5</td><td data-col="输入与执行方式">动态上下文 Sys1 与高频 Sys0</td></tr></tbody></table>
+<p>在插入、旋钮、按压、接触调整、灵巧手抓取与滑脱恢复任务中分别测试。把接触前的定位精度和接触后的修正、峰值力、恢复时间分开记录，再验证未见真机组合上的首次成功率。</p>
+</section>
+<section id="dagger"><span class="kicker">23　/　DHOW S1　/　可选后续实验</span>
+<h2>学生自己产生的错误，如何补进训练集？</h2>
+<p>以下 DAgger 流程是给 Dhow-S1 的后续建议，WAA v1 未报告这项训练。先将学生放回同一套运行程序。失败或不确定时，保留当下可恢复状态，让教师只根据学生可见的信息重新求解。上游缺了证据时，还需要单独检查构造程序。</p>
+<figure class="flow" id="fig-17"><figcaption>图 17　后续可选的 DAgger 纠错循环<button hidden type="button" class="zoom" aria-label="放大查看图 17　后续可选的 DAgger 纠错循环">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 17　后续可选的 DAgger 纠错循环" viewBox="0 0 656 803" width="656" height="803" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><defs><marker id="tip17" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M306,57 L306,84" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="AB"/><path d="M306,128 L306,155" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="BC"/><path d="M306,199 L306,226" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="CD"/><path d="M306,270 L306,297" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="DE"/><path d="M191.5,319 L90,319 L90,106 L187,106" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="EB"/><path d="M306,341 L306,388" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="EF"/><path d="M306,432 L306,459" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="FG"/><path d="M306,503 L306,530" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="GH"/><path d="M306,574 L306,601" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="HI"/><path d="M306,645 L306,676" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="IJ"/><path d="M224.5,698 L96,698 L96,481 L184,481" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="JG"/><path d="M387.5,698 L438.5,698" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="JK"/><path d="M527,720 L527,747" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="KL"/><path d="M408,769 L302,769" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="LM"/><path d="M110,769 L32,769 L32,35 L186.5,35" fill="none" stroke="#6d8297" stroke-linejoin="round" stroke-width="1.4" marker-end="url(#tip17)" data-link="MA"/><rect x="186.5" y="13" width="239" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="306" y="40">已经完成 SFT 的 Sys1</tspan></text><rect x="187" y="84" width="238" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="306" y="111">独立进入仿真环境</tspan></text><rect x="186" y="155" width="240" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="306" y="182">产生 Student 真实决策</tspan></text><rect x="200" y="226" width="212" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="306" y="253">执行动作</tspan></text><rect x="191.5" y="297" width="229" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="306" y="324">是否出现失败或不确定？</tspan></text><rect x="187" y="388" width="238" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="306" y="415">保存当前失败状态</tspan></text><rect x="184" y="459" width="244" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="306" y="486">Teacher 接管当前状态</tspan></text><rect x="194" y="530" width="224" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="306" y="557">生成正确决策</tspan></text><rect x="206" y="601" width="200" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="306" y="628">执行恢复动作</tspan></text><rect x="224.5" y="676" width="163" height="44" rx="12" stroke="#c4d9ec" stroke-dasharray="4 3" fill="#f5f9fd"/><text fill="#174f96" font-weight="550"><tspan x="306" y="703">恢复成功？</tspan></text><rect x="438.5" y="676" width="177" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="527" y="703">加入纠错数据集</tspan></text><rect x="408" y="747" width="238" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="527" y="774">与原始 SFT 数据混合</tspan></text><rect x="110" y="747" width="192" height="44" rx="12" stroke="#c4d9ec" fill="#e7f2ff"/><text fill="#174f96" font-weight="550"><tspan x="206" y="774">更新 Sys1</tspan></text><rect x="75" y="210" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="90" y="226.5" font-size="13" fill="#235797">否</text><rect x="291" y="354" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="306" y="370.5" font-size="13" fill="#235797">是</text><rect x="81" y="572" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="96" y="588.5" font-size="13" fill="#235797">否</text><rect x="396" y="686" width="30" height="24" rx="12" stroke="#cbdced" fill="#f6faff"/><text x="411" y="702.5" font-size="13" fill="#235797">是</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A["已经完成 SFT 的 Sys1"]
+    B["独立进入仿真环境"]
+    C["产生 Student 真实决策"]
+    D["执行动作"]
+    E{"是否出现失败或不确定？"}
+    F["保存当前失败状态"]
+    G["Teacher 接管当前状态"]
+    H["生成正确决策"]
+    I["执行恢复动作"]
+    J{"恢复成功？"}
+    K["加入纠错数据集"]
+    L["与原始 SFT 数据混合"]
+    M["更新 Sys1"]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D --&gt; E
+    E --&gt;|"否"| B
+    E --&gt;|"是"| F
+    F --&gt; G
+    G --&gt; H
+    H --&gt; I
+    I --&gt; J
+    J --&gt;|"否"| G
+    J --&gt;|"是"| K
+    K --&gt; L
+    L --&gt; M
+    M --&gt; A</pre></details></figure>
+<table><thead><tr><th scope="col">阶段</th><th scope="col">方法</th><th scope="col">要回答的问题</th></tr></thead><tbody><tr><td data-col="阶段">P0</td><td data-col="方法">直接求解 SFT</td><td data-col="要回答的问题">给定充分信息，学生会不会答？</td></tr><tr><td data-col="阶段">P1</td><td data-col="方法">加入审核后的恢复样本</td><td data-col="要回答的问题">面对抓空或接触偏差，能否选择有效修正？</td></tr><tr><td data-col="阶段">P2</td><td data-col="方法">DAgger，学生运行与教师纠错</td><td data-col="要回答的问题">面对学生自己造成的状态偏移，能否恢复？</td></tr><tr><td data-col="阶段">P3</td><td data-col="方法">可选在线 RL</td><td data-col="要回答的问题">有稳定的环境奖励后，能否优化长期成功率和决策成本？</td></tr><tr><td data-col="阶段">P4</td><td data-col="方法">真机盲测</td><td data-col="要回答的问题">换任务、换设备或同时变化时，能力还能保留多少？</td></tr></tbody></table>
+<p>教师接管后要把正确决策与接管前学生看到的状态配对。若先恢复到理想状态再打标签，最值得补充的错误状态反而会丢掉。</p>
+</section>
+<section id="conclusion"><span class="kicker">24　/　DHOW S1　/　研究判断</span>
+<h2>9B 的结果，够不够支持选择 27B？</h2>
+<p>WAA 的小规模实验支持先做直接决策监督。现有结果还无法确定独立运行时 9B 和 27B 各自能覆盖什么任务，也没有比较两者在相同预算下的响应时间。</p>
+<table><thead><tr><th scope="col">角色</th><th scope="col">建议用途</th></tr></thead><tbody><tr><td data-col="角色">Qwen3.5-9B</td><td data-col="建议用途">小规模复现、蒸馏和延迟对照。</td></tr><tr><td data-col="角色">Qwen-27B</td><td data-col="建议用途">通用求解器候选，检验对多视角冲突、身份追踪和未见问题的处理。</td></tr><tr><td data-col="角色">GPT 或 Gemini</td><td data-col="建议用途">上游生成程序、教师出题和决策标注，角色之间隔离输入权限。</td></tr><tr><td data-col="角色">SageVLA-D0 相关模块</td><td data-col="建议用途">探索高频执行和接触反馈细化。</td></tr></tbody></table>
+<p>最有价值的验证是让同一个求解器面对新生成的上下文程序，观察它能否处理未见的证据组合、答案形式和实际物理反馈。可分别对比 9B 与 27B，明确记录是否仍依赖外部大模型，测量端到端延迟和首次执行表现。</p>
+<p><strong>保留轨迹是为了复现问题，训练求解器是为了学会回答问题。</strong> 上游决定怎样取得证据，Sys1 根据证据给出当前的解，Sys0 在执行中利用更新的物理反馈。独立问题上的准确率最终要回到连续操作和真机盲测中验证。</p>
+<h3>原文核对</h3>
+<ul><li><a href="https://arxiv.org/html/2609.29964v1#S3">§3 与图 2–3</a>　工作空间、预演、工具调用策略。　<a href="https://arxiv.org/html/2609.29964v1#A3">附录 C</a>　接口参数与动作限制。</li><li><a href="https://arxiv.org/html/2609.29964v1#S4">§4 与表 1–3</a>　成功率、成本、跨平台表现。　<a href="https://arxiv.org/html/2609.29964v1#A2">附录 B</a>　点云输入来源。</li><li><a href="https://arxiv.org/html/2609.29964v1#A1">附录 A</a>　技能示例。　<a href="https://arxiv.org/html/2609.29964v1#A4">附录 D</a>　技能咨询提示。　<a href="https://arxiv.org/html/2609.29964v1#A5">附录 E</a>　微调配置。　<a href="https://arxiv.org/html/2609.29964v1#A6">附录 F</a>　失败案例。</li></ul>
+</section>
+<nav class="pages"><a href="../papers.html#waa">← 返回 WAA 概述</a><a href="cap-x.html#rl">对读 CaP-RL →</a></nav><footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-14">2026.12.14</time></footer>
+</article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+function fitMath(){
+  document.querySelectorAll('.equation math').forEach(math=>{
+    math.style.fontSize='';
+    const width=math.getBoundingClientRect().width;
+    const limit=math.parentElement.clientWidth-4;
+    if(width>limit && limit>0) math.style.fontSize=Math.max(.72,limit/width)+'em';
+  });
+}
+fitMath();
+window.addEventListener('resize',fitMath);
+document.fonts.ready.then(fitMath);
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    const id = svg.querySelector('marker').id;
+    svg.querySelector('marker').id=id+'-dialog';
+    svg.querySelectorAll('[marker-end]').forEach(p=>p.setAttribute('marker-end','url(#'+id+'-dialog)'));
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.25));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
