@@ -1,0 +1,3297 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Robo-Harness K1 · 测过的空间位置，还能用多久？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="Robo-Harness K1 v2 论文解读，分析感知工具、完成反馈和 Qwen3.5-9B 蒸馏。专题讨论固定相机、空间锚点、时延和相对目标。">
+<style>
+article a{overflow-wrap:anywhere}
+article .source{color:var(--muted);font-size:.91rem}
+.jump-links{display:flex;flex-wrap:wrap;gap:5px 17px;font-size:.92rem;margin:18px 0}
+article td{font-variant-numeric:tabular-nums}
+article pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font:.85rem/1.7 var(--mono)}
+.s1-flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .s1-flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.s1-flow .fold pre{font-size:.8rem;margin:0 0 14px}
+article .equation{overflow-x:auto;padding:12px 6px;margin:9px auto;font-size:clamp(1.02rem,2vw,1.27rem);background:#edf2f7;border-radius:7px;break-inside:avoid}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+@media(max-width:530px){article .equation{font-size:clamp(.92rem,4vw,1.02rem)}}
+</style>
+<style>
+.s1-flow{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px;break-inside:avoid}
+.s1-flow figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.s1-flow .drawing{padding:6px 8px 16px}
+.s1-flow .drawing :is(img,svg){display:block;width:100%;max-height:670px;height:auto;object-fit:contain;margin:auto}
+.s1-flow .drawing a{cursor:zoom-in}
+.s1-flow .zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:6px 10px}
+.s1-flow>p{margin:0 16px 16px;font-size:.91rem;color:var(--muted)}
+#flow-viewer{width:min(1600px,98vw);max-width:98vw;max-height:96dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px;margin:auto}
+#flow-viewer::backdrop{background:#101e32b8}
+#flow-viewer header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+#flow-viewer strong{margin-right:auto;font-size:.95rem}
+#flow-viewer .canvas{max-height:calc(95dvh - 118px);overflow:auto;padding:10px}
+#flow-viewer :is(svg,img){display:block;height:auto;margin:auto;max-width:none}
+@media(max-width:530px){.s1-flow figcaption{font-size:.87rem;margin-inline:10px}#flow-viewer strong{width:100%}}
+@media print{.s1-flow .zoom,.s1-flow .fold{display:none}}
+</style>
+<style>
+.lag-demo{--offset:15%;background:white;border:1px solid var(--rule);border-radius:10px;padding:20px 24px;margin:20px 0}
+.lag-demo label,.lag-summary,.scale{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lag-demo label{margin-top:14px;font-size:.93rem}
+.lag-demo output{font:500 1rem var(--mono);color:#235496}
+.lag-demo input{width:100%;margin:6px 0;accent-color:#245898;cursor:pointer}
+.lag-demo .track{position:relative;background:#e8edf3;border-radius:5px;height:6px;margin:24px 6px 11px}
+.track:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--offset);background:#b4cce4}
+.track i,.track b{position:absolute;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);border-radius:50%;background:#245898}
+.track b{left:var(--offset);background:#b55021;width:12px;height:12px}
+.scale{font-size:.82rem;color:var(--muted)}
+.lag-summary{border-top:1px solid var(--rule);padding-top:12px;margin-top:12px}
+#drift{font-size:1.45rem;color:var(--accent)}
+article h3[id]{scroll-margin-top:22px}
+@media(max-width:520px){.lag-demo{padding:15px}#flow-viewer header{padding:8px 12px}#flow-viewer strong{font-size:.8rem}}
+</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#robo-harness-k1">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Robo-Harness K1</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#robo-harness-k1">← 相关工作总页</a>
+<a href="#main" aria-current="page">Robo-Harness K1</a>
+<a class="sub" href="#problem">01　对准碗沿为何困难</a>
+<a class="sub" href="#architecture">02　查询与运动闭环</a>
+<a class="sub" href="#tools">03　四类感知工具</a>
+<a class="sub" href="#trace">04　放碗案例与恢复</a>
+<a class="sub" href="#results">05　仿真、迁移与真机</a>
+<a class="sub" href="#completion">06　完成反馈的作用</a>
+<a class="sub" href="#ablations">07　追踪与历史消融</a>
+<a class="sub" href="#sft">08　Agentic SFT</a>
+<a class="sub" href="#latency">09　时延与调用成本</a>
+<div class="group">Dhow-S1　/　对照讨论</div>
+<a class="sub" href="#solver">10　对照 Dhow-S1</a>
+<a class="sub" href="#novelty">11　已有先例与创新空间</a>
+<a class="sub" href="#experiments">12　八组 P0 对照</a>
+<a class="sub" href="#assessment">13　阅读判断</a>
+<div class="group">Anchor Tracking　/　延伸</div>
+<a class="sub" href="#anchor-tracking">14　固定桌面与移动相机</a>
+<a class="sub" href="#identity">15　身份、像素和位置</a>
+<a class="sub" href="#memory">16　持续更新空间记忆</a>
+<a class="sub" href="#frames">17　切换物理参考系</a>
+<a class="sub" href="#freshness">18　延迟与位移估算</a>
+<a class="sub" href="#relative-target">19　相对目标与失效处理</a>
+<a class="sub" href="#roadmap">20　分阶段验证</a>
+</nav></details>
+<article>
+<span class="kicker">07　/　RELATED WORK　·　7.16</span>
+<h1>测过的空间位置，还能用多久？</h1>
+<p class="intro" lang="en">Robo-Harness K1: Harnessing Robot-Use Agents via Perception Augmentation</p>
+<p class="source">Zexi Li 等　·　arXiv:2609.29389v2　·　2026.09.24 初版，11.24 更新　·　<a href="https://arxiv.org/html/2609.29389v2">原文 v2</a>　/　<a href="https://arxiv.org/pdf/2609.29389v2">PDF</a></p>
+<p>一只碗，机器人明明认对了，却不知道夹爪离碗沿还有多少毫米。K1 把分割、深度、跨帧追踪和抓取候选做成可调用工具，模型可以先测量，移动之后再验证。最值得注意的是，部分信息在两次模型调用之间就已经更新了。</p>
+<p class="note"><strong>从固定桌面出发</strong>　即使相机和世界之间的变换恒定，手指仍可能把碗碰走。<a href="#anchor-tracking">直接阅读 Anchor Tracking 七节讨论 →</a></p>
+<nav class="jump-links" aria-label="重点选读"><a href="#tools">四类工具</a><a href="#trace">放碗轨迹</a><a href="#completion">完成反馈</a><a href="#sft">9B 蒸馏</a><a href="#solver">S1 对照</a><a href="#freshness">延迟估算</a><a href="#relative-target">相对目标</a></nav>
+<p class="source">01–09 对照论文正文与附录，10–13 讨论 Dhow-S1 的研究设计，14–20 展开空间锚点专题。九幅流程图按论文机制与研究设想整理，均可放大并查看 Mermaid 源码。Dhow-S1 的方案和示例尚未实测。</p>
+<section id="problem">
+<span class="kicker">01　/　论文解读</span>
+<h2>认出了碗，为什么夹爪仍然对不准？</h2>
+<p>作者记录了这样一次失败。Gemini 3.7 Flash 认出了正确的黑色碗和盘子，为了把夹爪移到碗的正上方，它连续调用六次运动工具，来回移动了 14 cm，仍然没有对准。只看 RGB 时，这个模型在 20 个 Spatial 案例里只完成了 1 个。</p>
+<p>把任务拆开，可以看到三个不同的问题。哪一个是目标碗？夹爪到碗沿还有多远？闭合以后，碗真的跟着手走了吗？第一问可以从语义和外观入手，后两问还需要有尺度的几何测量，以及动作之后的新证据。</p>
+<p>K1 把这些测量封装成可调用工具。通用视觉语言模型（VLM）自己决定先检查哪里、下一步怎么动、何时重新测量。作者用同一批 LIBERO-PRO 初始配置比较了两种接口。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">模型</th>
+<th scope="col">RGB 基线</th>
+<th scope="col">K1</th>
+<th scope="col">提升</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="模型">Gemini 3.7 Flash</td>
+<td data-col="RGB 基线">16.7%</td>
+<td data-col="K1"><strong>71.7%</strong></td>
+<td data-col="提升">+55.0 个百分点</td>
+</tr>
+<tr class="even">
+<td data-col="模型">GPT-6 Astra</td>
+<td data-col="RGB 基线">63.3%</td>
+<td data-col="K1"><strong>93.3%</strong></td>
+<td data-col="提升">+30.0 个百分点</td>
+</tr>
+</tbody>
+</table>
+<p>这里每列有 60 个匹配回合。两个前沿模型均冻结。Gemini 加上 K1 后，比使用 RGB 基线的 Astra 多完成 5 个案例，按原始计数高 8.3 个百分点。这提示我们，改变模型可以取得的证据，足以改变系统之间的排名。两套接口的记忆、运动和完成反馈也有差异，<a href="#completion">第 6 节</a>会拆开看。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#S1">原文 §1 与图 1</a> · <a href="https://arxiv.org/html/2609.29389v2#A3.SS4">附录 C.4，表 S7</a></p>
+</section>
+<section id="architecture">
+<span class="kicker">02　/　论文解读</span>
+<h2>K1 怎样在测量与移动之间做选择？</h2>
+<figure class="s1-flow" id="flow-1"><figcaption>图 1　K1 如何选择感知、运动与记忆工具<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180pt" height="491pt" viewBox="0.00 0.00 1179.59 491.48" role="img" aria-label="K1 如何选择感知、运动与记忆工具">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 479.24)">
+<title>K1 如何选择感知、运动与记忆工具</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-479.24 1167.35,-479.24 1167.35,12.24 -12.24,12.24"/>
+<g class="cluster">
+<title>cluster_info</title>
+<polygon fill="white" stroke="#dfe5eb" points="8,-114 8,-265 721,-265 721,-114 8,-114"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M521,-228C521,-228 405,-228 405,-228 399,-228 393,-222 393,-216 393,-216 393,-204 393,-204 393,-198 399,-192 405,-192 405,-192 521,-192 521,-192 527,-192 533,-198 533,-204 533,-204 533,-216 533,-216 533,-222 527,-228 521,-228"/>
+<text text-anchor="middle" x="463" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Perception Tools</text>
+</g>
+
+<g class="node">
+<title>G1</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M163.5,-164C163.5,-164 34.5,-164 34.5,-164 28.5,-164 22.5,-158 22.5,-152 22.5,-152 22.5,-140 22.5,-140 22.5,-134 28.5,-128 34.5,-128 34.5,-128 163.5,-128 163.5,-128 169.5,-128 175.5,-134 175.5,-140 175.5,-140 175.5,-152 175.5,-152 175.5,-158 169.5,-164 163.5,-164"/>
+<text text-anchor="middle" x="99" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Region Grounding</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;G1</title>
+<path fill="none" stroke="#88939f" d="M392.86,-198.14C337.02,-189.36 256.9,-176.45 187,-164 185.74,-163.77 184.46,-163.55 183.18,-163.32"/>
+<polygon fill="#88939f" stroke="#88939f" points="175.77,-161.97 183.43,-160.07 179.31,-162.61 182.85,-163.26 182.85,-163.26 182.85,-163.26 179.31,-162.61 182.27,-166.44 175.77,-161.97 175.77,-161.97"/>
+</g>
+
+<g class="node">
+<title>G2</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M359,-164C359,-164 209,-164 209,-164 203,-164 197,-158 197,-152 197,-152 197,-140 197,-140 197,-134 203,-128 209,-128 209,-128 359,-128 359,-128 365,-128 371,-134 371,-140 371,-140 371,-152 371,-152 371,-158 365,-164 359,-164"/>
+<text text-anchor="middle" x="284" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Depth and Geometry</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;G2</title>
+<path fill="none" stroke="#88939f" d="M413.61,-191.89C390.82,-184 363.65,-174.59 340.09,-166.43"/>
+<polygon fill="#88939f" stroke="#88939f" points="333.23,-164.05 341.09,-163.35 336.63,-165.23 340.03,-166.41 340.03,-166.41 340.03,-166.41 336.63,-165.23 338.97,-169.47 333.23,-164.05 333.23,-164.05"/>
+</g>
+
+<g class="node">
+<title>G3</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M521.5,-164C521.5,-164 404.5,-164 404.5,-164 398.5,-164 392.5,-158 392.5,-152 392.5,-152 392.5,-140 392.5,-140 392.5,-134 398.5,-128 404.5,-128 404.5,-128 521.5,-128 521.5,-128 527.5,-128 533.5,-134 533.5,-140 533.5,-140 533.5,-152 533.5,-152 533.5,-158 527.5,-164 521.5,-164"/>
+<text text-anchor="middle" x="463" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Anchor Tracking</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;G3</title>
+<path fill="none" stroke="#88939f" d="M463,-191.73C463,-185.55 463,-178.46 463,-171.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="463,-164.18 466.24,-171.38 463,-167.78 463,-171.38 463,-171.38 463,-171.38 463,-167.78 459.76,-171.38 463,-164.18 463,-164.18"/>
+</g>
+
+<g class="node">
+<title>G4</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M695,-164C695,-164 567,-164 567,-164 561,-164 555,-158 555,-152 555,-152 555,-140 555,-140 555,-134 561,-128 567,-128 567,-128 695,-128 695,-128 701,-128 707,-134 707,-140 707,-140 707,-152 707,-152 707,-158 701,-164 695,-164"/>
+<text text-anchor="middle" x="631" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Grasp Candidates</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;G4</title>
+<path fill="none" stroke="#88939f" d="M509.35,-191.89C530.56,-184.07 555.81,-174.75 577.79,-166.64"/>
+<polygon fill="#88939f" stroke="#88939f" points="584.8,-164.05 579.17,-169.58 581.42,-165.3 578.05,-166.54 578.05,-166.54 578.05,-166.54 581.42,-165.3 576.92,-163.5 584.8,-164.05 584.8,-164.05"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M433.5,-100C433.5,-100 314.5,-100 314.5,-100 308.5,-100 302.5,-94 302.5,-88 302.5,-88 302.5,-76 302.5,-76 302.5,-70 308.5,-64 314.5,-64 314.5,-64 433.5,-64 433.5,-64 439.5,-64 445.5,-70 445.5,-76 445.5,-76 445.5,-88 445.5,-88 445.5,-94 439.5,-100 433.5,-100"/>
+<text text-anchor="middle" x="374" y="-78.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Spatial Evidence</text>
+</g>
+
+<g class="edge">
+<title>G1-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M142.85,-127.86C156.81,-122.86 172.41,-117.75 187,-114 221.97,-105.02 261.3,-98.04 294.85,-93"/>
+<polygon fill="#88939f" stroke="#88939f" points="302.35,-91.89 295.7,-96.15 298.79,-92.42 295.23,-92.94 295.23,-92.94 295.23,-92.94 298.79,-92.42 294.76,-89.74 302.35,-91.89 302.35,-91.89"/>
+</g>
+
+<g class="edge">
+<title>G2-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M309.07,-127.73C319.6,-120.47 331.96,-111.96 343.05,-104.32"/>
+<polygon fill="#88939f" stroke="#88939f" points="349.06,-100.18 344.97,-106.93 346.1,-102.22 343.14,-104.26 343.14,-104.26 343.14,-104.26 346.1,-102.22 341.3,-101.59 349.06,-100.18 349.06,-100.18"/>
+</g>
+
+<g class="edge">
+<title>G3-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M438.21,-127.73C427.79,-120.47 415.57,-111.96 404.6,-104.32"/>
+<polygon fill="#88939f" stroke="#88939f" points="398.66,-100.18 406.42,-101.63 401.61,-102.24 404.57,-104.29 404.57,-104.29 404.57,-104.29 401.61,-102.24 402.71,-106.95 398.66,-100.18 398.66,-100.18"/>
+</g>
+
+<g class="edge">
+<title>G4-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M587.62,-127.99C573.83,-123 558.41,-117.85 544,-114 514.61,-106.14 481.83,-99.64 452.96,-94.66"/>
+<polygon fill="#88939f" stroke="#88939f" points="445.7,-93.43 453.35,-91.44 449.25,-94.03 452.8,-94.64 452.8,-94.64 452.8,-94.64 449.25,-94.03 452.26,-97.83 445.7,-93.43 445.7,-93.43"/>
+</g>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M1074,-467C1074,-467 960,-467 960,-467 954,-467 948,-461 948,-455 948,-455 948,-443 948,-443 948,-437 954,-431 960,-431 960,-431 1074,-431 1074,-431 1080,-431 1086,-437 1086,-443 1086,-443 1086,-455 1086,-455 1086,-461 1080,-467 1074,-467"/>
+<text text-anchor="middle" x="1017" y="-445.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Task Instruction</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M877,-403C877,-403 713,-403 713,-403 707,-403 701,-397 701,-391 701,-391 701,-379 701,-379 701,-373 707,-367 713,-367 713,-367 877,-367 877,-367 883,-367 889,-373 889,-379 889,-379 889,-391 889,-391 889,-397 883,-403 877,-403"/>
+<text text-anchor="middle" x="795" y="-381.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Vision Language Model</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M956.04,-430.98C927.29,-422.94 892.86,-413.33 863.23,-405.06"/>
+<polygon fill="#88939f" stroke="#88939f" points="856.21,-403.09 864.01,-401.91 859.67,-404.06 863.14,-405.03 863.14,-405.03 863.14,-405.03 859.67,-404.06 862.27,-408.15 856.21,-403.09 856.21,-403.09"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M784.5,-467C784.5,-467 653.5,-467 653.5,-467 647.5,-467 641.5,-461 641.5,-455 641.5,-455 641.5,-443 641.5,-443 641.5,-437 647.5,-431 653.5,-431 653.5,-431 784.5,-431 784.5,-431 790.5,-431 796.5,-437 796.5,-443 796.5,-443 796.5,-455 796.5,-455 796.5,-461 790.5,-467 784.5,-467"/>
+<text text-anchor="middle" x="719" y="-445.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">RGB Observations</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M740.17,-430.73C748.9,-423.61 759.11,-415.28 768.34,-407.74"/>
+<polygon fill="#88939f" stroke="#88939f" points="773.94,-403.18 770.41,-410.24 771.15,-405.45 768.36,-407.73 768.36,-407.73 768.36,-407.73 771.15,-405.45 766.32,-405.22 773.94,-403.18 773.94,-403.18"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M914.5,-467C914.5,-467 829.5,-467 829.5,-467 823.5,-467 817.5,-461 817.5,-455 817.5,-455 817.5,-443 817.5,-443 817.5,-437 823.5,-431 829.5,-431 829.5,-431 914.5,-431 914.5,-431 920.5,-431 926.5,-437 926.5,-443 926.5,-443 926.5,-455 926.5,-455 926.5,-461 920.5,-467 914.5,-467"/>
+<text text-anchor="middle" x="872" y="-445.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot State</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M850.55,-430.73C841.71,-423.61 831.36,-415.28 822.01,-407.74"/>
+<polygon fill="#88939f" stroke="#88939f" points="816.33,-403.18 823.97,-405.17 819.14,-405.44 821.94,-407.69 821.94,-407.69 821.94,-407.69 819.14,-405.44 819.91,-410.22 816.33,-403.18 816.33,-403.18"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M608,-467C608,-467 468,-467 468,-467 462,-467 456,-461 456,-455 456,-455 456,-443 456,-443 456,-437 462,-431 468,-431 468,-431 608,-431 608,-431 614,-431 620,-437 620,-443 620,-443 620,-455 620,-455 620,-461 614,-467 608,-467"/>
+<text text-anchor="middle" x="538" y="-445.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Interaction Memory</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M608.57,-430.98C642.14,-422.88 682.38,-413.17 716.88,-404.85"/>
+<polygon fill="#88939f" stroke="#88939f" points="724.15,-403.09 717.91,-407.93 720.65,-403.94 717.15,-404.78 717.15,-404.78 717.15,-404.78 720.65,-403.94 716.39,-401.63 724.15,-403.09 724.15,-403.09"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<polygon fill="#e7f3ff" stroke="#cedbe7" points="795,-339 673,-306 795,-273 917,-306 795,-339"/>
+<text text-anchor="middle" x="795" y="-302.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Tool Selection</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M795,-366.91C795,-360.92 795,-353.92 795,-346.86"/>
+<polygon fill="#88939f" stroke="#88939f" points="795,-339.22 798.24,-346.42 795,-342.82 795,-346.42 795,-346.42 795,-346.42 795,-342.82 791.76,-346.42 795,-339.22 795,-339.22"/>
+</g>
+
+<g class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M737.17,-288.63C679.6,-272.33 591.27,-247.32 530.52,-230.12"/>
+<polygon fill="#88939f" stroke="#88939f" points="523.25,-228.06 531.06,-226.9 526.71,-229.04 530.18,-230.02 530.18,-230.02 530.18,-230.02 526.71,-229.04 529.29,-233.14 523.25,-228.06 523.25,-228.06"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M839.5,-228C839.5,-228 750.5,-228 750.5,-228 744.5,-228 738.5,-222 738.5,-216 738.5,-216 738.5,-204 738.5,-204 738.5,-198 744.5,-192 750.5,-192 750.5,-192 839.5,-192 839.5,-192 845.5,-192 851.5,-198 851.5,-204 851.5,-204 851.5,-216 851.5,-216 851.5,-222 845.5,-228 839.5,-228"/>
+<text text-anchor="middle" x="795" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Motion Tools</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M795,-272.91C795,-260.73 795,-247.05 795,-235.65"/>
+<polygon fill="#88939f" stroke="#88939f" points="795,-228.18 798.24,-235.38 795,-231.78 795,-235.38 795,-235.38 795,-235.38 795,-231.78 791.76,-235.38 795,-228.18 795,-228.18"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M983.5,-228C983.5,-228 884.5,-228 884.5,-228 878.5,-228 872.5,-222 872.5,-216 872.5,-216 872.5,-204 872.5,-204 872.5,-198 878.5,-192 884.5,-192 884.5,-192 983.5,-192 983.5,-192 989.5,-192 995.5,-198 995.5,-204 995.5,-204 995.5,-216 995.5,-216 995.5,-222 989.5,-228 983.5,-228"/>
+<text text-anchor="middle" x="934" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Memory Tools</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M833,-283.26C842.59,-277.52 852.77,-271.19 862,-265 877.08,-254.89 893.3,-242.83 906.53,-232.67"/>
+<polygon fill="#88939f" stroke="#88939f" points="912.38,-228.16 908.66,-235.12 909.53,-230.36 906.68,-232.56 906.68,-232.56 906.68,-232.56 909.53,-230.36 904.7,-229.99 912.38,-228.16 912.38,-228.16"/>
+</g>
+
+<g class="node">
+<title>K</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M851,-164C851,-164 747,-164 747,-164 741,-164 735,-158 735,-152 735,-152 735,-140 735,-140 735,-134 741,-128 747,-128 747,-128 851,-128 851,-128 857,-128 863,-134 863,-140 863,-140 863,-152 863,-152 863,-158 857,-164 851,-164"/>
+<text text-anchor="middle" x="799" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot Adapter</text>
+</g>
+
+<g class="edge">
+<title>H-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M796.11,-191.73C796.51,-185.55 796.97,-178.46 797.4,-171.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="797.89,-164.18 800.66,-171.57 797.66,-167.77 797.43,-171.36 797.43,-171.36 797.43,-171.36 797.66,-167.77 794.19,-171.15 797.89,-164.18 797.89,-164.18"/>
+</g>
+
+<g class="edge">
+<title>I-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M937.57,-228.22C944.57,-267.39 954.94,-362.86 900,-403 851.47,-438.46 690.49,-422.48 631,-431 629.77,-431.18 628.53,-431.36 627.29,-431.54"/>
+<polygon fill="#88939f" stroke="#88939f" points="620.1,-432.64 626.73,-428.35 623.66,-432.1 627.22,-431.55 627.22,-431.55 627.22,-431.55 623.66,-432.1 627.7,-434.75 620.1,-432.64 620.1,-432.64"/>
+</g>
+
+<g class="edge">
+<title>J-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M445.52,-86.55C578.87,-93.29 853.9,-107.83 874,-114 939.14,-134 972.23,-132.81 1006,-192 1055.48,-278.7 1012.62,-348.48 929,-403 873.28,-439.33 696.89,-421.9 631,-431 629.77,-431.17 628.53,-431.34 627.29,-431.52"/>
+<polygon fill="#88939f" stroke="#88939f" points="620.09,-432.59 626.74,-428.33 623.65,-432.06 627.21,-431.53 627.21,-431.53 627.21,-431.53 623.65,-432.06 627.69,-434.74 620.09,-432.59 620.09,-432.59"/>
+</g>
+
+<g class="node">
+<title>L</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M857,-100C857,-100 741,-100 741,-100 735,-100 729,-94 729,-88 729,-88 729,-76 729,-76 729,-70 735,-64 741,-64 741,-64 857,-64 857,-64 863,-64 869,-70 869,-76 869,-76 869,-88 869,-88 869,-94 863,-100 857,-100"/>
+<text text-anchor="middle" x="799" y="-78.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot Execution</text>
+</g>
+
+<g class="edge">
+<title>K-&gt;L</title>
+<path fill="none" stroke="#88939f" d="M799,-127.73C799,-121.55 799,-114.46 799,-107.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="799,-100.18 802.24,-107.38 799,-103.78 799,-107.38 799,-107.38 799,-107.38 799,-103.78 795.76,-107.38 799,-100.18 799,-100.18"/>
+</g>
+
+<g class="node">
+<title>M</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M870.5,-36C870.5,-36 727.5,-36 727.5,-36 721.5,-36 715.5,-30 715.5,-24 715.5,-24 715.5,-12 715.5,-12 715.5,-6 721.5,0 727.5,0 727.5,0 870.5,0 870.5,0 876.5,0 882.5,-6 882.5,-12 882.5,-12 882.5,-24 882.5,-24 882.5,-30 876.5,-36 870.5,-36"/>
+<text text-anchor="middle" x="799" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Execution Feedback</text>
+</g>
+
+<g class="edge">
+<title>L-&gt;M</title>
+<path fill="none" stroke="#88939f" d="M799,-63.73C799,-57.55 799,-50.46 799,-43.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="799,-36.18 802.24,-43.38 799,-39.78 799,-43.38 799,-43.38 799,-43.38 799,-39.78 795.76,-43.38 799,-36.18 799,-36.18"/>
+</g>
+
+<g class="edge">
+<title>M-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M882.55,-28.06C939.5,-38.83 1011.79,-62.4 1053,-114 1133.33,-214.58 1165.25,-314.27 1072,-403 1029.1,-443.82 865.57,-422.26 807,-431 805.94,-431.16 804.88,-431.32 803.81,-431.48"/>
+<polygon fill="#88939f" stroke="#88939f" points="796.68,-432.62 803.28,-428.29 800.23,-432.05 803.79,-431.49 803.79,-431.49 803.79,-431.49 800.23,-432.05 804.3,-434.69 796.68,-432.62 796.68,-432.62"/>
+</g>
+
+<g class="edge">
+<title>M-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M882.53,-26.59C949.97,-33.86 1038.62,-46.34 1070,-64 1124.76,-94.81 1123.27,-129.53 1130,-192 1140.05,-285.32 1185.41,-334.72 1121,-403 1092.77,-432.93 978.3,-422.75 938,-431 936.61,-431.28 935.2,-431.58 933.79,-431.88"/>
+<polygon fill="#88939f" stroke="#88939f" points="926.64,-433.47 932.97,-428.75 930.16,-432.69 933.67,-431.91 933.67,-431.91 933.67,-431.91 930.16,-432.69 934.38,-435.07 926.64,-433.47 926.64,-433.47"/>
+</g>
+
+<g class="edge">
+<title>M-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M843.91,-36.03C900.92,-60.5 996.16,-111.72 1032,-192 1058.64,-251.66 1055.58,-278.88 1030,-339 1014.37,-375.73 1003.14,-386.06 967,-403 899.15,-434.79 705.27,-421.14 631,-431 629.77,-431.16 628.53,-431.33 627.28,-431.51"/>
+<polygon fill="#88939f" stroke="#88939f" points="620.09,-432.55 626.75,-428.31 623.65,-432.03 627.21,-431.52 627.21,-431.52 627.21,-431.52 623.65,-432.03 627.67,-434.72 620.09,-432.55 620.09,-432.55"/>
+</g>
+<text text-anchor="middle" x="364.5" y="-249.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#192a42" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Perception Augmentation</text>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Task Instruction] --&gt; B
+    C[RGB Observations] --&gt; B
+    D[Robot State] --&gt; B
+    E[Interaction Memory] --&gt; B
+    B[Vision Language Model]
+    B --&gt; F{Tool Selection}
+    F --&gt; G[Perception Tools]
+    F --&gt; H[Motion Tools]
+    F --&gt; I[Memory Tools]
+    subgraph P[&quot;Perception Augmentation&quot;]
+        G --&gt; G1[Region Grounding]
+        G --&gt; G2[Depth and Geometry]
+        G --&gt; G3[Anchor Tracking]
+        G --&gt; G4[Grasp Candidates]
+    end
+    G1 --&gt; J[Spatial Evidence]
+    G2 --&gt; J
+    G3 --&gt; J
+    G4 --&gt; J
+    J --&gt; E
+    I --&gt; E
+    H --&gt; K[Robot Adapter]
+    K --&gt; L[Robot Execution]
+    L --&gt; M[Execution Feedback]
+    M --&gt; E
+    M --&gt; C
+    M --&gt; D</pre></details></figure>
+<p>Harness 能访问 RGB-D、相机内外参、工具中心点（TCP）位姿、夹爪开度、感知模型和几何计算工具。VLM 实际读到的是 RGB 图像、机器人状态、历史交互、带标记的图像和文字测量结果。这样就可以沿用模型已有的图文输入接口，无需给它另接深度或点云编码器。</p>
+<h3 id="查询和动作共用一套输出">查询和动作共用一套输出</h3>
+<p>把目标记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>，当前观测记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math>，上下文记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>t</mi></msub><annotation encoding="application/x-tex">c_t</annotation></semantics></math>。论文式（1）中，模型每次选择一个工具 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 和一组参数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><mi>g</mi><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(u,a)\sim\pi_\theta(\cdot\mid g,o_t,c_t)</annotation></semantics></math></p>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 属于信息查询工具集，系统根据当前状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math> 返回测量、图像标记或历史记录 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>，机器人不动。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mi>ℋ</mi><mrow><mi mathvariant="normal">q</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>a</mi><mo>;</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r=\mathcal H_{\mathrm{query}}(u,a;s_t)</annotation></semantics></math></p>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 属于运动工具集，机器人执行指令，系统返回执行结果和新观测。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><msub><mi>o</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>ℋ</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>a</mi><mo>;</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(r,o_{t+1})=\mathcal H_{\mathrm{act}}(u,a;s_t)</annotation></semantics></math></p>
+<p>上下文管理器把这些结果交给下一轮决策。模型可以先连续查询几次，再下发运动命令。测量的有效范围也有限，区域几何只描述能看到的表面，遮挡会让原有对应关系失效。</p>
+<h3 id="运动粒度与记忆">运动粒度与记忆</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">工具</th>
+<th scope="col">能做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="工具">move_relative</td>
+<td data-col="能做什么">沿世界或夹爪坐标轴小幅修正，每轴位移不超过 3 cm</td>
+</tr>
+<tr class="even">
+<td data-col="工具">move_to_pose、rotate_toward</td>
+<td data-col="能做什么">保留绝对目标，分步接近或旋转</td>
+</tr>
+<tr class="odd">
+<td data-col="工具">move_toward</td>
+<td data-col="能做什么">执行较长距离移动，到达容差、进度停滞或耗尽预算时返回</td>
+</tr>
+<tr class="even">
+<td data-col="工具">set_gripper</td>
+<td data-col="能做什么">设置夹爪开度，返回实际开口和稳定情况</td>
+</tr>
+<tr class="odd">
+<td data-col="工具">search_history、read_history</td>
+<td data-col="能做什么">检索或展开更早的交互记录</td>
+</tr>
+<tr class="even">
+<td data-col="工具">update_task_progress、remember</td>
+<td data-col="能做什么">记录模型判断的进度、疑点和工作笔记</td>
+</tr>
+</tbody>
+</table>
+<p>每次运动都返回实际到达位姿和剩余误差。默认上下文包含任务、当前证据、前一轮图像与最近八轮文本交互。每次调用还配有简短的决策说明，记录依据、预期动作和预期结果。这些记录随后也用于训练学生模型。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#S3">原文 §3.1–3.3</a> · <a href="https://arxiv.org/html/2609.29389v2#A1">附录 A，表 S1</a></p>
+</section>
+<section id="tools">
+<span class="kicker">03　/　论文解读</span>
+<h2>四类感知工具分别补足什么？</h2>
+<h3 id="region-grounding-先确定测量谁">3.1 Region Grounding　先确定测量谁</h3>
+<p>K1 用 SAM 3 生成候选掩码，在原图上叠加标记，并保留可再次引用的区域 ID。存在多个候选时，由模型结合图像和任务消歧。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">工具</th>
+<th scope="col">返回内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="工具">find_regions</td>
+<td data-col="返回内容">按文字检索目标区域，返回掩码和区域编号</td>
+</tr>
+<tr class="even">
+<td data-col="工具">inspect_region</td>
+<td data-col="返回内容">在指定图像框内重新分割，刷新可见表面几何</td>
+</tr>
+<tr class="odd">
+<td data-col="工具">check_region_view</td>
+<td data-col="返回内容">将测得的表面点投影到另一个相机，检查深度一致性</td>
+</tr>
+</tbody>
+</table>
+<p>举例来说，调用 <code>find_regions("black bowl")</code> 后，左右两只黑碗可以分别记为 S1 和 S2。再搜索白盘，得到 S3。后续模型可以直接引用 S2，不必每次都重新描述「右边那只碗」。这组编号示意了接口用法，后文另列真实执行轨迹。</p>
+<h3 id="depth-and-geometry-将像素转成物理坐标">3.2 Depth and Geometry　将像素转成物理坐标</h3>
+<p>给定像素 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u,v)</annotation></semantics></math>、深度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>D</mi><mi>c</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D^c(u,v)</annotation></semantics></math>、内参 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mi>c</mi></msup><annotation encoding="application/x-tex">K^c</annotation></semantics></math> 与相机到世界的变换 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>T</mi><mi>c</mi><mi>w</mi></msubsup><annotation encoding="application/x-tex">T^w_c</annotation></semantics></math>，先反投影到相机坐标系，再转到世界坐标系。将论文式（4）拆成两步可写为</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mi>c</mi></msup><mo>=</mo><msup><mi>D</mi><mi>c</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>K</mi><mi>c</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">p^c=D^c(u,v)(K^c)^{-1}[u,v,1]^\top</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msup><mi>p</mi><mi>w</mi></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msubsup><mi>T</mi><mi>c</mi><mi>w</mi></msubsup><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msup><mi>p</mi><mi>c</mi></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{bmatrix}p^w\\1\end{bmatrix}=T^w_c\begin{bmatrix}p^c\\1\end{bmatrix}.</annotation></semantics></math></p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">工具</th>
+<th scope="col">返回内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="工具">measure_depth</td>
+<td data-col="返回内容">有效像素的三维位置、到 TCP 的相对位移和可追踪点</td>
+</tr>
+<tr class="even">
+<td data-col="工具">fit_geometry</td>
+<td data-col="返回内容">局部平面或无符号主方向</td>
+</tr>
+<tr class="odd">
+<td data-col="工具">inspect_region</td>
+<td data-col="返回内容">目标区域当前可见部分的几何信息</td>
+</tr>
+<tr class="even">
+<td data-col="工具">region_relation</td>
+<td data-col="返回内容">区域间或区域到机器人之间的位移、平面关系</td>
+</tr>
+</tbody>
+</table>
+<p>下面是便于理解的示意回执，数值与字段为例子。位移采用目标位置减去 TCP 位置的约定。</p>
+<pre class="json"><code>{
+  &quot;target&quot;: &quot;S2&quot;,
+  &quot;surface_center&quot;: [0.42, -0.12, 0.08],
+  &quot;tcp_position&quot;: [0.45, -0.10, 0.18],
+  &quot;tcp_to_target&quot;: [-0.03, -0.02, -0.10],
+  &quot;unit&quot;: &quot;meter&quot;
+}</code></pre>
+<p>模型现在知道可见表面在夹爪的哪个方向、相距多少。但表面中心未必是合适的抓取中心，还要结合夹爪姿态、可接近方向和后续放置条件判断。</p>
+<h3 id="tracking">3.3 Anchor Tracking　让空间信息跨时间持续有效</h3>
+<p>K1 用 TAPNext++ 追踪图像点，再结合当前深度和相机位姿更新三维位置。每个锚点保留稳定编号及当前有效性。对应关系丢失或深度不一致时，原记录仍可回查，当前测量需要重新检查。</p>
+<figure class="s1-flow" id="flow-2"><figcaption>图 2　锚点如何跟随运动刷新或失效<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="487pt" height="622pt" viewBox="0.00 0.00 487.48 622.48" role="img" aria-label="锚点如何跟随运动刷新或失效">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 610.24)">
+<title>锚点如何跟随运动刷新或失效</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-610.24 475.24,-610.24 475.24,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M444,-598C444,-598 312,-598 312,-598 306,-598 300,-592 300,-586 300,-586 300,-574 300,-574 300,-568 306,-562 312,-562 312,-562 444,-562 444,-562 450,-562 456,-568 456,-574 456,-574 456,-586 456,-586 456,-592 450,-598 444,-598"/>
+<text text-anchor="middle" x="378" y="-576.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Initial Observation</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M439,-533C439,-533 317,-533 317,-533 311,-533 305,-527 305,-521 305,-521 305,-509 305,-509 305,-503 311,-497 317,-497 317,-497 439,-497 439,-497 445,-497 451,-503 451,-509 451,-509 451,-521 451,-521 451,-527 445,-533 439,-533"/>
+<text text-anchor="middle" x="378" y="-511.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Select Anchor P1</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M378,-561.78C378,-555.26 378,-547.69 378,-540.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="378,-533.19 381.24,-540.39 378,-536.79 378,-540.39 378,-540.39 378,-540.39 378,-536.79 374.76,-540.39 378,-533.19 378,-533.19"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M451,-468C451,-468 305,-468 305,-468 299,-468 293,-462 293,-456 293,-456 293,-444 293,-444 293,-438 299,-432 305,-432 305,-432 451,-432 451,-432 457,-432 463,-438 463,-444 463,-444 463,-456 463,-456 463,-462 457,-468 451,-468"/>
+<text text-anchor="middle" x="378" y="-446.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Measure 3D Position</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M378,-496.78C378,-490.26 378,-482.69 378,-475.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="378,-468.19 381.24,-475.39 378,-471.79 378,-475.39 378,-475.39 378,-475.39 378,-471.79 374.76,-475.39 378,-468.19 378,-468.19"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M425.5,-403C425.5,-403 330.5,-403 330.5,-403 324.5,-403 318.5,-397 318.5,-391 318.5,-391 318.5,-379 318.5,-379 318.5,-373 324.5,-367 330.5,-367 330.5,-367 425.5,-367 425.5,-367 431.5,-367 437.5,-373 437.5,-379 437.5,-379 437.5,-391 437.5,-391 437.5,-397 431.5,-403 425.5,-403"/>
+<text text-anchor="middle" x="378" y="-381.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot Motion</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M378,-431.78C378,-425.26 378,-417.69 378,-410.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="378,-403.19 381.24,-410.39 378,-406.79 378,-410.39 378,-410.39 378,-410.39 378,-406.79 374.76,-410.39 378,-403.19 378,-403.19"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M383,-338C383,-338 259,-338 259,-338 253,-338 247,-332 247,-326 247,-326 247,-314 247,-314 247,-308 253,-302 259,-302 259,-302 383,-302 383,-302 389,-302 395,-308 395,-314 395,-314 395,-326 395,-326 395,-332 389,-338 383,-338"/>
+<text text-anchor="middle" x="321" y="-316.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">New Observation</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M362.42,-366.78C356.02,-359.7 348.5,-351.39 341.64,-343.82"/>
+<polygon fill="#88939f" stroke="#88939f" points="336.56,-338.19 343.79,-341.36 338.97,-340.86 341.39,-343.53 341.39,-343.53 341.39,-343.53 338.97,-340.86 338.98,-345.71 336.56,-338.19 336.56,-338.19"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M358.5,-273C358.5,-273 241.5,-273 241.5,-273 235.5,-273 229.5,-267 229.5,-261 229.5,-261 229.5,-249 229.5,-249 229.5,-243 235.5,-237 241.5,-237 241.5,-237 358.5,-237 358.5,-237 364.5,-237 370.5,-243 370.5,-249 370.5,-249 370.5,-261 370.5,-261 370.5,-267 364.5,-273 358.5,-273"/>
+<text text-anchor="middle" x="300" y="-251.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Track Anchor P1</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M315.26,-301.78C313.04,-295.12 310.46,-287.37 308.05,-280.16"/>
+<polygon fill="#88939f" stroke="#88939f" points="305.73,-273.19 311.08,-279 306.87,-276.61 308.01,-280.02 308.01,-280.02 308.01,-280.02 306.87,-276.61 304.93,-281.05 305.73,-273.19 305.73,-273.19"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<polygon fill="#e7f3ff" stroke="#cedbe7" points="267,-208 135,-175 267,-142 399,-175 267,-208"/>
+<text text-anchor="middle" x="267" y="-171.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Tracking Valid?</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M292.68,-236.69C289.59,-229.39 285.88,-220.61 282.24,-212.03"/>
+<polygon fill="#88939f" stroke="#88939f" points="279.36,-205.21 285.15,-210.58 280.76,-208.53 282.17,-211.85 282.17,-211.85 282.17,-211.85 280.76,-208.53 279.18,-213.11 279.36,-205.21 279.36,-205.21"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M170,-101C170,-101 12,-101 12,-101 6,-101 0,-95 0,-89 0,-89 0,-77 0,-77 0,-71 6,-65 12,-65 12,-65 170,-65 170,-65 176,-65 182,-71 182,-77 182,-77 182,-89 182,-89 182,-95 176,-101 170,-101"/>
+<text text-anchor="middle" x="91" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Update World Position</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M224.84,-152.44C196.32,-137.86 158.87,-118.71 130.85,-104.38"/>
+<polygon fill="#88939f" stroke="#88939f" points="124.3,-101.03 132.18,-101.42 127.5,-102.67 130.71,-104.3 130.71,-104.3 130.71,-104.3 127.5,-102.67 129.23,-107.19 124.3,-101.03 124.3,-101.03"/>
+<text text-anchor="middle" x="184" y="-118.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Yes</text>
+</g>
+
+<g class="node">
+<title>I</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M387,-101C387,-101 215,-101 215,-101 209,-101 203,-95 203,-89 203,-89 203,-77 203,-77 203,-71 209,-65 215,-65 215,-65 387,-65 387,-65 393,-65 399,-71 399,-77 399,-77 399,-89 399,-89 399,-95 393,-101 387,-101"/>
+<text text-anchor="middle" x="301" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Invalidate Measurement</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M278.13,-144.53C282.58,-132.76 287.64,-119.36 291.87,-108.18"/>
+<polygon fill="#88939f" stroke="#88939f" points="294.51,-101.18 295,-109.06 293.24,-104.55 291.97,-107.92 291.97,-107.92 291.97,-107.92 293.24,-104.55 288.93,-106.77 294.51,-101.18 294.51,-101.18"/>
+<text text-anchor="middle" x="298.5" y="-118.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">No</text>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M362,-36C362,-36 240,-36 240,-36 234,-36 228,-30 228,-24 228,-24 228,-12 228,-12 228,-6 234,0 240,0 240,0 362,0 362,0 368,0 374,-6 374,-12 374,-12 374,-24 374,-24 374,-30 368,-36 362,-36"/>
+<text text-anchor="middle" x="301" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Updated Context</text>
+</g>
+
+<g class="edge">
+<title>H-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M147.83,-64.95C175.38,-56.69 208.57,-46.73 237.01,-38.2"/>
+<polygon fill="#88939f" stroke="#88939f" points="244.13,-36.06 238.16,-41.23 240.68,-37.1 237.23,-38.13 237.23,-38.13 237.23,-38.13 240.68,-37.1 236.3,-35.03 244.13,-36.06 244.13,-36.06"/>
+</g>
+
+<g class="edge">
+<title>I-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M301,-64.78C301,-58.26 301,-50.69 301,-43.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="301,-36.19 304.24,-43.39 301,-39.79 301,-43.39 301,-43.39 301,-43.39 301,-39.79 297.76,-43.39 301,-36.19 301,-36.19"/>
+</g>
+
+<g class="edge">
+<title>J-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M374.36,-28.6C403.85,-36.98 431,-52.66 431,-82 431,-321 431,-321 431,-321 431,-337.09 420.75,-351.21 409.27,-361.99"/>
+<polygon fill="#88939f" stroke="#88939f" points="403.57,-367 406.83,-359.81 406.27,-364.62 408.97,-362.24 408.97,-362.24 408.97,-362.24 406.27,-364.62 411.11,-364.68 403.57,-367 403.57,-367"/>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Initial Observation] --&gt; B[Select Anchor P1]
+    B --&gt; C[Measure 3D Position]
+    C --&gt; D[Robot Motion]
+    D --&gt; E[New Observation]
+    E --&gt; F[Track Anchor P1]
+    F --&gt; G{Tracking Valid?}
+    G --&gt;|Yes| H[Update World Position]
+    G --&gt;|No| I[Invalidate Measurement]
+    H --&gt; J[Updated Context]
+    I --&gt; J
+    J --&gt; D</pre></details></figure>
+<p>夹爪闭合后小幅提起 25 mm。如果杯子上的多个可见点也同步上升，就为「物体已抓住」提供了证据。若夹爪上升，杯子仍在桌面，则应重新判断。如果指尖把杯子完全挡住，系统只能说暂时缺少有效视觉测量。</p>
+<p>附录图 S1 展示了一个腕部相机运动的例子。P1 在图像中的位置明显变化，估计的世界坐标位移却只有 0.89 mm，随后跟踪器报告丢失。这是单个案例中的估计位移，不能据此推断追踪器具有普遍的亚毫米精度。</p>
+<pre class="python"><code>anchor = {
+    &quot;id&quot;: &quot;P1&quot;,
+    &quot;object&quot;: &quot;bowl&quot;,
+    &quot;pixel&quot;: [342, 218],
+    &quot;world_position&quot;: [0.42, -0.12, 0.08],
+    &quot;valid&quot;: True,
+    &quot;timestamp&quot;: 12.35
+}</code></pre>
+<p>这个字典示意 Harness 可以维护的内容。最重要的是将物体身份、当前像素位置、物理位置和有效时间分别保存。<a href="#anchor-tracking">继续读固定桌面与移动相机的七节讨论 →</a></p>
+<h3 id="grasp-candidates-从抓取位姿求解到候选选择">3.4 Grasp Candidates　从抓取位姿求解到候选选择</h3>
+<p>GraspGen 从目标区域点云产生平行夹爪的候选姿态。适配器把候选转换到标定后的指垫坐标，并检查接近路径与可见深度的关系。工具最多返回三个候选，包含 TCP 位置、方向、预抓取点与投影到图像上的夹爪示意。模型负责挑选候选、接近、闭合和验证。</p>
+<figure class="s1-flow" id="flow-3"><figcaption>图 3　从三维点云到抓取候选与验证<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="543pt" height="508pt" viewBox="0.00 0.00 543.48 508.48" role="img" aria-label="从三维点云到抓取候选与验证">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 496.24)">
+<title>从三维点云到抓取候选与验证</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-496.24 531.24,-496.24 531.24,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M239.5,-484C239.5,-484 141.5,-484 141.5,-484 135.5,-484 129.5,-478 129.5,-472 129.5,-472 129.5,-460 129.5,-460 129.5,-454 135.5,-448 141.5,-448 141.5,-448 239.5,-448 239.5,-448 245.5,-448 251.5,-454 251.5,-460 251.5,-460 251.5,-472 251.5,-472 251.5,-478 245.5,-484 239.5,-484"/>
+<text text-anchor="middle" x="190.5" y="-462.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Target Region</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M232,-420C232,-420 149,-420 149,-420 143,-420 137,-414 137,-408 137,-408 137,-396 137,-396 137,-390 143,-384 149,-384 149,-384 232,-384 232,-384 238,-384 244,-390 244,-396 244,-396 244,-408 244,-408 244,-414 238,-420 232,-420"/>
+<text text-anchor="middle" x="190.5" y="-398.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Point Cloud</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M190.5,-447.73C190.5,-441.55 190.5,-434.46 190.5,-427.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="190.5,-420.18 193.74,-427.38 190.5,-423.78 190.5,-427.38 190.5,-427.38 190.5,-427.38 190.5,-423.78 187.26,-427.38 190.5,-420.18 190.5,-420.18"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M227.5,-356C227.5,-356 153.5,-356 153.5,-356 147.5,-356 141.5,-350 141.5,-344 141.5,-344 141.5,-332 141.5,-332 141.5,-326 147.5,-320 153.5,-320 153.5,-320 227.5,-320 227.5,-320 233.5,-320 239.5,-326 239.5,-332 239.5,-332 239.5,-344 239.5,-344 239.5,-350 233.5,-356 227.5,-356"/>
+<text text-anchor="middle" x="190.5" y="-334.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">GraspGen</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M190.5,-383.73C190.5,-377.55 190.5,-370.46 190.5,-363.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="190.5,-356.18 193.74,-363.38 190.5,-359.78 190.5,-363.38 190.5,-363.38 190.5,-363.38 190.5,-359.78 187.26,-363.38 190.5,-356.18 190.5,-356.18"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M101,-292C101,-292 12,-292 12,-292 6,-292 0,-286 0,-280 0,-280 0,-268 0,-268 0,-262 6,-256 12,-256 12,-256 101,-256 101,-256 107,-256 113,-262 113,-268 113,-268 113,-280 113,-280 113,-286 107,-292 101,-292"/>
+<text text-anchor="middle" x="56.5" y="-270.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Candidate 1</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M153.53,-319.89C136.98,-312.24 117.35,-303.15 100.09,-295.17"/>
+<polygon fill="#88939f" stroke="#88939f" points="93.35,-292.05 101.25,-292.13 96.62,-293.56 99.88,-295.07 99.88,-295.07 99.88,-295.07 96.62,-293.56 98.52,-298.01 93.35,-292.05 93.35,-292.05"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M235,-292C235,-292 146,-292 146,-292 140,-292 134,-286 134,-280 134,-280 134,-268 134,-268 134,-262 140,-256 146,-256 146,-256 235,-256 235,-256 241,-256 247,-262 247,-268 247,-268 247,-280 247,-280 247,-286 241,-292 235,-292"/>
+<text text-anchor="middle" x="190.5" y="-270.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Candidate 2</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M190.5,-319.73C190.5,-313.55 190.5,-306.46 190.5,-299.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="190.5,-292.18 193.74,-299.38 190.5,-295.78 190.5,-299.38 190.5,-299.38 190.5,-299.38 190.5,-295.78 187.26,-299.38 190.5,-292.18 190.5,-292.18"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M369,-292C369,-292 280,-292 280,-292 274,-292 268,-286 268,-280 268,-280 268,-268 268,-268 268,-262 274,-256 280,-256 280,-256 369,-256 369,-256 375,-256 381,-262 381,-268 381,-268 381,-280 381,-280 381,-286 375,-292 369,-292"/>
+<text text-anchor="middle" x="324.5" y="-270.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Candidate 3</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M227.47,-319.89C244.02,-312.24 263.65,-303.15 280.91,-295.17"/>
+<polygon fill="#88939f" stroke="#88939f" points="287.65,-292.05 282.48,-298.01 284.38,-293.56 281.12,-295.07 281.12,-295.07 281.12,-295.07 284.38,-293.56 279.75,-292.13 287.65,-292.05 287.65,-292.05"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M308,-228C308,-228 207,-228 207,-228 201,-228 195,-222 195,-216 195,-216 195,-204 195,-204 195,-198 201,-192 207,-192 207,-192 308,-192 308,-192 314,-192 320,-198 320,-204 320,-204 320,-216 320,-216 320,-222 314,-228 308,-228"/>
+<text text-anchor="middle" x="257.5" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">VLM Selection</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M111.69,-255.98C137.51,-248.01 168.37,-238.49 195.04,-230.27"/>
+<polygon fill="#88939f" stroke="#88939f" points="202.08,-228.09 196.16,-233.31 198.64,-229.15 195.2,-230.22 195.2,-230.22 195.2,-230.22 198.64,-229.15 194.25,-227.12 202.08,-228.09 202.08,-228.09"/>
+</g>
+
+<g class="edge">
+<title>E-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M209.16,-255.73C216.71,-248.74 225.52,-240.59 233.54,-233.17"/>
+<polygon fill="#88939f" stroke="#88939f" points="238.94,-228.18 235.85,-235.45 236.29,-230.62 233.65,-233.07 233.65,-233.07 233.65,-233.07 236.29,-230.62 231.45,-230.69 238.94,-228.18 238.94,-228.18"/>
+</g>
+
+<g class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M305.84,-255.73C298.29,-248.74 289.48,-240.59 281.46,-233.17"/>
+<polygon fill="#88939f" stroke="#88939f" points="276.06,-228.18 283.55,-230.69 278.71,-230.62 281.35,-233.07 281.35,-233.07 281.35,-233.07 278.71,-230.62 279.15,-235.45 276.06,-228.18 276.06,-228.18"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M309,-164C309,-164 206,-164 206,-164 200,-164 194,-158 194,-152 194,-152 194,-140 194,-140 194,-134 200,-128 206,-128 206,-128 309,-128 309,-128 315,-128 321,-134 321,-140 321,-140 321,-152 321,-152 321,-158 315,-164 309,-164"/>
+<text text-anchor="middle" x="257.5" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Pregrasp Pose</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M257.5,-191.73C257.5,-185.55 257.5,-178.46 257.5,-171.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="257.5,-164.18 260.74,-171.38 257.5,-167.78 257.5,-171.38 257.5,-171.38 257.5,-171.38 257.5,-167.78 254.26,-171.38 257.5,-164.18 257.5,-164.18"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M507,-292C507,-292 414,-292 414,-292 408,-292 402,-286 402,-280 402,-280 402,-268 402,-268 402,-262 408,-256 414,-256 414,-256 507,-256 507,-256 513,-256 519,-262 519,-268 519,-268 519,-280 519,-280 519,-286 513,-292 507,-292"/>
+<text text-anchor="middle" x="460.5" y="-270.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Task Context</text>
+</g>
+
+<g class="edge">
+<title>H-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M404.76,-255.98C378.69,-248.01 347.52,-238.49 320.58,-230.27"/>
+<polygon fill="#88939f" stroke="#88939f" points="313.47,-228.09 321.3,-227.1 316.91,-229.14 320.35,-230.2 320.35,-230.2 320.35,-230.2 316.91,-229.14 319.41,-233.3 313.47,-228.09 313.47,-228.09"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M329,-100C329,-100 186,-100 186,-100 180,-100 174,-94 174,-88 174,-88 174,-76 174,-76 174,-70 180,-64 186,-64 186,-64 329,-64 329,-64 335,-64 341,-70 341,-76 341,-76 341,-88 341,-88 341,-94 335,-100 329,-100"/>
+<text text-anchor="middle" x="257.5" y="-78.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Approach and Close</text>
+</g>
+
+<g class="edge">
+<title>I-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M257.5,-127.73C257.5,-121.55 257.5,-114.46 257.5,-107.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="257.5,-100.18 260.74,-107.38 257.5,-103.78 257.5,-107.38 257.5,-107.38 257.5,-107.38 257.5,-103.78 254.26,-107.38 257.5,-100.18 257.5,-100.18"/>
+</g>
+
+<g class="node">
+<title>K</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M302,-36C302,-36 213,-36 213,-36 207,-36 201,-30 201,-24 201,-24 201,-12 201,-12 201,-6 207,0 213,0 213,0 302,0 302,0 308,0 314,-6 314,-12 314,-12 314,-24 314,-24 314,-30 308,-36 302,-36"/>
+<text text-anchor="middle" x="257.5" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Verify Grasp</text>
+</g>
+
+<g class="edge">
+<title>J-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M257.5,-63.73C257.5,-57.55 257.5,-50.46 257.5,-43.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="257.5,-36.18 260.74,-43.38 257.5,-39.78 257.5,-43.38 257.5,-43.38 257.5,-43.38 257.5,-39.78 254.26,-43.38 257.5,-36.18 257.5,-36.18"/>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Target Region] --&gt; B[Point Cloud]
+    B --&gt; C[GraspGen]
+    C --&gt; D[Candidate 1]
+    C --&gt; E[Candidate 2]
+    C --&gt; F[Candidate 3]
+    D --&gt; G[VLM Selection]
+    E --&gt; G
+    F --&gt; G
+    H[Task Context] --&gt; G
+    G --&gt; I[Pregrasp Pose]
+    I --&gt; J[Approach and Close]
+    J --&gt; K[Verify Grasp]</pre></details></figure>
+<p>可以把这一变化理解为从连续空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mo>*</mo></msup><mo>∈</mo><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">T^*\in SE(3)</annotation></semantics></math> 中求解姿态，转成在候选集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒢</mi><annotation encoding="application/x-tex">\mathcal G</annotation></semantics></math> 中选择符合上下文的方案。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mo>*</mo></msup><mo>∈</mo><mo>arg</mo><munder><mo>max</mo><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>∈</mo><mi>𝒢</mi></mrow></munder><msub><mi>V</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>T</mi><mi>i</mi></msub><mo>,</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">T^*\in\arg\max_{T_i\in\mathcal G}V_\theta(T_i,c_t)</annotation></semantics></math></p>
+<p>这是对决策问题的解释。论文实际由 VLM 选取候选，并未为上式单独训练价值网络。候选集若遗漏了有效解，后面的选择器也无法通过挑选补回它。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#S3.SS2">原文 §3.2</a> · <a href="https://arxiv.org/html/2609.29389v2#A1.SS2">附录 A.2–A.5，图 S1</a></p>
+</section>
+<section id="trace">
+<span class="kicker">04　/　论文解读</span>
+<h2>把黑色碗放到盘子上，Astra 做了哪些判断？</h2>
+<p>附录表 S23 记录了 Astra + K1 的一次 LIBERO-PRO 执行。下表沿用从 0 开始的模型调用编号，列出作者公开的关键调用。间隔处还有姿态调整和历史检索。</p>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">调用编号</th>
+<th scope="col">操作</th>
+<th scope="col">目的</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="调用编号">0</td>
+<td data-col="操作">find_regions</td>
+<td data-col="目的">根据与小烤碗的相对关系，从外部视角选出黑碗 S2</td>
+</tr>
+<tr class="even">
+<td data-col="调用编号">2</td>
+<td data-col="操作">grasp_candidates</td>
+<td data-col="目的">获取 S2 的抓取候选</td>
+</tr>
+<tr class="odd">
+<td data-col="调用编号">3–9</td>
+<td data-col="操作">移动与旋转</td>
+<td data-col="目的">张开夹爪，分步调整方向并接近预定姿态</td>
+</tr>
+<tr class="even">
+<td data-col="调用编号">10、17</td>
+<td data-col="操作">inspect_region</td>
+<td data-col="目的">用腕部视角重新检查碗沿</td>
+</tr>
+<tr class="odd">
+<td data-col="调用编号">20</td>
+<td data-col="操作">set_gripper</td>
+<td data-col="目的">在仿真第 159 帧闭合夹爪并等待稳定</td>
+</tr>
+<tr class="even">
+<td data-col="调用编号">21–23</td>
+<td data-col="操作">检查、提起、更新</td>
+<td data-col="目的">请求上移 25 mm，再观察是否带起碗并记录进度</td>
+</tr>
+<tr class="odd">
+<td data-col="调用编号">25–28</td>
+<td data-col="操作">定位盘子与对齐</td>
+<td data-col="目的">选择 S3，测量碗与盘子的水平参考位置</td>
+</tr>
+<tr class="even">
+<td data-col="调用编号">29–32</td>
+<td data-col="操作">局部修正</td>
+<td data-col="目的">复查相对关系并逐步微调，仿真第 322 帧触发成功</td>
+</tr>
+</tbody>
+</table>
+<p><strong>模型调用与底层控制步要分开数。</strong> 查询可以完全不动，一次长距离运动又可能执行多个底层控制步。上表的 322 帧不能当成 322 次模型推理。</p>
+<h3 id="感知查询集中在任务刚开始吗">感知查询集中在任务刚开始吗？</h3>
+<p>Gemini 的 180 个回合共包含 6,282 次响应，成功与失败都计入。运动工具占 67.5%，感知工具占 25.5%，记忆和进度管理占 3.9%。这三类是主要用途，未覆盖全部响应。</p>
+<p>1,604 次感知请求中有 1,036 次发生在初始仿真帧之后，占 64.6%，涉及 159 个回合。深度测量 733 次，区域定位和检查 571 次，抓取候选 274 次。执行过程持续需要新证据。</p>
+<h3 id="反例-知道偏差为什么仍然失败">反例　知道偏差，为什么仍然失败？</h3>
+<p>在另一个把盘子放到抽屉上方的任务中，Astra 后期两次修正只实现了请求位移的约 26% 和 10%。第 1,192 个控制步，测量仍显示 6.7 cm 的水平偏差。模型继续重复局部调整，直至用完 1,200 步预算。K1 已经暴露了偏差，策略却没有及时改换接近方向或重新抓取。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#S4.SS3">原文 §4.3</a> · <a href="https://arxiv.org/html/2609.29389v2#A5.SS7">附录 E.7，表 S23–S24</a></p>
+</section>
+<section id="results">
+<span class="kicker">05　/　论文解读</span>
+<h2>从仿真到真机，证据覆盖了哪些场景？</h2>
+<h3 id="libero-pro-60-个配对案例和-180-个完整回合">5.1 LIBERO-PRO　60 个配对案例和 180 个完整回合</h3>
+<p>三类任务各有 10 个任务编号，每个编号各测位置交换和任务扰动两种条件。配对实验固定初始状态 0，每类 20 个案例。Gemini 完整实验再扩展到三个初始状态。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">系统</th>
+<th scope="col">Spatial</th>
+<th scope="col">Object</th>
+<th scope="col">Goal</th>
+<th scope="col">平均</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="系统">Gemini RGB</td>
+<td data-col="Spatial">5.0%</td>
+<td data-col="Object">40.0%</td>
+<td data-col="Goal">5.0%</td>
+<td data-col="平均">16.7%</td>
+</tr>
+<tr class="even">
+<td data-col="系统">Astra RGB</td>
+<td data-col="Spatial">45.0%</td>
+<td data-col="Object">80.0%</td>
+<td data-col="Goal">65.0%</td>
+<td data-col="平均">63.3%</td>
+</tr>
+<tr class="odd">
+<td data-col="系统">Gemini + K1</td>
+<td data-col="Spatial">75.0%</td>
+<td data-col="Object">80.0%</td>
+<td data-col="Goal">60.0%</td>
+<td data-col="平均">71.7%</td>
+</tr>
+<tr class="even">
+<td data-col="系统"><strong>Astra + K1</strong></td>
+<td data-col="Spatial"><strong>90.0%</strong></td>
+<td data-col="Object"><strong>100.0%</strong></td>
+<td data-col="Goal"><strong>90.0%</strong></td>
+<td data-col="平均"><strong>93.3%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>空间任务增幅最大，Gemini 提升 70 个百分点，Astra 提升 45 个百分点。Gemini + K1 完整实验成功 139/180（77.2%）。额外回放并松开夹爪后再看成功状态能否保持，结果为 131/180（72.8%）。这项检查揭示了瞬时达标与稳定放置的差距。</p>
+<h3 id="robosuite-换机械臂保留夹爪">5.2 RoboSuite　换机械臂，保留夹爪</h3>
+<p>冻结 Gemini，沿用感知工具、空间约定与调用接口，替换机器人的感知和控制适配器。每个任务、每种机械臂测试 20 次。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">任务</th>
+<th scope="col">Panda</th>
+<th scope="col">UR5e</th>
+<th scope="col">IIWA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="任务">三类积木任务平均</td>
+<td data-col="Panda">100%</td>
+<td data-col="UR5e">100%</td>
+<td data-col="IIWA">100%</td>
+</tr>
+<tr class="even">
+<td data-col="任务">螺母装配</td>
+<td data-col="Panda">60%</td>
+<td data-col="UR5e">55%</td>
+<td data-col="IIWA">45%</td>
+</tr>
+<tr class="odd">
+<td data-col="任务">四任务平均</td>
+<td data-col="Panda"><strong>90.0%</strong></td>
+<td data-col="UR5e"><strong>88.8%</strong></td>
+<td data-col="IIWA"><strong>86.2%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>三台机械臂统一使用 Panda 夹爪。该实验主要隔离机械臂运动学变化，无法同时证明跨夹爪泛化。三类积木任务都已满分，臂间差距来自螺母装配。</p>
+<h3 id="双臂和移动操作">5.3 双臂和移动操作</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">仿真评测</th>
+<th scope="col">成功率</th>
+<th scope="col">测试范围</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="仿真评测">RoboTwin Easy</td>
+<td data-col="成功率">32.0%</td>
+<td data-col="测试范围">10 个任务，96 个计分回合，按任务宏平均</td>
+</tr>
+<tr class="even">
+<td data-col="仿真评测">RoboTwin Hard</td>
+<td data-col="成功率">28.0%</td>
+<td data-col="测试范围">86 个计分回合，随机光照、纹理、杂物与桌高</td>
+</tr>
+<tr class="odd">
+<td data-col="仿真评测">RoboCasa</td>
+<td data-col="成功率">22.1%</td>
+<td data-col="测试范围">24 个厨房任务，53/240</td>
+</tr>
+<tr class="even">
+<td data-col="仿真评测">RoboSuite 双臂交接</td>
+<td data-col="成功率">5.0%</td>
+<td data-col="测试范围">Panda 双臂交接子任务</td>
+</tr>
+<tr class="odd">
+<td data-col="仿真评测">RoboSuite 双臂抬升</td>
+<td data-col="成功率">75.0%</td>
+<td data-col="测试范围">Panda 双臂抬升子任务</td>
+</tr>
+</tbody>
+</table>
+<p>RoboTwin 的 10 个任务经过预实验筛选，原定 200 个回合，18 个因初始化失败被排除。交接时，即使两只手都找到了物体，仍需协调接收手何时抓牢、递交手何时释放。RoboCasa 也有明显的方向差异，从柜中取到台面成功 5/10，反向放入柜中为 0/10。</p>
+<h3 id="piper-真机-89-的实验边界">5.4 Piper 真机　8/9 的实验边界</h3>
+<p>两种方法共用 Gemini 3.7 Flash、Piper 机械臂、平行夹爪、两台外部 RGB-D 相机及同一套控制与逆运动学适配器。Clean 基线读取 RGB 和实测臂位姿，K1 额外获得感知工具及交互记忆。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">任务</th>
+<th scope="col">Clean</th>
+<th scope="col">K1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="任务">罐子放入碗中</td>
+<td data-col="Clean">1/3</td>
+<td data-col="K1">2/3</td>
+</tr>
+<tr class="even">
+<td data-col="任务">碗放到盘子上</td>
+<td data-col="Clean">0/3</td>
+<td data-col="K1">3/3</td>
+</tr>
+<tr class="odd">
+<td data-col="任务">两物体分类放置</td>
+<td data-col="Clean">0/3</td>
+<td data-col="K1">3/3</td>
+</tr>
+<tr class="even">
+<td data-col="任务">合计</td>
+<td data-col="Clean"><strong>1/9（11.1%）</strong></td>
+<td data-col="K1"><strong>8/9（88.9%）</strong></td>
+</tr>
+</tbody>
+</table>
+<p>单物体任务最多调用 50 次，分类任务最多 100 次。存档的一次分类成功轨迹调用了 88 次。每种方法每个任务仅计入三次有结论的试验，结果由操作者确认并回看图像。一次碗放置获得外部完成复核和夹爪单位指导，另一次罐子尝试被操作者中断并单独记录。</p>
+<p>这组真机数据支持可行性判断。它仍不足以说明系统能在无人干预的条件下稳定泛化，也没有验证蒸馏后的 9B 学生在真机上的成功率。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#S4.SS2">正文 §4.2–4.5</a> · <a href="https://arxiv.org/html/2609.29389v2#A3">附录 C，计分协议</a> · <a href="https://arxiv.org/html/2609.29389v2#A4">附录 D，迁移与真机</a></p>
+</section>
+<section id="completion">
+<span class="kicker">06　/　论文解读</span>
+<h2>机器人说「完成」之后，谁来判断？</h2>
+<p>在 LIBERO-PRO 中，K1 提交 done 时可以调用仿真器的布尔完成判断。如果条件未满足，只要还有预算，模型就能继续尝试。原来的 RGB 接口在提交 done 时结束。仅 Gemini RGB 的 50 次失败中，就有 17 次是过早宣告完成。</p>
+<p>两套接口共享任务、初始状态、相机位置、图像分辨率、底层步数上限、调用次数上限及最终计分标准。同时发生变化的还包括深度支持的感知、文本历史窗口和检索、进度记录、运动粒度与未完成时的反馈。要估算各部分作用，需要更细的对照。</p>
+<h3 id="附录表-s17-把感知和完成反馈拆开">附录表 S17　把感知和完成反馈拆开</h3>
+<p>每个环境用 30 个匹配回合做消融。关闭感知后仍保留 RGB、机器人状态、运动反馈和记忆。RoboTwin 各配置始终遵守原生环境终止条件。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">感知工具</th>
+<th scope="col">完成反馈</th>
+<th scope="col">LIBERO-PRO</th>
+<th scope="col">RoboTwin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="感知工具">关闭</td>
+<td data-col="完成反馈">关闭</td>
+<td data-col="LIBERO-PRO">10.0%</td>
+<td data-col="RoboTwin">0.0%</td>
+</tr>
+<tr class="even">
+<td data-col="感知工具">开启</td>
+<td data-col="完成反馈">关闭</td>
+<td data-col="LIBERO-PRO">30.0%</td>
+<td data-col="RoboTwin">6.7%</td>
+</tr>
+<tr class="odd">
+<td data-col="感知工具">关闭</td>
+<td data-col="完成反馈">开启</td>
+<td data-col="LIBERO-PRO">13.3%</td>
+<td data-col="RoboTwin">6.7%</td>
+</tr>
+<tr class="even">
+<td data-col="感知工具">开启</td>
+<td data-col="完成反馈">开启</td>
+<td data-col="LIBERO-PRO"><strong>70.0%</strong></td>
+<td data-col="RoboTwin"><strong>30.0%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>在这 30 个 LIBERO-PRO 案例中，没有完成反馈时，加感知工具让成功数从 3 变为 9。有完成反馈时，加感知工具让成功数从 4 变为 21。知道还未完成，才有机会再测一次。知道具体偏差，才可能利用这次重试。</p>
+<p>这组小样本支持两者相互配合的解释，无法将整体提升都归给感知。真机往往没有可查询的标准答案。对 Dhow-S1，更值得测量的是只靠视觉、腕部力、触觉和执行历史时，能否发现抓空、滑落和错误放置，并自主恢复。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#A2.SS4">附录 B.4，表 S4</a> · <a href="https://arxiv.org/html/2609.29389v2#A3.SS2">附录 C.2</a> · <a href="https://arxiv.org/html/2609.29389v2#A5.SS1">附录 E.1，表 S17</a></p>
+</section>
+<section id="ablations">
+<span class="kicker">07　/　论文解读</span>
+<h2>没有主动调用追踪工具，为什么移除追踪仍有损失？</h2>
+<h3 id="感知工具消融">7.1 感知工具消融</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">配置</th>
+<th scope="col">LIBERO-PRO</th>
+<th scope="col">RoboTwin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="配置">完整 K1</td>
+<td data-col="LIBERO-PRO"><strong>21/30 · 70.0%</strong></td>
+<td data-col="RoboTwin"><strong>9/30 · 30.0%</strong></td>
+</tr>
+<tr class="even">
+<td data-col="配置">移除点深度与局部几何</td>
+<td data-col="LIBERO-PRO">17/30 · 56.7%</td>
+<td data-col="RoboTwin">5/30 · 16.7%</td>
+</tr>
+<tr class="odd">
+<td data-col="配置">移除区域工具及其依赖工具</td>
+<td data-col="LIBERO-PRO">15/30 · 50.0%</td>
+<td data-col="RoboTwin">4/30 · 13.3%</td>
+</tr>
+<tr class="even">
+<td data-col="配置">移除跨帧追踪</td>
+<td data-col="LIBERO-PRO"><strong>12/30 · 40.0%</strong></td>
+<td data-col="RoboTwin">6/30 · 20.0%</td>
+</tr>
+<tr class="odd">
+<td data-col="配置">移除抓取候选</td>
+<td data-col="LIBERO-PRO">18/30 · 60.0%</td>
+<td data-col="RoboTwin">4/30 · 13.3%</td>
+</tr>
+</tbody>
+</table>
+<p>最有意思的是跨帧追踪。Gemini 在统计的轨迹中没有主动调用显式追踪工具。点测量和区域工具却会建立视觉锚点，Harness 在调用之间持续刷新它们。移除追踪后，原来的测量在每次运动后过期。LIBERO-PRO 在这组案例里少完成了 9 次。</p>
+<p>这给了我们一个具体设计方向。可以让后台程序持续更新已经选定的空间参照，减少模型反复判断「要不要重新追踪」的次数。RoboTwin 对区域和抓取候选更为敏感。移除区域工具也会移除依赖它的抓取功能，不能把这行解释成纯分割能力的贡献。</p>
+<h3 id="多给几帧历史图像就会更好吗">7.2 多给几帧历史图像就会更好吗？</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">视觉与文本历史</th>
+<th scope="col">成功率</th>
+<th scope="col">平均调用次数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="视觉与文本历史">仅当前图像，8 轮文本</td>
+<td data-col="成功率"><strong>83.3%</strong></td>
+<td data-col="平均调用次数"><strong>28.3</strong></td>
+</tr>
+<tr class="even">
+<td data-col="视觉与文本历史">当前与前 1 轮图像，8 轮文本</td>
+<td data-col="成功率">77.8%</td>
+<td data-col="平均调用次数">33.0</td>
+</tr>
+<tr class="odd">
+<td data-col="视觉与文本历史">当前与前 3 轮图像，8 轮文本</td>
+<td data-col="成功率">61.1%</td>
+<td data-col="平均调用次数">47.4</td>
+</tr>
+<tr class="even">
+<td data-col="视觉与文本历史">当前与前 1 轮图像，1 轮文本</td>
+<td data-col="成功率">72.2%</td>
+<td data-col="平均调用次数">70.0</td>
+</tr>
+<tr class="odd">
+<td data-col="视觉与文本历史">当前与前 1 轮图像，2 轮文本</td>
+<td data-col="成功率">72.2%</td>
+<td data-col="平均调用次数">72.6</td>
+</tr>
+</tbody>
+</table>
+<p>每种设置只有 18 个匹配案例，一个结果就会移动约 5.6 个百分点，所有配置都能检索历史。因此，当前图像比前一轮多赢一个案例，不能据此确定普遍最优的窗口。更清楚的变化是，文本窗口太短时，模型用了约两倍的调用次数。</p>
+<p>S1 的第一版输入可以优先放最新观测、自动更新的锚点、最近动作与执行结果、关键事件摘要以及短时间的物理反馈。更早的图像保留在外部，需要处理遮挡或核对失败时再检索。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#S4.SS7">正文 §4.7，表 6</a> · <a href="https://arxiv.org/html/2609.29389v2#A5.SS2">附录 E.2–E.4，表 S18–S20</a></p>
+</section>
+<section id="sft">
+<span class="kicker">08　/　论文解读</span>
+<h2>Agentic SFT　怎样从 107 条轨迹训练一个 9B 学生？</h2>
+<p>K1 的工具调用可以序列化为文本。教师做的每个决定都能拆成一份调用前的上下文和一个可执行目标。学生同时学习何时需要测量、选择哪个工具，以及获得证据后如何运动。</p>
+<figure class="s1-flow" id="flow-4"><figcaption>图 4　从 Gemini 轨迹到 Qwen 学生策略<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="595pt" height="572pt" viewBox="0.00 0.00 594.98 572.48" role="img" aria-label="从 Gemini 轨迹到 Qwen 学生策略">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 560.24)">
+<title>从 Gemini 轨迹到 Qwen 学生策略</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-560.24 582.74,-560.24 582.74,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M451.5,-548C451.5,-548 329.5,-548 329.5,-548 323.5,-548 317.5,-542 317.5,-536 317.5,-536 317.5,-524 317.5,-524 317.5,-518 323.5,-512 329.5,-512 329.5,-512 451.5,-512 451.5,-512 457.5,-512 463.5,-518 463.5,-524 463.5,-524 463.5,-536 463.5,-536 463.5,-542 457.5,-548 451.5,-548"/>
+<text text-anchor="middle" x="390.5" y="-526.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Gemini 3.7 Flash</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M432,-484C432,-484 349,-484 349,-484 343,-484 337,-478 337,-472 337,-472 337,-460 337,-460 337,-454 343,-448 349,-448 349,-448 432,-448 432,-448 438,-448 444,-454 444,-460 444,-460 444,-472 444,-472 444,-478 438,-484 432,-484"/>
+<text text-anchor="middle" x="390.5" y="-462.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">K1 Harness</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M390.5,-511.73C390.5,-505.55 390.5,-498.46 390.5,-491.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="390.5,-484.18 393.74,-491.38 390.5,-487.78 390.5,-491.38 390.5,-491.38 390.5,-491.38 390.5,-487.78 387.26,-491.38 390.5,-484.18 390.5,-484.18"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M412,-420C412,-420 239,-420 239,-420 233,-420 227,-414 227,-408 227,-408 227,-396 227,-396 227,-390 233,-384 239,-384 239,-384 412,-384 412,-384 418,-384 424,-390 424,-396 424,-396 424,-408 424,-408 424,-414 418,-420 412,-420"/>
+<text text-anchor="middle" x="325.5" y="-398.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Environment Interaction</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M372.39,-447.73C365.07,-440.74 356.52,-432.59 348.74,-425.17"/>
+<polygon fill="#88939f" stroke="#88939f" points="343.51,-420.18 350.96,-422.8 346.11,-422.66 348.72,-425.15 348.72,-425.15 348.72,-425.15 346.11,-422.66 346.48,-427.49 343.51,-420.18 343.51,-420.18"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M378,-356C378,-356 201,-356 201,-356 195,-356 189,-350 189,-344 189,-344 189,-332 189,-332 189,-326 195,-320 201,-320 201,-320 378,-320 378,-320 384,-320 390,-326 390,-332 390,-332 390,-344 390,-344 390,-350 384,-356 378,-356"/>
+<text text-anchor="middle" x="289.5" y="-334.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">139 Successful Episodes</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M315.47,-383.73C311.65,-377.15 307.22,-369.53 303.12,-362.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="299.47,-356.18 305.89,-360.78 301.28,-359.29 303.09,-362.4 303.09,-362.4 303.09,-362.4 301.28,-359.29 300.29,-364.03 299.47,-356.18 299.47,-356.18"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M165,-292C165,-292 12,-292 12,-292 6,-292 0,-286 0,-280 0,-280 0,-268 0,-268 0,-262 6,-256 12,-256 12,-256 165,-256 165,-256 171,-256 177,-262 177,-268 177,-268 177,-280 177,-280 177,-286 171,-292 165,-292"/>
+<text text-anchor="middle" x="88.5" y="-270.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">32 Held-out Episodes</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M234.31,-319.98C208.49,-312.01 177.63,-302.49 150.96,-294.27"/>
+<polygon fill="#88939f" stroke="#88939f" points="143.92,-292.09 151.75,-291.12 147.36,-293.15 150.8,-294.22 150.8,-294.22 150.8,-294.22 147.36,-293.15 149.84,-297.31 143.92,-292.09 143.92,-292.09"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M368.5,-292C368.5,-292 210.5,-292 210.5,-292 204.5,-292 198.5,-286 198.5,-280 198.5,-280 198.5,-268 198.5,-268 198.5,-262 204.5,-256 210.5,-256 210.5,-256 368.5,-256 368.5,-256 374.5,-256 380.5,-262 380.5,-268 380.5,-268 380.5,-280 380.5,-280 380.5,-286 374.5,-292 368.5,-292"/>
+<text text-anchor="middle" x="289.5" y="-270.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">107 Training Episodes</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M289.5,-319.73C289.5,-313.55 289.5,-306.46 289.5,-299.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="289.5,-292.18 292.74,-299.38 289.5,-295.78 289.5,-299.38 289.5,-299.38 289.5,-299.38 289.5,-295.78 286.26,-299.38 289.5,-292.18 289.5,-292.18"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M175.5,-228C175.5,-228 53.5,-228 53.5,-228 47.5,-228 41.5,-222 41.5,-216 41.5,-216 41.5,-204 41.5,-204 41.5,-198 47.5,-192 53.5,-192 53.5,-192 175.5,-192 175.5,-192 181.5,-192 187.5,-198 187.5,-204 187.5,-204 187.5,-216 187.5,-216 187.5,-222 181.5,-228 175.5,-228"/>
+<text text-anchor="middle" x="114.5" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Decision Context</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M241.22,-255.89C219.03,-248.03 192.6,-238.67 169.63,-230.53"/>
+<polygon fill="#88939f" stroke="#88939f" points="162.63,-228.05 170.49,-227.4 166.02,-229.25 169.41,-230.45 169.41,-230.45 169.41,-230.45 166.02,-229.25 168.33,-233.51 162.63,-228.05 162.63,-228.05"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M288.5,-228C288.5,-228 220.5,-228 220.5,-228 214.5,-228 208.5,-222 208.5,-216 208.5,-216 208.5,-204 208.5,-204 208.5,-198 214.5,-192 220.5,-192 220.5,-192 288.5,-192 288.5,-192 294.5,-192 300.5,-198 300.5,-204 300.5,-204 300.5,-216 300.5,-216 300.5,-222 294.5,-228 288.5,-228"/>
+<text text-anchor="middle" x="254.5" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Tool Calls</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M279.75,-255.73C276.03,-249.15 271.73,-241.53 267.75,-234.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="264.2,-228.18 270.56,-232.85 265.97,-231.31 267.74,-234.45 267.74,-234.45 267.74,-234.45 265.97,-231.31 264.92,-236.04 264.2,-228.18 264.2,-228.18"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M483,-228C483,-228 334,-228 334,-228 328,-228 322,-222 322,-216 322,-216 322,-204 322,-204 322,-198 328,-192 334,-192 334,-192 483,-192 483,-192 489,-192 495,-198 495,-204 495,-204 495,-216 495,-216 495,-222 489,-228 483,-228"/>
+<text text-anchor="middle" x="408.5" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Short Decision Notes</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M322.33,-255.89C336.9,-248.3 354.16,-239.31 369.39,-231.38"/>
+<polygon fill="#88939f" stroke="#88939f" points="375.77,-228.05 370.89,-234.25 372.58,-229.71 369.39,-231.38 369.39,-231.38 369.39,-231.38 372.58,-229.71 367.89,-228.5 375.77,-228.05 375.77,-228.05"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M410.5,-164C410.5,-164 246.5,-164 246.5,-164 240.5,-164 234.5,-158 234.5,-152 234.5,-152 234.5,-140 234.5,-140 234.5,-134 240.5,-128 246.5,-128 246.5,-128 410.5,-128 410.5,-128 416.5,-128 422.5,-134 422.5,-140 422.5,-140 422.5,-152 422.5,-152 422.5,-158 416.5,-164 410.5,-164"/>
+<text text-anchor="middle" x="328.5" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">2482 Training Samples</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M173.26,-191.98C200.86,-183.98 233.89,-174.41 262.36,-166.16"/>
+<polygon fill="#88939f" stroke="#88939f" points="269.5,-164.09 263.49,-169.21 266.04,-165.1 262.58,-166.1 262.58,-166.1 262.58,-166.1 266.04,-165.1 261.68,-162.99 269.5,-164.09 269.5,-164.09"/>
+</g>
+
+<g class="edge">
+<title>H-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M275.11,-191.73C283.53,-184.68 293.37,-176.43 302.29,-168.96"/>
+<polygon fill="#88939f" stroke="#88939f" points="308,-164.18 304.56,-171.29 305.24,-166.49 302.48,-168.8 302.48,-168.8 302.48,-168.8 305.24,-166.49 300.4,-166.32 308,-164.18 308,-164.18"/>
+</g>
+
+<g class="edge">
+<title>I-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M386.22,-191.73C377.03,-184.61 366.27,-176.28 356.56,-168.74"/>
+<polygon fill="#88939f" stroke="#88939f" points="350.66,-164.18 358.34,-166.03 353.51,-166.38 356.36,-168.59 356.36,-168.59 356.36,-168.59 353.51,-166.38 354.37,-171.15 350.66,-164.18 350.66,-164.18"/>
+</g>
+
+<g class="node">
+<title>K</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M482,-100C482,-100 323,-100 323,-100 317,-100 311,-94 311,-88 311,-88 311,-76 311,-76 311,-70 317,-64 323,-64 323,-64 482,-64 482,-64 488,-64 494,-70 494,-76 494,-76 494,-88 494,-88 494,-94 488,-100 482,-100"/>
+<text text-anchor="middle" x="402.5" y="-78.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Qwen3.5-9B LoRA SFT</text>
+</g>
+
+<g class="edge">
+<title>J-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M349.11,-127.73C357.53,-120.68 367.37,-112.43 376.29,-104.96"/>
+<polygon fill="#88939f" stroke="#88939f" points="382,-100.18 378.56,-107.29 379.24,-102.49 376.48,-104.8 376.48,-104.8 376.48,-104.8 379.24,-102.49 374.4,-102.32 382,-100.18 382,-100.18"/>
+</g>
+
+<g class="node">
+<title>L</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M558.5,-36C558.5,-36 370.5,-36 370.5,-36 364.5,-36 358.5,-30 358.5,-24 358.5,-24 358.5,-12 358.5,-12 358.5,-6 364.5,0 370.5,0 370.5,0 558.5,0 558.5,0 564.5,0 570.5,-6 570.5,-12 570.5,-12 570.5,-24 570.5,-24 570.5,-30 564.5,-36 558.5,-36"/>
+<text text-anchor="middle" x="464.5" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Compact Robot-Use Agent</text>
+</g>
+
+<g class="edge">
+<title>K-&gt;L</title>
+<path fill="none" stroke="#88939f" d="M419.77,-63.73C426.62,-56.88 434.6,-48.9 441.9,-41.6"/>
+<polygon fill="#88939f" stroke="#88939f" points="447.32,-36.18 444.52,-43.56 444.78,-38.72 442.23,-41.27 442.23,-41.27 442.23,-41.27 444.78,-38.72 439.94,-38.98 447.32,-36.18 447.32,-36.18"/>
+</g>
+
+<g class="edge">
+<title>L-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M483.3,-36.38C490.81,-44.19 498.97,-53.92 504.5,-64 522.5,-96.81 527.5,-107.58 527.5,-145 527.5,-339 527.5,-339 527.5,-339 527.5,-388.64 478.17,-424.07 438.71,-444.48"/>
+<polygon fill="#88939f" stroke="#88939f" points="431.98,-447.87 436.95,-441.74 435.19,-446.25 438.41,-444.63 438.41,-444.63 438.41,-444.63 435.19,-446.25 439.86,-447.53 431.98,-447.87 431.98,-447.87"/>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Gemini 3.7 Flash] --&gt; B[K1 Harness]
+    B --&gt; C[Environment Interaction]
+    C --&gt; D[139 Successful Episodes]
+    D --&gt; E[32 Held-out Episodes]
+    D --&gt; F[107 Training Episodes]
+    F --&gt; G[Decision Context]
+    F --&gt; H[Tool Calls]
+    F --&gt; I[Short Decision Notes]
+    G --&gt; J[2482 Training Samples]
+    H --&gt; J
+    I --&gt; J
+    J --&gt; K[Qwen3.5-9B LoRA SFT]
+    K --&gt; L[Compact Robot-Use Agent]
+    L --&gt; B</pre></details></figure>
+<h3 id="训练集怎样过滤">8.1 训练集怎样过滤？</h3>
+<p>Gemini 在 180 个 LIBERO-PRO 回合中成功了 139 次。其中 32 条来自 12 个留出条件，训练时全部排除。其余 107 条覆盖 43 个训练条件。32 条是教师成功轨迹的数量，后文测试集 C 则是 12 个条件各测 3 个初始状态，共 36 次。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">处理步骤</th>
+<th scope="col">决策样本数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="处理步骤">成功轨迹内的原始决策</td>
+<td data-col="决策样本数">2,564</td>
+</tr>
+<tr class="even">
+<td data-col="处理步骤">去掉工具执行错误</td>
+<td data-col="决策样本数">−12</td>
+</tr>
+<tr class="odd">
+<td data-col="处理步骤">去掉缺少调用或一次给出多个调用的响应</td>
+<td data-col="决策样本数">−16</td>
+</tr>
+<tr class="even">
+<td data-col="处理步骤">去掉被拒绝的完成请求</td>
+<td data-col="决策样本数">−54</td>
+</tr>
+<tr class="odd">
+<td data-col="处理步骤">最终监督目标</td>
+<td data-col="决策样本数"><strong>2,482</strong></td>
+</tr>
+</tbody>
+</table>
+<p>一个关键细节是<strong>过滤目标时保留历史</strong>。被拒绝的完成请求不作为学生要模仿的正确答案，但后续样本仍包含教师当时可见的拒绝记录。这样学生可以看到一次失败和紧接着的修正。输入使用动作发生前的观测，避免把执行结果提前泄露给模型。</p>
+<h3 id="每一轮怎样写短决策说明">8.2 每一轮怎样写短决策说明？</h3>
+<p>每次可执行调用都附一条 Short Decision Note，简短记录当前证据、计划动作和预期结果。下面是按照这一思路编写的示意样本，展示怎样保留尚未验证的不确定性。</p>
+<pre class="text"><code>Task: Place the black bowl onto the plate.
+Observation: [External RGB] [Wrist RGB]
+TCP (m): [0.42, -0.12, 0.10]
+S2: target bowl
+S3: target plate
+Previous action: close gripper
+Feedback: gripper opening = 32 mm</code></pre>
+<pre class="json"><code>{
+  &quot;note&quot;: &quot;The jaws closed around S2. Lift slightly to check whether S2 moves with the gripper.&quot;,
+  &quot;tool&quot;: &quot;move_relative&quot;,
+  &quot;args&quot;: {&quot;dz&quot;: 0.025}
+}</code></pre>
+<p>下一轮才根据新观测判断抓取结果。训练对序列化后的工具调用与短说明做下一词元监督，无需单独的连续动作预测头。论文式（5）为</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>j</mi></munder><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><msub><mi>y</mi><mi>j</mi></msub></mrow></munder><mo>log</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>j</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>∣</mo><msub><mi>c</mi><mi>j</mi></msub><mo>,</mo><msub><mi>y</mi><mrow><mi>j</mi><mo>,</mo><mo>&lt;</mo><mi>k</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal L_{\mathrm{agent}}=-\sum_j\sum_{k\in y_j}\log\pi_\theta(y_{j,k}\mid c_j,y_{j,&lt;k}).</annotation></semantics></math></p>
+<p>论文没有单独消融短说明本身。若要判断它是否值得消耗额外推理时间，可以在同样的输入和调用目标上比较「直接输出调用」与「一句依据加调用」。</p>
+<h3 id="训练配方">8.3 训练配方</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">参数</th>
+<th scope="col">Qwen K1 RUA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="参数">基座</td>
+<td data-col="Qwen K1 RUA">Qwen3.5-9B</td>
+</tr>
+<tr class="even">
+<td data-col="参数">视觉编码器</td>
+<td data-col="Qwen K1 RUA">冻结</td>
+</tr>
+<tr class="odd">
+<td data-col="参数">更新范围</td>
+<td data-col="Qwen K1 RUA">语言侧 LoRA</td>
+</tr>
+<tr class="even">
+<td data-col="参数">Rank / Alpha / Dropout</td>
+<td data-col="Qwen K1 RUA">16 / 32 / 0.05</td>
+</tr>
+<tr class="odd">
+<td data-col="参数">学习率</td>
+<td data-col="Qwen K1 RUA">0.0001</td>
+</tr>
+<tr class="even">
+<td data-col="参数">每批样本 / 梯度累积</td>
+<td data-col="Qwen K1 RUA">1 / 8</td>
+</tr>
+<tr class="odd">
+<td data-col="参数">训练轮数</td>
+<td data-col="Qwen K1 RUA">5，保存第 1、3、5 轮</td>
+</tr>
+<tr class="even">
+<td data-col="参数">每轮样本数</td>
+<td data-col="Qwen K1 RUA">2,482</td>
+</tr>
+<tr class="odd">
+<td data-col="参数">随机种子</td>
+<td data-col="Qwen K1 RUA">17</td>
+</tr>
+</tbody>
+</table>
+<h3 id="训练结果与泛化差距">8.4 训练结果与泛化差距</h3>
+<p>A 是 43 个训练配置，B 是相同任务条件下的 43 个新初始状态，用作开发集。C 是 12 个训练未见的任务条件，共 36 次测试。条件包含扰动和指令。表中有训练的方法均取第 5 轮结果。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">方法</th>
+<th scope="col">A 训练配置</th>
+<th scope="col">B 新状态</th>
+<th scope="col">C 未见条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="方法">未训练 Qwen3.5-9B + K1</td>
+<td data-col="A 训练配置">0%</td>
+<td data-col="B 新状态">0%</td>
+<td data-col="C 未见条件">0%</td>
+</tr>
+<tr class="even">
+<td data-col="方法">Qwen VLA RGB-D</td>
+<td data-col="A 训练配置">0%</td>
+<td data-col="B 新状态">0%</td>
+<td data-col="C 未见条件">0%</td>
+</tr>
+<tr class="odd">
+<td data-col="方法">Qwen RGB-only RUA</td>
+<td data-col="A 训练配置">7.0%</td>
+<td data-col="B 新状态">4.7%</td>
+<td data-col="C 未见条件">0%</td>
+</tr>
+<tr class="even">
+<td data-col="方法">π0.5</td>
+<td data-col="A 训练配置">7.0%</td>
+<td data-col="B 新状态">7.0%</td>
+<td data-col="C 未见条件">0%</td>
+</tr>
+<tr class="odd">
+<td data-col="方法">OpenVLA</td>
+<td data-col="A 训练配置">20.9%</td>
+<td data-col="B 新状态">30.2%</td>
+<td data-col="C 未见条件">0%</td>
+</tr>
+<tr class="even">
+<td data-col="方法"><strong>Qwen K1 RUA</strong></td>
+<td data-col="A 训练配置"><strong>51.2%</strong></td>
+<td data-col="B 新状态"><strong>44.2%</strong></td>
+<td data-col="C 未见条件"><strong>13.9%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>学生在 C 上完成 5/36 次，覆盖四个留出条件。B 上分任务看，K1 在 Spatial 上领先 OpenVLA 40 个百分点，在 Goal 上领先 25 个百分点。Object 上却是 OpenVLA 的 62.5% 更高，K1 为 43.8%。</p>
+<p>这些方法共享 107 条源示范，但监督密度和执行接口不同。K1 获得 2,482 个工具调用目标，纯 RGB 文本策略获得 1,670 个动作目标，底层动作训练可用 40,808 帧或 10,241 个预测窗口。因此，不能把差异都归因于文本动作表达或训练损失。</p>
+<p>训练配置的成功率从第 3 轮的 32.6% 升到第 5 轮的 51.2%，新状态却从 46.5% 降到 44.2%，未见条件保持 13.9%。只看训练配置会高估后两轮的收益。</p>
+<h3 id="四环境混合继续训练">8.5 四环境混合继续训练</h3>
+<p>从第 3 轮适配器出发，在 316 条成功轨迹上继续训练 3 轮。其中 LIBERO-PRO 107 条、RoboSuite 142 条、RoboCasa 32 条、RoboTwin 35 条。表 5 重新运行了训练前后的评测，起始数字与前表第 5 轮不同。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">评测</th>
+<th scope="col">继续训练前</th>
+<th scope="col">继续训练后</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="评测">LIBERO-PRO B 新状态</td>
+<td data-col="继续训练前">42.9%</td>
+<td data-col="继续训练后"><strong>52.4%</strong></td>
+</tr>
+<tr class="even">
+<td data-col="评测">LIBERO-PRO C 未见条件</td>
+<td data-col="继续训练前">11.1%</td>
+<td data-col="继续训练后"><strong>27.8%</strong></td>
+</tr>
+<tr class="odd">
+<td data-col="评测">RoboSuite</td>
+<td data-col="继续训练前">28.3%</td>
+<td data-col="继续训练后"><strong>50.0%</strong></td>
+</tr>
+<tr class="even">
+<td data-col="评测">RoboCasa</td>
+<td data-col="继续训练前">8.3%</td>
+<td data-col="继续训练后">4.2%</td>
+</tr>
+<tr class="odd">
+<td data-col="评测">RoboTwin</td>
+<td data-col="继续训练前">2.6%</td>
+<td data-col="继续训练后">2.5%</td>
+</tr>
+</tbody>
+</table>
+<p>单臂桌面任务获得收益，移动和双臂操作仍很弱。后两类数据各不足 40 条，且没有相同优化步数的单环境继续训练对照。额外训练时间、样本数和环境多样性各自贡献多少，需要进一步验证。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#S3.SS4">正文 §3.4</a> · <a href="https://arxiv.org/html/2609.29389v2#A2">附录 B 的数据与训练参数</a> · <a href="https://arxiv.org/html/2609.29389v2#A3.SS5">附录 C.5 的各轮结果</a> · <a href="https://arxiv.org/html/2609.29389v2#A4.SS5">附录 D.5</a></p>
+</section>
+<section id="latency">
+<span class="kicker">09　/　论文解读</span>
+<h2>93.3% 的成功率花了多少时间？</h2>
+<p>附录表 S21 区分了单次请求时间和完整回合耗时。下表的平均回合耗时包含失败，Gemini 使用完整评测，Astra 的两行使用配对评测。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">系统</th>
+<th scope="col">回合数</th>
+<th scope="col">平均每回合</th>
+<th scope="col">平均调用</th>
+<th scope="col">平均单次请求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="系统">Gemini + K1</td>
+<td data-col="回合数">180</td>
+<td data-col="平均每回合">5.16 分钟</td>
+<td data-col="平均调用">34.9 次</td>
+<td data-col="平均单次请求">7.07 秒</td>
+</tr>
+<tr class="even">
+<td data-col="系统">Astra RGB</td>
+<td data-col="回合数">60</td>
+<td data-col="平均每回合">4.47 分钟</td>
+<td data-col="平均调用">24.8 次</td>
+<td data-col="平均单次请求">10.33 秒</td>
+</tr>
+<tr class="odd">
+<td data-col="系统">Astra + K1</td>
+<td data-col="回合数">60</td>
+<td data-col="平均每回合"><strong>7.31 分钟</strong></td>
+<td data-col="平均调用"><strong>45.9 次</strong></td>
+<td data-col="平均单次请求"><strong>8.11 秒</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Astra 接入 K1 后，单次请求平均更快，但观察和纠错轮次增加，整个任务反而更久。Gemini 和 Astra 使用 K1 时，模型请求分别占回合耗时的 77% 和 83%。</p>
+<p>LIBERO-PRO 给每个回合 1,200 个 20 Hz 的控制步，Agent 最多调用 400 次。等待观测、计算工具和调用 API 时，仿真物理暂停。控制预算相当于 60 秒仿真运动时间，现实世界却会在推理期间继续变化。</p>
+<p>S1 的单次推理目标是 200–400 ms。以 8.11 秒作数量级参照，约需缩短到原来的 1/20 至 1/40。线上 API 请求和本地推理的计时范围不同，这个比例只说明设计难度。还应单测相机曝光到动作生效的端到端延迟，以及长尾等待期间目标是否已失效。</p>
+<p><a href="https://arxiv.org/html/2609.29389v2#A5.SS5">附录 E.5，表 S21</a> · <a href="#freshness">跳到传送带位移示例</a></p>
+</section>
+<section id="solver">
+<span class="kicker">10　/　Dhow-S1　/　研究讨论</span>
+<h2>K1 和 Dhow-S1，谁在运行中决定取哪些信息？</h2>
+<h3 id="k1-的在线闭环">K1 的在线闭环</h3>
+<figure class="s1-flow" id="flow-5"><figcaption>图 5　K1 的在线决策与自动追踪<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="708pt" height="316pt" viewBox="0.00 0.00 708.48 316.48" role="img" aria-label="K1 的在线决策与自动追踪">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 304.24)">
+<title>K1 的在线决策与自动追踪</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-304.24 696.24,-304.24 696.24,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M370,-292C370,-292 335,-292 335,-292 329,-292 323,-286 323,-280 323,-280 323,-268 323,-268 323,-262 329,-256 335,-256 335,-256 370,-256 370,-256 376,-256 382,-262 382,-268 382,-268 382,-280 382,-280 382,-286 376,-292 370,-292"/>
+<text text-anchor="middle" x="352.5" y="-270.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Task</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M398,-228C398,-228 307,-228 307,-228 301,-228 295,-222 295,-216 295,-216 295,-204 295,-204 295,-198 301,-192 307,-192 307,-192 398,-192 398,-192 404,-192 410,-198 410,-204 410,-204 410,-216 410,-216 410,-222 404,-228 398,-228"/>
+<text text-anchor="middle" x="352.5" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Frontier VLM</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M352.5,-255.73C352.5,-249.55 352.5,-242.46 352.5,-235.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="352.5,-228.18 355.74,-235.38 352.5,-231.78 352.5,-235.38 352.5,-235.38 352.5,-235.38 352.5,-231.78 349.26,-235.38 352.5,-228.18 352.5,-228.18"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M137,-164C137,-164 12,-164 12,-164 6,-164 0,-158 0,-152 0,-152 0,-140 0,-140 0,-134 6,-128 12,-128 12,-128 137,-128 137,-128 143,-128 149,-134 149,-140 149,-140 149,-152 149,-152 149,-158 143,-164 137,-164"/>
+<text text-anchor="middle" x="74.5" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Query Perception</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M294.9,-196.15C254.82,-187.21 200.8,-175.17 156.27,-165.24"/>
+<polygon fill="#88939f" stroke="#88939f" points="149.21,-163.66 156.94,-162.07 152.72,-164.44 156.23,-165.23 156.23,-165.23 156.23,-165.23 152.72,-164.44 155.53,-168.39 149.21,-163.66 149.21,-163.66"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M589,-164C589,-164 462,-164 462,-164 456,-164 450,-158 450,-152 450,-152 450,-140 450,-140 450,-134 456,-128 462,-128 462,-128 589,-128 589,-128 595,-128 601,-134 601,-140 601,-140 601,-152 601,-152 601,-158 595,-164 589,-164"/>
+<text text-anchor="middle" x="525.5" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Motion Command</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M400.23,-191.89C422.17,-184.03 448.29,-174.67 471,-166.53"/>
+<polygon fill="#88939f" stroke="#88939f" points="477.92,-164.05 472.24,-169.53 474.54,-165.26 471.15,-166.48 471.15,-166.48 471.15,-166.48 474.54,-165.26 470.05,-163.43 477.92,-164.05 477.92,-164.05"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M240,-100C240,-100 121,-100 121,-100 115,-100 109,-94 109,-88 109,-88 109,-76 109,-76 109,-70 115,-64 121,-64 121,-64 240,-64 240,-64 246,-64 252,-70 252,-76 252,-76 252,-88 252,-88 252,-94 246,-100 240,-100"/>
+<text text-anchor="middle" x="180.5" y="-78.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Spatial Evidence</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M103.75,-127.89C116.49,-120.44 131.54,-111.63 144.93,-103.8"/>
+<polygon fill="#88939f" stroke="#88939f" points="151.35,-100.05 146.77,-106.48 148.24,-101.87 145.13,-103.69 145.13,-103.69 145.13,-103.69 148.24,-101.87 143.5,-100.89 151.35,-100.05 151.35,-100.05"/>
+</g>
+
+<g class="edge">
+<title>D-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M180.28,-100.22C180.99,-118.43 184.96,-146.85 201.5,-164 223.92,-187.24 257.76,-198.61 287.74,-204.13"/>
+<polygon fill="#88939f" stroke="#88939f" points="294.86,-205.34 287.22,-207.32 291.31,-204.74 287.76,-204.13 287.76,-204.13 287.76,-204.13 291.31,-204.74 288.31,-200.94 294.86,-205.34 294.86,-205.34"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M568.5,-100C568.5,-100 524.5,-100 524.5,-100 518.5,-100 512.5,-94 512.5,-88 512.5,-88 512.5,-76 512.5,-76 512.5,-70 518.5,-64 524.5,-64 524.5,-64 568.5,-64 568.5,-64 574.5,-64 580.5,-70 580.5,-76 580.5,-76 580.5,-88 580.5,-88 580.5,-94 574.5,-100 568.5,-100"/>
+<text text-anchor="middle" x="546.5" y="-78.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M531.35,-127.73C533.49,-121.41 535.95,-114.15 538.26,-107.33"/>
+<polygon fill="#88939f" stroke="#88939f" points="540.68,-100.18 541.44,-108.04 539.53,-103.59 538.37,-107 538.37,-107 538.37,-107 539.53,-103.59 535.3,-105.96 540.68,-100.18 540.68,-100.18"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M672,-36C672,-36 529,-36 529,-36 523,-36 517,-30 517,-24 517,-24 517,-12 517,-12 517,-6 523,0 529,0 529,0 672,0 672,0 678,0 684,-6 684,-12 684,-12 684,-24 684,-24 684,-30 678,-36 672,-36"/>
+<text text-anchor="middle" x="600.5" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Execution Feedback</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M561.54,-63.73C567.39,-57.01 574.18,-49.21 580.44,-42.03"/>
+<polygon fill="#88939f" stroke="#88939f" points="585.54,-36.18 583.25,-43.74 583.17,-38.89 580.81,-41.61 580.81,-41.61 580.81,-41.61 583.17,-38.89 578.37,-39.48 585.54,-36.18 585.54,-36.18"/>
+</g>
+
+<g class="edge">
+<title>G-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M608.68,-36.09C621.58,-65.85 642.22,-127.49 611.5,-164 587.19,-192.9 486.1,-203.24 417.64,-206.94"/>
+<polygon fill="#88939f" stroke="#88939f" points="410.29,-207.32 417.32,-203.71 413.89,-207.13 417.48,-206.95 417.48,-206.95 417.48,-206.95 413.89,-207.13 417.65,-210.18 410.29,-207.32 410.29,-207.32"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M416.5,-164C416.5,-164 224.5,-164 224.5,-164 218.5,-164 212.5,-158 212.5,-152 212.5,-152 212.5,-140 212.5,-140 212.5,-134 218.5,-128 224.5,-128 224.5,-128 416.5,-128 416.5,-128 422.5,-128 428.5,-134 428.5,-140 428.5,-140 428.5,-152 428.5,-152 428.5,-158 422.5,-164 416.5,-164"/>
+<text text-anchor="middle" x="320.5" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Automatic Anchor Tracking</text>
+</g>
+
+<g class="edge">
+<title>H-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M281.87,-127.89C264.58,-120.24 244.07,-111.15 226.04,-103.17"/>
+<polygon fill="#88939f" stroke="#88939f" points="219,-100.05 226.9,-100 222.29,-101.51 225.58,-102.97 225.58,-102.97 225.58,-102.97 222.29,-101.51 224.27,-105.93 219,-100.05 219,-100.05"/>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Task] --&gt; B[Frontier VLM]
+    B --&gt; C[Query Perception]
+    C --&gt; D[Spatial Evidence]
+    D --&gt; B
+    B --&gt; E[Motion Command]
+    E --&gt; F[Robot]
+    F --&gt; G[Execution Feedback]
+    G --&gt; B
+    H[Automatic Anchor Tracking] --&gt; D</pre></details></figure>
+<p>K1 将空间测量和动作封装成工具，前沿模型持续选择要调用的工具、判断证据、给出动作并检查结果。一部分工作已经自动化，典型例子是持续更新的视觉锚点。</p>
+<h3 id="dhow-s1-的研究设想">Dhow-S1 的研究设想</h3>
+<figure class="s1-flow" id="flow-6"><figcaption>图 6　Dhow-S1 的程序、求解器与执行层<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1193pt" height="578pt" viewBox="0.00 0.00 1193.48 578.48" role="img" aria-label="Dhow-S1 的程序、求解器与执行层">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 566.24)">
+<title>Dhow-S1 的程序、求解器与执行层</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-566.24 1181.24,-566.24 1181.24,12.24 -12.24,12.24"/>
+<g class="cluster">
+<title>cluster_info</title>
+<polygon fill="white" stroke="#dfe5eb" points="8,-266 8,-430 1022,-430 1022,-266 8,-266"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M995.5,-393C995.5,-393 802.5,-393 802.5,-393 796.5,-393 790.5,-387 790.5,-381 790.5,-381 790.5,-369 790.5,-369 790.5,-363 796.5,-357 802.5,-357 802.5,-357 995.5,-357 995.5,-357 1001.5,-357 1007.5,-363 1007.5,-369 1007.5,-369 1007.5,-381 1007.5,-381 1007.5,-387 1001.5,-393 995.5,-393"/>
+<text text-anchor="middle" x="899" y="-371.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Generated Python Program</text>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M542,-316C542,-316 390,-316 390,-316 384,-316 378,-310 378,-304 378,-304 378,-292 378,-292 378,-286 384,-280 390,-280 390,-280 542,-280 542,-280 548,-280 554,-286 554,-292 554,-292 554,-304 554,-304 554,-310 548,-316 542,-316"/>
+<text text-anchor="middle" x="466" y="-294.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Context Construction</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M800.75,-356.98C729.1,-344.57 632.53,-327.84 561.53,-315.55"/>
+<polygon fill="#88939f" stroke="#88939f" points="554.31,-314.3 561.95,-312.33 557.85,-314.91 561.4,-315.52 561.4,-315.52 561.4,-315.52 557.85,-314.91 560.85,-318.72 554.31,-314.3 554.31,-314.3"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M539,-231C539,-231 393,-231 393,-231 387,-231 381,-225 381,-219 381,-219 381,-207 381,-207 381,-201 387,-195 393,-195 393,-195 539,-195 539,-195 545,-195 551,-201 551,-207 551,-207 551,-219 551,-219 551,-225 545,-231 539,-231"/>
+<text text-anchor="middle" x="466" y="-209.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys1 Learned Solver</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M466,-279.8C466,-267.89 466,-251.87 466,-238.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="466,-231.18 469.24,-238.38 466,-234.78 466,-238.38 466,-238.38 466,-238.38 466,-234.78 462.76,-238.38 466,-231.18 466,-231.18"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M757,-393C757,-393 585,-393 585,-393 579,-393 573,-387 573,-381 573,-381 573,-369 573,-369 573,-363 579,-357 585,-357 585,-357 757,-357 757,-357 763,-357 769,-363 769,-369 769,-369 769,-381 769,-381 769,-387 763,-393 757,-393"/>
+<text text-anchor="middle" x="671" y="-371.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">RGB / Depth / Geometry</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M609.28,-356.95C595.27,-352.7 580.54,-347.95 567,-343 547.81,-335.99 527.05,-327.17 509.37,-319.27"/>
+<polygon fill="#88939f" stroke="#88939f" points="502.5,-316.18 510.4,-316.18 505.79,-317.66 509.07,-319.13 509.07,-319.13 509.07,-319.13 505.79,-317.66 507.74,-322.09 502.5,-316.18 502.5,-316.18"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M539.5,-393C539.5,-393 392.5,-393 392.5,-393 386.5,-393 380.5,-387 380.5,-381 380.5,-381 380.5,-369 380.5,-369 380.5,-363 386.5,-357 392.5,-357 392.5,-357 539.5,-357 539.5,-357 545.5,-357 551.5,-363 551.5,-369 551.5,-369 551.5,-381 551.5,-381 551.5,-387 545.5,-393 539.5,-393"/>
+<text text-anchor="middle" x="466" y="-371.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Force / Tactile / State</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M466,-356.98C466,-347.08 466,-334.43 466,-323.47"/>
+<polygon fill="#88939f" stroke="#88939f" points="466,-316.21 469.24,-323.41 466,-319.81 466,-323.41 466,-323.41 466,-323.41 466,-319.81 462.76,-323.41 466,-316.21 466,-316.21"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M347.5,-393C347.5,-393 196.5,-393 196.5,-393 190.5,-393 184.5,-387 184.5,-381 184.5,-381 184.5,-369 184.5,-369 184.5,-363 190.5,-357 196.5,-357 196.5,-357 347.5,-357 347.5,-357 353.5,-357 359.5,-363 359.5,-369 359.5,-369 359.5,-381 359.5,-381 359.5,-387 353.5,-393 347.5,-393"/>
+<text text-anchor="middle" x="272" y="-371.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Memory / References</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M316.02,-356.98C345.43,-345.61 384.22,-330.62 414.98,-318.72"/>
+<polygon fill="#88939f" stroke="#88939f" points="421.82,-316.08 416.27,-321.7 418.46,-317.38 415.1,-318.68 415.1,-318.68 415.1,-318.68 418.46,-317.38 413.93,-315.66 421.82,-316.08 421.82,-316.08"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M151.5,-393C151.5,-393 34.5,-393 34.5,-393 28.5,-393 22.5,-387 22.5,-381 22.5,-381 22.5,-369 22.5,-369 22.5,-363 28.5,-357 34.5,-357 34.5,-357 151.5,-357 151.5,-357 157.5,-357 163.5,-363 163.5,-369 163.5,-369 163.5,-381 163.5,-381 163.5,-387 157.5,-393 151.5,-393"/>
+<text text-anchor="middle" x="93" y="-371.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Anchor Tracking</text>
+</g>
+
+<g class="edge">
+<title>I-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M163.67,-359.12C167.16,-358.4 170.62,-357.69 174,-357 240.04,-343.51 314.58,-328.71 371.82,-317.44"/>
+<polygon fill="#88939f" stroke="#88939f" points="379.07,-316.01 372.63,-320.58 375.53,-316.71 372,-317.4 372,-317.4 372,-317.4 375.53,-316.71 371.38,-314.22 379.07,-316.01 379.07,-316.01"/>
+</g>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M856,-554C856,-554 742,-554 742,-554 736,-554 730,-548 730,-542 730,-542 730,-530 730,-530 730,-524 736,-518 742,-518 742,-518 856,-518 856,-518 862,-518 868,-524 868,-530 868,-530 868,-542 868,-542 868,-548 862,-554 856,-554"/>
+<text text-anchor="middle" x="799" y="-532.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Task Instruction</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M934,-489C934,-489 864,-489 864,-489 858,-489 852,-483 852,-477 852,-477 852,-465 852,-465 852,-459 858,-453 864,-453 864,-453 934,-453 934,-453 940,-453 946,-459 946,-465 946,-465 946,-477 946,-477 946,-483 940,-489 934,-489"/>
+<text text-anchor="middle" x="899" y="-467.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys2 GPT</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M826.06,-517.95C838.29,-510.25 852.86,-501.07 865.74,-492.95"/>
+<polygon fill="#88939f" stroke="#88939f" points="871.92,-489.06 867.55,-495.64 868.87,-490.98 865.83,-492.9 865.83,-492.9 865.83,-492.9 868.87,-490.98 864.1,-490.16 871.92,-489.06 871.92,-489.06"/>
+</g>
+
+<g class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M899,-452.76C899,-438.18 899,-417.12 899,-400.75"/>
+<polygon fill="#88939f" stroke="#88939f" points="899,-393.13 902.24,-400.33 899,-396.73 899,-400.33 899,-400.33 899,-400.33 899,-396.73 895.76,-400.33 899,-393.13 899,-393.13"/>
+</g>
+
+<g class="node">
+<title>T</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M1098.5,-554C1098.5,-554 901.5,-554 901.5,-554 895.5,-554 889.5,-548 889.5,-542 889.5,-542 889.5,-530 889.5,-530 889.5,-524 895.5,-518 901.5,-518 901.5,-518 1098.5,-518 1098.5,-518 1104.5,-518 1110.5,-524 1110.5,-530 1110.5,-530 1110.5,-542 1110.5,-542 1110.5,-548 1104.5,-554 1098.5,-554"/>
+<text text-anchor="middle" x="1000" y="-532.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Tool and Robot Descriptions</text>
+</g>
+
+<g class="edge">
+<title>T-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M972.67,-517.95C960.32,-510.25 945.61,-501.07 932.59,-492.95"/>
+<polygon fill="#88939f" stroke="#88939f" points="926.35,-489.06 934.18,-490.12 929.41,-490.97 932.46,-492.87 932.46,-492.87 932.46,-492.87 929.41,-490.97 930.75,-495.62 926.35,-489.06 926.35,-489.06"/>
+</g>
+
+<g class="edge">
+<title>J-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M476.67,-231.13C478.87,-235.5 480.86,-240.29 482,-245 484.25,-254.27 482.24,-264.32 478.97,-273.09"/>
+<polygon fill="#88939f" stroke="#88939f" points="476.14,-279.81 475.95,-271.92 477.54,-276.49 478.93,-273.18 478.93,-273.18 478.93,-273.18 477.54,-276.49 481.92,-274.43 476.14,-279.81 476.14,-279.81"/>
+<text text-anchor="middle" x="542" y="-248.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Missing Information</text>
+</g>
+
+<g class="edge">
+<title>J-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M551.22,-215.71C700.29,-219.59 995.62,-231.57 1027,-266 1076.1,-319.87 1070.17,-371.27 1027,-430 1010.17,-452.89 980.3,-463.05 953.65,-467.41"/>
+<polygon fill="#88939f" stroke="#88939f" points="946.23,-468.49 952.89,-464.24 949.79,-467.97 953.36,-467.45 953.36,-467.45 953.36,-467.45 949.79,-467.97 953.82,-470.66 946.23,-468.49 946.23,-468.49"/>
+<text text-anchor="middle" x="1115" y="-333.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Beyond Capability</text>
+</g>
+
+<g class="node">
+<title>K</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M572.5,-166C572.5,-166 359.5,-166 359.5,-166 353.5,-166 347.5,-160 347.5,-154 347.5,-154 347.5,-142 347.5,-142 347.5,-136 353.5,-130 359.5,-130 359.5,-130 572.5,-130 572.5,-130 578.5,-130 584.5,-136 584.5,-142 584.5,-142 584.5,-154 584.5,-154 584.5,-160 578.5,-166 572.5,-166"/>
+<text text-anchor="middle" x="466" y="-144.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Pose / Trajectory / Meta Action</text>
+</g>
+
+<g class="edge">
+<title>J-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M466,-194.78C466,-188.26 466,-180.69 466,-173.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="466,-166.19 469.24,-173.39 466,-169.79 466,-173.39 466,-173.39 466,-173.39 466,-169.79 462.76,-173.39 466,-166.19 466,-166.19"/>
+</g>
+
+<g class="node">
+<title>L</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M552.5,-101C552.5,-101 379.5,-101 379.5,-101 373.5,-101 367.5,-95 367.5,-89 367.5,-89 367.5,-77 367.5,-77 367.5,-71 373.5,-65 379.5,-65 379.5,-65 552.5,-65 552.5,-65 558.5,-65 564.5,-71 564.5,-77 564.5,-77 564.5,-89 564.5,-89 564.5,-95 558.5,-101 552.5,-101"/>
+<text text-anchor="middle" x="466" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys0 Reactive Execution</text>
+</g>
+
+<g class="edge">
+<title>K-&gt;L</title>
+<path fill="none" stroke="#88939f" d="M466,-129.78C466,-123.26 466,-115.69 466,-108.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="466,-101.19 469.24,-108.39 466,-104.79 466,-108.39 466,-108.39 466,-108.39 466,-104.79 462.76,-108.39 466,-101.19 466,-101.19"/>
+</g>
+
+<g class="node">
+<title>M</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M488,-36C488,-36 444,-36 444,-36 438,-36 432,-30 432,-24 432,-24 432,-12 432,-12 432,-6 438,0 444,0 444,0 488,0 488,0 494,0 500,-6 500,-12 500,-12 500,-24 500,-24 500,-30 494,-36 488,-36"/>
+<text text-anchor="middle" x="466" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot</text>
+</g>
+
+<g class="edge">
+<title>L-&gt;M</title>
+<path fill="none" stroke="#88939f" d="M466,-64.78C466,-58.26 466,-50.69 466,-43.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="466,-36.19 469.24,-43.39 466,-39.79 466,-43.39 466,-43.39 466,-43.39 466,-39.79 462.76,-43.39 466,-36.19 466,-36.19"/>
+</g>
+
+<g class="edge">
+<title>M-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M500.2,-25.45C524.24,-31.68 555.48,-43.47 575,-65 594.79,-86.84 646.65,-280.51 664.7,-349.63"/>
+<polygon fill="#88939f" stroke="#88939f" points="666.53,-356.67 661.58,-350.52 665.62,-353.19 664.72,-349.7 664.72,-349.7 664.72,-349.7 665.62,-353.19 667.85,-348.89 666.53,-356.67 666.53,-356.67"/>
+</g>
+
+<g class="edge">
+<title>M-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M500.09,-20.79C533.25,-24.35 582.91,-34.77 613,-65 634.32,-86.42 628.51,-100.11 633,-130 635.38,-145.82 635.22,-150.15 633,-166 632.1,-172.41 629.9,-173.59 629,-180 628.94,-180.44 628.8,-180.6 629,-181 633.73,-190.36 639.86,-188.39 648,-195 687.77,-227.29 724.56,-225.1 704,-258 671.88,-309.39 609.73,-338.61 556.99,-354.87"/>
+<polygon fill="#88939f" stroke="#88939f" points="549.95,-356.98 555.91,-351.81 553.4,-355.95 556.84,-354.91 556.84,-354.91 556.84,-354.91 553.4,-355.95 557.77,-358.02 549.95,-356.98 549.95,-356.98"/>
+</g>
+
+<g class="edge">
+<title>M-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M500.1,-23.37C545.13,-29.9 620.76,-43.76 638,-65 672.2,-107.11 645.4,-136.2 676,-181 681.52,-189.08 686.61,-187.58 693,-195 716.53,-222.31 737.83,-236.81 723,-258 679.88,-319.63 636.44,-295.72 564,-316 527.61,-326.19 437.52,-343.66 366.95,-356.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="359.75,-358.11 366.24,-353.61 363.29,-357.45 366.83,-356.79 366.83,-356.79 366.83,-356.79 363.29,-357.45 367.42,-359.98 359.75,-358.11 359.75,-358.11"/>
+</g>
+
+<g class="edge">
+<title>M-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M500.22,-22.63C550.4,-28.65 640.46,-42.34 663,-65 707.56,-109.81 768.83,-221.04 742,-258 666.73,-361.69 300.57,-337.12 174,-357 172.94,-357.17 171.86,-357.34 170.79,-357.52"/>
+<polygon fill="#88939f" stroke="#88939f" points="163.6,-358.74 170.16,-354.34 167.15,-358.13 170.7,-357.53 170.7,-357.53 170.7,-357.53 167.15,-358.13 171.25,-360.72 163.6,-358.74 163.6,-358.74"/>
+</g>
+<text text-anchor="middle" x="515" y="-414.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#192a42" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Dynamic Context Harness</text>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Task Instruction] --&gt; B[Sys2 GPT]
+    T[Tool and Robot Descriptions] --&gt; B
+    B --&gt; C[Generated Python Program]
+    subgraph H[&quot;Dynamic Context Harness&quot;]
+        C --&gt; D[Context Construction]
+        E[RGB / Depth / Geometry] --&gt; D
+        F[Force / Tactile / State] --&gt; D
+        G[Memory / References] --&gt; D
+        I[Anchor Tracking] --&gt; D
+    end
+    D --&gt; J[Sys1 Learned Solver]
+    J --&gt; K[Pose / Trajectory / Meta Action]
+    K --&gt; L[Sys0 Reactive Execution]
+    L --&gt; M[Robot]
+    M --&gt; E
+    M --&gt; F
+    M --&gt; G
+    M --&gt; I
+    J --&gt;|Missing Information| D
+    J --&gt;|Beyond Capability| B</pre></details></figure>
+<p>Sys2 按当前任务及能力说明生成 Python 程序。程序在 Harness 中持续运行，按需从传感器、空间记忆和工具中取证。Sys1 快速求解当前问题，必要时指出还缺什么。已有程序无法解决时再请求 Sys2 修订。Sys0 在下层结合新鲜的物理反馈执行。</p>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">维度</th>
+<th scope="col">Robo-Harness K1</th>
+<th scope="col">Dhow-S1 构想</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="维度">上层模型</td>
+<td data-col="Robo-Harness K1">作为策略持续在线决策</td>
+<td data-col="Dhow-S1 构想">低频生成和修改程序</td>
+</tr>
+<tr class="even">
+<td data-col="维度">取证</td>
+<td data-col="Robo-Harness K1">模型按需查询，后台更新锚点</td>
+<td data-col="Dhow-S1 构想">程序按任务构造上下文，允许 Sys1 请求补充</td>
+</tr>
+<tr class="odd">
+<td data-col="维度">主要工具</td>
+<td data-col="Robo-Harness K1">区域、几何、追踪和抓取候选</td>
+<td data-col="Dhow-S1 构想">可扩展的传感器与计算接口</td>
+</tr>
+<tr class="even">
+<td data-col="维度">上下文</td>
+<td data-col="Robo-Harness K1">默认历史窗口、检索和工具结果</td>
+<td data-col="Dhow-S1 构想">随任务、证据与执行状态改变内容和形式</td>
+</tr>
+<tr class="odd">
+<td data-col="维度">学习目标</td>
+<td data-col="Robo-Harness K1">学习何时查询、如何调用和运动</td>
+<td data-col="Dhow-S1 构想">学习求解不同形式的具身决策问题</td>
+</tr>
+<tr class="even">
+<td data-col="维度">学生模型</td>
+<td data-col="Robo-Harness K1">Qwen3.5-9B</td>
+<td data-col="Dhow-S1 构想">计划先测 Qwen 27B</td>
+</tr>
+<tr class="odd">
+<td data-col="维度">物理反馈</td>
+<td data-col="Robo-Harness K1">视觉、位姿、夹爪与执行偏差</td>
+<td data-col="Dhow-S1 构想">增加力觉、触觉与短期物理历史</td>
+</tr>
+<tr class="even">
+<td data-col="维度">局部执行</td>
+<td data-col="Robo-Harness K1">运动工具与机器人适配器</td>
+<td data-col="Dhow-S1 构想">Sys0 高频闭环</td>
+</tr>
+<tr class="odd">
+<td data-col="维度">单次耗时</td>
+<td data-col="Robo-Harness K1">两种前沿模型在 K1 上平均约 7–8 秒</td>
+<td data-col="Dhow-S1 构想">S1 推理目标 200–400 ms，待测</td>
+</tr>
+<tr class="even">
+<td data-col="维度">目标</td>
+<td data-col="Robo-Harness K1">提升 RUA 的部署和训练效果</td>
+<td data-col="Dhow-S1 构想">低延迟、跨任务与跨机器人真机泛化</td>
+</tr>
+</tbody>
+</table>
+<p>这两种做法最值得对照的地方，是反复发生的取证动作能否提前交给程序，以及这样做是否会错过执行中突然出现的新问题。</p>
+</section>
+<section id="novelty">
+<span class="kicker">11　/　Dhow-S1　/　研究讨论</span>
+<h2>哪些做法已有先例？</h2>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">研究设想</th>
+<th scope="col">K1 提供的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="研究设想">显式补充缺失空间信息</td>
+<td data-col="K1 提供的证据">深度和几何测量</td>
+</tr>
+<tr class="even">
+<td data-col="研究设想">用感知工具构造上下文</td>
+<td data-col="K1 提供的证据">图像标记与文字回执</td>
+</tr>
+<tr class="odd">
+<td data-col="研究设想">运动后刷新信息</td>
+<td data-col="K1 提供的证据">重新测量与执行偏差反馈</td>
+</tr>
+<tr class="even">
+<td data-col="研究设想">跨帧维护目标证据</td>
+<td data-col="K1 提供的证据">自动锚点更新与有效性判断</td>
+</tr>
+<tr class="odd">
+<td data-col="研究设想">统一动作与信息查询</td>
+<td data-col="K1 提供的证据">共用工具调用格式</td>
+</tr>
+<tr class="even">
+<td data-col="研究设想">用强模型训练小模型</td>
+<td data-col="K1 提供的证据">Gemini 轨迹监督 Qwen3.5-9B</td>
+</tr>
+<tr class="odd">
+<td data-col="研究设想">简短决策说明</td>
+<td data-col="K1 提供的证据">与工具调用一同监督，独立收益尚不清楚</td>
+</tr>
+<tr class="even">
+<td data-col="研究设想">多环境混合训练</td>
+<td data-col="K1 提供的证据">四个仿真环境继续训练</td>
+</tr>
+<tr class="odd">
+<td data-col="研究设想">跨机械臂迁移</td>
+<td data-col="K1 提供的证据">已验证部分场景，保留相同夹爪</td>
+</tr>
+<tr class="even">
+<td data-col="研究设想">Sys2 按任务生成上下文程序</td>
+<td data-col="K1 提供的证据">本文没有把它作为核心机制</td>
+</tr>
+<tr class="odd">
+<td data-col="研究设想">未见上下文程序上的泛化</td>
+<td data-col="K1 提供的证据">未验证</td>
+</tr>
+<tr class="even">
+<td data-col="研究设想">力触觉与视觉联合求解</td>
+<td data-col="K1 提供的证据">未验证</td>
+</tr>
+<tr class="odd">
+<td data-col="研究设想">低延迟异步求解</td>
+<td data-col="K1 提供的证据">未验证</td>
+</tr>
+<tr class="even">
+<td data-col="研究设想">蒸馏学生的真机 zero-shot</td>
+<td data-col="K1 提供的证据">未验证</td>
+</tr>
+</tbody>
+</table>
+<h3 id="把重复取证交给运行中的程序">11.1 把重复取证交给运行中的程序</h3>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒯</mi><annotation encoding="application/x-tex">\mathcal T</annotation></semantics></math> 为可用接口，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℛ</mi><annotation encoding="application/x-tex">\mathcal R</annotation></semantics></math> 为机器人能力说明，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub><annotation encoding="application/x-tex">m_t</annotation></semantics></math> 为系统维护的信息。下面是 Dhow-S1 的拟议表达。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>g</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">s</mi><mn mathvariant="normal">2</mn></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>𝒯</mi><mo>,</mo><mi>ℛ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P_g=\mathrm{Sys2}(g,\mathcal T,\mathcal R)</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><msub><mi>P</mi><mi>g</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>t</mi></msub><mo>,</mo><mi>𝒯</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_t=P_g(m_t,\mathcal T)</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_t=\pi_\theta(c_t)</annotation></semantics></math></p>
+<p>程序 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>g</mi></msub><annotation encoding="application/x-tex">P_g</annotation></semantics></math> 在 Sys1 推理期间也能继续刷新锚点。送入模型的一次上下文仍须有确定时间，避免模型读到互不对应的图像和位姿。下一次更新可以交给执行端检查或下一轮求解使用。</p>
+<h3 id="同一任务能产生不同形式的问题">11.2 同一任务能产生不同形式的问题</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">决策问题示例</th>
+<th scope="col">可接受的答案</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="决策问题示例">指令指定了哪个物体？</td>
+<td data-col="可接受的答案">Object ID</td>
+</tr>
+<tr class="even">
+<td data-col="决策问题示例">哪个抓取方案方便后续放置？</td>
+<td data-col="可接受的答案">Candidate ID</td>
+</tr>
+<tr class="odd">
+<td data-col="决策问题示例">在当前几何条件下应移动到哪里？</td>
+<td data-col="可接受的答案">Target Pose</td>
+</tr>
+<tr class="even">
+<td data-col="决策问题示例">接近时如何修正局部偏差？</td>
+<td data-col="可接受的答案">Delta Pose</td>
+</tr>
+<tr class="odd">
+<td data-col="决策问题示例">当前力触觉证据支持已握稳的判断吗？</td>
+<td data-col="可接受的答案">Classification</td>
+</tr>
+<tr class="even">
+<td data-col="决策问题示例">物体滑动后如何恢复？</td>
+<td data-col="可接受的答案">Meta Action</td>
+</tr>
+<tr class="odd">
+<td data-col="决策问题示例">目标区域满足放置条件吗？</td>
+<td data-col="可接受的答案">VQA</td>
+</tr>
+<tr class="even">
+<td data-col="决策问题示例">还缺哪条关键证据？</td>
+<td data-col="可接受的答案">Information Request</td>
+</tr>
+</tbody>
+</table>
+<p>这些问题可能反复出现，也可能完全跳过。问题内容和先后次序由实时情况与任务程序决定，无需预设固定的操作阶段。</p>
+<h3 id="从空间证据扩展到物理证据">11.3 从空间证据扩展到物理证据</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">K1 的空间或执行证据</th>
+<th scope="col">可进一步维护的物理证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="K1 的空间或执行证据">物体位置</td>
+<td data-col="可进一步维护的物理证据">接触位置</td>
+</tr>
+<tr class="even">
+<td data-col="K1 的空间或执行证据">表面法线</td>
+<td data-col="可进一步维护的物理证据">接触力方向</td>
+</tr>
+<tr class="odd">
+<td data-col="K1 的空间或执行证据">视觉锚点追踪</td>
+<td data-col="可进一步维护的物理证据">指尖接触点变化</td>
+</tr>
+<tr class="even">
+<td data-col="K1 的空间或执行证据">物体位移</td>
+<td data-col="可进一步维护的物理证据">相对夹爪的滑动</td>
+</tr>
+<tr class="odd">
+<td data-col="K1 的空间或执行证据">抓取候选</td>
+<td data-col="可进一步维护的物理证据">实际握持稳定性</td>
+</tr>
+<tr class="even">
+<td data-col="K1 的空间或执行证据">TCP 目标与实测偏差</td>
+<td data-col="可进一步维护的物理证据">运动与受力是否符合预期</td>
+</tr>
+<tr class="odd">
+<td data-col="K1 的空间或执行证据">视觉空间关系</td>
+<td data-col="可进一步维护的物理证据">物体是否被支撑、夹持或约束</td>
+</tr>
+</tbody>
+</table>
+<p>D0（SageVLA-D0，早期称 I2M）提供了结合新鲜位姿与力觉修正局部动作的实践。S1 可以继续研究这些信号如何改变任务判断。例如，夹爪看似包住杯子，提起时却没有预期载荷，当前的「已抓住」判断就需要重新检查。</p>
+</section>
+<section id="experiments">
+<span class="kicker">12　/　Dhow-S1　/　研究讨论</span>
+<h2>P0 怎样分开测程序、模型和执行器？</h2>
+<p>下面是实验建议，尚无 S1 的实测成绩。各组尽量共享相机、可调用的感知能力、执行器、预算、初始状态与计分协议。把是否使用仿真器反馈单独设为一个因素，主实验只允许独立评测器读取真值。</p>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">组别</th>
+<th scope="col">上下文组织</th>
+<th scope="col">决策或执行配置</th>
+<th scope="col">要检验的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="组别">A</td>
+<td data-col="上下文组织">RGB 基线</td>
+<td data-col="决策或执行配置">Astra</td>
+<td data-col="要检验的问题">基础能力</td>
+</tr>
+<tr class="even">
+<td data-col="组别">B</td>
+<td data-col="上下文组织">K1 主动调用</td>
+<td data-col="决策或执行配置">Astra</td>
+<td data-col="要检验的问题">前沿模型使用完整工具的表现</td>
+</tr>
+<tr class="odd">
+<td data-col="组别">C</td>
+<td data-col="上下文组织">Sys2 动态程序</td>
+<td data-col="决策或执行配置">Astra</td>
+<td data-col="要检验的问题">预先组织取证能否减少决策轮次</td>
+</tr>
+<tr class="even">
+<td data-col="组别">D</td>
+<td data-col="上下文组织">K1 主动调用</td>
+<td data-col="决策或执行配置">Qwen 27B</td>
+<td data-col="要检验的问题">原始模型调用工具的能力</td>
+</tr>
+<tr class="odd">
+<td data-col="组别">E</td>
+<td data-col="上下文组织">Sys2 动态程序</td>
+<td data-col="决策或执行配置">Qwen 27B</td>
+<td data-col="要检验的问题">改变取证方式后原始模型的表现</td>
+</tr>
+<tr class="even">
+<td data-col="组别">F</td>
+<td data-col="上下文组织">K1 主动调用</td>
+<td data-col="决策或执行配置">SFT Qwen 27B</td>
+<td data-col="要检验的问题">工具交互蒸馏收益</td>
+</tr>
+<tr class="odd">
+<td data-col="组别">G</td>
+<td data-col="上下文组织">Sys2 动态程序</td>
+<td data-col="决策或执行配置">SFT Qwen 27B</td>
+<td data-col="要检验的问题">Dhow-S1 的通用求解能力</td>
+</tr>
+<tr class="even">
+<td data-col="组别">H</td>
+<td data-col="上下文组织">Sys2 动态程序</td>
+<td data-col="决策或执行配置">SFT Qwen 27B 与 D0 风格细化专家</td>
+<td data-col="要检验的问题">高频物理反馈的增量作用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>优先比较 B 和 C。</strong> 同一个强模型、同一套测量工具和运动接口，只改变重复查询由谁发起。控制初始条件和预算，分别记录任务成功率、模型调用次数、单次决策延迟与 P95、任务总耗时、上下文词元数、工具查询次数和程序生成开销。</p>
+<p>还要看系统能否发现失败、恢复后是否真正完成任务，以及换任务、换机械臂、换程序时还保留多少收益。若 C 只减少了模型调用却大幅增加了无用测量，就应追查传感成本和端到端耗时。若保持成功率并减少总等待，再用 D 至 G 研究学生训练，把 H 留给确实需要接触反馈的场景。</p>
+</section>
+<section id="assessment">
+<span class="kicker">13　/　Dhow-S1　/　研究讨论</span>
+<h2>对这篇工作的研究判断</h2>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">阅读维度</th>
+<th scope="col">主观评分</th>
+<th scope="col">判断依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="阅读维度">与 Dhow-S1 的相关性</td>
+<td data-col="主观评分">10/10</td>
+<td data-col="判断依据">同时涉及取证、决策和小模型训练</td>
+</tr>
+<tr class="even">
+<td data-col="阅读维度">感知工具设计</td>
+<td data-col="主观评分">10/10</td>
+<td data-col="判断依据">可直接研究区域、几何和追踪的接口</td>
+</tr>
+<tr class="odd">
+<td data-col="阅读维度">动态上下文</td>
+<td data-col="主观评分">10/10</td>
+<td data-col="判断依据">后台维护锚点有独立实验线索</td>
+</tr>
+<tr class="even">
+<td data-col="阅读维度">SFT 数据构造</td>
+<td data-col="主观评分">10/10</td>
+<td data-col="判断依据">提供调用过滤与失败历史保留细节</td>
+</tr>
+<tr class="odd">
+<td data-col="阅读维度">真机实验充分性</td>
+<td data-col="主观评分">5/10</td>
+<td data-col="判断依据">任务数量、回合数与人工介入限制结论</td>
+</tr>
+<tr class="even">
+<td data-col="阅读维度">实时部署参考</td>
+<td data-col="主观评分">3/10</td>
+<td data-col="判断依据">前沿模型调用慢，仿真等待时暂停</td>
+</tr>
+<tr class="odd">
+<td data-col="阅读维度">对创新性的挑战</td>
+<td data-col="主观评分">9/10</td>
+<td data-col="判断依据">多个初步设想已经有可对照实现</td>
+</tr>
+</tbody>
+</table>
+<p>这些是对研究参考价值的主观评价。几项工作可以按不同问题对照阅读。</p>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">工作</th>
+<th scope="col">值得对照的环节</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="工作"><a href="x-harness.html">X-Harness</a></td>
+<td data-col="值得对照的环节">代码生成、工具组织和程序修改</td>
+</tr>
+<tr class="even">
+<td data-col="工作"><a href="embo-harness.html">Embo-Harness</a></td>
+<td data-col="值得对照的环节">通用模型如何选择空间目标</td>
+</tr>
+<tr class="odd">
+<td data-col="工作"><a href="agentic-robotics.html#context">Agentic Robotics</a></td>
+<td data-col="值得对照的环节">系统长期保存的信息与本轮上下文</td>
+</tr>
+<tr class="even">
+<td data-col="工作"><a href="#tools">Robo-Harness K1</a></td>
+<td data-col="值得对照的环节">空间证据、自动刷新与 Agentic SFT</td>
+</tr>
+<tr class="odd">
+<td data-col="工作"><a href="https://arxiv.org/abs/2612.02556">SageVLA-D0</a></td>
+<td data-col="值得对照的环节">高频物理反馈与异步运动细化</td>
+</tr>
+</tbody>
+</table>
+<p>读完 K1，有个问题值得继续追问。一次测量在什么时候失效？如果系统已经知道该追踪谁，能否让程序持续更新它，模型只在需要选择目标、修订假设或改变策略时重新介入？下面用固定桌面和移动相机两类场景展开。</p>
+</section>
+<section id="anchor-tracking">
+<span class="kicker">14　/　Anchor Tracking　/　延伸讨论 1 of 7</span>
+<h2>固定相机的桌面操作，还需要追踪吗？</h2>
+<p><strong>相机相对世界不动，固定下来的是坐标变换。</strong> 桌上的杯子是否还在原处、是否已被夹住、刚才的抓取点是否仍然可见，都是另外的问题。从这里开始，七节讨论由 K1 的视觉锚点扩展到 Dhow-S1，涉及的动态参考系、触觉维护和调度均为待验证的设计。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">场景</th>
+<th scope="col">相机</th>
+<th scope="col">物体</th>
+<th scope="col">示例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="场景">A</td>
+<td data-col="相机">固定</td>
+<td data-col="物体">静止</td>
+<td data-col="示例">桌面上等待抓取的杯子</td>
+</tr>
+<tr class="even">
+<td data-col="场景">B</td>
+<td data-col="相机">固定</td>
+<td data-col="物体">运动</td>
+<td data-col="示例">传送带，或被夹爪碰动的杯子</td>
+</tr>
+<tr class="odd">
+<td data-col="场景">C</td>
+<td data-col="相机">运动</td>
+<td data-col="物体">静止</td>
+<td data-col="示例">腕部相机接近桌上的杯子</td>
+</tr>
+<tr class="even">
+<td data-col="场景">D</td>
+<td data-col="相机">运动</td>
+<td data-col="物体">运动</td>
+<td data-col="示例">移动操作、行走中的机器人抓取运动目标</td>
+</tr>
+</tbody>
+</table>
+<p>同一次抓取会在几类情况之间切换。固定外部相机下，接近时可能是 A，手指碰到杯子后就变成 B。腕部相机下，接近时是 C，提起后通常是 D。</p>
+<h3 id="哪些标定可以复用">哪些标定可以复用？</h3>
+<p>约定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>T</mi><mi>B</mi><mi>A</mi></msubsup><annotation encoding="application/x-tex">T^A_B</annotation></semantics></math> 把在 B 坐标系中表达的点变换到 A。以 W 表示世界，C 表示相机，EE 表示末端，Base 表示移动底盘。外部相机刚性固定且外参保持有效时，</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mi>C</mi><mi>W</mi></msubsup><mo>=</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">T^W_C=\mathrm{constant}.</annotation></semantics></math></p>
+<p>固定相机可以长期复用外参。但像素射线上的深度仍会变化。桌面平面的像素到位置映射，不能直接拿来定位已经举起的杯沿。此前通过试探运动得到的局部像素位移映射，也需要记录适用高度、视角与范围。</p>
+<p>腕部相机刚性安装时，可复用手眼标定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>T</mi><mi>C</mi><mrow><mi>E</mi><mi>E</mi></mrow></msubsup><annotation encoding="application/x-tex">T^{EE}_C</annotation></semantics></math>，每帧结合对应时刻的末端位姿计算</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mrow><mi>C</mi><mo>,</mo><mi>t</mi></mrow><mi>W</mi></msubsup><mo>=</mo><msubsup><mi>T</mi><mrow><mi>E</mi><mi>E</mi><mo>,</mo><mi>t</mi></mrow><mi>W</mi></msubsup><mspace width="0.167em"></mspace><msubsup><mi>T</mi><mi>C</mi><mrow><mi>E</mi><mi>E</mi></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">T^W_{C,t}=T^W_{EE,t}\,T^{EE}_C.</annotation></semantics></math></p>
+<p>若相机刚性安装在移动底盘上，则有</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mrow><mi>C</mi><mo>,</mo><mi>t</mi></mrow><mi>W</mi></msubsup><mo>=</mo><msubsup><mi>T</mi><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow><mo>,</mo><mi>t</mi></mrow><mi>W</mi></msubsup><mspace width="0.167em"></mspace><msubsup><mi>T</mi><mi>C</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">T^W_{C,t}=T^W_{\mathrm{Base},t}\,T^{\mathrm{Base}}_C.</annotation></semantics></math></p>
+<p>如果相机还会随云台、躯干或头部旋转，变换链需要加入相应关节。即使有视觉追踪，若图像和位姿时间对不齐，系统依然可能把相机运动误判为物体位移。</p>
+<p><a href="#tracking">回看 K1 追踪机制</a> · <a href="../method.html#visual-map">对照环境辨识示例</a></p>
+</section>
+<section id="identity">
+<span class="kicker">15　/　Anchor Tracking　/　延伸讨论 2 of 7</span>
+<h2>同一个杯子，为什么像素坐标一直在变？</h2>
+<p>设腕部相机逐步接近桌上的杯子。以下数字用来说明参考系的区别，未取自论文轨迹。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">时刻</th>
+<th scope="col">图像位置（像素）</th>
+<th scope="col">世界位置（米）</th>
+<th scope="col">身份</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="时刻">T0</td>
+<td data-col="图像位置（像素）">(320, 240)</td>
+<td data-col="世界位置（米）">(0.50, 0.20, 0.10)</td>
+<td data-col="身份">Cup-1</td>
+</tr>
+<tr class="even">
+<td data-col="时刻">T1</td>
+<td data-col="图像位置（像素）">(410, 300)</td>
+<td data-col="世界位置（米）">(0.50, 0.20, 0.10)</td>
+<td data-col="身份">Cup-1</td>
+</tr>
+<tr class="odd">
+<td data-col="时刻">T2</td>
+<td data-col="图像位置（像素）">(520, 390)</td>
+<td data-col="世界位置（米）">(0.50, 0.20, 0.10)</td>
+<td data-col="身份">Cup-1</td>
+</tr>
+<tr class="even">
+<td data-col="时刻">T3</td>
+<td data-col="图像位置（像素）">被遮挡</td>
+<td data-col="世界位置（米）">仅有历史记录或预测</td>
+<td data-col="身份">Cup-1，待重新确认</td>
+</tr>
+</tbody>
+</table>
+<p>图像中的点移动了，物理世界中的杯子可能一直没动。反过来，杯子和相机一起运动时，杯子可能始终停留在相同像素附近，世界位置却发生了变化。</p>
+<p>因此需要分开管理三个问题。<strong>身份</strong>回答追踪的是谁，<strong>像素位置</strong>指明这一帧在哪里看到了它，<strong>物理位置</strong>说明它在给定时刻、给定参考系中的位置。稳定 ID 可以保留，但不能凭旧 ID 认定遮挡期间的位置仍然有效。</p>
+<p>K1 的 <a href="https://arxiv.org/html/2609.29389v2#A1.SS2">附录 A.2</a> 明确区分了这三类量。若先前选中的是杯沿上的一点，还需区分「同一只杯子」和「同一块表面」。重新分割找到杯子，并不保证重新找到原来的接触点。</p>
+</section>
+<section id="memory">
+<span class="kicker">16　/　Anchor Tracking　/　延伸讨论 3 of 7</span>
+<h2>空间记忆可以比 Sys1 更新得更快</h2>
+<p>从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>t</mi></msub><mo>,</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_t=q(m_t,g)</annotation></semantics></math> 出发，系统内部的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub><annotation encoding="application/x-tex">m_t</annotation></semantics></math> 可以持续维护目标身份、视觉锚点、坐标变换、物理关系和有效性。Sys2 根据任务编写读取程序，Sys1 只需要本轮相关的内容。</p>
+<figure class="s1-flow" id="flow-7"><figcaption>图 7　独立于决策频率的空间记忆<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1321pt" height="397pt" viewBox="0.00 0.00 1320.98 397.48" role="img" aria-label="独立于决策频率的空间记忆">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 385.24)">
+<title>独立于决策频率的空间记忆</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-385.24 1308.74,-385.24 1308.74,12.24 -12.24,12.24"/>
+<g class="cluster">
+<title>cluster_info</title>
+<polygon fill="white" stroke="#dfe5eb" points="8,-178 8,-329 950,-329 950,-178 8,-178"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M529.5,-292C529.5,-292 344.5,-292 344.5,-292 338.5,-292 332.5,-286 332.5,-280 332.5,-280 332.5,-268 332.5,-268 332.5,-262 338.5,-256 344.5,-256 344.5,-256 529.5,-256 529.5,-256 535.5,-256 541.5,-262 541.5,-268 541.5,-268 541.5,-280 541.5,-280 541.5,-286 535.5,-292 529.5,-292"/>
+<text text-anchor="middle" x="437" y="-270.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Spatial State Maintenance</text>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M141.5,-228C141.5,-228 34.5,-228 34.5,-228 28.5,-228 22.5,-222 22.5,-216 22.5,-216 22.5,-204 22.5,-204 22.5,-198 28.5,-192 34.5,-192 34.5,-192 141.5,-192 141.5,-192 147.5,-192 153.5,-198 153.5,-204 153.5,-204 153.5,-216 153.5,-216 153.5,-222 147.5,-228 141.5,-228"/>
+<text text-anchor="middle" x="88" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Object Identity</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M332.39,-257.18C281.46,-249.12 219.41,-238.75 164,-228 163.07,-227.82 162.13,-227.63 161.18,-227.45"/>
+<polygon fill="#88939f" stroke="#88939f" points="153.86,-225.97 161.56,-224.22 157.39,-226.68 160.92,-227.4 160.92,-227.4 160.92,-227.4 157.39,-226.68 160.28,-230.57 153.86,-225.97 153.86,-225.97"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M293.5,-228C293.5,-228 186.5,-228 186.5,-228 180.5,-228 174.5,-222 174.5,-216 174.5,-216 174.5,-204 174.5,-204 174.5,-198 180.5,-192 186.5,-192 186.5,-192 293.5,-192 293.5,-192 299.5,-192 305.5,-198 305.5,-204 305.5,-204 305.5,-216 305.5,-216 305.5,-222 299.5,-228 293.5,-228"/>
+<text text-anchor="middle" x="240" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Visual Anchors</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M382.91,-255.98C357.6,-248.01 327.36,-238.49 301.22,-230.27"/>
+<polygon fill="#88939f" stroke="#88939f" points="294.31,-228.09 302.15,-227.16 297.75,-229.17 301.18,-230.25 301.18,-230.25 301.18,-230.25 297.75,-229.17 300.21,-233.35 294.31,-228.09 294.31,-228.09"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M535,-228C535,-228 339,-228 339,-228 333,-228 327,-222 327,-216 327,-216 327,-204 327,-204 327,-198 333,-192 339,-192 339,-192 535,-192 535,-192 541,-192 547,-198 547,-204 547,-204 547,-216 547,-216 547,-222 541,-228 535,-228"/>
+<text text-anchor="middle" x="437" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Coordinate Transformations</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M437,-255.73C437,-249.55 437,-242.46 437,-235.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="437,-228.18 440.24,-235.38 437,-231.78 437,-235.38 437,-235.38 437,-235.38 437,-231.78 433.76,-235.38 437,-228.18 437,-228.18"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M708,-228C708,-228 580,-228 580,-228 574,-228 568,-222 568,-216 568,-216 568,-204 568,-204 568,-198 574,-192 580,-192 580,-192 708,-192 708,-192 714,-192 720,-198 720,-204 720,-204 720,-216 720,-216 720,-222 714,-228 708,-228"/>
+<text text-anchor="middle" x="644" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Physical Relations</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M493.84,-255.98C520.54,-247.98 552.48,-238.41 580.03,-230.16"/>
+<polygon fill="#88939f" stroke="#88939f" points="586.93,-228.09 580.96,-233.26 583.48,-229.13 580.03,-230.16 580.03,-230.16 580.03,-230.16 583.48,-229.13 579.1,-227.06 586.93,-228.09 586.93,-228.09"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M924.5,-228C924.5,-228 753.5,-228 753.5,-228 747.5,-228 741.5,-222 741.5,-216 741.5,-216 741.5,-204 741.5,-204 741.5,-198 747.5,-192 753.5,-192 753.5,-192 924.5,-192 924.5,-192 930.5,-192 936.5,-198 936.5,-204 936.5,-204 936.5,-216 936.5,-216 936.5,-222 930.5,-228 924.5,-228"/>
+<text text-anchor="middle" x="839" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Validity and Uncertainty</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M541.79,-257.07C597.92,-248.51 668.24,-237.74 731,-228 731.95,-227.85 732.9,-227.7 733.86,-227.56"/>
+<polygon fill="#88939f" stroke="#88939f" points="741.28,-226.4 734.66,-230.71 737.72,-226.95 734.17,-227.51 734.17,-227.51 734.17,-227.51 737.72,-226.95 733.67,-224.31 741.28,-226.4 741.28,-226.4"/>
+</g>
+
+<g class="node">
+<title>K</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M616,-164C616,-164 464,-164 464,-164 458,-164 452,-158 452,-152 452,-152 452,-140 452,-140 452,-134 458,-128 464,-128 464,-128 616,-128 616,-128 622,-128 628,-134 628,-140 628,-140 628,-152 628,-152 628,-158 622,-164 616,-164"/>
+<text text-anchor="middle" x="540" y="-142.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Context Construction</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M123.59,-191.86C136.1,-186.55 150.42,-181.25 164,-178 257.65,-155.6 367.73,-148.7 444.49,-146.89"/>
+<polygon fill="#88939f" stroke="#88939f" points="451.82,-146.73 444.69,-150.13 448.22,-146.81 444.62,-146.89 444.62,-146.89 444.62,-146.89 448.22,-146.81 444.55,-143.65 451.82,-146.73 451.82,-146.73"/>
+</g>
+
+<g class="edge">
+<title>G-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M276.97,-191.98C289.46,-186.81 303.63,-181.56 317,-178 358.16,-167.03 404.68,-159.78 444.54,-155.08"/>
+<polygon fill="#88939f" stroke="#88939f" points="451.91,-154.23 445.13,-158.27 448.33,-154.64 444.75,-155.05 444.75,-155.05 444.75,-155.05 448.33,-154.64 444.38,-151.83 451.91,-154.23 451.91,-154.23"/>
+</g>
+
+<g class="edge">
+<title>H-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M465.42,-191.89C477.8,-184.44 492.43,-175.63 505.44,-167.8"/>
+<polygon fill="#88939f" stroke="#88939f" points="511.67,-164.05 507.18,-170.54 508.59,-165.91 505.51,-167.76 505.51,-167.76 505.51,-167.76 508.59,-165.91 503.84,-164.99 511.67,-164.05 511.67,-164.05"/>
+</g>
+
+<g class="edge">
+<title>I-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M615.31,-191.89C602.8,-184.44 588.03,-175.63 574.9,-167.8"/>
+<polygon fill="#88939f" stroke="#88939f" points="568.6,-164.05 576.44,-164.95 571.69,-165.89 574.78,-167.74 574.78,-167.74 574.78,-167.74 571.69,-165.89 573.13,-170.52 568.6,-164.05 568.6,-164.05"/>
+</g>
+
+<g class="edge">
+<title>J-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M784.38,-191.96C767.39,-187.03 748.51,-181.92 731,-178 700.2,-171.1 666.27,-165.09 635.67,-160.25"/>
+<polygon fill="#88939f" stroke="#88939f" points="628.38,-159.11 635.99,-157.02 631.93,-159.66 635.49,-160.22 635.49,-160.22 635.49,-160.22 631.93,-159.66 634.99,-163.42 628.38,-159.11 628.38,-159.11"/>
+</g>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M233.5,-373C233.5,-373 86.5,-373 86.5,-373 80.5,-373 74.5,-367 74.5,-361 74.5,-361 74.5,-349 74.5,-349 74.5,-343 80.5,-337 86.5,-337 86.5,-337 233.5,-337 233.5,-337 239.5,-337 245.5,-343 245.5,-349 245.5,-349 245.5,-361 245.5,-361 245.5,-367 239.5,-373 233.5,-373"/>
+<text text-anchor="middle" x="160" y="-351.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">RGB-D Observations</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M219.76,-336.96C264.09,-324.31 324.52,-307.08 370.4,-293.99"/>
+<polygon fill="#88939f" stroke="#88939f" points="377.34,-292.01 371.31,-297.1 373.88,-293 370.42,-293.99 370.42,-293.99 370.42,-293.99 373.88,-293 369.53,-290.87 377.34,-292.01 377.34,-292.01"/>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M427.5,-373C427.5,-373 278.5,-373 278.5,-373 272.5,-373 266.5,-367 266.5,-361 266.5,-361 266.5,-349 266.5,-349 266.5,-343 272.5,-337 278.5,-337 278.5,-337 427.5,-337 427.5,-337 433.5,-337 439.5,-343 439.5,-349 439.5,-349 439.5,-361 439.5,-361 439.5,-367 433.5,-373 427.5,-373"/>
+<text text-anchor="middle" x="353" y="-351.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot Proprioception</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M371.23,-336.86C383.56,-325.26 399.96,-309.84 413.3,-297.29"/>
+<polygon fill="#88939f" stroke="#88939f" points="418.81,-292.11 415.78,-299.4 416.19,-294.57 413.56,-297.04 413.56,-297.04 413.56,-297.04 416.19,-294.57 411.34,-294.68 418.81,-292.11 418.81,-292.11"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M571,-373C571,-373 473,-373 473,-373 467,-373 461,-367 461,-361 461,-361 461,-349 461,-349 461,-343 467,-337 473,-337 473,-337 571,-337 571,-337 577,-337 583,-343 583,-349 583,-349 583,-361 583,-361 583,-367 577,-373 571,-373"/>
+<text text-anchor="middle" x="522" y="-351.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Force / Tactile</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M503.56,-336.86C491.08,-325.26 474.48,-309.84 460.98,-297.29"/>
+<polygon fill="#88939f" stroke="#88939f" points="455.41,-292.11 462.89,-294.64 458.04,-294.56 460.68,-297.01 460.68,-297.01 460.68,-297.01 458.04,-294.56 458.48,-299.38 455.41,-292.11 455.41,-292.11"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M754,-373C754,-373 616,-373 616,-373 610,-373 604,-367 604,-361 604,-361 604,-349 604,-349 604,-343 610,-337 616,-337 616,-337 754,-337 754,-337 760,-337 766,-343 766,-349 766,-349 766,-361 766,-361 766,-367 760,-373 754,-373"/>
+<text text-anchor="middle" x="685" y="-351.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Camera Calibration</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M631.49,-336.96C592.05,-324.39 538.37,-307.29 497.39,-294.24"/>
+<polygon fill="#88939f" stroke="#88939f" points="490.41,-292.01 498.25,-291.11 493.84,-293.11 497.27,-294.2 497.27,-294.2 497.27,-294.2 493.84,-293.11 496.29,-297.29 490.41,-292.01 490.41,-292.01"/>
+</g>
+
+<g class="node">
+<title>N</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M613,-100C613,-100 467,-100 467,-100 461,-100 455,-94 455,-88 455,-88 455,-76 455,-76 455,-70 461,-64 467,-64 467,-64 613,-64 613,-64 619,-64 625,-70 625,-76 625,-76 625,-88 625,-88 625,-94 619,-100 613,-100"/>
+<text text-anchor="middle" x="540" y="-78.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys1 Learned Solver</text>
+</g>
+
+<g class="edge">
+<title>K-&gt;N</title>
+<path fill="none" stroke="#88939f" d="M540,-127.73C540,-121.55 540,-114.46 540,-107.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="540,-100.18 543.24,-107.38 540,-103.78 540,-107.38 540,-107.38 540,-107.38 540,-103.78 536.76,-107.38 540,-100.18 540,-100.18"/>
+</g>
+
+<g class="node">
+<title>L</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M1284.5,-228C1284.5,-228 1105.5,-228 1105.5,-228 1099.5,-228 1093.5,-222 1093.5,-216 1093.5,-216 1093.5,-204 1093.5,-204 1093.5,-198 1099.5,-192 1105.5,-192 1105.5,-192 1284.5,-192 1284.5,-192 1290.5,-192 1296.5,-198 1296.5,-204 1296.5,-204 1296.5,-216 1296.5,-216 1296.5,-222 1290.5,-228 1284.5,-228"/>
+<text text-anchor="middle" x="1195" y="-206.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys2 Generated Program</text>
+</g>
+
+<g class="edge">
+<title>L-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M1093.25,-194.63C1050.6,-188.92 1000.45,-182.63 955,-178 845.7,-166.87 719.82,-158.02 635.62,-152.67"/>
+<polygon fill="#88939f" stroke="#88939f" points="628.36,-152.22 635.75,-149.44 631.96,-152.44 635.55,-152.67 635.55,-152.67 635.55,-152.67 631.96,-152.44 635.35,-155.9 628.36,-152.22 628.36,-152.22"/>
+</g>
+
+<g class="node">
+<title>O</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M595,-36C595,-36 485,-36 485,-36 479,-36 473,-30 473,-24 473,-24 473,-12 473,-12 473,-6 479,0 485,0 485,0 595,0 595,0 601,0 607,-6 607,-12 607,-12 607,-24 607,-24 607,-30 601,-36 595,-36"/>
+<text text-anchor="middle" x="540" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys0 Execution</text>
+</g>
+
+<g class="edge">
+<title>N-&gt;O</title>
+<path fill="none" stroke="#88939f" d="M540,-63.73C540,-57.55 540,-50.46 540,-43.77"/>
+<polygon fill="#88939f" stroke="#88939f" points="540,-36.18 543.24,-43.38 540,-39.78 540,-43.38 540,-43.38 540,-43.38 540,-39.78 536.76,-43.38 540,-36.18 540,-36.18"/>
+</g>
+
+<g class="edge">
+<title>O-&gt;A</title>
+<path fill="none" stroke="#88939f" d="M584.21,-36.03C601.1,-43.46 620.1,-53.01 636,-64 654.87,-77.05 653.51,-87.89 673,-100 745.48,-145.02 771.1,-143.82 854,-164 876.02,-169.36 940.12,-160.91 955,-178 999.08,-228.61 1002.18,-281.27 955,-329 948.17,-335.9 265.67,-336.09 256,-337 255.05,-337.09 254.1,-337.18 253.14,-337.28"/>
+<polygon fill="#88939f" stroke="#88939f" points="245.74,-338.1 252.54,-334.09 249.32,-337.7 252.9,-337.31 252.9,-337.31 252.9,-337.31 249.32,-337.7 253.25,-340.53 245.74,-338.1 245.74,-338.1"/>
+</g>
+
+<g class="edge">
+<title>O-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M591.63,-36.05C616.56,-44.36 646.88,-54.57 674,-64 682.84,-67.07 985.62,-170.34 991,-178 1029.6,-232.9 1038.1,-281.2 991,-329 980.47,-339.69 465.94,-335.6 451,-337 449.73,-337.12 448.45,-337.25 447.16,-337.38"/>
+<polygon fill="#88939f" stroke="#88939f" points="439.74,-338.21 446.53,-334.19 443.32,-337.81 446.89,-337.41 446.89,-337.41 446.89,-337.41 443.32,-337.81 447.25,-340.63 439.74,-338.21 439.74,-338.21"/>
+</g>
+
+<g class="edge">
+<title>O-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M607.41,-29.31C732.58,-50.14 992.07,-101.84 1034,-178 1066.37,-236.79 1081.02,-281.12 1034,-329 1025.44,-337.72 606.13,-335.48 594,-337 592.77,-337.15 591.54,-337.32 590.29,-337.5"/>
+<polygon fill="#88939f" stroke="#88939f" points="583.11,-338.63 589.72,-334.31 586.67,-338.07 590.23,-337.51 590.23,-337.51 590.23,-337.51 586.67,-338.07 590.73,-340.71 583.11,-338.63 583.11,-338.63"/>
+</g>
+<text text-anchor="middle" x="479" y="-313.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#192a42" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Persistent Spatial Memory</text>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[RGB-D Observations] --&gt; E[Spatial State Maintenance]
+    B[Robot Proprioception] --&gt; E
+    C[Force / Tactile] --&gt; E
+    D[Camera Calibration] --&gt; E
+    subgraph M[&quot;Persistent Spatial Memory&quot;]
+        E --&gt; F[Object Identity]
+        E --&gt; G[Visual Anchors]
+        E --&gt; H[Coordinate Transformations]
+        E --&gt; I[Physical Relations]
+        E --&gt; J[Validity and Uncertainty]
+    end
+    F --&gt; K[Context Construction]
+    G --&gt; K
+    H --&gt; K
+    I --&gt; K
+    J --&gt; K
+    L[Sys2 Generated Program] --&gt; K
+    K --&gt; N[Sys1 Learned Solver]
+    N --&gt; O[Sys0 Execution]
+    O --&gt; A
+    O --&gt; B
+    O --&gt; C</pre></details></figure>
+<h3 id="各模块可以采用不同时间尺度">各模块可以采用不同时间尺度</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">模块</th>
+<th scope="col">设计示例</th>
+<th scope="col">实际要检查的量</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="模块">本体状态与坐标变换</td>
+<td data-col="设计示例">100–500 Hz</td>
+<td data-col="实际要检查的量">时间同步和插值误差</td>
+</tr>
+<tr class="even">
+<td data-col="模块">力觉与触觉采集</td>
+<td data-col="设计示例">100–1,000 Hz</td>
+<td data-col="实际要检查的量">传感器原生带宽和接触事件延迟</td>
+</tr>
+<tr class="odd">
+<td data-col="模块">视觉锚点追踪</td>
+<td data-col="设计示例">30 Hz</td>
+<td data-col="实际要检查的量">采集到发布的延迟与遮挡丢失率</td>
+</tr>
+<tr class="even">
+<td data-col="模块">分割与重新定位</td>
+<td data-col="设计示例">按需触发</td>
+<td data-col="实际要检查的量">失效后找回正确实例的时间</td>
+</tr>
+<tr class="odd">
+<td data-col="模块">Sys1</td>
+<td data-col="设计示例">2.5–5 Hz</td>
+<td data-col="实际要检查的量">200–400 ms 单路串行推理对应的理论频率</td>
+</tr>
+<tr class="even">
+<td data-col="模块">Sys2</td>
+<td data-col="设计示例">任务或异常触发</td>
+<td data-col="实际要检查的量">生成、验证与替换程序的成本</td>
+</tr>
+</tbody>
+</table>
+<p>这些数字是调度示例，未在 K1 或 Dhow-S1 上整体实测。不同模块可以异步写入记录。构造上下文时应明确同一时间基准，保留测量时刻、估计时刻、来源、置信度及失效原因。例如，不能把 300 ms 前的图像与当前手腕位姿直接当成同步观测反投影。</p>
+<p>对固定桌面的首版实现，可以只维护目标、放置区域和 TCP 的关系。目标在视野里、未发生交互且测量一致时复用记录。接触、遮挡、位移异常或深度冲突时，再安排局部复测。这样可以先验证更新机制的价值，再决定是否引入完整的三维地图。</p>
+</section>
+<section id="frames">
+<span class="kicker">17　/　Anchor Tracking　/　延伸讨论 4 of 7</span>
+<h2>锚点应该跟着桌面、物体，还是夹爪？</h2>
+<p>同一信息在不同阶段可以选用不同参考系。选择时要判断哪一对物体在当前条件下近似保持刚性关系。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">参考方式</th>
+<th scope="col">参考系或表示</th>
+<th scope="col">示例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="参考方式">World Anchor</td>
+<td data-col="参考系或表示">世界坐标</td>
+<td data-col="示例">桌面、固定插孔</td>
+</tr>
+<tr class="even">
+<td data-col="参考方式">Robot Anchor</td>
+<td data-col="参考系或表示">基座坐标</td>
+<td data-col="示例">机械臂的工作区域</td>
+</tr>
+<tr class="odd">
+<td data-col="参考方式">Camera Anchor</td>
+<td data-col="参考系或表示">相机坐标，或带相机编号的图像引用</td>
+<td data-col="示例">当前帧的目标点</td>
+</tr>
+<tr class="even">
+<td data-col="参考方式">Object Anchor</td>
+<td data-col="参考系或表示">物体坐标</td>
+<td data-col="示例">杯把、瓶口、抽屉把手</td>
+</tr>
+<tr class="odd">
+<td data-col="参考方式">Gripper Anchor</td>
+<td data-col="参考系或表示">末端坐标</td>
+<td data-col="示例">已经稳定夹持的物体</td>
+</tr>
+<tr class="even">
+<td data-col="参考方式">Contact Anchor</td>
+<td data-col="参考系或表示">接触局部坐标</td>
+<td data-col="示例">指尖与物体的接触位置</td>
+</tr>
+</tbody>
+</table>
+<figure class="s1-flow" id="flow-8"><figcaption>图 8　杯子从桌面到夹爪，再回到桌面<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="528pt" height="794pt" viewBox="0.00 0.00 527.98 794.48" role="img" aria-label="杯子从桌面到夹爪，再回到桌面">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 782.24)">
+<title>杯子从桌面到夹爪，再回到桌面</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-782.24 515.74,-782.24 515.74,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M410,-770C410,-770 316,-770 316,-770 310,-770 304,-764 304,-758 304,-758 304,-746 304,-746 304,-740 310,-734 316,-734 316,-734 410,-734 410,-734 416,-734 422,-740 422,-746 422,-746 422,-758 422,-758 422,-764 416,-770 410,-770"/>
+<text text-anchor="middle" x="363" y="-748.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Cup on Table</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M440.5,-705C440.5,-705 285.5,-705 285.5,-705 279.5,-705 273.5,-699 273.5,-693 273.5,-693 273.5,-681 273.5,-681 273.5,-675 279.5,-669 285.5,-669 285.5,-669 440.5,-669 440.5,-669 446.5,-669 452.5,-675 452.5,-681 452.5,-681 452.5,-693 452.5,-693 452.5,-699 446.5,-705 440.5,-705"/>
+<text text-anchor="middle" x="363" y="-683.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">World-relative Anchor</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M363,-733.78C363,-727.26 363,-719.69 363,-712.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="363,-705.19 366.24,-712.39 363,-708.79 363,-712.39 363,-712.39 363,-712.39 363,-708.79 359.76,-712.39 363,-705.19 363,-705.19"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M414.5,-640C414.5,-640 311.5,-640 311.5,-640 305.5,-640 299.5,-634 299.5,-628 299.5,-628 299.5,-616 299.5,-616 299.5,-610 305.5,-604 311.5,-604 311.5,-604 414.5,-604 414.5,-604 420.5,-604 426.5,-610 426.5,-616 426.5,-616 426.5,-628 426.5,-628 426.5,-634 420.5,-640 414.5,-640"/>
+<text text-anchor="middle" x="363" y="-618.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Approach Cup</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M363,-668.78C363,-662.26 363,-654.69 363,-647.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="363,-640.19 366.24,-647.39 363,-643.79 363,-647.39 363,-647.39 363,-647.39 363,-643.79 359.76,-647.39 363,-640.19 363,-640.19"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M355.5,-575C355.5,-575 242.5,-575 242.5,-575 236.5,-575 230.5,-569 230.5,-563 230.5,-563 230.5,-551 230.5,-551 230.5,-545 236.5,-539 242.5,-539 242.5,-539 355.5,-539 355.5,-539 361.5,-539 367.5,-545 367.5,-551 367.5,-551 367.5,-563 367.5,-563 367.5,-569 361.5,-575 355.5,-575"/>
+<text text-anchor="middle" x="299" y="-553.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Gripper Closure</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M345.51,-603.78C338.17,-596.56 329.55,-588.07 321.73,-580.37"/>
+<polygon fill="#88939f" stroke="#88939f" points="316.47,-575.19 323.87,-577.94 319.03,-577.72 321.6,-580.25 321.6,-580.25 321.6,-580.25 319.03,-577.72 319.33,-582.55 316.47,-575.19 316.47,-575.19"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<polygon fill="#e7f3ff" stroke="#cedbe7" points="257,-510 132,-477 257,-444 382,-477 257,-510"/>
+<text text-anchor="middle" x="257" y="-473.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Stable Grasp?</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M289.68,-538.69C285.56,-531.03 280.55,-521.74 275.71,-512.75"/>
+<polygon fill="#88939f" stroke="#88939f" points="272.23,-506.29 278.5,-511.09 273.94,-509.46 275.65,-512.63 275.65,-512.63 275.65,-512.63 273.94,-509.46 272.79,-514.17 272.23,-506.29 272.23,-506.29"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M491.5,-403C491.5,-403 336.5,-403 336.5,-403 330.5,-403 324.5,-397 324.5,-391 324.5,-391 324.5,-379 324.5,-379 324.5,-373 330.5,-367 336.5,-367 336.5,-367 491.5,-367 491.5,-367 497.5,-367 503.5,-373 503.5,-379 503.5,-379 503.5,-391 503.5,-391 503.5,-397 497.5,-403 491.5,-403"/>
+<text text-anchor="middle" x="414" y="-381.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Re-observe and Retry</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M295.41,-453.98C320.49,-439.6 353.04,-420.95 377.69,-406.81"/>
+<polygon fill="#88939f" stroke="#88939f" points="384.1,-403.14 379.46,-409.53 380.98,-404.93 377.85,-406.72 377.85,-406.72 377.85,-406.72 380.98,-404.93 376.24,-403.91 384.1,-403.14 384.1,-403.14"/>
+<text text-anchor="middle" x="366.5" y="-420.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">No</text>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M291,-403C291,-403 125,-403 125,-403 119,-403 113,-397 113,-391 113,-391 113,-379 113,-379 113,-373 119,-367 125,-367 125,-367 291,-367 291,-367 297,-367 303,-373 303,-379 303,-379 303,-391 303,-391 303,-397 297,-403 291,-403"/>
+<text text-anchor="middle" x="208" y="-381.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Gripper-relative Anchor</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M241.76,-448.02C235.1,-435.77 227.35,-421.54 220.96,-409.81"/>
+<polygon fill="#88939f" stroke="#88939f" points="217.38,-403.22 223.67,-408 219.1,-406.38 220.82,-409.55 220.82,-409.55 220.82,-409.55 219.1,-406.38 217.97,-411.1 217.38,-403.22 217.38,-403.22"/>
+<text text-anchor="middle" x="241" y="-420.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Yes</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M411.7,-403.16C407.02,-436.61 395.3,-512.73 378,-575 376.05,-582.01 373.7,-589.55 371.45,-596.45"/>
+<polygon fill="#88939f" stroke="#88939f" points="369.06,-603.64 368.26,-595.78 370.2,-600.22 371.33,-596.8 371.33,-596.8 371.33,-596.8 370.2,-600.22 374.41,-597.82 369.06,-603.64 369.06,-603.64"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M259.5,-338C259.5,-338 156.5,-338 156.5,-338 150.5,-338 144.5,-332 144.5,-326 144.5,-326 144.5,-314 144.5,-314 144.5,-308 150.5,-302 156.5,-302 156.5,-302 259.5,-302 259.5,-302 265.5,-302 271.5,-308 271.5,-314 271.5,-314 271.5,-326 271.5,-326 271.5,-332 265.5,-338 259.5,-338"/>
+<text text-anchor="middle" x="208" y="-316.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Transport Cup</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M208,-366.78C208,-360.26 208,-352.69 208,-345.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="208,-338.19 211.24,-345.39 208,-341.79 208,-345.39 208,-345.39 208,-345.39 208,-341.79 204.76,-345.39 208,-338.19 208,-338.19"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<polygon fill="#e7f3ff" stroke="#cedbe7" points="128,-273 0,-240 128,-207 256,-240 128,-273"/>
+<text text-anchor="middle" x="128" y="-236.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Slip Detected?</text>
+</g>
+
+<g class="edge">
+<title>H-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M190.25,-301.69C181.23,-292.9 170,-281.95 159.58,-271.79"/>
+<polygon fill="#88939f" stroke="#88939f" points="154.21,-266.56 161.63,-269.26 156.79,-269.07 159.37,-271.58 159.37,-271.58 159.37,-271.58 156.79,-269.07 157.11,-273.9 154.21,-266.56 154.21,-266.56"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M368.5,-166C368.5,-166 207.5,-166 207.5,-166 201.5,-166 195.5,-160 195.5,-154 195.5,-154 195.5,-142 195.5,-142 195.5,-136 201.5,-130 207.5,-130 207.5,-130 368.5,-130 368.5,-130 374.5,-130 380.5,-136 380.5,-142 380.5,-142 380.5,-154 380.5,-154 380.5,-160 374.5,-166 368.5,-166"/>
+<text text-anchor="middle" x="288" y="-144.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Update Grasp Relation</text>
+</g>
+
+<g class="edge">
+<title>I-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M167.14,-216.98C192.7,-202.6 225.87,-183.95 251,-169.81"/>
+<polygon fill="#88939f" stroke="#88939f" points="257.53,-166.14 252.84,-172.49 254.39,-167.91 251.25,-169.67 251.25,-169.67 251.25,-169.67 254.39,-167.91 249.66,-166.85 257.53,-166.14 257.53,-166.14"/>
+<text text-anchor="middle" x="241" y="-183.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Yes</text>
+</g>
+
+<g class="node">
+<title>K</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M162,-166C162,-166 72,-166 72,-166 66,-166 60,-160 60,-154 60,-154 60,-142 60,-142 60,-136 66,-130 72,-130 72,-130 162,-130 162,-130 168,-130 174,-136 174,-142 174,-142 174,-154 174,-154 174,-160 168,-166 162,-166"/>
+<text text-anchor="middle" x="117" y="-144.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Release Cup</text>
+</g>
+
+<g class="edge">
+<title>I-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M124.18,-207.77C122.81,-196.5 121.27,-183.95 119.98,-173.35"/>
+<polygon fill="#88939f" stroke="#88939f" points="119.08,-166.02 123.17,-172.77 119.52,-169.59 119.95,-173.17 119.95,-173.17 119.95,-173.17 119.52,-169.59 116.74,-173.56 119.08,-166.02 119.08,-166.02"/>
+<text text-anchor="middle" x="131.5" y="-183.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">No</text>
+</g>
+
+<g class="edge">
+<title>J-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M288.87,-166.37C289.34,-191.66 287.14,-239.25 267,-273 261.37,-282.42 253.03,-290.64 244.39,-297.41"/>
+<polygon fill="#88939f" stroke="#88939f" points="238.38,-301.87 242.23,-294.98 241.27,-299.73 244.16,-297.58 244.16,-297.58 244.16,-297.58 241.27,-299.73 246.09,-300.18 238.38,-301.87 238.38,-301.87"/>
+</g>
+
+<g class="node">
+<title>L</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M177,-101C177,-101 57,-101 57,-101 51,-101 45,-95 45,-89 45,-89 45,-77 45,-77 45,-71 51,-65 57,-65 57,-65 177,-65 177,-65 183,-65 189,-71 189,-77 189,-77 189,-89 189,-89 189,-95 183,-101 177,-101"/>
+<text text-anchor="middle" x="117" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Verify Placement</text>
+</g>
+
+<g class="edge">
+<title>K-&gt;L</title>
+<path fill="none" stroke="#88939f" d="M117,-129.78C117,-123.26 117,-115.69 117,-108.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="117,-101.19 120.24,-108.39 117,-104.79 117,-108.39 117,-108.39 117,-108.39 117,-104.79 113.76,-108.39 117,-101.19 117,-101.19"/>
+</g>
+
+<g class="node">
+<title>M</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M194.5,-36C194.5,-36 39.5,-36 39.5,-36 33.5,-36 27.5,-30 27.5,-24 27.5,-24 27.5,-12 27.5,-12 27.5,-6 33.5,0 39.5,0 39.5,0 194.5,0 194.5,0 200.5,0 206.5,-6 206.5,-12 206.5,-12 206.5,-24 206.5,-24 206.5,-30 200.5,-36 194.5,-36"/>
+<text text-anchor="middle" x="117" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">World-relative Anchor</text>
+</g>
+
+<g class="edge">
+<title>L-&gt;M</title>
+<path fill="none" stroke="#88939f" d="M117,-64.78C117,-58.26 117,-50.69 117,-43.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="117,-36.19 120.24,-43.39 117,-39.79 117,-43.39 117,-43.39 117,-43.39 117,-39.79 113.76,-43.39 117,-36.19 117,-36.19"/>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Cup on Table] --&gt; B[World-relative Anchor]
+    B --&gt; C[Approach Cup]
+    C --&gt; D[Gripper Closure]
+    D --&gt; E{Stable Grasp?}
+    E --&gt;|No| F[Re-observe and Retry]
+    F --&gt; C
+    E --&gt;|Yes| G[Gripper-relative Anchor]
+    G --&gt; H[Transport Cup]
+    H --&gt; I{Slip Detected?}
+    I --&gt;|Yes| J[Update Grasp Relation]
+    J --&gt; H
+    I --&gt;|No| K[Release Cup]
+    K --&gt; L[Verify Placement]
+    L --&gt; M[World-relative Anchor]</pre></details></figure>
+<h3 id="先从支撑关系推断再用新证据校验">先从支撑关系推断，再用新证据校验</h3>
+<p>杯子静置在固定桌面上且未被扰动时，短时间内可以采用</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi></mrow><mi>W</mi></msubsup><mo>≈</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">T^W_{\mathrm{cup}}\approx\mathrm{constant}.</annotation></semantics></math></p>
+<p>夹爪闭合后，要先检查杯子有没有一起离开桌面。确认近似刚性握持以后，可以暂时采用</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi></mrow><mrow><mi>E</mi><mi>E</mi></mrow></msubsup><mo>≈</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">T^{EE}_{\mathrm{cup}}\approx\mathrm{constant}.</annotation></semantics></math></p>
+<p>这时即使目标短暂被遮住，也可以利用末端位姿预测杯子的位置。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>T</mi><mo accent="true">̂</mo></mover><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi></mrow><mo>,</mo><mi>t</mi></mrow><mi>W</mi></msubsup><mo>=</mo><msubsup><mi>T</mi><mrow><mi>E</mi><mi>E</mi><mo>,</mo><mi>t</mi></mrow><mi>W</mi></msubsup><mspace width="0.167em"></mspace><msubsup><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi></mrow><mrow><mi>E</mi><mi>E</mi></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat T^W_{\mathrm{cup},t}=T^W_{EE,t}\,T^{EE}_{\mathrm{cup}}.</annotation></semantics></math></p>
+<p>帽子标记表示预测。模型不能把它当成这一帧的直接观测。若指尖相对滑动、杯子发生转动或受力与预期矛盾，先撤销原有刚性关系，再重估、重抓或请求补充观测。松手后也要确认物体已经获得稳定支撑，再恢复世界系中的静止假设。</p>
+<p>这给 D0 的物理反馈和 S1 的决策提供了一个连接点。视觉提供空间位置，力触觉帮助检验杯子与夹爪之间的关系是否仍成立。单一载荷或单个触点都不能独立证明稳定抓取。</p>
+</section>
+<section id="freshness">
+<span class="kicker">18　/　Anchor Tracking　/　延伸讨论 5 of 7</span>
+<h2>一个 300 ms 的判断，执行时会偏多少？</h2>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">欠定性</th>
+<th scope="col">决策前需要回答的问题</th>
+<th scope="col">可以补充的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="欠定性">空间</td>
+<td data-col="决策前需要回答的问题">当前目标在三维空间中哪里？</td>
+<td data-col="可以补充的证据">深度、标定与几何关系</td>
+</tr>
+<tr class="even">
+<td data-col="欠定性">时间</td>
+<td data-col="决策前需要回答的问题">之前测得的信息在执行时还有效吗？</td>
+<td data-col="可以补充的证据">追踪、时间戳、预测与重新观测</td>
+</tr>
+<tr class="odd">
+<td data-col="欠定性">物理</td>
+<td data-col="决策前需要回答的问题">是否已接触、夹紧、滑动或获得支撑？</td>
+<td data-col="可以补充的证据">力觉、触觉与主动探测</td>
+</tr>
+</tbody>
+</table>
+<p>假设传送带匀速为 0.2 m/s，从观测到动作生效相隔 300 ms。若目标继续前进而系统复用旧位置，沿传送带方向的位移为</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>x</mi><mo>=</mo><mi>v</mi><mi>Δ</mi><mi>t</mi><mo>=</mo><mn>0.2</mn><mo>×</mo><mn>0.3</mn><mo>=</mo><mn>0.06</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">m</mi><mo>=</mo><mn>6</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">m</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta x=v\Delta t=0.2\times0.3=0.06\ \mathrm m=6\ \mathrm{cm}.</annotation></semantics></math></p>
+<div class="lag-demo">
+<strong>匀速运动时，旧坐标会落后多少？</strong>
+<div class="track" aria-hidden="true"><i></i><b></b></div>
+<div class="scale"><span>观测位置 · 0 cm</span><span>40 cm</span></div>
+<label for="speed">目标速度 <output id="speed-read" for="speed">0.20 m/s</output></label>
+<input id="speed" type="range" min="0" max="0.50" step="0.01" value="0.20">
+<label for="delay">观测至生效的延迟 <output id="delay-read" for="delay">300 ms</output></label>
+<input id="delay" type="range" min="0" max="800" step="10" value="300">
+<div class="lag-summary"><output id="drift" for="speed delay" aria-live="polite">6.0 cm</output><button type="button" id="lag-reset">恢复示例</button></div>
+<small>匀速直线运动的估算。橙色点为动作生效时的目标位置，蓝色点为原观测位置。这里没有模拟控制误差。</small></div>
+<p>这个数值只描述旧目标位置与当前位置的间距。实际抓取误差还受相机曝光、数据同步、模型等待、控制下发、机器人跟踪误差和目标加速度影响。以 30 Hz 更新视觉锚点，也不意味着每次动作只使用了 33 ms 前的数据，仍应测量真正的观测年龄。</p>
+<p>固定相机时，同样的计算适用于横向滑动的杯子和被碰走的碗。即使相机与世界的相对位姿完全不变，几百毫秒前的观测仍可能失效。</p>
+</section>
+<section id="relative-target">
+<span class="kicker">19　/　Anchor Tracking　/　延伸讨论 6 of 7</span>
+<h2>Sys1 可以输出相对目标，让执行端刷新位置吗？</h2>
+<h3 id="两种输出如何表达同一个意图">两种输出如何表达同一个意图</h3>
+<p>假设这次求解的意图是把末端移到杯子局部坐标系正上方 5 cm。下列是两种接口的示意，前三项为米，后三项为按约定顺序表达的欧拉角，单位为弧度。具体机器人还需要规定旋转顺序与 TCP 定义。</p>
+<pre class="json"><code>{
+  &quot;target_pose&quot;: [0.52, 0.21, 0.15, 0, 0, 1.57],
+  &quot;frame&quot;: &quot;world&quot;
+}</code></pre>
+<p>如果沿用已经验证的杯子参考系，另一种表达可以保留任务相对关系。示例假设杯子当时位于 (0.52, 0.21, 0.10)，坐标轴与世界系平行，两个时间戳使用同一时钟，单位为秒。</p>
+<pre class="json"><code>{
+  &quot;reference&quot;: &quot;cup_01&quot;,
+  &quot;target_pose_relative&quot;: [0, 0, 0.05, 0, 0, 1.57],
+  &quot;timestamp&quot;: 12.30,
+  &quot;valid_until&quot;: 12.80
+}</code></pre>
+<p>Sys1 决定相对于锚点的目标关系，Harness 用最新有效的锚点位姿换算当前世界系目标。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow><mo>,</mo><mi>t</mi></mrow><mi>W</mi></msubsup><mo>=</mo><msubsup><mi>T</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow><mo>,</mo><mi>t</mi></mrow><mi>W</mi></msubsup><mspace width="0.167em"></mspace><msubsup><mi>T</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">T^W_{\mathrm{target},t}=T^W_{\mathrm{anchor},t}\,T^{\mathrm{anchor}}_{\mathrm{target}}.</annotation></semantics></math></p>
+<figure class="s1-flow" id="flow-9"><figcaption>图 9　相对目标、锚点刷新与失效反馈<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="649pt" height="462pt" viewBox="0.00 0.00 648.73 462.48" role="img" aria-label="相对目标、锚点刷新与失效反馈">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 450.24)">
+<title>相对目标、锚点刷新与失效反馈</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-450.24 636.49,-450.24 636.49,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M162.5,-438C162.5,-438 16.5,-438 16.5,-438 10.5,-438 4.5,-432 4.5,-426 4.5,-426 4.5,-414 4.5,-414 4.5,-408 10.5,-402 16.5,-402 16.5,-402 162.5,-402 162.5,-402 168.5,-402 174.5,-408 174.5,-414 174.5,-414 174.5,-426 174.5,-426 174.5,-432 168.5,-438 162.5,-438"/>
+<text text-anchor="middle" x="89.5" y="-416.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys1 Learned Solver</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M167,-323C167,-323 12,-323 12,-323 6,-323 0,-317 0,-311 0,-311 0,-299 0,-299 0,-293 6,-287 12,-287 12,-287 167,-287 167,-287 173,-287 179,-293 179,-299 179,-299 179,-311 179,-311 179,-317 173,-323 167,-323"/>
+<text text-anchor="middle" x="89.5" y="-301.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Anchor-relative Target</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M89.5,-401.84C89.5,-382.92 89.5,-352.33 89.5,-330.8"/>
+<polygon fill="#88939f" stroke="#88939f" points="89.5,-323.32 92.74,-330.52 89.5,-326.92 89.5,-330.52 89.5,-330.52 89.5,-330.52 89.5,-326.92 86.26,-330.52 89.5,-323.32 89.5,-323.32"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M216.5,-166C216.5,-166 78.5,-166 78.5,-166 72.5,-166 66.5,-160 66.5,-154 66.5,-154 66.5,-142 66.5,-142 66.5,-136 72.5,-130 78.5,-130 78.5,-130 216.5,-130 216.5,-130 222.5,-130 228.5,-136 228.5,-142 228.5,-142 228.5,-154 228.5,-154 228.5,-160 222.5,-166 216.5,-166"/>
+<text text-anchor="middle" x="147.5" y="-144.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Target Pose Update</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M93.08,-286.81C97.46,-267.12 105.64,-234.1 116.5,-207 121.2,-195.26 127.64,-182.83 133.43,-172.49"/>
+<polygon fill="#88939f" stroke="#88939f" points="137.11,-166.03 136.36,-173.89 135.33,-169.16 133.54,-172.29 133.54,-172.29 133.54,-172.29 135.33,-169.16 130.73,-170.68 137.11,-166.03 137.11,-166.03"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M333.5,-438C333.5,-438 211.5,-438 211.5,-438 205.5,-438 199.5,-432 199.5,-426 199.5,-426 199.5,-414 199.5,-414 199.5,-408 205.5,-402 211.5,-402 211.5,-402 333.5,-402 333.5,-402 339.5,-402 345.5,-408 345.5,-414 345.5,-414 345.5,-426 345.5,-426 345.5,-432 339.5,-438 333.5,-438"/>
+<text text-anchor="middle" x="272.5" y="-416.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Live Observation</text>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M331,-373C331,-373 214,-373 214,-373 208,-373 202,-367 202,-361 202,-361 202,-349 202,-349 202,-343 208,-337 214,-337 214,-337 331,-337 331,-337 337,-337 343,-343 343,-349 343,-349 343,-361 343,-361 343,-367 337,-373 331,-373"/>
+<text text-anchor="middle" x="272.5" y="-351.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Anchor Tracking</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M272.5,-401.78C272.5,-395.26 272.5,-387.69 272.5,-380.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="272.5,-373.19 275.74,-380.39 272.5,-376.79 272.5,-380.39 272.5,-380.39 272.5,-380.39 272.5,-376.79 269.26,-380.39 272.5,-373.19 272.5,-373.19"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M324,-258C324,-258 177,-258 177,-258 171,-258 165,-252 165,-246 165,-246 165,-234 165,-234 165,-228 171,-222 177,-222 177,-222 324,-222 324,-222 330,-222 336,-228 336,-234 336,-234 336,-246 336,-246 336,-252 330,-258 324,-258"/>
+<text text-anchor="middle" x="250.5" y="-236.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Current Anchor Pose</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M269.16,-336.84C265.46,-317.84 259.47,-287.06 255.27,-265.52"/>
+<polygon fill="#88939f" stroke="#88939f" points="253.87,-258.32 258.43,-264.77 254.56,-261.86 255.25,-265.39 255.25,-265.39 255.25,-265.39 254.56,-261.86 252.07,-266.01 253.87,-258.32 253.87,-258.32"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<polygon fill="#e7f3ff" stroke="#cedbe7" points="480.5,-273 357.5,-240 480.5,-207 603.5,-240 480.5,-273"/>
+<text text-anchor="middle" x="480.5" y="-236.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Anchor Valid?</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M288.74,-336.84C303.62,-321.95 326.86,-300.69 350.5,-287 369.95,-275.74 392.62,-266.55 413.53,-259.43"/>
+<polygon fill="#88939f" stroke="#88939f" points="420.55,-257.09 414.74,-262.44 417.13,-258.23 413.72,-259.36 413.72,-259.36 413.72,-259.36 417.13,-258.23 412.69,-256.29 420.55,-257.09 420.55,-257.09"/>
+</g>
+
+<g class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M230.64,-221.65C214.25,-207.33 190.89,-186.91 173.1,-171.37"/>
+<polygon fill="#88939f" stroke="#88939f" points="167.3,-166.3 174.85,-168.6 170.01,-168.67 172.72,-171.04 172.72,-171.04 172.72,-171.04 170.01,-168.67 170.59,-173.48 167.3,-166.3 167.3,-166.3"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M225,-101C225,-101 70,-101 70,-101 64,-101 58,-95 58,-89 58,-89 58,-77 58,-77 58,-71 64,-65 70,-65 70,-65 225,-65 225,-65 231,-65 237,-71 237,-77 237,-77 237,-89 237,-89 237,-95 231,-101 225,-101"/>
+<text text-anchor="middle" x="147.5" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys0 Reactive Control</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M147.5,-129.78C147.5,-123.26 147.5,-115.69 147.5,-108.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="147.5,-101.19 150.74,-108.39 147.5,-104.79 147.5,-108.39 147.5,-108.39 147.5,-108.39 147.5,-104.79 144.26,-108.39 147.5,-101.19 147.5,-101.19"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M205.5,-36C205.5,-36 89.5,-36 89.5,-36 83.5,-36 77.5,-30 77.5,-24 77.5,-24 77.5,-12 77.5,-12 77.5,-6 83.5,0 89.5,0 89.5,0 205.5,0 205.5,0 211.5,0 217.5,-6 217.5,-12 217.5,-12 217.5,-24 217.5,-24 217.5,-30 211.5,-36 205.5,-36"/>
+<text text-anchor="middle" x="147.5" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot Execution</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M147.5,-64.78C147.5,-58.26 147.5,-50.69 147.5,-43.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="147.5,-36.19 150.74,-43.39 147.5,-39.79 147.5,-43.39 147.5,-43.39 147.5,-43.39 147.5,-39.79 144.26,-43.39 147.5,-36.19 147.5,-36.19"/>
+</g>
+
+<g class="edge">
+<title>H-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M217.72,-18.46C335.88,-21.99 566.29,-49.46 614.5,-207 623.08,-235.05 630.67,-248.52 614.5,-273 556.74,-360.46 434.69,-395.71 353.13,-409.79"/>
+<polygon fill="#88939f" stroke="#88939f" points="345.86,-411.01 352.42,-406.63 349.41,-410.42 352.96,-409.82 352.96,-409.82 352.96,-409.82 349.41,-410.42 353.49,-413.02 345.86,-411.01 345.86,-411.01"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M540,-166C540,-166 421,-166 421,-166 415,-166 409,-160 409,-154 409,-154 409,-142 409,-142 409,-136 415,-130 421,-130 421,-130 540,-130 540,-130 546,-130 552,-136 552,-142 552,-142 552,-154 552,-154 552,-160 546,-166 540,-166"/>
+<text text-anchor="middle" x="480.5" y="-144.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Invalidate Target</text>
+</g>
+
+<g class="edge">
+<title>I-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M480.5,-206.76C480.5,-195.83 480.5,-183.8 480.5,-173.56"/>
+<polygon fill="#88939f" stroke="#88939f" points="480.5,-166.13 483.74,-173.33 480.5,-169.73 480.5,-173.33 480.5,-173.33 480.5,-173.33 480.5,-169.73 477.26,-173.33 480.5,-166.13 480.5,-166.13"/>
+<text text-anchor="middle" x="489" y="-183.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">No</text>
+</g>
+
+<g class="edge">
+<title>J-&gt;A</title>
+<path fill="none" stroke="#88939f" d="M408.87,-151.38C322.89,-155.91 186.3,-169.05 154.5,-207 135.66,-229.49 138.05,-248.71 154.5,-273 163.89,-286.87 180.11,-273.13 189.5,-287 198.47,-300.25 195.77,-308.28 189.5,-323 176.07,-354.5 146.68,-380.64 123.22,-397.65"/>
+<polygon fill="#88939f" stroke="#88939f" points="117.08,-401.99 121.09,-395.18 120.02,-399.91 122.96,-397.83 122.96,-397.83 122.96,-397.83 120.02,-399.91 124.83,-400.47 117.08,-401.99 117.08,-401.99"/>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Sys1 Learned Solver] --&gt; B[Anchor-relative Target]
+    C[Live Observation] --&gt; D[Anchor Tracking]
+    D --&gt; E[Current Anchor Pose]
+    B --&gt; F[Target Pose Update]
+    E --&gt; F
+    F --&gt; G[Sys0 Reactive Control]
+    G --&gt; H[Robot Execution]
+    H --&gt; C
+    D --&gt; I{Anchor Valid?}
+    I --&gt;|No| J[Invalidate Target]
+    J --&gt; A</pre></details></figure>
+<p>图中的失效分支必须能够阻止旧目标继续生效。更新前检查身份、时间、追踪状态及适用的物理关系。若失效，撤销旧目标并重新观测或求解。更新后的目标也要重新检查可达性和路径，避免把一个失效点的跳变直接传给执行层。</p>
+<p><strong>单点只能给出位置，不能确定完整的六自由度姿态。</strong> 如果只追踪到一个表面点，可以在明确假设下只更新平移。要刷新完整姿态，还需要可靠的物体位姿，或同一刚体上具有足够几何约束的多个点。例如三维条件下可用至少三个不共线且对应正确的点估计刚性变换。</p>
+<p>固定姿态、平移目标的情况下，即使 Sys1 以约 3 Hz 更新，执行参考也有机会按视觉追踪节奏刷新。它能否真正减小误差，要与最新测量延迟、控制带宽和目标运动一起评估。若杯子已被握在手中，搬运阶段还须改用放置区等合适参照，避免让手追逐自己带着走的杯子。</p>
+</section>
+<section id="roadmap">
+<span class="kicker">20　/　Anchor Tracking　/　延伸讨论 7 of 7</span>
+<h2>从固定桌面逐步走向动态场景</h2>
+<p>下面是 Anchor Tracking 的分阶段验证建议。各阶段用来增加评测难度，不规定机器人运行时必须经过哪几个任务步骤。原有项目页的训练与实验计划保持不变。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">阶段</th>
+<th scope="col">场景</th>
+<th scope="col">主要验证内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="阶段">P0</td>
+<td data-col="场景">固定相机、静态桌面</td>
+<td data-col="主要验证内容">按需构造上下文能否改善决策</td>
+</tr>
+<tr class="even">
+<td data-col="阶段">P1</td>
+<td data-col="场景">固定相机、物体受扰动</td>
+<td data-col="主要验证内容">锚点更新、身份保持和失效判断</td>
+</tr>
+<tr class="odd">
+<td data-col="阶段">P2</td>
+<td data-col="场景">腕部相机、静止物体</td>
+<td data-col="主要验证内容">区分相机自运动和物体运动</td>
+</tr>
+<tr class="even">
+<td data-col="阶段">P3</td>
+<td data-col="场景">固定相机、动态物体</td>
+<td data-col="主要验证内容">推理延迟与相对目标更新</td>
+</tr>
+<tr class="odd">
+<td data-col="阶段">P4</td>
+<td data-col="场景">移动相机、动态物体</td>
+<td data-col="主要验证内容">多参考系下的持续空间记忆</td>
+</tr>
+<tr class="even">
+<td data-col="阶段">P5</td>
+<td data-col="场景">遮挡、滑动与复杂接触</td>
+<td data-col="主要验证内容">视觉与力触觉能否共同维护物理关系</td>
+</tr>
+</tbody>
+</table>
+<p>最便宜的第一组对照可以一直使用现有的桌面相机。固定初始条件和决策模型，在模型读取观测后、动作下发前移动目标。比较复用旧坐标、每轮重新定位、后台维护有效锚点三种配置。额外加入目标完全不动的对照，检查持续更新是否反而带来抖动或误切换。</p>
+<p>除任务成功率外，记录目标身份切换次数、过期位置误用率、遮挡后重新定位时间、执行时目标误差与模型调用次数。把位移扰动和只遮挡不移动分开测，才能看出系统是在保持同一目标，还是在重复选择最近的物体。</p>
+<h3 id="一份可用的动态上下文应满足什么">一份可用的动态上下文应满足什么？</h3>
+<ul>
+<li><strong>Relevant</strong>　优先提供会改变本次决策的信息。</li>
+<li><strong>Sufficient</strong>　必要条件不足时，允许指出缺失的证据并请求补充。</li>
+<li><strong>Grounded</strong>　清楚说明物理含义、参考系、单位和来源。</li>
+<li><strong>Up-to-date</strong>　判断信息在动作真正生效时是否仍然成立。</li>
+</ul>
+<p>一道静态数学题通常允许求解者一直沿用题面。机器人求解的这几百毫秒里，杯子可能被碰走，柜门可能关闭，原本稳定的握持也可能开始滑动。<strong>具身决策还要在执行前检查，刚才求解所依赖的条件是否仍然成立。</strong></p>
+</section>
+<nav class="pages"><a href="../papers.html#robo-harness-k1">← K1 概述</a><a href="#anchor-tracking">锚点专题 ↑</a><a href="agentic-robotics.html#context">对读信息状态与上下文 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-14">2026.12.14</time></footer>
+</article></div></main>
+<dialog id="flow-viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script>
+(() => {
+  const viewer = document.getElementById('flow-viewer');
+  if (!viewer.showModal) return;
+  const canvas = viewer.querySelector('.canvas');
+  const [less,more,close] = viewer.querySelectorAll('button');
+  let width;
+  function zoom(size) {
+    width = Math.max(260, Math.min(3300,size));
+    canvas.firstElementChild.style.width = width+'px';
+  }
+  for (const fig of document.querySelectorAll('.s1-flow')) {
+    const button = fig.querySelector('.zoom');
+    const picture = fig.querySelector('.drawing img, .drawing svg');
+    const open = () => {
+      const copy = picture.cloneNode(true);
+      canvas.replaceChildren(copy);
+      viewer.querySelector('strong').textContent = fig.querySelector('figcaption').firstChild.textContent;
+      viewer.showModal();
+      const natural = picture.naturalWidth || picture.viewBox?.baseVal.width || 1538;
+      zoom(Math.min(Math.max(460,natural),Math.max(1180,canvas.clientWidth-24)));
+      canvas.scrollTo(0,0);
+      close.focus();
+    };
+    button.hidden = false;
+    button.addEventListener('click',open);
+    const link = fig.querySelector('.drawing a');
+    if (link) link.addEventListener('click',event=>{
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      open();
+    });
+  }
+  less.onclick = () => zoom(width/1.3);
+  more.onclick = () => zoom(width*1.3);
+  close.onclick = () => viewer.close();
+  viewer.onclose = () => canvas.replaceChildren();
+})();
+</script>
+<script src="../../nav.js"></script>
+<script>
+const demo = document.querySelector('.lag-demo');
+const speed = document.getElementById('speed');
+const delay = document.getElementById('delay');
+function showLag(){
+  const cm = Number(speed.value)*Number(delay.value)/10;
+  document.getElementById('speed-read').textContent = Number(speed.value).toFixed(2)+' m/s';
+  document.getElementById('delay-read').textContent = delay.value+' ms';
+  document.getElementById('drift').textContent = cm.toFixed(1)+' cm';
+  demo.style.setProperty('--offset',(cm/40*100)+'%');
+}
+demo.addEventListener('input',showLag);
+document.getElementById('lag-reset').addEventListener('click',()=>{
+  speed.value = speed.defaultValue;
+  delay.value = delay.defaultValue;
+  showLag();
+});
+showLag();
+function fitMath(){
+  document.querySelectorAll('.equation math').forEach(math=>{
+    math.style.fontSize='';
+    const width=math.getBoundingClientRect().width;
+    const limit=math.parentElement.clientWidth-16;
+    if(width>limit && limit>0) math.style.fontSize=Math.max(.72,limit/width)+'em';
+  });
+}
+fitMath();
+window.addEventListener('resize',fitMath);
+document.fonts.ready.then(fitMath);
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
