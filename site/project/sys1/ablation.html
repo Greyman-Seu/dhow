@@ -17,6 +17,7 @@
 <a class="sub" href="#grounding-groups">5.3　环境辨识的六组对照</a>
 <a class="sub" href="#controls">5.4　完整系统与额外对照</a>
 <a class="sub" href="#criteria">5.5　看结果做决定</a>
+<a class="sub" href="#diagnostics">5.6　抓空后的三项补测</a>
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html">07　相关工作</a>
 </nav></details>
@@ -100,7 +101,38 @@
 <p>首轮暂定，D 比 C 的成功率提高至少 5 个百分点，配对差值的 95% 置信区间下界大于零，且中位任务耗时增加不超过 20%，才扩大多轮训练。区间跨零时结论仍不确定。这是选择多轮实现的工程门槛，不能用它判定整个研究方向。</p>
 <p>若手工核验的问题能做对，自动生成的问题经常失败，先检查 Sys2 漏了什么。若换编号就选错，先排查数据中的捷径。若改进只发生在熟悉任务上，暂不能宣称具备跨任务泛化能力。</p>
 </section>
-<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v6.2</time></footer></article></div></main>
+<section id="diagnostics">
+<span class="kicker">5.6　/　2026.12.14</span>
+<h2>同一次抓空，怎样查清原因？</h2>
+<p>从<a href="libero.html#pilot">60 回合开发实验</a>保存的记录开始。先回放同一帧，找出哪些信息能改变下一步判断。需要确认任务能否完成时，再从相同仿真快照分支执行。补测单列，沿用原有 A–D、G-A 至 G-F 的定义和主实验预算。</p>
+<h3 id="geometry-test">有了深度，还需要知道相机在哪里吗？</h3>
+<p><a href="papers.html#pyrua">PyRUA 的逐层消融</a>留下了一个空缺。深度告诉我们碗沿离相机多远，外参告诉我们相机坐标怎样转到机器人基座。先在未见相机配置上做下列配对。固定 RGB、内参、本体状态、指令、提问方式和模型权重，所有组都关掉分割和坐标转换工具。</p>
+<table>
+<thead><tr><th scope="col">可见信息</th><th scope="col">隐藏外参</th><th scope="col">提供正确外参</th></tr></thead>
+<tbody>
+<tr><td data-col="可见信息">不提供深度</td><td data-col="隐藏外参">① RGB</td><td data-col="提供正确外参">② RGB ＋ 外参</td></tr>
+<tr><td data-col="可见信息">提供同帧深度</td><td data-col="隐藏外参">③ RGB-D</td><td data-col="提供正确外参">④ RGB-D ＋ 外参</td></tr>
+</tbody>
+</table>
+<p>按同一批初态分别计算 ②−① 和 ④−③ 的成功率差，再看这两个差值相差多少。若只在有深度时观察到收益，外参的作用就取决于深度条件。另报目标选对率、相对位移误差和请求补测率。隐藏外参时一并移除基座系点云、投影矩阵和含坐标变换的工具返回值。</p>
+<p>接着在<a href="libero.html#probe">局部平面对齐</a>中，用同一组四次运动，前三次拟合，第四次留出验证。沿用 G-C 和 G-D，比较原始记录与局部映射。再与 G-B 比较，报告留出误差、错误移动和初始化成本。局部映射只在验证通过的平面和邻域内使用。</p>
+<h3 id="interface-test">坐标换算交给工具后，动态出题还有效吗？</h3>
+<p>参照 <a href="papers.html#lento">Lento 保留定位、关闭直接到达的实验</a>，给固定上下文和动态上下文各跑两种设置。两边由 Sys1 自己选目标点，读取同一个测量工具给出的基座系三维坐标。第一种由模型计算相对位移，第二种额外提供该点在工具坐标系的位置。姿态、夹爪和最终动作仍由 Sys1 决定。</p>
+<p>回放时锁定同一个查询点，固定期望的接近偏移，单看换算误差。闭环时由各组自行选点，按工具开关分别比较动态组与固定组的完成率。若两组开工具后都提高，但组间差距消失，优先检查原先的优势有多少来自简化坐标计算。把选错碗、位移算错和执行未到位分开记录。</p>
+<h3 id="memory-test">一句失败判断，写出来和读回来各有多大用？</h3>
+<p>从一次试提后的状态出发。所有组都能看到夹爪开度、前后两帧和上一条动作。比如“夹爪已抬高，碗仍在桌面，抓取尚未确认”。这句示例只描述观测。正式实验由模型自行生成，评分器不向模型提供失败标签。</p>
+<table>
+<thead><tr><th scope="col">设置</th><th scope="col">本轮回答</th><th scope="col">下一轮可见内容</th></tr></thead>
+<tbody>
+<tr><td data-col="设置">只答动作</td><td data-col="本轮回答">直接给下一步动作</td><td data-col="下一轮可见内容">公共记录与动作</td></tr>
+<tr><td data-col="设置">写出判断</td><td data-col="本轮回答">先给一句判断，再给动作</td><td data-col="下一轮可见内容">公共记录与动作，删除判断</td></tr>
+<tr><td data-col="设置">保留判断</td><td data-col="本轮回答">沿用上一组同一份生成结果</td><td data-col="下一轮可见内容">公共记录与动作，加上该句判断</td></tr>
+</tbody>
+</table>
+<p>第二、三组在动作执行后复制同一快照，重建下一轮输入，避免缓存带入已删的文字。各组沿用同一时限、总生成上限和重试规则。额外报告每回合实际 token 数、模型调用数和恢复时间。这里检验冻结模型的上下文使用方式，<a href="papers.html#rcr">PyRUA 的 RCR</a> 则比较了两次监督微调。</p>
+<p><strong>怎样计分？</strong>开发集先锁定位置容差和进展判据。第一次抓空后，下一次抓取仍采用容差内相同的位姿，且碗再次未随夹爪抬起，记一回合无效重复。重复率和限时恢复成功率都以全部配对抓空快照为分母。提前宣告成功却未完成的回合另列。另报没有重试就停止或超时的比例，避免把放弃当成改进。没有抓空样本时只报告样本不足。</p>
+</section>
+<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v6.3</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

@@ -15,14 +15,17 @@
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html" aria-current="page">07　相关工作</a>
 <a class="sub" href="#overview">7.1　按问题选读</a>
-<a class="sub" href="#pear">7.2　PEAR</a>
-<a class="sub" href="#zap">7.3　ZAP</a>
-<a class="sub" href="#evipilot">7.4　EviPilot</a>
-<a class="sub" href="#fast-rua">7.5　Fast-RUA</a>
-<a class="sub" href="#embo-harness">7.6　Embo-Harness</a>
-<a class="sub" href="#show-harness">7.7　Show-Harness</a>
-<a class="sub" href="#grounding-literature">7.8　环境辨识与任务记忆</a>
-<a class="sub" href="#more">7.9　已有工作与研究边界</a>
+<a class="sub" href="#lento">7.2　Lento 1.0</a>
+<a class="sub" href="#pyrua">7.3　PyRUA-Coder 1.0</a>
+<a class="sub" href="#starroboeval">7.4　starRoboEval</a>
+<a class="sub" href="#pear">7.5　PEAR</a>
+<a class="sub" href="#zap">7.6　ZAP</a>
+<a class="sub" href="#evipilot">7.7　EviPilot</a>
+<a class="sub" href="#fast-rua">7.8　Fast-RUA</a>
+<a class="sub" href="#embo-harness">7.9　Embo-Harness</a>
+<a class="sub" href="#show-harness">7.10　Show-Harness</a>
+<a class="sub" href="#grounding-literature">7.11　环境辨识与任务记忆</a>
+<a class="sub" href="#more">7.12　已有工作与研究边界</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
 <p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
@@ -32,32 +35,98 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">Lento 1.0</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
+<tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">PyRUA-Coder 1.0</a></td><td data-col="回到 Dhow S1">分开测<a href="ablation.html#geometry-test">深度与外参</a>，再看<a href="ablation.html#memory-test">抓空后的恢复</a>。</td></tr>
+<tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
 <tr><td data-col="研究问题">缺什么条件会让动作难以确定？</td><td data-col="建议先读"><a href="#grounding-literature">相机外参、视觉伺服与执行偏差</a></td><td data-col="回到 Dhow S1">把换相机、换背景和换控制器分开测。</td></tr>
 <tr><td data-col="研究问题">复杂操作适合怎样拆解？</td><td data-col="建议先读"><a href="#pear">PEAR</a>、<a href="#evipilot">EviPilot</a>、<a href="#fast-rua">Fast-RUA</a>、<a href="#embo-harness">Embo-Harness</a></td><td data-col="回到 Dhow S1">固定证据、时间预算和动作接口，再改变提问方式。</td></tr>
 <tr><td data-col="研究问题">哪些经验能够迁移？</td><td data-col="建议先读"><a href="#zap">ZAP</a>、<a href="#show-harness">Show-Harness</a>、<a href="#wicl">WICL</a></td><td data-col="回到 Dhow S1">分别统计任务示范、环境探测和换臂适配成本。</td></tr>
 </tbody>
 </table>
+<small>2026.12.14 更新　·　下列三篇的数字来自作者报告，Dhow S1 尚未复现。各自的仿真与真机结果分开列出。</small>
+</section>
+<section id="lento">
+<span class="kicker">7.2　/　2026.12.14</span>
+<h2>Lento 1.0 · 模型选对了碗，谁把手移到碗沿？</h2>
+<p>桌上有两只黑碗。模型说“抓中央黑碗的右侧碗沿”，定位工具可以把这句话变成空间坐标。若要求模型自己报出夹爪还要移动多少毫米，同一条指令就多考了一项能力。<a href="https://arxiv.org/html/2612.18627v1">Lento 1.0</a> 把这两种动作放在同一套接口里，因而可以分开测试。</p>
+<p>作者提出最小完备接口（Min ARI）。策略每轮读取新画面、语义地图、本体状态和此前的执行回执，直接生成短 Python 代码。核心操作包括定位、按定位结果到达、相对移动、开合夹爪和结束任务。定位依赖 MolmoPoint 和标定后的深度信息。模型还可以在代码里检查执行结果，再决定是否继续。</p>
+<p><strong>最值得借鉴的对照</strong>　论文 §3.2 保留 <code>ground</code>，关掉 <code>move_pose</code>，让策略自己给相对运动量。此时仍能查询目标位置。这样就能追问，掉分发生在找目标，还是把位置换算成动作？Dhow S1 可以沿用<a href="p0.html#demo">黑碗案例</a>，逐项核对目标选择、相对位移和实际到达误差。</p>
+<h3>仿真训练迁移到了哪些真机任务？</h3>
+<p>作者在 Qwen3.8-27B 上用约 6,600 条仿真闭环轨迹做监督微调，推理时不输出显式长思维链。单臂 Franka 四组桌面测试各 10 次。多物体、换光照、换桌布和指令遵循分别成功 10、7、8、8 次，合计 <strong>33/40（82.5%）</strong>。同表的原始 Qwen 为 12/40，GPT-6 Astra 为 39/40。这个分母只覆盖单臂评测，双臂演示另列。</p>
+<details class="fold"><summary>344 毫秒、1.92 秒和 0.89 秒分别测了什么？</summary>
+<table>
+<thead><tr><th scope="col">论文位置</th><th scope="col">配置与测量范围</th><th scope="col">作者报告</th></tr></thead>
+<tbody>
+<tr><td data-col="论文位置">附录表 18</td><td data-col="配置与测量范围">8 × A800，单独测策略推理</td><td data-col="作者报告">中位数 344.3 毫秒</td></tr>
+<tr><td data-col="论文位置">图 12</td><td data-col="配置与测量范围">8 × A800，LIBERO-10 上次运动结束到下次运动开始，不含运动本身</td><td data-col="作者报告">中位数 1.92 秒</td></tr>
+<tr><td data-col="论文位置">表 3</td><td data-col="配置与测量范围">8 × H100，Franka 真机稳态每次决策，排除首轮预热与网络上传抖动</td><td data-col="作者报告">均值 0.89 秒</td></tr>
+</tbody>
+</table>
+<p>单次代码可以连续发出多个动作。上述数值都不能直接换算成 Sys1 每秒发布多少个新目标。参见<a href="libero.html#timing">闭环计时方法</a>。</p>
+</details>
+<p><strong>对 Dhow S1 的启发</strong>　Lento 让策略写能执行动作的代码。我们让 Sys2 写取数、组织证据和提问的程序，Sys1 根据现场证据求解，Sys0 执行。比较两种上下文时，先固定同一套几何工具和动作出口。<a href="ablation.html#interface-test">再单独测工具代算了多少</a>。</p>
+<p><a href="https://arxiv.org/html/2612.18627v1">原文 §2、§3.2、§3.4、§5 与附录 13</a>　·　<a href="https://lento-1.github.io/">项目页</a>　·　<a href="https://github.com/RLinf/RUAInfer">RUAInfer</a></p>
+</section>
+<section id="pyrua">
+<span class="kicker">7.3　/　2026.12.14</span>
+<h2>PyRUA-Coder 1.0 · 换了相机，哪些信息要重新取得？</h2>
+<p><a href="https://arxiv.org/html/2612.17172v1">PyRUA-Coder 1.0</a> 用统一提示词和 12 个机器人函数连接多个平台。机器人名称、基座位姿、夹爪范围、相机参数和步数预算写在随设备更换的 Embodiment Card 中。策略可以在持续运行的 Python 会话里测量、执行动作并读取反馈。</p>
+<p>设备卡回答了“已知的几何关系放在哪里”。<a href="libero.html#experiment0">实验 0</a> 追问的是另一件事。接入一台没有外参的新设备，能否在看到测试指令之前，用少量运动估出可复用的局部关系？相机移动后，哪一次观测足以说明旧关系已经失效？</p>
+<h3>撤掉标定，成功率究竟降了多少？</h3>
+<p>论文 §2.3 表 2 在 LIBERO-PRO 上逐步撤掉感知模块。第一行模型是原始 Qwen 基座。每一列都继承前一列已经撤掉的模块。</p>
+<table>
+<thead><tr><th scope="col">模型与推理档位</th><th scope="col">完整感知</th><th scope="col">去掉分割</th><th scope="col">再去深度</th><th scope="col">再去标定</th></tr></thead>
+<tbody>
+<tr><td data-col="模型与推理档位">Qwen3.8-27B（xhigh）</td><td data-col="完整感知">28.8%</td><td data-col="去掉分割">22.5%</td><td data-col="再去深度">12.5%</td><td data-col="再去标定">0.0%</td></tr>
+<tr><td data-col="模型与推理档位">GPT-6 Astra（high）</td><td data-col="完整感知">69.3%</td><td data-col="去掉分割">66.0%</td><td data-col="再去深度">67.1%</td><td data-col="再去标定">36.9%</td></tr>
+<tr><td data-col="模型与推理档位">GPT-6.2 Astra（high）</td><td data-col="完整感知">81.8%</td><td data-col="去掉分割">85.8%</td><td data-col="再去深度">81.4%</td><td data-col="再去标定">77.6%</td></tr>
+</tbody>
+</table>
+<p>对 Qwen 而言，最后一步下降了 <strong>12.5 个百分点</strong>，前提是分割和深度都已撤掉。完整感知到仅 RGB 的总降幅为 28.8 个百分点。要知道保留深度时标定还有多大作用，需要补测<a href="ablation.html#geometry-test">有深度、无外参</a>这一格。主动探测能否补回损失也需要另测。</p>
+<h3 id="rcr">夹爪合上了，碗还在桌上。下一轮要记住什么？</h3>
+<p>动作记录能说明夹爪已闭合，却未必说明试提后碗还在原处。作者用 Residual Contextual Reasoning（RCR）在代码旁保留动作语句没有表达的任务信息。§4.2 表 4 用同一批 2,048 条教师轨迹训练两版模型，只改变是否保留语义注释。</p>
+<table>
+<thead><tr><th scope="col">未见仿真测试</th><th scope="col">仅代码 → 加入 RCR</th><th scope="col">陷入重复代码的回合占比</th></tr></thead>
+<tbody>
+<tr><td data-col="未见仿真测试">RoboTwin 2.0</td><td data-col="仅代码 → 加入 RCR">42.0% → 48.6%</td><td data-col="陷入重复代码的回合占比">12.7% → 0.4%</td></tr>
+<tr><td data-col="未见仿真测试">RoboLab-120</td><td data-col="仅代码 → 加入 RCR">40.4% → 52.5%</td><td data-col="陷入重复代码的回合占比">35.8% → 3.3%</td></tr>
+</tbody>
+</table>
+<p>两版模型都能完成的回合中，保留注释的版本少用了 10%–25% 的调用，却多生成了 13%–66% 的 token。我们会在<a href="ablation.html#memory-test">同一次抓空后的回放</a>中分别测试写出一句判断和下一轮读到这句判断的作用，同时记录恢复耗时。</p>
+<details class="fold"><summary>57.1% 是哪个版本、哪种环境的结果？</summary>
+<p>在未见机器人和物理引擎的 RoboTwin 2.0 仿真上，原始 Qwen、监督微调、再加强化学习依次为 23.3%、48.6%、57.1%。250 个初态中有 5 个未通过专家可行性检查，评测保留 245 个。上表只比较监督微调阶段。</p>
+<p>双臂 Franka 真机另有两项连续重复测试。参考图堆叠成功 7/10，杂乱场景搜索成功 8/10。表 7 的平均耗时 99.6 秒和 108.8 秒只统计成功回合。与 Lento 的任务、平台和计时范围都不同。</p>
+</details>
+<p><a href="https://arxiv.org/html/2612.17172v1">原文 §2.1、§2.3、§3.1、§4.2 与表 7</a>　·　<a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">项目页</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean">PyRUA-Lean</a></p>
+</section>
+<section id="starroboeval">
+<span class="kicker">7.4　/　2026.12.14</span>
+<h2>starRoboEval · 怎样确认生成的程序没读到答案？</h2>
+<p><a href="https://arxiv.org/html/2612.17522v1">starRoboEval</a> 用同一套提示词和决策循环，在 14 个仿真基准上评测 GPT-6 Astra。模型能看到任务、画面、机器人状态和动作反馈。仿真器、场景文件与评分逻辑留在服务端，模型所在环境只通过受限接口交互。</p>
+<p>该协议下，LIBERO 完成 69/200（34.5%），RoboDojo 完成 42/210（20.0%）。其他报告采用的观测、动作接口、示范和任务子集各有差异。直接相减无法估计 Harness 带来的收益。</p>
+<p><strong>放到双路线实验中</strong>　机器人可以读取调度单和区域图。若拿走调度单，程序还能从文件名、重置编号或评分接口推出预留通道，这道题就失去了检验价值。我们计划在<a href="libero.html#isolation">评测前检查程序可读的信息</a>，再用原有的换号和缺条件回合检验它是否真正使用了调度单。</p>
+<p><a href="https://arxiv.org/html/2612.17522v1">原文 §2–4 与附录 A</a>　·　<a href="https://starvla.github.io/blogs/starRoboEval/">评测主页</a>　·　<a href="https://github.com/starVLA/starRoboEval">代码</a></p>
 </section>
 <section id="pear">
-<span class="kicker">7.2</span>
+<span class="kicker">7.5</span>
 <h2>PEAR · 直接预测位姿，能走多远？</h2>
 <p><a href="https://arxiv.org/abs/2611.18562">PEAR</a> 是面向机器人操作的后训练框架。研究者让一个 27B 推理模型在仿真中通过强化学习训练，不用专家示范。模型根据观测推理，直接给出下一时刻的末端位姿。</p>
 <p><strong>我们的对照</strong>　直接预测组也应有机会检查自己的答案。用相同的模型和时间预算，比较直接预测、自检、分步作答在无遮挡和遮挡场景中的表现。若直接预测已经足够好，就没必要强制多轮。</p>
 </section>
 <section id="zap">
-<span class="kicker">7.3</span>
+<span class="kicker">7.6</span>
 <h2>ZAP · 简单动作能组合成新任务吗？</h2>
 <p><a href="https://arxiv.org/abs/2610.35817">ZAP</a> 利用预训练模型已有的语义能力，让模型从简单仿真任务的成功尝试中学习运动控制。它提供了一条从简单技能走向复杂任务的路径。分步问答是否额外有用，还需单独检验。</p>
 <p><strong>我们的对照</strong>　训练时分开练习开抽屉、放入物品，测试时才要求组合完成。失败时，先查模型是否意识到抽屉已经打开，再查它能否抓稳物品并放到正确位置。</p>
 </section>
 <section id="evipilot">
-<span class="kicker">7.4</span>
+<span class="kicker">7.7</span>
 <h2>EviPilot · 谁来决定下一步看什么？</h2>
 <p><a href="https://arxiv.org/abs/2612.05163">EviPilot</a> 让模型在同一个 Python 工作区里调用工具，保留中间结果并修正计算。后训练时即使视觉输入固定，模型也能多次分析已有图像。被遮住的区域则可能需要新视角。</p>
 <p><strong>我们的对照</strong>　先固定画面和工具，比较模型自行调用工具与 Sys2 预先编排程序。再单独允许补拍，记录哪些决策因此改变、用了多少次调用、花了多少时间。</p>
 </section>
 <section id="fast-rua">
-<span class="kicker">7.5</span>
+<span class="kicker">7.8</span>
 <h2>Fast-RUA · 少说几句话，机器人就会快吗？</h2>
 <p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 把部分三维计算交给工具，并用简短的专家推理示范和仿真强化学习训练模型。它同时改变了模型要计算的内容和要生成的文字长度。</p>
 <p><strong>能迁移到什么程度？</strong>　<a href="https://arxiv.org/pdf/2612.06021v3">论文 v3 §4.4</a> 的五项真机任务各测十次。同一套工具下，基座完成 9/50，训练后完成 35/50。作者没有用真机轨迹训练策略，但 PDF 提到为真机版本补采了与目标平台配置相近的 RoboLab 仿真轨迹。这个结果支持仿真训练迁移到真机，跨未见本体还要另测。</p>
@@ -66,19 +135,19 @@
 <p><strong>我们的对照</strong>　固定工具和调用次数，先比较只给答案与附一句依据，再比较一次和多次调用。分别计时图像编码、模型生成、工具等待和命令下发。一次工具调用的耗时无法代表整轮决策的耗时。</p>
 </section>
 <section id="embo-harness">
-<span class="kicker">7.6</span>
+<span class="kicker">7.9</span>
 <h2>Embo-Harness · 拆到哪一步就该停？</h2>
 <p><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a> 分别研究提示、规划、执行方式和工具调用如何影响机器人操作。程序替模型规定的步骤越来越多，有时也会限制模型利用视觉信息的能力。</p>
 <p><strong>我们的对照</strong>　在目标已经明确的任务上，比较直接回答、固定三问和条件不足才追问。记录额外一轮有多少次纠正了错误，又有多少次把原本正确的动作改错。</p>
 </section>
 <section id="show-harness">
-<span class="kicker">7.7</span>
+<span class="kicker">7.10</span>
 <h2>Show-Harness · 换臂后，适配工作交给了谁？</h2>
 <p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 让模型输出离散的语义动作，再由每台设备的程序翻译成本机命令。统一的动作词汇便于复用，但要检查转换程序里是否写进了任务特例。</p>
 <p><strong>我们的对照</strong>　两台机器人接收相同的问题，分别预测相对位姿和语义动作。记录标定、运动学、控制接口所需的工作量，以及有没有为某个物体或任务新增程序分支。</p>
 </section>
 <section id="grounding-literature">
-<span class="kicker">7.8</span>
+<span class="kicker">7.11</span>
 <h2>机器人在开始任务前能学到什么？</h2>
 <h3>从画面猜相机位置，还是读取真实标定？</h3>
 <p><a href="https://arxiv.org/abs/2510.02268">Do You Know Where Your Camera Is?</a> 在 RoboSuite 和 ManiSkill 中分别改变背景和相机姿态，研究如何把相机外参编码进策略。若桌面始终相同，模型可能凭背景猜出相机位置。我们会分别测“只换背景”和“只换相机”，并在没有外参时加入主动运动记录。</p>
@@ -89,15 +158,16 @@
 <h3 id="wicl">换场景能复用的经验，换任务还能用吗？</h3><p><a href="https://arxiv.org/abs/2611.12885">World In-Context Learning</a>（WICL）中的 RoboScript 从每个任务的一条示范出发，在仿真中演练，把反馈写入任务记忆，以便换场景后继续使用。Dhow S1 的<a href="libero.html#experiment0">实验 0</a>先不透露测试任务，完成环境辨识后再换任务。两者复用的知识和使用的示范不同，成功率不能直接横比。</p>
 </section>
 <section id="more">
-<span class="kicker">7.9</span>
+<span class="kicker">7.12</span>
 <h2>哪些做法已有先例？</h2>
 <p><a href="https://arxiv.org/abs/2210.03094">VIMA</a> 用多模态提示表达不同操作任务。Dhow S1 要进一步比较的是，在执行时都能获得新观测的前提下，按需改写当前问题能否带来收益。</p>
 <p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> 让语言模型生成能处理感知结果并调用控制接口的程序。我们限制程序权限，让程序组织材料，保留 Sys1 对现场动作的判断。再用简单规则替换 Sys1，检查程序本身能完成多少工作。</p>
 <p><a href="https://arxiv.org/abs/2403.01823">RT-H</a> 用语言描述中间运动，连接高层任务与低层动作。我们还允许用状态判断、缺失信息、目标点或轨迹作答，计划比较固定的中间动作描述和多种答案形式。</p>
 <p><a href="https://arxiv.org/abs/2207.05608">Inner Monologue</a> 把环境反馈引入规划。我们会给两组相同的反馈渠道，比较每步重新规划与复用提问程序的成本。<a href="https://arxiv.org/abs/2306.03310">LIBERO</a> 提供迁移评测基础。自建的双路线测试和组合划分单独报告。</p>
+<p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="real.html#first-run">未见组合盲测</a>判断能否迁移。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v7</time></footer></article></div></main>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v8</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
