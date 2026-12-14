@@ -1,0 +1,1913 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Agentic Robotics · 机器人做决定前，需要知道什么？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="从放杯子的例子理解信息状态、上下文选择、动作接口与闭环反馈。核对三组实验，讨论 Dhow-S1 的动态上下文与求解策略。">
+<style>
+article a{overflow-wrap:anywhere}
+article .source{color:var(--muted);font-size:.91rem}
+.jump-links{display:flex;flex-wrap:wrap;gap:5px 17px;font-size:.92rem;margin:18px 0}
+article td{font-variant-numeric:tabular-nums}
+article pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font:.85rem/1.7 var(--mono)}
+.s1-flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .s1-flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.s1-flow .fold pre{font-size:.8rem;margin:0 0 14px}
+article .equation{overflow-x:auto;padding:12px 6px;margin:9px auto;font-size:clamp(1.02rem,2vw,1.27rem);background:#edf2f7;border-radius:7px;break-inside:avoid}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+@media(max-width:530px){article .equation{font-size:clamp(.92rem,4vw,1.02rem)}}
+</style>
+<style>
+.s1-flow{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px;break-inside:avoid}
+.s1-flow figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.s1-flow .drawing{padding:6px 8px 16px}
+.s1-flow .drawing :is(img,svg){display:block;width:100%;max-height:670px;height:auto;object-fit:contain;margin:auto}
+.s1-flow .drawing a{cursor:zoom-in}
+.s1-flow .zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:6px 10px}
+.s1-flow>p{margin:0 16px 16px;font-size:.91rem;color:var(--muted)}
+#flow-viewer{width:min(1600px,98vw);max-width:98vw;max-height:96dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px;margin:auto}
+#flow-viewer::backdrop{background:#101e32b8}
+#flow-viewer header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+#flow-viewer strong{margin-right:auto;font-size:.95rem}
+#flow-viewer .canvas{max-height:calc(95dvh - 118px);overflow:auto;padding:10px}
+#flow-viewer :is(svg,img){display:block;height:auto;margin:auto;max-width:none}
+@media(max-width:530px){.s1-flow figcaption{font-size:.87rem;margin-inline:10px}#flow-viewer strong{width:100%}}
+@media print{.s1-flow .zoom,.s1-flow .fold{display:none}}
+</style>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#agentic-robotics">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Agentic Robotics</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#agentic-robotics">← 相关工作总页</a>
+<a href="#main" aria-current="page">Agentic Robotics</a>
+<a class="sub" href="#overview">01　四类自主功能</a>
+<a class="sub" href="#context">02　信息状态与上下文</a>
+<a class="sub" href="#sensing">03　检索与主动感知</a>
+<a class="sub" href="#actions">04　动作接口与委托</a>
+<a class="sub" href="#schedule">05　变频决策与异步执行</a>
+<a class="sub" href="#feedback">06　反馈、恢复与学习</a>
+<a class="sub" href="#evidence">07　三组实验的证据</a>
+<a class="sub" href="#comparison">08　与两篇 Harness 对读</a>
+<a class="sub" href="#solver">09　S1 的求解问题</a>
+<a class="sub" href="#experiments">10　四组 P0 实验</a>
+<a class="sub" href="#conclusion">11　三个研究问题</a>
+</nav></details>
+<article>
+<span class="kicker">07　/　RELATED WORK　·　综述解读</span>
+<h1>机器人做决定前，需要知道什么？</h1>
+<p class="intro" lang="en">Agentic Robotics: A Functional Perspective</p>
+<p class="source">Shaoli Hu 等　·　arXiv:2611.39572v2　·　2026.12.01　·　<a href="https://arxiv.org/html/2611.39572v2">原文</a>　/　<a href="https://arxiv.org/pdf/2611.39572v2">PDF</a></p>
+<p>让机器人把杯子放进柜子，哪一刻需要看清柜门，哪一刻需要知道杯子是否握稳？这篇综述把系统长期保存的信息与模型这一轮实际读到的上下文分开。两者之间的选择函数 <i>q</i>，正是理解 Dhow-S1 的一个入口。</p>
+<p class="note">前七节对照原文、原始实验和操作示例，后四节讨论 Dhow-S1 的研究假设。五幅图按文中关系和项目构想整理，文中提出的 S1 方案尚待验证。</p>
+<nav class="jump-links" aria-label="重点选读"><a href="#context">上下文公式</a><a href="#evidence">实验数据</a><a href="#solver">求解定义</a><a href="#experiments">P0 对照</a><a href="../method.html#context-selection">Method 图解 ↗</a></nav>
+<section id="overview">
+<span class="kicker">01　/　论文解读</span>
+<h2>机器人自主性要看哪些功能？</h2>
+<p>以「把桌上的杯子放进柜子」为例。机器人看到了杯子，却可能没看到柜门。它能从杯把抓起杯子，却可能因为手腕朝向不合适而放不进柜子。即使机械臂顺利走完轨迹，杯子也可能早已滑落。把这些失败都归为模型不会抓取，会让我们错过真正需要修改的环节。</p>
+<p>Shaoli Hu、Kaichen Zhou、Xuan Qi、Yuhong Zhao 等人在这篇综述中，从完整机器人系统出发讨论自主性。作者来自香港科技大学、MIT、Harvard、华盛顿大学、Stanford、UC Berkeley 等机构，通讯作者为 Fangneng Zhan。下表最后一列给出我们对 Dhow-S1 的对应理解。</p>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">功能维度</th>
+<th scope="col">核心问题</th>
+<th scope="col">Dhow-S1 中的对应部分</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="功能维度">感知与状态表示</td>
+<td data-col="核心问题">当前知道什么？还缺什么证据？</td>
+<td data-col="Dhow-S1 中的对应部分">Sys2 与 Harness 构造动态上下文</td>
+</tr>
+<tr class="even">
+<td data-col="功能维度">动作接口与执行条件</td>
+<td data-col="核心问题">可调用什么能力？谁提供参数？</td>
+<td data-col="Dhow-S1 中的对应部分">Sys1 的输出与 Sys0 的执行接口</td>
+</tr>
+<tr class="odd">
+<td data-col="功能维度">决策、规划与协调</td>
+<td data-col="核心问题">下一步做什么？何时再决策？</td>
+<td data-col="Dhow-S1 中的对应部分">Sys2、Sys1 和异步调度</td>
+</tr>
+<tr class="even">
+<td data-col="功能维度">闭环反馈与能力改进</td>
+<td data-col="核心问题">怎样确认结果、纠错并积累经验？</td>
+<td data-col="Dhow-S1 中的对应部分">执行反馈、失败恢复与持续学习</td>
+</tr>
+</tbody>
+</table>
+<p>图示沿用论文的放杯子例子，按功能整理信息如何流动。一个组件可以承担多种功能，一种功能也可以由多个组件共同完成。例如，视觉模型既能定位杯子，也能在放手后检查杯子是否留在柜内。图中箭头表示信息依赖，实际执行时允许多条路径并行。</p>
+<figure class="s1-flow" id="flow-1"><figcaption>图 1　四类功能如何在执行中相互作用<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="867pt" height="474pt" viewBox="0.00 0.00 866.55 474.48" role="img" aria-label="四类功能如何在执行中相互作用">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 462.24)">
+<title>四类功能如何在执行中相互作用</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-462.24 854.31,-462.24 854.31,12.24 -12.24,12.24"/>
+<g class="cluster">
+<title>cluster_B</title>
+<polygon fill="white" stroke="#dfe5eb" points="138,-8 138,-221 349,-221 349,-8 138,-8"/>
+</g>
+<g class="cluster">
+<title>cluster_A</title>
+<polygon fill="white" stroke="#dfe5eb" points="108,-229 108,-442 362,-442 362,-229 108,-229"/>
+</g>
+<g class="cluster">
+<title>cluster_C</title>
+<polygon fill="white" stroke="#dfe5eb" points="514,-8 514,-221 728,-221 728,-8 514,-8"/>
+</g>
+<g class="cluster">
+<title>cluster_D</title>
+<polygon fill="white" stroke="#dfe5eb" points="370,-292 370,-442 821,-442 821,-292 370,-292"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M82,-405C82,-405 12,-405 12,-405 6,-405 0,-399 0,-393 0,-393 0,-381 0,-381 0,-375 6,-369 12,-369 12,-369 82,-369 82,-369 88,-369 94,-375 94,-381 94,-381 94,-393 94,-393 94,-399 88,-405 82,-405"/>
+<text text-anchor="middle" x="47" y="-383.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Task Goal</text>
+</g>
+
+<g class="node">
+<title>B1</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M284,-184C284,-184 174,-184 174,-184 168,-184 162,-178 162,-172 162,-172 162,-160 162,-160 162,-154 168,-148 174,-148 174,-148 284,-148 284,-148 290,-148 296,-154 296,-160 296,-160 296,-172 296,-172 296,-178 290,-184 284,-184"/>
+<text text-anchor="middle" x="229" y="-162.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Action Proposal</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;B1</title>
+<path fill="none" stroke="#88939f" d="M48.88,-368.76C53.15,-337.35 66.22,-270.26 103,-229 111.21,-219.79 121.11,-211.79 131.7,-204.89"/>
+<polygon fill="#88939f" stroke="#88939f" points="138,-200.96 133.61,-207.52 134.95,-202.86 131.89,-204.77 131.89,-204.77 131.89,-204.77 134.95,-202.86 130.18,-202.02 138,-200.96 138,-200.96"/>
+</g>
+
+<g class="node">
+<title>B2</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M318.5,-121C318.5,-121 167.5,-121 167.5,-121 161.5,-121 155.5,-115 155.5,-109 155.5,-109 155.5,-97 155.5,-97 155.5,-91 161.5,-85 167.5,-85 167.5,-85 318.5,-85 318.5,-85 324.5,-85 330.5,-91 330.5,-97 330.5,-97 330.5,-109 330.5,-109 330.5,-115 324.5,-121 318.5,-121"/>
+<text text-anchor="middle" x="243" y="-99.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Feasibility Evaluation</text>
+</g>
+
+<g class="edge">
+<title>B1-&gt;B2</title>
+<path fill="none" stroke="#88939f" d="M232.97,-147.68C234.35,-141.71 235.91,-134.9 237.39,-128.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="239.06,-121.15 240.61,-128.89 238.26,-124.66 237.45,-128.17 237.45,-128.17 237.45,-128.17 238.26,-124.66 234.3,-127.44 239.06,-121.15 239.06,-121.15"/>
+</g>
+
+<g class="node">
+<title>A1</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M318,-405C318,-405 140,-405 140,-405 134,-405 128,-399 128,-393 128,-393 128,-381 128,-381 128,-375 134,-369 140,-369 140,-369 318,-369 318,-369 324,-369 330,-375 330,-381 330,-381 330,-393 330,-393 330,-399 324,-405 318,-405"/>
+<text text-anchor="middle" x="229" y="-383.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Multimodal Observations</text>
+</g>
+
+<g class="node">
+<title>A2</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M291.5,-342C291.5,-342 166.5,-342 166.5,-342 160.5,-342 154.5,-336 154.5,-330 154.5,-330 154.5,-318 154.5,-318 154.5,-312 160.5,-306 166.5,-306 166.5,-306 291.5,-306 291.5,-306 297.5,-306 303.5,-312 303.5,-318 303.5,-318 303.5,-330 303.5,-330 303.5,-336 297.5,-342 291.5,-342"/>
+<text text-anchor="middle" x="229" y="-320.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Information State</text>
+</g>
+
+<g class="edge">
+<title>A1-&gt;A2</title>
+<path fill="none" stroke="#88939f" d="M229,-368.68C229,-362.71 229,-355.9 229,-349.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="229,-342.15 232.24,-349.35 229,-345.75 229,-349.35 229,-349.35 229,-349.35 229,-345.75 225.76,-349.35 229,-342.15 229,-342.15"/>
+</g>
+
+<g class="node">
+<title>A3</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M308,-279C308,-279 150,-279 150,-279 144,-279 138,-273 138,-267 138,-267 138,-255 138,-255 138,-249 144,-243 150,-243 150,-243 308,-243 308,-243 314,-243 320,-249 320,-255 320,-255 320,-267 320,-267 320,-273 314,-279 308,-279"/>
+<text text-anchor="middle" x="229" y="-257.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Task-Relevant Context</text>
+</g>
+
+<g class="edge">
+<title>A2-&gt;A3</title>
+<path fill="none" stroke="#88939f" d="M229,-305.68C229,-299.71 229,-292.9 229,-286.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="229,-279.15 232.24,-286.35 229,-282.75 229,-286.35 229,-286.35 229,-286.35 229,-282.75 225.76,-286.35 229,-279.15 229,-279.15"/>
+</g>
+
+<g class="edge">
+<title>A3-&gt;B1</title>
+<path fill="none" stroke="#88939f" d="M229,-242.94C229,-228.61 229,-207.94 229,-191.79"/>
+<polygon fill="#88939f" stroke="#88939f" points="229,-184.26 232.24,-191.46 229,-187.86 229,-191.46 229,-191.46 229,-191.46 229,-187.86 225.76,-191.46 229,-184.26 229,-184.26"/>
+</g>
+
+<g class="node">
+<title>B3</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M311.5,-58C311.5,-58 196.5,-58 196.5,-58 190.5,-58 184.5,-52 184.5,-46 184.5,-46 184.5,-34 184.5,-34 184.5,-28 190.5,-22 196.5,-22 196.5,-22 311.5,-22 311.5,-22 317.5,-22 323.5,-28 323.5,-34 323.5,-34 323.5,-46 323.5,-46 323.5,-52 317.5,-58 311.5,-58"/>
+<text text-anchor="middle" x="254" y="-36.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Action Selection</text>
+</g>
+
+<g class="edge">
+<title>B2-&gt;B3</title>
+<path fill="none" stroke="#88939f" d="M246.12,-84.68C247.2,-78.71 248.43,-71.9 249.59,-65.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="250.91,-58.15 252.82,-65.81 250.27,-61.69 249.63,-65.23 249.63,-65.23 249.63,-65.23 250.27,-61.69 246.44,-64.66 250.91,-58.15 250.91,-58.15"/>
+</g>
+
+<g class="node">
+<title>C1</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M691,-184C691,-184 551,-184 551,-184 545,-184 539,-178 539,-172 539,-172 539,-160 539,-160 539,-154 545,-148 551,-148 551,-148 691,-148 691,-148 697,-148 703,-154 703,-160 703,-160 703,-172 703,-172 703,-178 697,-184 691,-184"/>
+<text text-anchor="middle" x="621" y="-162.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Action Specification</text>
+</g>
+
+<g class="edge">
+<title>B3-&gt;C1</title>
+<path fill="none" stroke="#88939f" d="M304.42,-58.04C372.08,-80.89 491.96,-121.4 563.19,-145.47"/>
+<polygon fill="#88939f" stroke="#88939f" points="570.36,-147.89 562.5,-148.65 566.94,-146.74 563.53,-145.58 563.53,-145.58 563.53,-145.58 566.94,-146.74 564.57,-142.51 570.36,-147.89 570.36,-147.89"/>
+</g>
+
+<g class="node">
+<title>C2</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M694,-121C694,-121 562,-121 562,-121 556,-121 550,-115 550,-109 550,-109 550,-97 550,-97 550,-91 556,-85 562,-85 562,-85 694,-85 694,-85 700,-85 706,-91 706,-97 706,-97 706,-109 706,-109 706,-115 700,-121 694,-121"/>
+<text text-anchor="middle" x="628" y="-99.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Motion Generation</text>
+</g>
+
+<g class="edge">
+<title>C1-&gt;C2</title>
+<path fill="none" stroke="#88939f" d="M622.99,-147.68C623.67,-141.71 624.45,-134.9 625.19,-128.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="626.03,-121.15 628.43,-128.67 625.62,-124.73 625.21,-128.3 625.21,-128.3 625.21,-128.3 625.62,-124.73 621.99,-127.93 626.03,-121.15 626.03,-121.15"/>
+</g>
+
+<g class="node">
+<title>C3</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M694,-58C694,-58 578,-58 578,-58 572,-58 566,-52 566,-46 566,-46 566,-34 566,-34 566,-28 572,-22 578,-22 578,-22 694,-22 694,-22 700,-22 706,-28 706,-34 706,-34 706,-46 706,-46 706,-52 700,-58 694,-58"/>
+<text text-anchor="middle" x="636" y="-36.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot Execution</text>
+</g>
+
+<g class="edge">
+<title>C2-&gt;C3</title>
+<path fill="none" stroke="#88939f" d="M630.27,-84.68C631.05,-78.71 631.95,-71.9 632.79,-65.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="633.75,-58.15 636.03,-65.71 633.28,-61.72 632.81,-65.29 632.81,-65.29 632.81,-65.29 633.28,-61.72 629.6,-64.87 633.75,-58.15 633.75,-58.15"/>
+</g>
+
+<g class="edge">
+<title>C3-&gt;A1</title>
+<path fill="none" stroke="#88939f" d="M687.87,-58.13C699.81,-64.61 711.03,-73.35 718,-85 749.04,-136.88 753.96,-174.77 715,-221 612.71,-342.37 504.84,-216.91 365,-292 337.31,-306.87 340.41,-323.51 315,-342 302.76,-350.91 288.47,-359 275.09,-365.75"/>
+<polygon fill="#88939f" stroke="#88939f" points="268.6,-368.95 273.62,-362.86 271.83,-367.36 275.06,-365.76 275.06,-365.76 275.06,-365.76 271.83,-367.36 276.49,-368.67 268.6,-368.95 268.6,-368.95"/>
+</g>
+
+<g class="node">
+<title>D1</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M778.5,-405C778.5,-405 633.5,-405 633.5,-405 627.5,-405 621.5,-399 621.5,-393 621.5,-393 621.5,-381 621.5,-381 621.5,-375 627.5,-369 633.5,-369 633.5,-369 778.5,-369 778.5,-369 784.5,-369 790.5,-375 790.5,-381 790.5,-381 790.5,-393 790.5,-393 790.5,-399 784.5,-405 778.5,-405"/>
+<text text-anchor="middle" x="706" y="-383.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Outcome Evaluation</text>
+</g>
+
+<g class="edge">
+<title>C3-&gt;D1</title>
+<path fill="none" stroke="#88939f" d="M706.03,-53.24C765.75,-68.18 842,-99.98 842,-165 842,-262 842,-262 842,-262 842,-299.12 843.14,-314.69 818,-342 808.72,-352.08 796.85,-359.88 784.32,-365.91"/>
+<polygon fill="#88939f" stroke="#88939f" points="777.72,-368.91 782.94,-362.98 781,-367.42 784.28,-365.93 784.28,-365.93 784.28,-365.93 781,-367.42 785.62,-368.88 777.72,-368.91 777.72,-368.91"/>
+</g>
+
+<g class="node">
+<title>D2</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M570,-342C570,-342 396,-342 396,-342 390,-342 384,-336 384,-330 384,-330 384,-318 384,-318 384,-312 390,-306 396,-306 396,-306 570,-306 570,-306 576,-306 582,-312 582,-318 582,-318 582,-330 582,-330 582,-336 576,-342 570,-342"/>
+<text text-anchor="middle" x="483" y="-320.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Correction and Recovery</text>
+</g>
+
+<g class="edge">
+<title>D1-&gt;D2</title>
+<path fill="none" stroke="#88939f" d="M643.59,-368.93C615.32,-361.19 581.78,-352.02 552.69,-344.06"/>
+<polygon fill="#88939f" stroke="#88939f" points="545.4,-342.07 553.2,-340.84 548.87,-343.02 552.34,-343.97 552.34,-343.97 552.34,-343.97 548.87,-343.02 551.49,-347.09 545.4,-342.07 545.4,-342.07"/>
+</g>
+
+<g class="node">
+<title>D3</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M794.5,-342C794.5,-342 617.5,-342 617.5,-342 611.5,-342 605.5,-336 605.5,-330 605.5,-330 605.5,-318 605.5,-318 605.5,-312 611.5,-306 617.5,-306 617.5,-306 794.5,-306 794.5,-306 800.5,-306 806.5,-312 806.5,-318 806.5,-318 806.5,-330 806.5,-330 806.5,-336 800.5,-342 794.5,-342"/>
+<text text-anchor="middle" x="706" y="-320.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Experience and Learning</text>
+</g>
+
+<g class="edge">
+<title>D1-&gt;D3</title>
+<path fill="none" stroke="#88939f" d="M706,-368.68C706,-362.71 706,-355.9 706,-349.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="706,-342.15 709.24,-349.35 706,-345.75 706,-349.35 706,-349.35 706,-349.35 706,-345.75 702.76,-349.35 706,-342.15 706,-342.15"/>
+</g>
+
+<g class="edge">
+<title>D2-&gt;B1</title>
+<path fill="none" stroke="#88939f" d="M464.84,-305.76C442.91,-285.57 404.31,-251.96 367,-229 340.1,-212.45 308.02,-197.76 281.57,-186.85"/>
+<polygon fill="#88939f" stroke="#88939f" points="274.61,-184.01 282.51,-183.73 277.95,-185.37 281.28,-186.73 281.28,-186.73 281.28,-186.73 277.95,-185.37 280.06,-189.73 274.61,-184.01 274.61,-184.01"/>
+</g>
+
+<g class="edge">
+<title>D2-&gt;A2</title>
+<path fill="none" stroke="#88939f" d="M383.66,-324C359.57,-324 335.48,-324 311.39,-324"/>
+<polygon fill="#88939f" stroke="#88939f" points="303.91,-324 311.11,-320.76 307.51,-324 311.11,-324 311.11,-324 311.11,-324 307.51,-324 311.11,-327.24 303.91,-324 303.91,-324"/>
+</g>
+
+<g class="edge">
+<title>D3-&gt;B1</title>
+<path fill="none" stroke="#88939f" d="M653.59,-305.86C563.99,-276.56 381.95,-217.02 288.02,-186.3"/>
+<polygon fill="#88939f" stroke="#88939f" points="281.14,-184.05 288.99,-183.21 284.56,-185.17 287.98,-186.29 287.98,-186.29 287.98,-186.29 284.56,-185.17 286.97,-189.37 281.14,-184.05 281.14,-184.05"/>
+</g>
+<text text-anchor="middle" x="243.5" y="-205.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#192a42" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Decision-Making &amp; Planning</text>
+<text text-anchor="middle" x="235" y="-426.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#192a42" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Perception &amp; State Representation</text>
+<text text-anchor="middle" x="621" y="-205.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#192a42" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Action Interface &amp; Execution</text>
+<text text-anchor="middle" x="595.5" y="-426.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#192a42" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Feedback &amp; Improvement</text>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    G[Task Goal] --&gt; B
+    subgraph A[&quot;Perception &amp; State Representation&quot;]
+        A1[Multimodal Observations] --&gt; A2[Information State]
+        A2 --&gt; A3[Task-Relevant Context]
+    end
+    subgraph B[&quot;Decision-Making &amp; Planning&quot;]
+        B1[Action Proposal] --&gt; B2[Feasibility Evaluation]
+        B2 --&gt; B3[Action Selection]
+    end
+    subgraph C[&quot;Action Interface &amp; Execution&quot;]
+        C1[Action Specification] --&gt; C2[Motion Generation]
+        C2 --&gt; C3[Robot Execution]
+    end
+    subgraph D[&quot;Feedback &amp; Improvement&quot;]
+        D1[Outcome Evaluation] --&gt; D2[Correction and Recovery]
+        D1 --&gt; D3[Experience and Learning]
+    end
+    A3 --&gt; B1
+    B3 --&gt; C1
+    C3 --&gt; A1
+    C3 --&gt; D1
+    D2 --&gt; B1
+    D2 --&gt; A2
+    D3 --&gt; B1</pre></details></figure>
+<p><a href="https://arxiv.org/html/2611.39572v2#S1">原文 §1 与图 1、2</a> · 图 1 给出完整例子，图 2 可按功能检索代表工作。</p>
+</section>
+<section id="context">
+<span class="kicker">02　/　论文解读</span>
+<h2>从部分可观测到动态上下文</h2>
+<h3 id="同一张图像下哪些物理条件仍然未知">2.1 同一张图像下，哪些物理条件仍然未知？</h3>
+<p>用部分可观测马尔可夫决策过程（POMDP）描述任务。真实状态为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math>，传感器观测为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math>，目标为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>。观测和动作共同组成历史，策略据此选择动作。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>o</mi><mn>0</mn></msub><mo>,</mo><msub><mi>a</mi><mn>0</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h_t=(o_0,a_0,\ldots,a_{t-1},o_t)</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>∼</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>h</mi><mi>t</mi></msub><mo>,</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_t\sim\pi(\cdot\mid h_t,g)</annotation></semantics></math></p>
+<p>给定历史，机器人对真实状态的概率判断称为信念状态（belief state）。论文式（1）写作</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mi>s</mi><mo>∣</mo><msub><mi>h</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">b_t(s)=\Pr(s_t=s\mid h_t).</annotation></semantics></math></p>
+<p>即使当前 RGB 图像相同，下面的条件仍可能改变下一步动作。这些是围绕放杯子任务展开的例子。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">隐含条件</th>
+<th scope="col">可能影响的决策</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="隐含条件">杯中是否装满水</td>
+<td data-col="可能影响的决策">选择握持力与搬运加速度</td>
+</tr>
+<tr class="even">
+<td data-col="隐含条件">杯底是否固定在桌面</td>
+<td data-col="可能影响的决策">判断能否直接提起</td>
+</tr>
+<tr class="odd">
+<td data-col="隐含条件">表面是否湿滑</td>
+<td data-col="可能影响的决策">选择接触位置与握持方式</td>
+</tr>
+<tr class="even">
+<td data-col="隐含条件">相机相对基座的位置</td>
+<td data-col="可能影响的决策">把图像方向换算成机器人运动方向</td>
+</tr>
+<tr class="odd">
+<td data-col="隐含条件">夹爪的几何形状与开口范围</td>
+<td data-col="可能影响的决策">筛选可行抓取位姿</td>
+</tr>
+<tr class="even">
+<td data-col="隐含条件">指尖是否已经接触杯壁</td>
+<td data-col="可能影响的决策">决定继续接近还是调整接触力</td>
+</tr>
+<tr class="odd">
+<td data-col="隐含条件">柜门是否打开</td>
+<td data-col="可能影响的决策">决定先开门还是先取杯</td>
+</tr>
+</tbody>
+</table>
+<p>这里有两类容易混淆的歧义。<strong>缺少关键观测</strong>会让机器人无法区分需要采取不同动作的物理状态。补一帧侧视图或一段力觉记录可能消除歧义。<strong>多个动作都能成功</strong>时，即使知道全部物理状态，从杯把和杯身抓取也可能都可行。增加约束可以缩小解空间，评价时仍应允许多个有效解。</p>
+<h3 id="系统持续维护的信息状态">2.2 系统持续维护的信息状态</h3>
+<p>完整维护概率分布的成本很高。实际系统通常用信息状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub><annotation encoding="application/x-tex">m_t</annotation></semantics></math> 保存对后续决策有用的内容。论文式（5）把更新写成</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>t</mi></msub><mo>=</mo><mi>u</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">m_t=u(m_{t-1},o_t,a_{t-1}).</annotation></semantics></math></p>
+<p>更新函数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 把上一时刻的信息、最新观测和刚才执行的动作合在一起。系统可以保存历史图像和视频、三维场景、物体属性、机器人状态、动作记录、任务进度以及执行结果。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub><annotation encoding="application/x-tex">m_t</annotation></semantics></math> 可能遗漏重要信息，不能默认它对最优决策已经充分。</p>
+<h3 id="本轮决策实际看到了什么">2.3 本轮决策实际看到了什么？</h3>
+<p>论文式（6）将上下文选择单独写成一个函数。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>t</mi></msub><mo>,</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">c_t=q(m_t,g).</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub><annotation encoding="application/x-tex">m_t</annotation></semantics></math> 表示系统维护的信息，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 根据任务选择、检索并组织信息，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>t</mi></msub><annotation encoding="application/x-tex">c_t</annotation></semantics></math> 是这轮决策能直接使用的上下文。它可以包含图像、结构化记录、文本或它们的组合。如果深度图留在缓存里，本轮只给模型一张 RGB 图，系统仍有机会调出深度。如果深度从未记录，重复检索就无法补上它。</p>
+<figure class="s1-flow" id="flow-2"><figcaption>图 2　任务目标、信息状态与上下文选择<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><a href="../context-selection.svg" target="_blank" rel="noopener"><img width="1538" height="920" src="../context-selection.svg" alt="任务目标与信息状态经 q 生成视觉、几何、物理和历史上下文，决策产生的动作反馈至信息状态。"></a></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    subgraph S[&quot;Available Information&quot;]
+        C[Robot State]
+        A[RGB / Depth]
+        B[Force / Tactile]
+        D[Interaction History]
+        E[Documents / References]
+    end
+    A --&gt; M
+    B --&gt; M
+    C --&gt; M
+    D --&gt; M
+    E --&gt; M
+    M[Information State] --&gt; Q
+    G[Task Goal] --&gt; Q[Context Selection q]
+    Q --&gt; C1[Visual Context]
+    Q --&gt; C2[Geometry Context]
+    Q --&gt; C3[Physical Context]
+    Q --&gt; C4[Historical Context]
+    C1 --&gt; P
+    C2 --&gt; P
+    C3 --&gt; P
+    C4 --&gt; P
+    P[Decision Policy] --&gt; O[Action]
+    O --&gt; M</pre></details></figure>
+<p>沿左侧反馈线读图。动作执行后，系统把动作记录和新观测写入 Information State。下一轮，任务目标与这份最新状态共同决定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 选择哪些证据。视觉、几何、物理、历史是四种可能的内容，每次可以只选择其中一部分。<a href="../method.html#context-selection">查看 Method 中的同一张图</a></p>
+<h3 id="dhow-s1-如何具体实现-q">2.4 Dhow-S1 如何具体实现 q？</h3>
+<p>下面是我们的研究设想。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒯</mi><annotation encoding="application/x-tex">\mathcal T</annotation></semantics></math> 表示传感器、感知工具和机器人接口，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℛ</mi><annotation encoding="application/x-tex">\mathcal R</annotation></semantics></math> 表示机器人能力说明。Sys2 根据任务生成上下文程序 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>g</mi></msub><annotation encoding="application/x-tex">P_g</annotation></semantics></math>，Harness 在运行期间执行它。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>g</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">s</mi><mn mathvariant="normal">2</mn></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>𝒯</mi><mo>,</mo><mi>ℛ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P_g=\mathrm{Sys2}(g,\mathcal T,\mathcal R)</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>t</mi></msub><mo>=</mo><mi>u</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m_t=u(m_{t-1},o_t,a_{t-1})</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mi>g</mi></msub><mo>,</mo><msub><mi>m</mi><mi>t</mi></msub><mo>,</mo><mi>𝒯</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_t=\mathrm{Execute}(P_g,m_t,\mathcal T)</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_t\sim\pi_\theta(\cdot\mid c_t)</annotation></semantics></math></p>
+<p>Sys1 对应通用求解策略 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">\pi_\theta</annotation></semantics></math>。输出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_t</annotation></semantics></math> 可为目标位姿、轨迹、参数化动作、空间坐标、分类结果或补充信息请求。程序正常运行时，只需刷新观测，无需每个周期都调用 Sys2。若现有程序无法取得所需证据，Sys2 可以修改程序。</p>
+<p><strong>真正待验证的是，同一个求解策略能否适应不同程序生成的上下文。</strong> 综述给出了通用的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，并没有验证由 GPT 为每个任务生成 Python 程序、再训练统一求解策略的完整方案。</p>
+<p><a href="https://arxiv.org/html/2611.39572v2#S2.SS1">原文 §2.1，式（1）至（4）</a> · <a href="https://arxiv.org/html/2611.39572v2#S3">原文 §3，式（5）和（6）</a></p>
+</section>
+<section id="sensing">
+<span class="kicker">03　/　论文解读</span>
+<h2>缺少信息时，应该查记录还是再观察？</h2>
+<p>柜子里是否有地方放杯子，取决于柜门、隔板和已有物品。只保留指令点名的目标会遗漏关键条件。每轮读入所有相机、传感器与长历史，又会增加推理开销。论文 §3.2 讨论了三种互补的做法。</p>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">获取方式</th>
+<th scope="col">代表工作</th>
+<th scope="col">怎样提供信息</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="获取方式">初始上下文</td>
+<td data-col="代表工作">Hi Robot、Thea</td>
+<td data-col="怎样提供信息">多视角图像或带物体引用、置信度与更新时间的摘要</td>
+</tr>
+<tr class="even">
+<td data-col="获取方式">按任务筛选</td>
+<td data-col="代表工作">Clio、SCRUB</td>
+<td data-col="怎样提供信息">建图时选择语义和空间粒度，或从已有图中筛出必要依赖</td>
+</tr>
+<tr class="odd">
+<td data-col="获取方式">按需查询与调用工具</td>
+<td data-col="代表工作">CaP-X、SayPlan、Robo-Harness K1</td>
+<td data-col="怎样提供信息">展开场景图、请求分割、查询深度或取得抓取候选</td>
+</tr>
+</tbody>
+</table>
+<h3 id="分开管理长期记录和当轮输入">3.1 分开管理长期记录和当轮输入</h3>
+<p>Harness 可以保留丰富的记录。以下 Python 片段仅示意信息来源，Sys1 的输入不必遵循这个字典格式。</p>
+<pre class="python"><code>memory = {
+    &quot;camera_history&quot;: ...,
+    &quot;depth_history&quot;: ...,
+    &quot;robot_state&quot;: ...,
+    &quot;object_records&quot;: ...,
+    &quot;force_history&quot;: ...,
+    &quot;tactile_history&quot;: ...,
+    &quot;execution_history&quot;: ...,
+    &quot;camera_calibration&quot;: ...,
+    &quot;robot_description&quot;: ...,
+    &quot;reference_documents&quot;: ...
+}</code></pre>
+<p>接近杯子时，可以只读目标附近的图像、深度和手腕位置。判断是否握稳时，短时接触记录可能比全景图更有用。对 200–400 ms 的单轮推理目标，还需要实测检索、图像编码和生成各自的耗时。</p>
+<h3 id="区分历史事实和当前估计">3.2 区分历史事实和当前估计</h3>
+<pre class="python"><code>last_seen = {
+    &quot;object&quot;: &quot;cup&quot;,
+    &quot;position&quot;: [0.42, 0.12, 0.08],
+    &quot;timestamp&quot;: 12.3
+}</code></pre>
+<p>这条记录描述了第 12.3 秒的观测。手臂碰过杯子后，旧记录仍然可以指导搜索，却不足以确定当前抓取点。同样，发送闭合命令只能记入动作历史，写入「已抓住杯子」还需要验证。确认提起后，原先「杯子由桌面支撑」的关系也要相应更新。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">建议在 Harness 中维护的字段</th>
+<th scope="col">用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="建议在 Harness 中维护的字段">Value</td>
+<td data-col="用途">读数、状态或其他内容</td>
+</tr>
+<tr class="even">
+<td data-col="建议在 Harness 中维护的字段">Timestamp</td>
+<td data-col="用途">判断数据是否过时</td>
+</tr>
+<tr class="odd">
+<td data-col="建议在 Harness 中维护的字段">Source</td>
+<td data-col="用途">区分传感器、推断结果与命令</td>
+</tr>
+<tr class="even">
+<td data-col="建议在 Harness 中维护的字段">Confidence</td>
+<td data-col="用途">标明估计的不确定程度</td>
+</tr>
+<tr class="odd">
+<td data-col="建议在 Harness 中维护的字段">Validity</td>
+<td data-col="用途">记录导致原估计失效的条件</td>
+</tr>
+<tr class="even">
+<td data-col="建议在 Harness 中维护的字段">Reference Frame</td>
+<td data-col="用途">在需要时注明坐标系及单位</td>
+</tr>
+</tbody>
+</table>
+<h3 id="何时需要主动感知">3.3 何时需要主动感知？</h3>
+<p>查询已有记录、重新处理已有观测和实际采集新证据，三者的成本不同。杯子被完全遮住时，反复查询同一张图无济于事。若只是缺少坐标变换，重新移动相机又可能多此一举。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">缺失的证据</th>
+<th scope="col">可以采取的操作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="缺失的证据">目标被遮挡</td>
+<td data-col="可以采取的操作">调整视角后重新观察</td>
+</tr>
+<tr class="even">
+<td data-col="缺失的证据">单视角深度不可信</td>
+<td data-col="可以采取的操作">使用标定过的其他视角交叉验证位置</td>
+</tr>
+<tr class="odd">
+<td data-col="缺失的证据">是否已经接触</td>
+<td data-col="可以采取的操作">查看近期腕部力觉与末端运动</td>
+</tr>
+<tr class="even">
+<td data-col="缺失的证据">是否稳定握持</td>
+<td data-col="可以采取的操作">对照触觉和小幅提起过程中的载荷变化</td>
+</tr>
+<tr class="odd">
+<td data-col="缺失的证据">物体能否移动</td>
+<td data-col="可以采取的操作">在允许的范围内进行有限探测</td>
+</tr>
+<tr class="even">
+<td data-col="缺失的证据">搬运时是否滑动</td>
+<td data-col="可以采取的操作">对照触觉变化与视觉历史</td>
+</tr>
+</tbody>
+</table>
+<figure class="s1-flow" id="flow-3"><figcaption>图 3　信息不足时，Sys1 可以请求什么？<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="853pt" height="457pt" viewBox="0.00 0.00 853.48 457.48" role="img" aria-label="信息不足时，Sys1 可以请求什么？">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 445.24)">
+<title>信息不足时，Sys1 可以请求什么？</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-445.24 841.24,-445.24 841.24,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M817,-433C817,-433 693,-433 693,-433 687,-433 681,-427 681,-421 681,-421 681,-409 681,-409 681,-403 687,-397 693,-397 693,-397 817,-397 817,-397 823,-397 829,-403 829,-409 829,-409 829,-421 829,-421 829,-427 823,-433 817,-433"/>
+<text text-anchor="middle" x="755" y="-411.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Dynamic Context</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M691,-368C691,-368 545,-368 545,-368 539,-368 533,-362 533,-356 533,-356 533,-344 533,-344 533,-338 539,-332 545,-332 545,-332 691,-332 691,-332 697,-332 703,-338 703,-344 703,-344 703,-356 703,-356 703,-362 697,-368 691,-368"/>
+<text text-anchor="middle" x="618" y="-346.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys1 Learned Solver</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M717.93,-396.95C700.56,-388.97 679.76,-379.4 661.65,-371.07"/>
+<polygon fill="#88939f" stroke="#88939f" points="655.1,-368.06 663,-368.13 658.37,-369.57 661.65,-371.07 661.65,-371.07 661.65,-371.07 658.37,-369.57 660.29,-374.01 655.1,-368.06 655.1,-368.06"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<polygon fill="#e7f3ff" stroke="#cedbe7" points="445,-303 259,-270 445,-237 631,-270 445,-303"/>
+<text text-anchor="middle" x="445" y="-266.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Information Sufficient?</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M580.03,-331.88C557.39,-321.67 528.19,-308.51 502.73,-297.03"/>
+<polygon fill="#88939f" stroke="#88939f" points="496.01,-294 503.9,-294 499.29,-295.48 502.57,-296.96 502.57,-296.96 502.57,-296.96 499.29,-295.48 501.24,-299.91 496.01,-294 496.01,-294"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M232,-181C232,-181 92,-181 92,-181 86,-181 80,-175 80,-169 80,-169 80,-157 80,-157 80,-151 86,-145 92,-145 92,-145 232,-145 232,-145 238,-145 244,-151 244,-157 244,-157 244,-169 244,-169 244,-175 238,-181 232,-181"/>
+<text text-anchor="middle" x="162" y="-159.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Target Pose / Action</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M386.36,-247.24C335.9,-228.52 263.74,-201.75 214.99,-183.66"/>
+<polygon fill="#88939f" stroke="#88939f" points="207.97,-181.06 215.85,-180.52 211.35,-182.31 214.72,-183.56 214.72,-183.56 214.72,-183.56 211.35,-182.31 213.6,-186.6 207.97,-181.06 207.97,-181.06"/>
+<text text-anchor="middle" x="331" y="-213.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Yes</text>
+</g>
+
+<g class="node">
+<title>E</title>
+<polygon fill="#e7f3ff" stroke="#cedbe7" points="445,-196 279,-163 445,-130 611,-163 445,-196"/>
+<text text-anchor="middle" x="445" y="-159.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Missing Information</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M445,-236.93C445,-226.44 445,-214.67 445,-203.69"/>
+<polygon fill="#88939f" stroke="#88939f" points="445,-196.24 448.24,-203.44 445,-199.84 445,-203.44 445,-203.44 445,-203.44 445,-199.84 441.76,-203.44 445,-196.24 445,-196.24"/>
+<text text-anchor="middle" x="453.5" y="-213.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">No</text>
+</g>
+
+<g class="node">
+<title>K</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M122,-101C122,-101 12,-101 12,-101 6,-101 0,-95 0,-89 0,-89 0,-77 0,-77 0,-71 6,-65 12,-65 12,-65 122,-65 122,-65 128,-65 134,-71 134,-77 134,-77 134,-89 134,-89 134,-95 128,-101 122,-101"/>
+<text text-anchor="middle" x="67" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys0 Execution</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M140.92,-144.69C127.02,-133.28 108.7,-118.23 93.77,-105.98"/>
+<polygon fill="#88939f" stroke="#88939f" points="88.02,-101.26 95.65,-103.33 90.81,-103.55 93.59,-105.83 93.59,-105.83 93.59,-105.83 90.81,-103.55 91.53,-108.34 88.02,-101.26 88.02,-101.26"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M291,-101C291,-101 169,-101 169,-101 163,-101 157,-95 157,-89 157,-89 157,-77 157,-77 157,-71 163,-65 169,-65 169,-65 291,-65 291,-65 297,-65 303,-71 303,-77 303,-77 303,-89 303,-89 303,-95 297,-101 291,-101"/>
+<text text-anchor="middle" x="230" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Retrieve Memory</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M387.95,-141.3C355.8,-129.64 315.86,-115.15 284.18,-103.66"/>
+<polygon fill="#88939f" stroke="#88939f" points="277.15,-101.1 285.02,-100.51 280.53,-102.33 283.92,-103.56 283.92,-103.56 283.92,-103.56 280.53,-102.33 282.81,-106.61 277.15,-101.1 277.15,-101.1"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M438,-101C438,-101 338,-101 338,-101 332,-101 326,-95 326,-89 326,-89 326,-77 326,-77 326,-71 332,-65 338,-65 338,-65 438,-65 438,-65 444,-65 450,-71 450,-77 450,-77 450,-89 450,-89 450,-95 444,-101 438,-101"/>
+<text text-anchor="middle" x="388" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Query Sensor</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M424.42,-133.84C418.12,-125.22 411.26,-115.82 405.2,-107.54"/>
+<polygon fill="#88939f" stroke="#88939f" points="400.76,-101.46 407.62,-105.36 402.88,-104.36 405,-107.27 405,-107.27 405,-107.27 402.88,-104.36 402.39,-109.18 400.76,-101.46 400.76,-101.46"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M621,-101C621,-101 485,-101 485,-101 479,-101 473,-95 473,-89 473,-89 473,-77 473,-77 473,-71 479,-65 485,-65 485,-65 621,-65 621,-65 627,-65 633,-71 633,-77 633,-77 633,-89 633,-89 633,-95 627,-101 621,-101"/>
+<text text-anchor="middle" x="553" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Active Observation</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M479.77,-136.89C493.78,-126.77 509.77,-115.22 523.24,-105.5"/>
+<polygon fill="#88939f" stroke="#88939f" points="529.23,-101.17 525.29,-108.01 526.31,-103.28 523.39,-105.39 523.39,-105.39 523.39,-105.39 526.31,-103.28 521.49,-102.76 529.23,-101.17 529.23,-101.17"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M767.5,-101C767.5,-101 668.5,-101 668.5,-101 662.5,-101 656.5,-95 656.5,-89 656.5,-89 656.5,-77 656.5,-77 656.5,-71 662.5,-65 668.5,-65 668.5,-65 767.5,-65 767.5,-65 773.5,-65 779.5,-71 779.5,-77 779.5,-77 779.5,-89 779.5,-89 779.5,-95 773.5,-101 767.5,-101"/>
+<text text-anchor="middle" x="718" y="-79.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Request Sys2</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M511.09,-143.12C553.54,-130.99 608.5,-115.28 651.11,-103.11"/>
+<polygon fill="#88939f" stroke="#88939f" points="658.11,-101.11 652.08,-106.2 654.65,-102.1 651.19,-103.09 651.19,-103.09 651.19,-103.09 654.65,-102.1 650.3,-99.97 658.11,-101.11 658.11,-101.11"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M518,-36C518,-36 402,-36 402,-36 396,-36 390,-30 390,-24 390,-24 390,-12 390,-12 390,-6 396,0 402,0 402,0 518,0 518,0 524,0 530,-6 530,-12 530,-12 530,-24 530,-24 530,-30 524,-36 518,-36"/>
+<text text-anchor="middle" x="460" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Harness Update</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M292.24,-64.95C322.67,-56.62 359.38,-46.56 390.7,-37.98"/>
+<polygon fill="#88939f" stroke="#88939f" points="397.71,-36.06 391.62,-41.09 394.24,-37.01 390.76,-37.96 390.76,-37.96 390.76,-37.96 394.24,-37.01 389.91,-34.84 397.71,-36.06 397.71,-36.06"/>
+</g>
+
+<g class="edge">
+<title>G-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M407.67,-64.78C416.01,-57.49 425.82,-48.91 434.69,-41.15"/>
+<polygon fill="#88939f" stroke="#88939f" points="440.35,-36.19 437.06,-43.37 437.64,-38.56 434.93,-40.94 434.93,-40.94 434.93,-40.94 437.64,-38.56 432.8,-38.5 440.35,-36.19 440.35,-36.19"/>
+</g>
+
+<g class="edge">
+<title>H-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M527.59,-64.78C516.41,-57.22 503.18,-48.25 491.39,-40.27"/>
+<polygon fill="#88939f" stroke="#88939f" points="485.38,-36.19 493.16,-37.55 488.36,-38.21 491.34,-40.23 491.34,-40.23 491.34,-40.23 488.36,-38.21 489.53,-42.91 485.38,-36.19 485.38,-36.19"/>
+</g>
+
+<g class="edge">
+<title>I-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M656.2,-66.91C620.42,-58.17 575.06,-47.09 536.97,-37.79"/>
+<polygon fill="#88939f" stroke="#88939f" points="529.94,-36.08 537.71,-34.64 533.44,-36.93 536.94,-37.79 536.94,-37.79 536.94,-37.79 533.44,-36.93 536.17,-40.93 529.94,-36.08 529.94,-36.08"/>
+</g>
+
+<g class="edge">
+<title>J-&gt;A</title>
+<path fill="none" stroke="#88939f" d="M530.14,-24.46C633.59,-33.47 815,-53.36 815,-82 815,-351 815,-351 815,-351 815,-367.63 803.9,-381.62 791.24,-392.15"/>
+<polygon fill="#88939f" stroke="#88939f" points="785.35,-396.74 789.04,-389.76 788.19,-394.53 791.03,-392.31 791.03,-392.31 791.03,-392.31 788.19,-394.53 793.02,-394.87 785.35,-396.74 785.35,-396.74"/>
+</g>
+
+<g class="edge">
+<title>K-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M134.16,-67.05C137.82,-66.33 141.45,-65.64 145,-65 225.63,-50.34 318.54,-37.23 382.45,-28.79"/>
+<polygon fill="#88939f" stroke="#88939f" points="389.71,-27.84 382.99,-31.99 386.14,-28.31 382.57,-28.78 382.57,-28.78 382.57,-28.78 386.14,-28.31 382.15,-25.57 389.71,-27.84 389.71,-27.84"/>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Dynamic Context] --&gt; B[Sys1 Learned Solver]
+    B --&gt; C{Information Sufficient?}
+    C --&gt;|Yes| D[Target Pose / Action]
+    C --&gt;|No| E{Missing Information}
+    E --&gt; F[Retrieve Memory]
+    E --&gt; G[Query Sensor]
+    E --&gt; H[Active Observation]
+    E --&gt; I[Request Sys2]
+    F --&gt; J[Harness Update]
+    G --&gt; J
+    H --&gt; J
+    I --&gt; J
+    J --&gt; A
+    D --&gt; K[Sys0 Execution]
+    K --&gt; J</pre></details></figure>
+<p>在这条拟议的闭环中，Sys1 可以指出缺失的证据。Harness 执行已有查询和观测逻辑，必要时由 Sys2 修改程序。主动观察本身也会耗时，触碰还可能改变物体状态。判断是否值得继续取证，需要同时考虑它对下一步选择的影响和代价。</p>
+<p><a href="https://arxiv.org/html/2611.39572v2#S3.SS2">原文 §3.2 信息选择</a> · <a href="https://arxiv.org/html/2611.39572v2#S3.SS3">§3.3 环境记忆</a> · <a href="https://arxiv.org/html/2611.39572v2#S8.SS2">§8.2 多模态与主动感知</a> · <a href="https://arxiv.org/abs/2608.11246">Thea 原文</a></p>
+</section>
+<section id="actions">
+<span class="kicker">04　/　论文解读</span>
+<h2>动作接口决定了谁来解决什么问题</h2>
+<p>同样是抓杯子，提供物体名字、给定抓取位姿和逐点下发轨迹，对上层决策者提出了不同要求。以下是将论文第 4 节的讨论具体化后的接口示例。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">调用示例</th>
+<th scope="col">上层负责</th>
+<th scope="col">下层负责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="调用示例">grasp(“cup”)</td>
+<td data-col="上层负责">选择目标类别</td>
+<td data-col="下层负责">确定实例、定位、抓取规划和控制</td>
+</tr>
+<tr class="even">
+<td data-col="调用示例">grasp(object_id)</td>
+<td data-col="上层负责">指定目标实例</td>
+<td data-col="下层负责">求抓取位姿并执行</td>
+</tr>
+<tr class="odd">
+<td data-col="调用示例">move_to(pose)</td>
+<td data-col="上层负责">确定末端目标位姿</td>
+<td data-col="下层负责">逆运动学、规划和控制</td>
+</tr>
+<tr class="even">
+<td data-col="调用示例">execute(trajectory)</td>
+<td data-col="上层负责">给出运动轨迹</td>
+<td data-col="下层负责">跟踪与局部修正</td>
+</tr>
+<tr class="odd">
+<td data-col="调用示例">set_joint(q)</td>
+<td data-col="上层负责">指定关节目标</td>
+<td data-col="下层负责">关节控制</td>
+</tr>
+<tr class="even">
+<td data-col="调用示例">vla_act(instruction)</td>
+<td data-col="上层负责">给出局部任务</td>
+<td data-col="下层负责">由接收指令的策略产生局部动作</td>
+</tr>
+</tbody>
+</table>
+<p>论文式（7）将一次技能调用内的动作写成</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>∼</mo><msub><mi>π</mi><msub><mi>ω</mi><mi>k</mi></msub></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>h</mi><mi>t</mi></msub><mo>,</mo><msub><mi>ξ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>τ</mi><mi>k</mi></msub><mo>≤</mo><mi>t</mi><mo>&lt;</mo><msub><mi>τ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">a_t\sim\pi_{\omega_k}(\cdot\mid h_t,\xi_k),\quad \tau_k\leq t&lt;\tau_{k+1}.</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\omega_k</annotation></semantics></math> 是调用的技能，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\xi_k</annotation></semantics></math> 是调用参数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><msub><mi>ω</mi><mi>k</mi></msub></msub><annotation encoding="application/x-tex">\pi_{\omega_k}</annotation></semantics></math> 结合历史与参数确定实际动作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math>。接口越抽象，下层通常承担越多的参数求解和时序组织工作。下层能检查哪些约束，还要看部署时启用了哪些检查。</p>
+<h3 id="dhow-s1-需要保留哪些输出形式">Dhow-S1 需要保留哪些输出形式？</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">当前问题</th>
+<th scope="col">Sys1 可能给出的答案</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="当前问题">指令指的是哪一个杯子？</td>
+<td data-col="Sys1 可能给出的答案">2D Point、Bounding Box</td>
+</tr>
+<tr class="even">
+<td data-col="当前问题">在无遮挡空间移动到哪里？</td>
+<td data-col="Sys1 可能给出的答案">Absolute Target Pose</td>
+</tr>
+<tr class="odd">
+<td data-col="当前问题">怎样避开柜门？</td>
+<td data-col="Sys1 可能给出的答案">Sparse Trajectory</td>
+</tr>
+<tr class="even">
+<td data-col="当前问题">从哪里握住杯子？</td>
+<td data-col="Sys1 可能给出的答案">Grasp Pose 与手部构型</td>
+</tr>
+<tr class="odd">
+<td data-col="当前问题">接触以后怎样继续？</td>
+<td data-col="Sys1 可能给出的答案">局部轨迹与接触约束</td>
+</tr>
+<tr class="even">
+<td data-col="当前问题">当前已有可用技能吗？</td>
+<td data-col="Sys1 可能给出的答案">Parameterized Meta Action</td>
+</tr>
+<tr class="odd">
+<td data-col="当前问题">刚才是否抓稳？</td>
+<td data-col="Sys1 可能给出的答案">状态判断与必要依据</td>
+</tr>
+<tr class="even">
+<td data-col="当前问题">还缺什么证据？</td>
+<td data-col="Sys1 可能给出的答案">Observation Request</td>
+</tr>
+<tr class="odd">
+<td data-col="当前问题">当前能力无法完成时怎么办？</td>
+<td data-col="Sys1 可能给出的答案">Request Sys2</td>
+</tr>
+</tbody>
+</table>
+<p>调用一次完整的抓放技能，与输出一段 6DoF 轨迹，两者都可能带来一次成功。比较求解能力时，应记录外部提供的参数、执行器完成的步骤和独立验证的结果。运动规划器在预算内没找到路径，也不能据此断言物理上不存在可行路径。</p>
+<p><a href="https://arxiv.org/html/2611.39572v2#S4">原文 §4，图 4、表 3 与式（7）</a></p>
+</section>
+<section id="schedule">
+<span class="kicker">05　/　论文解读</span>
+<h2>什么事件值得触发下一轮决策？</h2>
+<p>论文 §2.1 回顾了 options 框架。一个技能由启动条件、执行策略和终止条件共同定义。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><msub><mi>ℐ</mi><mi>ω</mi></msub><mo>,</mo><msub><mi>π</mi><mi>ω</mi></msub><mo>,</mo><msub><mi>β</mi><mi>ω</mi></msub><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\omega=\langle\mathcal I_\omega,\pi_\omega,\beta_\omega\rangle</annotation></semantics></math></p>
+<p>按原文式（4），在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math> 发起技能后，以下三个条件中的任意一个首次成立，就可以触发下一轮高层决策。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mi>t</mi><mo>&gt;</mo><msub><mi>τ</mi><mi>k</mi></msub><mo>:</mo><mspace width="0.222em"></mspace><msub><mi>β</mi><msub><mi>ω</mi><mi>k</mi></msub></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mrow><msub><mi>τ</mi><mi>k</mi></msub><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mspace width="0.222em"></mspace><mo>∨</mo><mspace width="0.222em"></mspace><msub><mi>e</mi><mi>t</mi></msub><mo>∈</mo><mi>ℰ</mi><mspace width="0.222em"></mspace><mo>∨</mo><mspace width="0.222em"></mspace><mi>t</mi><mo>−</mo><msub><mi>τ</mi><mi>k</mi></msub><mo>≥</mo><mi>Δ</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\tau_{k+1}=\min\{t&gt;\tau_k:\ \beta_{\omega_k}(h_{\tau_k:t})=1\ \lor\ e_t\in\mathcal E\ \lor\ t-\tau_k\geq\Delta\}</annotation></semantics></math></p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">触发方式</th>
+<th scope="col">例子</th>
+<th scope="col">此时能确定什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="触发方式">技能终止</td>
+<td data-col="例子">到达位姿，或因失败退出</td>
+<td data-col="此时能确定什么">本次调用结束，仍要检查任务结果</td>
+</tr>
+<tr class="even">
+<td data-col="触发方式">事件中断</td>
+<td data-col="例子">发现滑动或异常接触</td>
+<td data-col="此时能确定什么">出现值得重新判断的信号</td>
+</tr>
+<tr class="odd">
+<td data-col="触发方式">超时刷新</td>
+<td data-col="例子">达到最大决策间隔</td>
+<td data-col="此时能确定什么">可以更新决策，也可以继续当前技能</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一次预测多少步、一次技能运行多久、上层何时重新决策，是三个独立问题。</strong> 一次技能可以消费多个动作块。高层目标保持不变时，低层也可以异步刷新视觉特征或动作序列。</p>
+<figure class="s1-flow" id="flow-4"><figcaption>图 4　目标、事件和超时如何触发决策<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="959pt" height="297pt" viewBox="0.00 0.00 958.98 297.48" role="img" aria-label="目标、事件和超时如何触发决策">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 285.24)">
+<title>目标、事件和超时如何触发决策</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-285.24 946.74,-285.24 946.74,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M249,-273C249,-273 12,-273 12,-273 6,-273 0,-267 0,-261 0,-261 0,-249 0,-249 0,-243 6,-237 12,-237 12,-237 249,-237 249,-237 255,-237 261,-243 261,-249 261,-249 261,-261 261,-261 261,-267 255,-273 249,-273"/>
+<text text-anchor="middle" x="130.5" y="-251.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys2 Generated Context Program</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M380,-273C380,-273 319,-273 319,-273 313,-273 307,-267 307,-261 307,-261 307,-249 307,-249 307,-243 313,-237 319,-237 319,-237 380,-237 380,-237 386,-237 392,-243 392,-249 392,-249 392,-261 392,-261 392,-267 386,-273 380,-273"/>
+<text text-anchor="middle" x="349.5" y="-251.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Harness</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M261.39,-255C274.05,-255 286.71,-255 299.37,-255"/>
+<polygon fill="#88939f" stroke="#88939f" points="306.82,-255 299.62,-258.24 303.22,-255 299.62,-255 299.62,-255 299.62,-255 303.22,-255 299.62,-251.76 306.82,-255 306.82,-255"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M571,-273C571,-273 470,-273 470,-273 464,-273 458,-267 458,-261 458,-261 458,-249 458,-249 458,-243 464,-237 470,-237 470,-237 571,-237 571,-237 577,-237 583,-243 583,-249 583,-249 583,-261 583,-261 583,-267 577,-273 571,-273"/>
+<text text-anchor="middle" x="520.5" y="-251.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys1 Decision</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M392.25,-255C411.65,-255 431.05,-255 450.44,-255"/>
+<polygon fill="#88939f" stroke="#88939f" points="457.88,-255 450.68,-258.24 454.28,-255 450.68,-255 450.68,-255 450.68,-255 454.28,-255 450.68,-251.76 457.88,-255 457.88,-255"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M614,-208C614,-208 449,-208 449,-208 443,-208 437,-202 437,-196 437,-196 437,-184 437,-184 437,-178 443,-172 449,-172 449,-172 614,-172 614,-172 620,-172 626,-178 626,-184 626,-184 626,-196 626,-196 626,-202 620,-208 614,-208"/>
+<text text-anchor="middle" x="531.5" y="-186.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Target Pose / Trajectory</text>
+</g>
+
+<g class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M523.51,-236.78C524.65,-230.26 525.97,-222.69 527.2,-215.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="528.5,-208.19 530.45,-215.84 527.88,-211.74 527.26,-215.29 527.26,-215.29 527.26,-215.29 527.88,-211.74 524.07,-214.73 528.5,-208.19 528.5,-208.19"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M809,-208C809,-208 684,-208 684,-208 678,-208 672,-202 672,-196 672,-196 672,-184 672,-184 672,-178 678,-172 684,-172 684,-172 809,-172 809,-172 815,-172 821,-178 821,-184 821,-184 821,-196 821,-196 821,-202 815,-208 809,-208"/>
+<text text-anchor="middle" x="746.5" y="-186.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys0 Fast Control</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M626.4,-190C639.08,-190 651.76,-190 664.44,-190"/>
+<polygon fill="#88939f" stroke="#88939f" points="671.91,-190 664.71,-193.24 668.31,-190 664.71,-190 664.71,-190 664.71,-190 668.31,-190 664.71,-186.76 671.91,-190 671.91,-190"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M922.5,-208C922.5,-208 878.5,-208 878.5,-208 872.5,-208 866.5,-202 866.5,-196 866.5,-196 866.5,-184 866.5,-184 866.5,-178 872.5,-172 878.5,-172 878.5,-172 922.5,-172 922.5,-172 928.5,-172 934.5,-178 934.5,-184 934.5,-184 934.5,-196 934.5,-196 934.5,-202 928.5,-208 922.5,-208"/>
+<text text-anchor="middle" x="900.5" y="-186.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Robot</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M821.09,-190C833.71,-190 846.33,-190 858.95,-190"/>
+<polygon fill="#88939f" stroke="#88939f" points="866.38,-190 859.18,-193.24 862.78,-190 859.18,-190 859.18,-190 859.18,-190 862.78,-190 859.18,-186.76 866.38,-190 866.38,-190"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M839,-131C839,-131 654,-131 654,-131 648,-131 642,-125 642,-119 642,-119 642,-107 642,-107 642,-101 648,-95 654,-95 654,-95 839,-95 839,-95 845,-95 851,-101 851,-107 851,-107 851,-119 851,-119 851,-125 845,-131 839,-131"/>
+<text text-anchor="middle" x="746.5" y="-109.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Fresh Pose / Force / Tactile</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#88939f" d="M866.32,-172.36C843.32,-161.15 812.84,-146.31 788.38,-134.4"/>
+<polygon fill="#88939f" stroke="#88939f" points="781.65,-131.12 789.54,-131.36 784.89,-132.69 788.12,-134.27 788.12,-134.27 788.12,-134.27 784.89,-132.69 786.7,-137.18 781.65,-131.12 781.65,-131.12"/>
+</g>
+
+<g class="edge">
+<title>G-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M746.5,-131.21C746.5,-141.15 746.5,-153.81 746.5,-164.74"/>
+<polygon fill="#88939f" stroke="#88939f" points="746.5,-171.98 743.26,-164.78 746.5,-168.38 746.5,-164.78 746.5,-164.78 746.5,-164.78 746.5,-168.38 749.74,-164.78 746.5,-171.98 746.5,-171.98"/>
+</g>
+
+<g class="node">
+<title>H</title>
+<polygon fill="#e7f3ff" stroke="#cedbe7" points="416.5,-66 264.5,-33 416.5,0 568.5,-33 416.5,-66"/>
+<text text-anchor="middle" x="416.5" y="-29.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Refresh Decision?</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M674.49,-94.98C621.31,-82.41 549,-65.32 494.46,-52.43"/>
+<polygon fill="#88939f" stroke="#88939f" points="487.22,-50.72 494.98,-49.22 490.73,-51.54 494.23,-52.37 494.23,-52.37 494.23,-52.37 490.73,-51.54 493.49,-55.53 487.22,-50.72 487.22,-50.72"/>
+</g>
+
+<g class="edge">
+<title>H-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M411.36,-64.98C406.78,-90.31 399.28,-126.89 389.5,-158 381.59,-183.16 369.69,-210.86 360.92,-230.01"/>
+<polygon fill="#88939f" stroke="#88939f" points="357.84,-236.66 357.93,-228.77 359.36,-233.39 360.87,-230.13 360.87,-230.13 360.87,-230.13 359.36,-233.39 363.81,-231.49 357.84,-236.66 357.84,-236.66"/>
+<text text-anchor="middle" x="439" y="-148.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Target Reached</text>
+</g>
+
+<g class="edge">
+<title>H-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M339.45,-49.29C287,-64.14 221.36,-92.46 188.5,-145 157.61,-194.4 241.58,-226.74 299.55,-242.56"/>
+<polygon fill="#88939f" stroke="#88939f" points="306.84,-244.5 299.05,-245.78 303.36,-243.58 299.88,-242.65 299.88,-242.65 299.88,-242.65 303.36,-243.58 300.71,-239.52 306.84,-244.5 306.84,-244.5"/>
+<text text-anchor="middle" x="250" y="-148.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Unexpected Contact</text>
+</g>
+
+<g class="edge">
+<title>H-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M389.67,-60.39C370.45,-81.3 346.15,-112.34 335.5,-145 326.27,-173.32 333.5,-207.63 340.55,-230.1"/>
+<polygon fill="#88939f" stroke="#88939f" points="342.81,-236.95 337.48,-231.13 341.68,-233.53 340.56,-230.11 340.56,-230.11 340.56,-230.11 341.68,-233.53 343.63,-229.1 342.81,-236.95 342.81,-236.95"/>
+<text text-anchor="middle" x="360" y="-148.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Timeout</text>
+</g>
+
+<g class="edge">
+<title>H-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M451.8,-58.47C483.43,-79.63 531.62,-110.04 576.5,-131 609.34,-146.33 647.39,-159.7 679.16,-169.72"/>
+<polygon fill="#88939f" stroke="#88939f" points="686.26,-171.94 678.42,-172.88 682.82,-170.86 679.39,-169.79 679.39,-169.79 679.39,-169.79 682.82,-170.86 680.35,-166.7 686.26,-171.94 686.26,-171.94"/>
+<text text-anchor="middle" x="603.5" y="-109.9" font-family="DejaVu Sans,Arial,sans-serif" font-size="12.00" fill="#40546a">Continue</text>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[Sys2 Generated Context Program] --&gt; B[Harness]
+    B --&gt; C[Sys1 Decision]
+    C --&gt; D[Target Pose / Trajectory]
+    D --&gt; E[Sys0 Fast Control]
+    E --&gt; F[Robot]
+    F --&gt; G[Fresh Pose / Force / Tactile]
+    G --&gt; E
+    G --&gt; H{Refresh Decision?}
+    H --&gt;|Target Reached| B
+    H --&gt;|Unexpected Contact| B
+    H --&gt;|Timeout| B
+    H --&gt;|Continue| E</pre></details></figure>
+<h3 id="放到-dhow-s1-与-sagevla-d0-的分工中">放到 Dhow-S1 与 SageVLA-D0 的分工中</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">模块</th>
+<th scope="col">建议的调度方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="模块">Sys2</td>
+<td data-col="建议的调度方式">任务开始、目标变化或当前程序无法处理失败时生成或修改代码</td>
+</tr>
+<tr class="even">
+<td data-col="模块">Sys1</td>
+<td data-col="建议的调度方式">目标到达、意外接触、最大间隔到期时，结合最新证据重新判断</td>
+</tr>
+<tr class="odd">
+<td data-col="模块">Sys0</td>
+<td data-col="建议的调度方式">固定高频执行与局部反馈，参考 D0 的 60 Hz 实现</td>
+</tr>
+</tbody>
+</table>
+<p>如果单次推理耗时为 200–400 ms，单路串行推理在不计其他开销时最多约为 2.5–5 Hz。一次接触事件可以让 Sys1 提前开始新一轮推理，但无法消除推理本身的等待时间。对来不及等候新目标的局部偏差，Sys0 需要利用新鲜的位姿和力觉及时处理。</p>
+<p>这里的延迟是 S1 的设计目标，60 Hz 来自 D0 的实现。具体调度仍要结合硬件测量。<a href="../method.html#scheduling">对照 Method 的变频时序图</a> · <a href="https://arxiv.org/html/2611.39572v2#S5.SS2">原文 §5.2</a> · <a href="https://arxiv.org/abs/2612.02556">SageVLA-D0</a></p>
+</section>
+<section id="feedback">
+<span class="kicker">06　/　论文解读</span>
+<h2>执行结束后，机器人怎样知道做对了？</h2>
+<h3 id="一次成功返回究竟验证了什么">6.1 一次成功返回究竟验证了什么？</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">返回状态</th>
+<th scope="col">可以确认的事实</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="返回状态">Request Accepted</td>
+<td data-col="可以确认的事实">控制器接受了请求</td>
+</tr>
+<tr class="even">
+<td data-col="返回状态">IK Success</td>
+<td data-col="可以确认的事实">求解器找到了逆运动学解</td>
+</tr>
+<tr class="odd">
+<td data-col="返回状态">Motion Completed</td>
+<td data-col="可以确认的事实">当前运动已经结束</td>
+</tr>
+<tr class="even">
+<td data-col="返回状态">Gripper Closed</td>
+<td data-col="可以确认的事实">夹爪完成闭合</td>
+</tr>
+<tr class="odd">
+<td data-col="返回状态">Object Grasped</td>
+<td data-col="可以确认的事实">有证据支持物体已被抓住</td>
+</tr>
+<tr class="even">
+<td data-col="返回状态">Task Completed</td>
+<td data-col="可以确认的事实">已检查最终任务要求</td>
+</tr>
+</tbody>
+</table>
+<p>抓取时确认杯子离开桌面，还不能保证运输过程中没有滑落。完成放置则要检查松手后的杯子是否留在指定位置。评估器若把一次失败写成成功，状态记忆会把这个错误传给后续规划。Sys1 是否能够识别这种情况，值得独立训练和测量。</p>
+<h3 id="纠偏与恢复">6.2 纠偏与恢复</h3>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">能力</th>
+<th scope="col">要解决的问题</th>
+<th scope="col">例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="能力">Correction</td>
+<td data-col="要解决的问题">动作仍在执行，如何及时减小偏差？</td>
+<td data-col="例子">插入时修正少量位姿偏差</td>
+</tr>
+<tr class="even">
+<td data-col="能力">Recovery</td>
+<td data-col="要解决的问题">尝试已经失败，怎样恢复继续执行的条件？</td>
+<td data-col="例子">插销掉落后重新定位、接近并抓取</td>
+</tr>
+</tbody>
+</table>
+<p>综述 §6.2 引用 CheckVLA 在 RoboCasa365 仿真中的比较。训练方案相同，调用预算匹配。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">配置</th>
+<th scope="col">平均成功率</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="配置">周期性重新规划</td>
+<td data-col="平均成功率">27.6%</td>
+</tr>
+<tr class="even">
+<td data-col="配置">CheckVLA</td>
+<td data-col="平均成功率"><strong>36.1%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>差距为 8.5 个百分点。这个对照同时评估了监控和修复，无法把全部差距单独归因于事件触发。修复成功说明这一做法当时有用，最初诊断出的失败原因还需另行核实。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">拟议分工</th>
+<th scope="col">可处理的反馈</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="拟议分工">Sys0</td>
+<td data-col="可处理的反馈">高频运动偏差、力觉变化与局部接触调整</td>
+</tr>
+<tr class="even">
+<td data-col="拟议分工">Sys1</td>
+<td data-col="可处理的反馈">抓取失败、物体移位、局部目标错误与短程恢复</td>
+</tr>
+<tr class="odd">
+<td data-col="拟议分工">Sys2</td>
+<td data-col="可处理的反馈">任务策略错误、缺少关键证据、重新规划与修改程序</td>
+</tr>
+</tbody>
+</table>
+<p>SageVLA-D0（I2M，简称 D0）的细化专家利用新鲜物理反馈修正局部运动。Dhow-S1 计划研究另一层问题。若刚才的尝试已经改变了场景，当前任务证据是否还支持原来的目标？</p>
+<h3 id="怎样区分本轮恢复持续学习和递归自我改进">6.3 怎样区分本轮恢复、持续学习和递归自我改进？</h3>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">能力</th>
+<th scope="col">例子</th>
+<th scope="col">需要看到的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="能力">在线恢复</td>
+<td data-col="例子">抓空后换一个位置重新抓取</td>
+<td data-col="需要看到的证据">本回合中恢复进度并完成任务</td>
+</tr>
+<tr class="even">
+<td data-col="能力">跨任务能力提升</td>
+<td data-col="例子">保存并复用经过验证的抓取经验</td>
+<td data-col="需要看到的证据">在未参与更新选择的任务上有收益，旧技能没有明显退化</td>
+</tr>
+<tr class="odd">
+<td data-col="能力">递归自我改进</td>
+<td data-col="例子">改进负责提出、选择或验证更新的机制</td>
+<td data-col="需要看到的证据">同等尝试预算下，新机制能继续产生更有效的更新</td>
+</tr>
+</tbody>
+</table>
+<p>综述用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math> 表示跨回合保留的系统状态，可以包含技能库、Python 程序、模型参数、经验记录、Harness 和评估机制。只展示代码被修改了多少轮，无法说明后续任务是否受益。若系统可以修改自己的评估器，最终还要保留一套独立且事先固定的评价标准。</p>
+<p>对 S1 的第一阶段，更直接的目标是测清楚首次尝试的表现，以及同一回合内自主检测与恢复的能力。跨回合积累经验可以另列实验。</p>
+<p><a href="https://arxiv.org/html/2611.39572v2#S6">原文 §6 闭环反馈</a> · <a href="https://arxiv.org/html/2611.39572v2#S8.SS4">§8.4 持续自主性的评测</a></p>
+</section>
+<section id="evidence">
+<span class="kicker">07　/　论文解读</span>
+<h2>三组实验，分别能说明什么？</h2>
+<p>以下数字来自综述 §7.5 和对应研究。涉及不同测试集的成功率不能直接横向比较。这些结果主要反映各系统在给定接口和预算下的表现，Dhow-S1 尚未复现。</p>
+<h3 id="规划排名能预测操作排名吗">7.1 规划排名能预测操作排名吗？</h3>
+<p><a href="https://arxiv.org/html/2610.00854v3">Embodied Agent Arena（EAA）v3</a> 的共享任务集覆盖 157 个规划任务、182 个采用二值结果的操作任务。每个模型在每个任务上只有一次记录，交互接口、观察安排和预算存在差异。下表沿用综述表 13 的逐任务统计口径。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">模型</th>
+<th scope="col">规划成功率</th>
+<th scope="col">操作成功率</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="模型">GPT-6 Astra</td>
+<td data-col="规划成功率"><strong>80.3%</strong></td>
+<td data-col="操作成功率">41.8%</td>
+</tr>
+<tr class="even">
+<td data-col="模型">Gemini 4 Argon</td>
+<td data-col="规划成功率">70.1%</td>
+<td data-col="操作成功率">44.0%</td>
+</tr>
+<tr class="odd">
+<td data-col="模型">Claude Fable 5.1</td>
+<td data-col="规划成功率">63.7%</td>
+<td data-col="操作成功率">24.7%</td>
+</tr>
+<tr class="even">
+<td data-col="模型">Claude Opus 5.5</td>
+<td data-col="规划成功率">48.4%</td>
+<td data-col="操作成功率"><strong>47.8%</strong></td>
+</tr>
+<tr class="odd">
+<td data-col="模型">Gemini 3.8 Flash</td>
+<td data-col="规划成功率">48.4%</td>
+<td data-col="操作成功率">18.7%</td>
+</tr>
+<tr class="even">
+<td data-col="模型">GPT-6 Sol</td>
+<td data-col="规划成功率">44.6%</td>
+<td data-col="操作成功率">19.8%</td>
+</tr>
+<tr class="odd">
+<td data-col="模型">Qwen 3.8 Max</td>
+<td data-col="规划成功率">36.9%</td>
+<td data-col="操作成功率">9.3%</td>
+</tr>
+<tr class="even">
+<td data-col="模型">DeepSeek-V4.1-Flash-1017</td>
+<td data-col="规划成功率">31.2%</td>
+<td data-col="操作成功率">20.9%</td>
+</tr>
+<tr class="odd">
+<td data-col="模型">Qwen 3.5 397B-A17B</td>
+<td data-col="规划成功率">19.1%</td>
+<td data-col="操作成功率">9.9%</td>
+</tr>
+<tr class="even">
+<td data-col="模型"><strong>Qwen 3.5 27B</strong></td>
+<td data-col="规划成功率"><strong>19.1%</strong></td>
+<td data-col="操作成功率"><strong>11.0%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Astra 的规划成绩最高，逐任务平均时 Opus 5.5 的操作成绩最高。若给 13 个操作任务来源相同权重，Gemini 4 Argon 又会超过 Opus 5.5。选模型前需要先看评测中各类任务占多大比例。</p>
+<p>在 EAA 原论文表 2 中，Qwen 3.5 27B 的静态空间推理 Pass@1 为 48.0%，交互操作成功率为 11.0%。两者任务和度量不同，不能把差值解释成某个环节的损失。交互过程还要选择操作、追踪影响并满足终止条件。</p>
+<p>同一评测中的 397B-A17B 没有拉开规划和操作差距。我们仍可将 27B 作为第一阶段的候选底座，专门验证动态上下文训练的价值。现有数据无法确定 27B 的能力上限，也不足以推断增加模型规模通常无效。</p>
+<h3 id="给-astra-增加一个-vla哪些任务会受益">7.2 给 Astra 增加一个 VLA，哪些任务会受益？</h3>
+<p>Galbot 在 RoboCasa 仿真中比较了独立运行的 π0.5、Astra 直接控制和允许 Astra 使用 π0.5 建议的混合系统。每组 5 个任务，每个任务 5 个种子。三套系统从相同的 75 个初始状态出发。已见与未见以 π0.5 的任务训练覆盖为准。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">任务组</th>
+<th scope="col">π0.5 单独执行</th>
+<th scope="col">Astra Direct</th>
+<th scope="col">Astra Hybrid</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="任务组">已见原子任务</td>
+<td data-col="π0.5 单独执行">13/25 · 52%</td>
+<td data-col="Astra Direct">7/25 · 28%</td>
+<td data-col="Astra Hybrid"><strong>13/25 · 52%</strong></td>
+</tr>
+<tr class="even">
+<td data-col="任务组">已见组合任务</td>
+<td data-col="π0.5 单独执行">3/25 · 12%</td>
+<td data-col="Astra Direct">4/25 · 16%</td>
+<td data-col="Astra Hybrid"><strong>7/25 · 28%</strong></td>
+</tr>
+<tr class="odd">
+<td data-col="任务组">未见组合任务</td>
+<td data-col="π0.5 单独执行">1/25 · 4%</td>
+<td data-col="Astra Direct"><strong>14/25 · 56%</strong></td>
+<td data-col="Astra Hybrid">9/25 · 36%</td>
+</tr>
+<tr class="even">
+<td data-col="任务组">总体</td>
+<td data-col="π0.5 单独执行">17/75 · 22.7%</td>
+<td data-col="Astra Direct">25/75 · 33.3%</td>
+<td data-col="Astra Hybrid"><strong>29/75 · 38.7%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>混合系统总体多完成 4 次，但在未见组合上少完成 5 次。</strong> 配对结果中，16 次两者都成功，13 次仅混合系统成功，9 次仅直接控制成功。探索性 McNemar 精确检验给出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5235</mn></mrow><annotation encoding="application/x-tex">p=0.5235</annotation></semantics></math>，总体差异没有得到统计确认。两种配置还同时改变了上下文管理与执行反馈规则，因此无法把未见任务下降归因于 VLA 本身。</p>
+<p>对 S1 更有用的问题是，专门训练加快交互之后，哪些原本能完成的陌生任务反而失败了？除了总体成功率，还应追踪通用视觉语言能力、未见任务组合、固定格式依赖、特定机械臂动作偏好，以及对新工具说明的理解。混合通用、空间和动作数据能否减少这些退化，需要在相同测试集上验证。</p>
+<p><a href="https://arxiv.org/html/2609.38537v1">Galbot 原论文，表 6 与配对结果</a> · <a href="https://arxiv.org/html/2611.39572v2#S7.SS5">综述表 14 与 §7.5.3</a></p>
+<h3 id="分层架构在哪一类任务上差距最大">7.3 分层架构在哪一类任务上差距最大？</h3>
+<p>综述表 14 引用 Hi-VLA v2 表 1。每类 5 个任务，每个任务 200 次实验。数值为均值与标准误，最后一列为均值之差。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">任务类型</th>
+<th scope="col">Flat VLA</th>
+<th scope="col">最优分层配置</th>
+<th scope="col">提升（百分点）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="任务类型">短程</td>
+<td data-col="Flat VLA">69.63 ± 1.07%</td>
+<td data-col="最优分层配置">78.22 ± 0.91%</td>
+<td data-col="提升（百分点）">+8.59</td>
+</tr>
+<tr class="even">
+<td data-col="任务类型">长程</td>
+<td data-col="Flat VLA">25.30 ± 1.22%</td>
+<td data-col="最优分层配置">67.08 ± 1.38%</td>
+<td data-col="提升（百分点）"><strong>+41.78</strong></td>
+</tr>
+<tr class="odd">
+<td data-col="任务类型">推理</td>
+<td data-col="Flat VLA">50.90 ± 1.20%</td>
+<td data-col="最优分层配置">80.89 ± 1.17%</td>
+<td data-col="提升（百分点）">+29.99</td>
+</tr>
+</tbody>
+</table>
+<p>长程任务的差距最大。最优配置同时改变了推理、记忆、观测和终止机制，无法把所有收益都归给分层。对照表中的 RoboCerebra 还显示，增加监控和记忆后，随机扰动下的关键状态转移完成率保持在 18.63%，观测不匹配时由 19.45% 变为 19.18%。该指标衡量关键状态转移，不能当作完整任务成功率。</p>
+<p>因此，短程抓放以外，应加入长程任务、信息缺失和执行中改变目标的场景。还需要分别统计何时发现偏差、是否选择了有效干预、实际修复是否成功。</p>
+</section>
+<section id="comparison">
+<span class="kicker">08　/　Dhow-S1　/　研究讨论</span>
+<h2>与 X-Harness、Embo-Harness 的关系</h2>
+<p>下表从 Dhow-S1 的研究问题出发对读几项工作。各列概括主要关注点，同一系统也可能提供多种运行模式。</p>
+<table>
+
+<thead>
+<tr class="header">
+<th scope="col">维度</th>
+<th scope="col">X-Harness</th>
+<th scope="col">Embo-Harness</th>
+<th scope="col">本文</th>
+<th scope="col">Dhow-S1 构想</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="维度">研究类型</td>
+<td data-col="X-Harness">系统实验</td>
+<td data-col="Embo-Harness">系统与机制实验</td>
+<td data-col="本文">功能综述</td>
+<td data-col="Dhow-S1 构想">学习型决策策略</td>
+</tr>
+<tr class="even">
+<td data-col="维度">主要问题</td>
+<td data-col="X-Harness">如何组织 Harness</td>
+<td data-col="Embo-Harness">通用模型为何能操作</td>
+<td data-col="本文">如何理解自主行为</td>
+<td data-col="Dhow-S1 构想">如何求解多样的具身问题</td>
+</tr>
+<tr class="odd">
+<td data-col="维度">动态上下文</td>
+<td data-col="X-Harness">代码与工具组织</td>
+<td data-col="Embo-Harness">多模态历史</td>
+<td data-col="本文">显式定义 q</td>
+<td data-col="Dhow-S1 构想">Sys2 按任务生成 q</td>
+</tr>
+<tr class="even">
+<td data-col="维度">策略主体</td>
+<td data-col="X-Harness">程序、VLM、VLA</td>
+<td data-col="Embo-Harness">前沿模型</td>
+<td data-col="本文">允许多种组合</td>
+<td data-col="Dhow-S1 构想">Learned Solver</td>
+</tr>
+<tr class="odd">
+<td data-col="维度">代码职责</td>
+<td data-col="X-Harness">表达策略、调度</td>
+<td data-col="Embo-Harness">支持工具与执行</td>
+<td data-col="本文">可跨多种功能</td>
+<td data-col="Dhow-S1 构想">构造本轮决策问题</td>
+</tr>
+<tr class="even">
+<td data-col="维度">局部执行</td>
+<td data-col="X-Harness">运动基元或 VLA</td>
+<td data-col="Embo-Harness">IK 与控制器</td>
+<td data-col="本文">依架构而定</td>
+<td data-col="Dhow-S1 构想">Sys0</td>
+</tr>
+<tr class="odd">
+<td data-col="维度">专门训练 Sys1</td>
+<td data-col="X-Harness">不涉及</td>
+<td data-col="Embo-Harness">不涉及</td>
+<td data-col="本文">未提出训练方法</td>
+<td data-col="Dhow-S1 构想">计划训练</td>
+</tr>
+<tr class="even">
+<td data-col="维度">研究目标</td>
+<td data-col="X-Harness">发挥已有模型能力</td>
+<td data-col="Embo-Harness">理解直接操作能力</td>
+<td data-col="本文">比较自主性证据</td>
+<td data-col="Dhow-S1 构想">低延迟与跨任务、跨机器人泛化</td>
+</tr>
+</tbody>
+</table>
+<figure class="s1-flow" id="flow-5"><figcaption>图 5　几条研究路线与 Dhow-S1 的关系<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="438pt" viewBox="0.00 0.00 863.98 438.48" role="img" aria-label="几条研究路线与 Dhow-S1 的关系">
+<g class="graph" transform="scale(1 1) rotate(0) translate(12.24 426.24)">
+<title>几条研究路线与 Dhow-S1 的关系</title>
+<polygon fill="white" stroke="transparent" points="-12.24,12.24 -12.24,-426.24 851.74,-426.24 851.74,12.24 -12.24,12.24"/>
+
+<g class="node">
+<title>A</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M733.5,-414C733.5,-414 485.5,-414 485.5,-414 479.5,-414 473.5,-408 473.5,-402 473.5,-402 473.5,-390 473.5,-390 473.5,-384 479.5,-378 485.5,-378 485.5,-378 733.5,-378 733.5,-378 739.5,-378 745.5,-384 745.5,-390 745.5,-390 745.5,-402 745.5,-402 745.5,-408 739.5,-414 733.5,-414"/>
+<text text-anchor="middle" x="609.5" y="-392.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">General-Purpose Foundation Model</text>
+</g>
+
+<g class="node">
+<title>B</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M827.5,-351C827.5,-351 711.5,-351 711.5,-351 705.5,-351 699.5,-345 699.5,-339 699.5,-339 699.5,-327 699.5,-327 699.5,-321 705.5,-315 711.5,-315 711.5,-315 827.5,-315 827.5,-315 833.5,-315 839.5,-321 839.5,-327 839.5,-327 839.5,-339 839.5,-339 839.5,-345 833.5,-351 827.5,-351"/>
+<text text-anchor="middle" x="769.5" y="-329.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Code as Policies</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#88939f" d="M654.49,-377.85C674.26,-370.31 697.57,-361.42 718.03,-353.62"/>
+<polygon fill="#88939f" stroke="#88939f" points="724.84,-351.03 719.27,-356.62 721.48,-352.31 718.12,-353.59 718.12,-353.59 718.12,-353.59 721.48,-352.31 716.96,-350.56 724.84,-351.03 724.84,-351.03"/>
+</g>
+
+<g class="node">
+<title>C</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M664.5,-351C664.5,-351 554.5,-351 554.5,-351 548.5,-351 542.5,-345 542.5,-339 542.5,-339 542.5,-327 542.5,-327 542.5,-321 548.5,-315 554.5,-315 554.5,-315 664.5,-315 664.5,-315 670.5,-315 676.5,-321 676.5,-327 676.5,-327 676.5,-339 676.5,-339 676.5,-345 670.5,-351 664.5,-351"/>
+<text text-anchor="middle" x="609.5" y="-329.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Agent as Policy</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;C</title>
+<path fill="none" stroke="#88939f" d="M609.5,-377.68C609.5,-371.71 609.5,-364.9 609.5,-358.46"/>
+<polygon fill="#88939f" stroke="#88939f" points="609.5,-351.15 612.74,-358.35 609.5,-354.75 609.5,-358.35 609.5,-358.35 609.5,-358.35 609.5,-354.75 606.26,-358.35 609.5,-351.15 609.5,-351.15"/>
+</g>
+
+<g class="node">
+<title>D</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M179,-351C179,-351 12,-351 12,-351 6,-351 0,-345 0,-339 0,-339 0,-327 0,-327 0,-321 6,-315 12,-315 12,-315 179,-315 179,-315 185,-315 191,-321 191,-327 191,-327 191,-339 191,-339 191,-345 185,-351 179,-351"/>
+<text text-anchor="middle" x="95.5" y="-329.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Frontier Model as Policy</text>
+</g>
+
+<g class="edge">
+<title>A-&gt;D</title>
+<path fill="none" stroke="#88939f" d="M473.17,-381.98C394.03,-373.99 292.5,-363.01 202.5,-351 201.1,-350.81 199.69,-350.62 198.28,-350.43"/>
+<polygon fill="#88939f" stroke="#88939f" points="191.14,-349.44 198.71,-347.22 194.7,-349.93 198.27,-350.43 198.27,-350.43 198.27,-350.43 194.7,-349.93 197.82,-353.64 191.14,-349.44 191.14,-349.44"/>
+</g>
+
+<g class="node">
+<title>E</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M685,-288C685,-288 610,-288 610,-288 604,-288 598,-282 598,-276 598,-276 598,-264 598,-264 598,-258 604,-252 610,-252 610,-252 685,-252 685,-252 691,-252 697,-258 697,-264 697,-264 697,-276 697,-276 697,-282 691,-288 685,-288"/>
+<text text-anchor="middle" x="647.5" y="-266.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">X-Harness</text>
+</g>
+
+<g class="edge">
+<title>B-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M735.19,-314.85C720.65,-307.57 703.58,-299.04 688.38,-291.44"/>
+<polygon fill="#88939f" stroke="#88939f" points="681.55,-288.03 689.44,-288.35 684.77,-289.64 687.99,-291.25 687.99,-291.25 687.99,-291.25 684.77,-289.64 686.54,-294.14 681.55,-288.03 681.55,-288.03"/>
+</g>
+
+<g class="edge">
+<title>C-&gt;E</title>
+<path fill="none" stroke="#88939f" d="M620.29,-314.68C624.17,-308.45 628.62,-301.3 632.78,-294.62"/>
+<polygon fill="#88939f" stroke="#88939f" points="636.82,-288.15 635.76,-295.97 634.91,-291.2 633.01,-294.26 633.01,-294.26 633.01,-294.26 634.91,-291.2 630.26,-292.55 636.82,-288.15 636.82,-288.15"/>
+</g>
+
+<g class="node">
+<title>F</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M164,-225C164,-225 57,-225 57,-225 51,-225 45,-219 45,-213 45,-213 45,-201 45,-201 45,-195 51,-189 57,-189 57,-189 164,-189 164,-189 170,-189 176,-195 176,-201 176,-201 176,-213 176,-213 176,-219 170,-225 164,-225"/>
+<text text-anchor="middle" x="110.5" y="-203.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Embo-Harness</text>
+</g>
+
+<g class="edge">
+<title>D-&gt;F</title>
+<path fill="none" stroke="#88939f" d="M97.59,-314.76C100.17,-293.38 104.6,-256.8 107.53,-232.51"/>
+<polygon fill="#88939f" stroke="#88939f" points="108.43,-225.1 110.78,-232.63 108,-228.67 107.57,-232.24 107.57,-232.24 107.57,-232.24 108,-228.67 104.35,-231.85 108.43,-225.1 108.43,-225.1"/>
+</g>
+
+<g class="node">
+<title>K</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M711,-225C711,-225 474,-225 474,-225 468,-225 462,-219 462,-213 462,-213 462,-201 462,-201 462,-195 468,-189 474,-189 474,-189 711,-189 711,-189 717,-189 723,-195 723,-201 723,-201 723,-213 723,-213 723,-219 717,-225 711,-225"/>
+<text text-anchor="middle" x="592.5" y="-203.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys2 Generated Context Program</text>
+</g>
+
+<g class="edge">
+<title>E-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M631.89,-251.68C626.03,-245.19 619.29,-237.71 613.05,-230.79"/>
+<polygon fill="#88939f" stroke="#88939f" points="607.96,-225.15 615.19,-228.33 610.37,-227.82 612.78,-230.5 612.78,-230.5 612.78,-230.5 610.37,-227.82 610.38,-232.67 607.96,-225.15 607.96,-225.15"/>
+</g>
+
+<g class="node">
+<title>L</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M545.5,-162C545.5,-162 399.5,-162 399.5,-162 393.5,-162 387.5,-156 387.5,-150 387.5,-150 387.5,-138 387.5,-138 387.5,-132 393.5,-126 399.5,-126 399.5,-126 545.5,-126 545.5,-126 551.5,-126 557.5,-132 557.5,-138 557.5,-138 557.5,-150 557.5,-150 557.5,-156 551.5,-162 545.5,-162"/>
+<text text-anchor="middle" x="472.5" y="-140.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys1 Learned Solver</text>
+</g>
+
+<g class="edge">
+<title>F-&gt;L</title>
+<path fill="none" stroke="#88939f" d="M176.14,-195.27C229.78,-186.46 307.58,-173.59 375.5,-162 376.95,-161.75 378.42,-161.5 379.89,-161.25"/>
+<polygon fill="#88939f" stroke="#88939f" points="387.34,-159.97 380.79,-164.38 383.79,-160.58 380.25,-161.19 380.25,-161.19 380.25,-161.19 383.79,-160.58 379.7,-158 387.34,-159.97 387.34,-159.97"/>
+</g>
+
+<g class="node">
+<title>G</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M507,-351C507,-351 226,-351 226,-351 220,-351 214,-345 214,-339 214,-339 214,-327 214,-327 214,-321 220,-315 226,-315 226,-315 507,-315 507,-315 513,-315 519,-321 519,-327 519,-327 519,-339 519,-339 519,-345 513,-351 507,-351"/>
+<text text-anchor="middle" x="366.5" y="-329.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Agentic Robotics Functional Perspective</text>
+</g>
+
+<g class="node">
+<title>H</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M562.5,-288C562.5,-288 410.5,-288 410.5,-288 404.5,-288 398.5,-282 398.5,-276 398.5,-276 398.5,-264 398.5,-264 398.5,-258 404.5,-252 410.5,-252 410.5,-252 562.5,-252 562.5,-252 568.5,-252 574.5,-258 574.5,-264 574.5,-264 574.5,-276 574.5,-276 574.5,-282 568.5,-288 562.5,-288"/>
+<text text-anchor="middle" x="486.5" y="-266.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Context Construction</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;H</title>
+<path fill="none" stroke="#88939f" d="M400.25,-314.85C414.55,-307.57 431.34,-299.04 446.29,-291.44"/>
+<polygon fill="#88939f" stroke="#88939f" points="453.01,-288.03 448.06,-294.18 449.8,-289.66 446.59,-291.29 446.59,-291.29 446.59,-291.29 449.8,-289.66 445.12,-288.4 453.01,-288.03 453.01,-288.03"/>
+</g>
+
+<g class="node">
+<title>I</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M426.5,-225C426.5,-225 300.5,-225 300.5,-225 294.5,-225 288.5,-219 288.5,-213 288.5,-213 288.5,-201 288.5,-201 288.5,-195 294.5,-189 300.5,-189 300.5,-189 426.5,-189 426.5,-189 432.5,-189 438.5,-195 438.5,-201 438.5,-201 438.5,-213 438.5,-213 438.5,-219 432.5,-225 426.5,-225"/>
+<text text-anchor="middle" x="363.5" y="-203.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Action Delegation</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;I</title>
+<path fill="none" stroke="#88939f" d="M366.08,-314.76C365.57,-293.38 364.68,-256.8 364.09,-232.51"/>
+<polygon fill="#88939f" stroke="#88939f" points="363.91,-225.1 367.33,-232.21 364,-228.69 364.09,-232.29 364.09,-232.29 364.09,-232.29 364,-228.69 360.85,-232.37 363.91,-225.1 363.91,-225.1"/>
+</g>
+
+<g class="node">
+<title>J</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M499.5,-36C499.5,-36 329.5,-36 329.5,-36 323.5,-36 317.5,-30 317.5,-24 317.5,-24 317.5,-12 317.5,-12 317.5,-6 323.5,0 329.5,0 329.5,0 499.5,0 499.5,0 505.5,0 511.5,-6 511.5,-12 511.5,-12 511.5,-24 511.5,-24 511.5,-30 505.5,-36 499.5,-36"/>
+<text text-anchor="middle" x="414.5" y="-14.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Feedback and Recovery</text>
+</g>
+
+<g class="edge">
+<title>G-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M315.98,-314.97C271.41,-296.38 213.5,-261.85 213.5,-208 213.5,-208 213.5,-208 213.5,-143 213.5,-105.88 210.63,-88.61 237.5,-63 248.95,-52.08 278.44,-42.98 310.13,-35.95"/>
+<polygon fill="#88939f" stroke="#88939f" points="317.36,-34.39 311,-39.07 313.84,-35.15 310.32,-35.91 310.32,-35.91 310.32,-35.91 313.84,-35.15 309.63,-32.74 317.36,-34.39 317.36,-34.39"/>
+</g>
+
+<g class="edge">
+<title>H-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M516.31,-251.85C528.83,-244.64 543.51,-236.19 556.62,-228.65"/>
+<polygon fill="#88939f" stroke="#88939f" points="562.91,-225.03 558.29,-231.42 559.79,-226.82 556.67,-228.62 556.67,-228.62 556.67,-228.62 559.79,-226.82 555.06,-225.81 562.91,-225.03 562.91,-225.03"/>
+</g>
+
+<g class="edge">
+<title>I-&gt;L</title>
+<path fill="none" stroke="#88939f" d="M394.15,-188.85C407.03,-181.64 422.12,-173.19 435.61,-165.65"/>
+<polygon fill="#88939f" stroke="#88939f" points="442.08,-162.03 437.38,-168.37 438.94,-163.78 435.79,-165.54 435.79,-165.54 435.79,-165.54 438.94,-163.78 434.21,-162.71 442.08,-162.03 442.08,-162.03"/>
+</g>
+
+<g class="edge">
+<title>J-&gt;K</title>
+<path fill="none" stroke="#88939f" d="M453.07,-36.05C488.46,-53.64 539.77,-84.35 569.5,-126 581.22,-142.42 587,-164.73 589.83,-181.61"/>
+<polygon fill="#88939f" stroke="#88939f" points="590.93,-188.95 586.66,-182.31 590.4,-185.39 589.86,-181.83 589.86,-181.83 589.86,-181.83 590.4,-185.39 593.07,-181.35 590.93,-188.95 590.93,-188.95"/>
+</g>
+
+<g class="edge">
+<title>J-&gt;L</title>
+<path fill="none" stroke="#88939f" d="M436.11,-36.27C444.01,-43.69 452.28,-52.96 457.5,-63 466.41,-80.13 470.08,-101.76 471.57,-118.22"/>
+<polygon fill="#88939f" stroke="#88939f" points="472.14,-125.83 468.37,-118.89 471.87,-122.24 471.6,-118.65 471.6,-118.65 471.6,-118.65 471.87,-122.24 474.83,-118.41 472.14,-125.83 472.14,-125.83"/>
+</g>
+
+<g class="edge">
+<title>K-&gt;L</title>
+<path fill="none" stroke="#88939f" d="M558.75,-188.85C544.45,-181.57 527.66,-173.04 512.71,-165.44"/>
+<polygon fill="#88939f" stroke="#88939f" points="505.99,-162.03 513.88,-162.4 509.2,-163.66 512.41,-165.29 512.41,-165.29 512.41,-165.29 509.2,-163.66 510.94,-168.18 505.99,-162.03 505.99,-162.03"/>
+</g>
+
+<g class="node">
+<title>M</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M434,-99C434,-99 261,-99 261,-99 255,-99 249,-93 249,-87 249,-87 249,-75 249,-75 249,-69 255,-63 261,-63 261,-63 434,-63 434,-63 440,-63 446,-69 446,-75 446,-75 446,-87 446,-87 446,-93 440,-99 434,-99"/>
+<text text-anchor="middle" x="347.5" y="-77.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">Sys0 Reactive Execution</text>
+</g>
+
+<g class="edge">
+<title>L-&gt;M</title>
+<path fill="none" stroke="#88939f" d="M437.35,-125.85C422.31,-118.51 404.64,-109.88 388.97,-102.24"/>
+<polygon fill="#88939f" stroke="#88939f" points="382.39,-99.03 390.28,-99.27 385.62,-100.6 388.86,-102.18 388.86,-102.18 388.86,-102.18 385.62,-100.6 387.44,-105.09 382.39,-99.03 382.39,-99.03"/>
+</g>
+
+<g class="edge">
+<title>M-&gt;J</title>
+<path fill="none" stroke="#88939f" d="M366.52,-62.68C373.8,-56.06 382.2,-48.41 389.92,-41.38"/>
+<polygon fill="#88939f" stroke="#88939f" points="395.66,-36.15 392.52,-43.39 393,-38.57 390.34,-41 390.34,-41 390.34,-41 393,-38.57 388.16,-38.6 395.66,-36.15 395.66,-36.15"/>
+</g>
+
+<g class="node">
+<title>N</title>
+<path fill="#e7f3ff" stroke="#cedbe7" d="M352,-162C352,-162 261,-162 261,-162 255,-162 249,-156 249,-150 249,-150 249,-138 249,-138 249,-132 255,-126 261,-126 261,-126 352,-126 352,-126 358,-126 364,-132 364,-138 364,-138 364,-150 364,-150 364,-156 358,-162 352,-162"/>
+<text text-anchor="middle" x="306.5" y="-140.3" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.00" fill="#144ea6">SageVLA-D0</text>
+</g>
+
+<g class="edge">
+<title>N-&gt;M</title>
+<path fill="none" stroke="#88939f" d="M318.14,-125.68C322.42,-119.32 327.33,-112.01 331.9,-105.21"/>
+<polygon fill="#88939f" stroke="#88939f" points="335.97,-99.15 334.65,-106.93 333.97,-102.14 331.96,-105.12 331.96,-105.12 331.96,-105.12 333.97,-102.14 329.27,-103.32 335.97,-99.15 335.97,-99.15"/>
+</g>
+</g>
+</svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    A[General-Purpose Foundation Model] --&gt; B[Code as Policies]
+    A --&gt; C[Agent as Policy]
+    A --&gt; D[Frontier Model as Policy]
+    B --&gt; E[X-Harness]
+    C --&gt; E
+    D --&gt; F[Embo-Harness]
+    G[Agentic Robotics Functional Perspective] --&gt; H[Context Construction]
+    G --&gt; I[Action Delegation]
+    G --&gt; J[Feedback and Recovery]
+    E --&gt; K[Sys2 Generated Context Program]
+    H --&gt; K
+    F --&gt; L[Sys1 Learned Solver]
+    K --&gt; L
+    I --&gt; L
+    L --&gt; M[Sys0 Reactive Execution]
+    N[SageVLA-D0] --&gt; M
+    M --&gt; J
+    J --&gt; K
+    J --&gt; L</pre></details></figure>
+<p>图中连线表示研究思路之间的联系。可对读 <a href="x-harness.html">X-Harness</a> 如何在程序中组织工具与策略，以及 <a href="embo-harness.html">Embo-Harness</a> 如何把空间目标估计与动作执行拆开评测。D0 提供了利用物理反馈细化运动的已有实践。这里的 Sys2、Sys1 和 Sys0 组合仍是研究设想。</p>
+</section>
+<section id="solver">
+<span class="kicker">09　/　Dhow-S1　/　研究讨论</span>
+<h2>如何把具身操作写成决策求解问题？</h2>
+<p>以下是 Dhow-S1 对综述的延伸。简化的 VLA 通常把当前观测、语言指令和机器人本体状态映射到动作。为避免和前文的真实物理状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math> 混淆，这里用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>t</mi></msub><annotation encoding="application/x-tex">r_t</annotation></semantics></math> 表示本体状态。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><mi>l</mi><mo>,</mo><msub><mi>r</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_t=\pi_\theta(o_t,l,r_t)</annotation></semantics></math></p>
+<p>如果把上下文构造独立出来，可以写成以下五个关系。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>g</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">s</mi><mn mathvariant="normal">2</mn></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>𝒯</mi><mo>,</mo><mi>ℛ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P_g=\mathrm{Sys2}(g,\mathcal T,\mathcal R)</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>t</mi></msub><mo>=</mo><mi>u</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m_t=u(m_{t-1},o_t,a_{t-1})</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><msub><mi>P</mi><mi>g</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>t</mi></msub><mo>,</mo><mi>𝒯</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_t=P_g(m_t,\mathcal T)</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_t\sim\pi_\theta(\cdot\mid c_t)</annotation></semantics></math></p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">s</mi><mn mathvariant="normal">0</mn></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>,</mo><msub><mi>z</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_t=\mathrm{Sys0}(y_t,z_t)</annotation></semantics></math></p>
+<p>最后一式只描述可执行的运动输出，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>t</mi></msub><annotation encoding="application/x-tex">z_t</annotation></semantics></math> 是最新的高频本体与物理反馈。如果 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_t</annotation></semantics></math> 是分类、查询或求助请求，Harness 会路由给相应组件。只有需要运动的决定才交给执行层。</p>
+<h3 id="怎样评价一个可行的答案">9.1 怎样评价一个可行的答案？</h3>
+<p>对于当前上下文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>t</mi></msub><annotation encoding="application/x-tex">c_t</annotation></semantics></math>，先考虑模型已知的任务要求和物理条件。用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathcal C_i</annotation></semantics></math> 表示第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 项约束，可行候选集合写为</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝒴</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>y</mi><mo>:</mo><msub><mi>𝒞</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>,</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal Y(c_t)=\{y:\mathcal C_i(y,c_t)\leq0,\ i=1,\ldots,n\}.</annotation></semantics></math></p>
+<p>在有限推理预算下，希望选择具有较高预期任务价值的答案。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>t</mi><mo>*</mo></msubsup><mo>∈</mo><mo>arg</mo><munder><mo>max</mo><mrow><mi>y</mi><mo>∈</mo><mi>𝒴</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></munder><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>R</mi><mo>∣</mo><msub><mi>c</mi><mi>t</mi></msub><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">y_t^*\in\arg\max_{y\in\mathcal Y(c_t)}\mathbb E[R\mid c_t,y]</annotation></semantics></math></p>
+<p>一个问题可能存在多个最优答案。模型可以通过训练学习近似求解，不要求推理时显式运行优化器。若缺失关键条件，当前约束下的可行性未必等同于实际可执行性。此时进一步观察或请求帮助也应成为候选决定。</p>
+<h3 id="什么才是好的上下文">9.2 什么才是好的上下文？</h3>
+<p>可以把任务收益、上下文处理成本、延迟和额外取证成本放在同一评价目标中。</p>
+<p class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>max</mo><mrow><msub><mi>P</mi><mi>g</mi></msub><mo>,</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></munder><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>R</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi></mrow></msub><mo>−</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>C</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><msub><mi>λ</mi><mn>2</mn></msub><msub><mi>C</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>−</mo><msub><mi>λ</mi><mn>3</mn></msub><msub><mi>C</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\max_{P_g,\pi_\theta}\mathbb E\left[R_{\mathrm{task}}-\lambda_1 C_{\mathrm{context}}-\lambda_2 C_{\mathrm{latency}}-\lambda_3 C_{\mathrm{sensing}}\right]</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi></mrow></msub><annotation encoding="application/x-tex">R_{\mathrm{task}}</annotation></semantics></math> 是任务收益，三项成本分别描述输入的处理负担、决策等待以及主动感知消耗的时间和物理扰动。具体实验需要定义量纲与权重，避免重复计算同一段时间。也可以先固定时延预算，比较成功率，再固定成功率比较成本。</p>
+<p>这个目标是我们的待验证假设，原文没有给出这一训练损失。一个关键检验是，删去与当前决策无关的记录能否节约时间，同时保留那些真正会改变动作选择的证据。</p>
+</section>
+<section id="experiments">
+<span class="kicker">10　/　Dhow-S1　/　研究讨论</span>
+<h2>P0 可以怎样验证这条路线？</h2>
+<p>以下四组是拟议实验，尚无 Dhow-S1 实测结果。先在仿真中定位差距，再对可以真实取得的证据做真机 zero-shot 验证。仿真真值仅用于诊断参照和独立评分。首次测试、同一回合恢复和用测试结果调整代码后的成绩分开报告。</p>
+<h3 id="动态上下文能否减少信息不足造成的失败">10.1 动态上下文能否减少信息不足造成的失败？</h3>
+<p>固定同一个 Sys1、动作接口与执行器，让不同方法从配对的初始状态开始。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">组别</th>
+<th scope="col">提供的信息</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="组别">A</td>
+<td data-col="提供的信息">RGB、任务指令与机器人状态</td>
+</tr>
+<tr class="even">
+<td data-col="组别">B</td>
+<td data-col="提供的信息">固定的完整多模态上下文</td>
+</tr>
+<tr class="odd">
+<td data-col="组别">C</td>
+<td data-col="提供的信息">人工选择的任务相关上下文</td>
+</tr>
+<tr class="even">
+<td data-col="组别">D</td>
+<td data-col="提供的信息">Sys2 动态生成的上下文程序所选证据</td>
+</tr>
+<tr class="odd">
+<td data-col="组别">E</td>
+<td data-col="提供的信息">D 加上主动信息获取</td>
+</tr>
+<tr class="even">
+<td data-col="组别">F</td>
+<td data-col="提供的信息">Oracle Context，给出关键理想信息作诊断参照</td>
+</tr>
+</tbody>
+</table>
+<p>分别改变相机位置、物体遮挡、末端工具、物体属性、接触状态和对早期历史的依赖。若 D 比 A 好而且接近 F，说明动态程序在这些条件下能找回重要信息。D 与 B 的对照进一步检验筛选本身带来的成功率和效率变化。比较 D 与 E 时保持传感器相同，并计入主动观测的时间和扰动。</p>
+<h3 id="为什么需要训练一个-sys1">10.2 为什么需要训练一个 Sys1？</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">方法</th>
+<th scope="col">上下文构造</th>
+<th scope="col">决策主体</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="方法">Code as Policy</td>
+<td data-col="上下文构造">GPT</td>
+<td data-col="决策主体">Python Policy</td>
+</tr>
+<tr class="even">
+<td data-col="方法">Frontier Model as Policy</td>
+<td data-col="上下文构造">既有 Harness</td>
+<td data-col="决策主体">Astra</td>
+</tr>
+<tr class="odd">
+<td data-col="方法">动态上下文 + Astra</td>
+<td data-col="上下文构造">GPT 生成的程序</td>
+<td data-col="决策主体">Astra</td>
+</tr>
+<tr class="even">
+<td data-col="方法">动态上下文 + Qwen</td>
+<td data-col="上下文构造">同一程序</td>
+<td data-col="决策主体">原始 Qwen 27B</td>
+</tr>
+<tr class="odd">
+<td data-col="方法">Dhow-S1</td>
+<td data-col="上下文构造">同一程序</td>
+<td data-col="决策主体">训练后的 Qwen 27B</td>
+</tr>
+</tbody>
+</table>
+<p>共享传感器、机器人接口、执行器、初始状态和允许使用的工具。后三组共享上下文程序，尤其关注训练前后同一底座的变化。为避免在线动作不同导致后续观测不同，可以增加一组离线配对回放，在相同决策点提供完全相同的输入。</p>
+<p>每组报告任务成功率、单次决策延迟及 P95、总耗时、Token 消耗、GPT 调用次数、失败恢复率和人工干预次数。单轮时延与任务完成时间分别计量。</p>
+<h3 id="换掉哪类条件后通用能力还在吗">10.3 换掉哪类条件后，通用能力还在吗？</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">留出的测试条件</th>
+<th scope="col">要验证什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="留出的测试条件">Unseen Object</td>
+<td data-col="要验证什么">能否处理新物体</td>
+</tr>
+<tr class="even">
+<td data-col="留出的测试条件">Unseen Task</td>
+<td data-col="要验证什么">能否理解训练时未见的目标</td>
+</tr>
+<tr class="odd">
+<td data-col="留出的测试条件">Unseen Composition</td>
+<td data-col="要验证什么">能否重组已有能力</td>
+</tr>
+<tr class="even">
+<td data-col="留出的测试条件">Unseen Robot</td>
+<td data-col="要验证什么">能否迁移到其他机械臂</td>
+</tr>
+<tr class="odd">
+<td data-col="留出的测试条件">Unseen Camera</td>
+<td data-col="要验证什么">能否利用新的相机配置</td>
+</tr>
+<tr class="even">
+<td data-col="留出的测试条件">Unseen Tool</td>
+<td data-col="要验证什么">能否理解不同末端工具</td>
+</tr>
+<tr class="odd">
+<td data-col="留出的测试条件">Unseen Context Format</td>
+<td data-col="要验证什么">同一证据换一种表达后，判断是否稳定</td>
+</tr>
+<tr class="even">
+<td data-col="留出的测试条件">Unseen Context Program</td>
+<td data-col="要验证什么">换一套构造程序，能否继续求解</td>
+</tr>
+</tbody>
+</table>
+<p>最后两项尤其重要。对同一个问题，用不同提示词或不同上层模型编写程序。先控制证据内容，只改变排列、标注与表达方式。再允许程序改变证据选择，单独记录遗漏和新增的证据。这样才能区分格式敏感、取证不足和求解错误。</p>
+<h3 id="s1-与-d0-的收益分别来自哪里">10.4 S1 与 D0 的收益分别来自哪里？</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">配置</th>
+<th scope="col">决策模块</th>
+<th scope="col">执行模块</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="配置">A</td>
+<td data-col="决策模块">通用 VLM</td>
+<td data-col="执行模块">IK 与插值</td>
+</tr>
+<tr class="even">
+<td data-col="配置">B</td>
+<td data-col="决策模块">训练后的 Sys1</td>
+<td data-col="执行模块">IK 与插值</td>
+</tr>
+<tr class="odd">
+<td data-col="配置">C</td>
+<td data-col="决策模块">通用 VLM</td>
+<td data-col="执行模块">D0 风格的细化专家</td>
+</tr>
+<tr class="even">
+<td data-col="配置">D</td>
+<td data-col="决策模块">训练后的 Sys1</td>
+<td data-col="执行模块">D0 风格的细化专家</td>
+</tr>
+</tbody>
+</table>
+<p>先统一轨迹、时间戳、坐标系和物理反馈接口，确认两种决策模块都能提供执行器需要的输入。固定执行模块比较 A/B 和 C/D，观察目标选择与任务泛化。固定决策模块比较 A/C 和 B/D，观察接触、实时响应和局部稳定性。另测交互效应，以判断细化专家能否同样有效地处理两种来源的轨迹。</p>
+<p><a href="https://arxiv.org/html/2611.39572v2#S8.SS4">原文 §8.4 评测建议</a> · <a href="../ablation.html">回到 Dhow S1 消融计划</a></p>
+</section>
+<section id="conclusion">
+<span class="kicker">11　/　Dhow-S1　/　研究讨论</span>
+<h2>这篇综述留给 S1 的三个问题</h2>
+<p>综述最有用的地方，是让我们把流程上的每次改动写成一个可检验的问题。成功率提高可能来自拿到了更好的观测，也可能来自执行器多做了一部分工作。持续运行还要单独追踪误报、不必要的干预、重置成本、人工帮助和旧技能退化。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">阅读维度</th>
+<th scope="col">主观评分</th>
+<th scope="col">依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-col="阅读维度">与 Dhow-S1 的理论相关性</td>
+<td data-col="主观评分">10/10</td>
+<td data-col="依据">直接区分信息状态、上下文和策略</td>
+</tr>
+<tr class="even">
+<td data-col="阅读维度">动态上下文设计参考</td>
+<td data-col="主观评分">10/10</td>
+<td data-col="依据">覆盖保留、检索、更新和主动取证</td>
+</tr>
+<tr class="odd">
+<td data-col="阅读维度">异步分层架构参考</td>
+<td data-col="主观评分">9/10</td>
+<td data-col="依据">明确决策触发条件和调用边界</td>
+</tr>
+<tr class="even">
+<td data-col="阅读维度">实验设计参考</td>
+<td data-col="主观评分">9/10</td>
+<td data-col="依据">强调控制执行支持、成本和干预</td>
+</tr>
+<tr class="odd">
+<td data-col="阅读维度">直接训练方法参考</td>
+<td data-col="主观评分">4/10</td>
+<td data-col="依据">未给出专用求解器的训练方案</td>
+</tr>
+<tr class="even">
+<td data-col="阅读维度">对研究创新性的挑战</td>
+<td data-col="主观评分">8/10</td>
+<td data-col="依据">多个基础概念已有系统化的先例</td>
+</tr>
+</tbody>
+</table>
+<p>这些分数是我们对阅读价值的判断。综述已系统讨论信息选择、主动感知、动作委托和按事件决策。要说明 Dhow-S1 的独立贡献，仍需回答三个具体问题。</p>
+<h3 id="q1-同一模型能否求解不同程序构造的问题">Q1　同一模型能否求解不同程序构造的问题？</h3>
+<p><em>Can a general-purpose model learn to solve embodied decision problems from dynamically constructed contexts?</em></p>
+<p>在未参与训练的程序和上下文格式上，分别考察空间定位、局部目标、执行验证和补充观测请求。</p>
+<h3 id="q2-按任务取证能否改善跨机器人泛化">Q2　按任务取证能否改善跨机器人泛化？</h3>
+<p><em>Can task-dependent context construction reduce decision ambiguity and improve zero-shot generalization across embodiments?</em></p>
+<p>换机械臂、相机或末端工具后，记录系统自行获取的信息和外部提供的适配工作。检查哪一条新证据真正改变了决策。</p>
+<h3 id="q3-通用性与低延迟能否同时保留">Q3　通用性与低延迟能否同时保留？</h3>
+<p><em>Can we preserve the generalization of frontier models while achieving low-latency physical interaction?</em></p>
+<p>在相同时间预算下比较首次完成率与恢复率，再检查交互提速是否牺牲了未见组合上的成功。</p>
+<p><strong>候选研究题目</strong></p>
+<p><em>Embodied Manipulation as Decision Solving: Learning a Generalist Solver from Dynamically Constructed Contexts</em></p>
+<p>X-Harness 提供了用程序组织执行的工程参照，Embo-Harness 研究了前沿模型直接选择空间目标的能力，这篇综述则把取证、决策、执行和验证分开讨论。Dhow-S1 要验证的关键是，面对陌生任务生成的不同问题，同一个求解器能否快速给出可执行答案，并在证据不足时指出还需要知道什么。</p>
+</section>
+<nav class="pages"><a href="../papers.html#agentic-robotics">← 返回综述概述</a><a href="../method.html#context-selection">Method · 动态上下文 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-14">2026.12.14</time></footer>
+</article></div></main>
+<dialog id="flow-viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script>
+(() => {
+  const viewer = document.getElementById('flow-viewer');
+  if (!viewer.showModal) return;
+  const canvas = viewer.querySelector('.canvas');
+  const [less,more,close] = viewer.querySelectorAll('button');
+  let width;
+  function zoom(size) {
+    width = Math.max(260, Math.min(3300,size));
+    canvas.firstElementChild.style.width = width+'px';
+  }
+  for (const fig of document.querySelectorAll('.s1-flow')) {
+    const button = fig.querySelector('.zoom');
+    const picture = fig.querySelector('.drawing img, .drawing svg');
+    const open = () => {
+      const copy = picture.cloneNode(true);
+      canvas.replaceChildren(copy);
+      viewer.querySelector('strong').textContent = fig.querySelector('figcaption').firstChild.textContent;
+      viewer.showModal();
+      const natural = picture.naturalWidth || picture.viewBox?.baseVal.width || 1538;
+      zoom(Math.min(Math.max(620,natural),Math.max(860,canvas.clientWidth-24)));
+      canvas.scrollTo(0,0);
+      close.focus();
+    };
+    button.hidden = false;
+    button.addEventListener('click',open);
+    const link = fig.querySelector('.drawing a');
+    if (link) link.addEventListener('click',event=>{
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      open();
+    });
+  }
+  less.onclick = () => zoom(width/1.3);
+  more.onclick = () => zoom(width*1.3);
+  close.onclick = () => viewer.close();
+  viewer.onclose = () => canvas.replaceChildren();
+})();
+</script>
+<script src="../../nav.js"></script>
+<script>
+function fitMath(){
+  document.querySelectorAll('.equation math').forEach(math=>{
+    math.style.fontSize='';
+    const width=math.getBoundingClientRect().width;
+    const limit=math.parentElement.clientWidth-16;
+    if(width>limit && limit>0) math.style.fontSize=Math.max(.72,limit/width)+'em';
+  });
+}
+fitMath();
+window.addEventListener('resize',fitMath);
+document.fonts.ready.then(fitMath);
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>

@@ -27,6 +27,7 @@
 <a class="sub" href="#x-harness">7.11　X-Harness</a>
 <a class="sub" href="#grounding-literature">7.12　环境辨识与任务记忆</a>
 <a class="sub" href="#more">7.13　已有工作与研究边界</a>
+<a class="sub" href="#agentic-robotics">7.14　Agentic Robotics</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
 <p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
@@ -36,6 +37,7 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">每轮决策需要哪些证据？</td><td data-col="建议先读"><a href="#agentic-robotics">Agentic Robotics 概述</a> · <a href="papers/agentic-robotics.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="method.html#context-selection">从信息状态中选择本轮上下文。</a></td></tr>
 <tr><td data-col="研究问题">闭环代码能替代哪些模型决策？</td><td data-col="建议先读"><a href="#x-harness">X-Harness 概述</a> · <a href="papers/x-harness.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="papers/x-harness.html#solver">固定工具权限，比较程序决策与 Sys1 求解。</a></td></tr>
 <tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">Lento 1.0</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
 <tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">PyRUA-Coder 1.0</a></td><td data-col="回到 Dhow S1">分开测<a href="ablation.html#geometry-test">深度与外参</a>，再看<a href="ablation.html#memory-test">抓空后的恢复</a>。</td></tr>
@@ -180,7 +182,14 @@
 <p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="real.html#first-run">未见组合盲测</a>判断能否迁移。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v10</time></footer></article></div></main>
+<section id="agentic-robotics">
+<span class="kicker">7.14　/　综述解读</span>
+<h2><a href="papers/agentic-robotics.html">Agentic Robotics</a> · 每轮决策需要哪些证据？</h2>
+<p>杯子刚才在桌面，夹爪也已经闭合。凭这两条记录，机器人就能确定自己抓住杯子了吗？<i>Agentic Robotics: A Functional Perspective</i> 从这个问题背后的四类功能展开，讨论信息如何保留、动作由谁求解、何时再决策，以及怎样验证执行结果。</p>
+<p>论文式（5）与式（6）把持续更新的信息状态和模型这一轮看到的上下文分开。Dhow-S1 设想由 Sys2 按任务编写选择程序，Harness 实时运行，Sys1 根据选出的证据求解。换掉生成程序以后，同一模型能否继续作出合理决定，仍需实验验证。</p>
+<p><a href="papers/agentic-robotics.html"><strong>完整解读　公式、五幅流程图与四组 P0 实验 →</strong></a>　·　<a href="papers/agentic-robotics.html#evidence">核对实验数据</a>　·　<a href="method.html#context-selection">Method 图解</a>　·　<a href="https://arxiv.org/html/2611.39572v2">原文 v2</a></p>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v11</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

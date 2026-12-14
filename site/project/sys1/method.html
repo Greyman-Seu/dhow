@@ -4,6 +4,23 @@
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="s1.css?v=6">
 <link rel="stylesheet" href="method.css?v=10">
+<style>
+.s1-flow{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px;break-inside:avoid}
+.s1-flow figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.s1-flow .drawing{padding:6px 8px 16px}
+.s1-flow .drawing :is(img,svg){display:block;width:100%;max-height:670px;height:auto;object-fit:contain;margin:auto}
+.s1-flow .drawing a{cursor:zoom-in}
+.s1-flow .zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:6px 10px}
+.s1-flow>p{margin:0 16px 16px;font-size:.91rem;color:var(--muted)}
+#flow-viewer{width:min(1600px,98vw);max-width:98vw;max-height:96dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px;margin:auto}
+#flow-viewer::backdrop{background:#101e32b8}
+#flow-viewer header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+#flow-viewer strong{margin-right:auto;font-size:.95rem}
+#flow-viewer .canvas{max-height:calc(95dvh - 118px);overflow:auto;padding:10px}
+#flow-viewer :is(svg,img){display:block;height:auto;margin:auto;max-width:none}
+@media(max-width:530px){.s1-flow figcaption{font-size:.87rem;margin-inline:10px}#flow-viewer strong{width:100%}}
+@media print{.s1-flow .zoom,.s1-flow .fold{display:none}}
+</style>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
@@ -91,6 +108,7 @@
 <span class="kicker">2.3</span>
 <h2>Sys2 与 Harness 怎样构造动态上下文？</h2>
 <p id="runtime">Harness 是运行任务代码的框架，向 Sys2 提供相机、深度、力触觉、历史记录和计算工具的接口。Sys2 根据任务生成或修改代码，Harness 运行代码，把当前问题和相关证据送给 Sys1。</p>
+<figure class="s1-flow" id="context-selection"><figcaption>任务目标、信息状态与上下文选择<button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><a href="context-selection.svg" target="_blank" rel="noopener"><img width="1538" height="920" src="context-selection.svg" alt="任务目标与信息状态经 q 生成视觉、几何、物理和历史上下文，决策产生的动作反馈至信息状态。"></a></div><p>Sys2 编写上下文选择程序 <i>q</i>，Harness 按任务和最新信息运行它。Sys1 读取本轮所需的证据。动作执行后，动作记录和新观测一起更新信息状态。<a href="papers/agentic-robotics.html#context">查看公式与放杯子示例 →</a></p></figure>
 <p><strong>刷新数据和修改代码是两件事。</strong>碗移动了，原有代码读入新位置即可。若反光使深度持续失效，而代码没有其他取证方式，Sys1 可以反馈给 Sys2，请它改用可用的其他视角或测量工具。</p>
 <dl class="distinctions">
 <dt id="grounding">环境</dt><dd>接入设备时，读取或测量相机与基座的关系、夹爪尺寸和控制接口。这个阶段称为环境辨识（Environment Grounding）。设备配置不变时，多个任务可以共用这些信息。</dd>
@@ -200,7 +218,47 @@
 <p>从搬碗换到搬试管架，目标、抓点和所需空间都变了，但“哪里能抓、还要移动多远、物体是否跟着夹爪抬起”这些判断可以复用。</p>
 <p>验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="real.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
 </section>
-<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-13">2026.12.13　/　v10</time></footer></article></div></main>
+<nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v11</time></footer></article></div></main>
+<dialog id="flow-viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script>
+(() => {
+  const viewer = document.getElementById('flow-viewer');
+  if (!viewer.showModal) return;
+  const canvas = viewer.querySelector('.canvas');
+  const [less,more,close] = viewer.querySelectorAll('button');
+  let width;
+  function zoom(size) {
+    width = Math.max(260, Math.min(3300,size));
+    canvas.firstElementChild.style.width = width+'px';
+  }
+  for (const fig of document.querySelectorAll('.s1-flow')) {
+    const button = fig.querySelector('.zoom');
+    const picture = fig.querySelector('.drawing img, .drawing svg');
+    const open = () => {
+      const copy = picture.cloneNode(true);
+      canvas.replaceChildren(copy);
+      viewer.querySelector('strong').textContent = fig.querySelector('figcaption').firstChild.textContent;
+      viewer.showModal();
+      const natural = picture.naturalWidth || picture.viewBox?.baseVal.width || 1538;
+      zoom(Math.min(Math.max(620,natural),Math.max(860,canvas.clientWidth-24)));
+      canvas.scrollTo(0,0);
+      close.focus();
+    };
+    button.hidden = false;
+    button.addEventListener('click',open);
+    const link = fig.querySelector('.drawing a');
+    if (link) link.addEventListener('click',event=>{
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      open();
+    });
+  }
+  less.onclick = () => zoom(width/1.3);
+  more.onclick = () => zoom(width*1.3);
+  close.onclick = () => viewer.close();
+  viewer.onclose = () => canvas.replaceChildren();
+})();
+</script>
 <script src="../nav.js"></script>
 <script>
 
