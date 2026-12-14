@@ -137,10 +137,13 @@
 <p><strong>我们的对照</strong>　固定工具和调用次数，先比较只给答案与附一句依据，再比较一次和多次调用。分别计时图像编码、模型生成、工具等待和命令下发。一次工具调用的耗时无法代表整轮决策的耗时。</p>
 </section>
 <section id="embo-harness">
-<span class="kicker">7.9</span>
-<h2>Embo-Harness · 拆到哪一步就该停？</h2>
+<span class="kicker">7.9　/　论文解读</span>
+<h2><a href="papers/embo-harness.html">Embo-Harness</a> · 拆到哪一步就该停？</h2>
 <p><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a> 分别研究提示、规划、执行方式和工具调用如何影响机器人操作。程序替模型规定的步骤越来越多，有时也会限制模型利用视觉信息的能力。</p>
+<p>在 20 项开发任务上，让 GPT-6-Astra 直接生成八帧动作，成功率为 40.0%。让它只给一个末端目标，由执行器插值走完八帧，成功率为 58.3%。这个差距引出了一个问题。机器人操作中，哪些判断需要通用模型，哪些运动交给控制器更合适？</p>
+<p>完整方案在 RoboLab-120 仿真中达到 83.3%，四项真机任务共成功 15 次，尝试 20 次。独立解读对照了 X-Harness 的位姿实验，也比较了 Embo-Harness 与 SageVLA-D0 修正动作时各自使用的反馈。</p>
 <p><strong>我们的对照</strong>　在目标已经明确的任务上，比较直接回答、固定三问和条件不足才追问。记录额外一轮有多少次纠正了错误，又有多少次把原本正确的动作改错。</p>
+<p><a href="papers/embo-harness.html"><strong>阅读全文　从空间目标到闭环纠错 →</strong></a>　·　<a href="papers/embo-harness.html#solver">与 Dhow-S1 的差异</a></p>
 </section>
 <section id="show-harness">
 <span class="kicker">7.10</span>
@@ -177,7 +180,7 @@
 <p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="real.html#first-run">未见组合盲测</a>判断能否迁移。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v9</time></footer></article></div></main>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v10</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

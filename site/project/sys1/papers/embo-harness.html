@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Embo-Harness · 机器人做对动作，靠的是哪种能力？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="读 Embo-Harness 的动作、规划、视觉与工具消融，比较 X-Harness、Dhow-S1 与 SageVLA-D0 在空间推理、闭环纠错和高频交互上的分工。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+.chart{padding:0 16px 15px}
+.chart figcaption{margin-inline:0}
+.chart .controls{margin:8px 0 16px}
+.chartline{display:grid;grid-template-columns:7.2em 1fr 5em;gap:14px;margin:10px 0;align-items:center;font-size:.9rem}
+.chartline b{font:500 .91rem var(--mono);text-align:right}
+.chartline i{display:block;border-radius:2px;background:#e5edf7}
+.chartline i span{display:block;background:#2f5f96;border-radius:2px;height:11px}
+.chartline:nth-child(2) i span{background:#ac4b24}
+.chart p{font-size:.9rem;color:var(--muted)}
+@media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}.chartline{gap:6px;font-size:.83rem;grid-template-columns:6.8em 1fr 4.8em}.chartline b{font-size:.8rem}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold,.chart .controls{display:none}figure,.equation{break-inside:avoid}}
+</style>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#embo-harness">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Embo-Harness</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#embo-harness">← 相关工作总页</a>
+<a href="#main" aria-current="page">Embo-Harness</a>
+<a class="sub" href="#questions">01　两个研究问题</a>
+<a class="sub" href="#paradigms">02　三种策略范式</a>
+<a class="sub" href="#architecture">03　完整决策闭环</a>
+<a class="sub" href="#action">04　位姿、时长与异步</a>
+<a class="sub" href="#planning">05　推理与上下文</a>
+<a class="sub" href="#vision">06　视角与分辨率</a>
+<a class="sub" href="#ambiguity">07　欠定性与主动感知</a>
+<a class="sub" href="#sequence">08　一次给几个目标</a>
+<a class="sub" href="#refinement">09　与 D0 的修正机制</a>
+<a class="sub" href="#probes">10　低层动作能力实验</a>
+<a class="sub" href="#real">11　真机首次执行</a>
+<a class="sub" href="#x-harness">12　与 X-Harness 对读</a>
+<a class="sub" href="#solver">13　与 Dhow-S1 的差异</a>
+<a class="sub" href="#d0">14　S1 与 D0 如何衔接</a>
+<a class="sub" href="#experiments">15　四组实验设计</a>
+<a class="sub" href="#conclusion">16　研究判断</a>
+</nav></details>
+<article>
+<span class="kicker">07　/　RELATED WORK　·　论文解读</span>
+<h1>Embo-Harness · 机器人做对动作，靠的是哪种能力？</h1>
+<p class="intro">给 GPT-6-Astra 同样的八个控制帧，让它逐帧报动作，成功率是 <strong>40.0%</strong>。让它只给一个末端目标，由执行器插值走完这八帧，成功率升到 <strong>58.3%</strong>。如果大模型不必自己写出每一帧运动，它究竟学会了什么？</p>
+<p>刚读过的 <a href="x-harness.html">X-Harness</a> 研究大模型、代码、工具和 VLA 怎样分工。Embo-Harness 往前追问了一步。一个通用多模态模型，为什么能在没有针对当前任务微调的情况下，完成机器人操作？</p>
+<p>作者给出的解释是，模型很大一部分能力来自判断空间目标、观察动作结果和不断纠错。这让我重新思考已经完成的 SageVLA-D0（D0）与正在设计的 Dhow-S1 之间的关系。哪些问题可以交给通用求解器，哪些能力必须从真实物理交互中学习？</p>
+<nav class="jump-links" aria-label="重点讨论"><a href="#architecture">看完整架构</a><a href="#probes">看干预实验</a><a href="#x-harness">对读 X-Harness</a><a href="#solver">Dhow-S1</a><a href="#d0">衔接 D0</a><a href="#experiments">实验设计</a></nav>
+<section id="questions"><span class="kicker">01　/　EMBO-HARNESS</span>
+<h2>这篇论文在研究什么？</h2>
+<p lang="en"><strong>Embo-Harness: Towards Understanding Frontier-Model-as-Policy Harness</strong></p>
+<p class="source">Xiao-Ming Wu 等 · NTU、ACE Robotics、SenseTime 等 · 2026 年 11 月 23 日<br><a href="https://arxiv.org/html/2611.31201v1">论文原文 v1 ↗</a>　<a href="https://dravenalg.github.io/projects/Embo-Harness/">项目主页与真机演示 ↗</a>　<a href="https://github.com/DravenALG/Embo-Harness">GitHub 代码 ↗</a></p>
+<h3>问题一　怎样设计 Harness，发挥通用模型的机器人操作能力？</h3>
+<p>Harness 指把模型、观测、工具和执行器接起来的运行框架。它决定模型看见什么，回答一个什么样的问题，答案如何变成真实运动，以及何时再给模型看新画面。</p>
+<ul><li>输出关节角还是末端位姿？给绝对值还是相对变化量？</li><li>一次动作应该执行多长？能否在当前动作结束前推理下一步？</li><li>是否先列出完整计划？保留多少历史？需要多高的图像分辨率？</li><li>已有 VLA 是直接控制机器人，还是先给通用模型一条建议？</li></ul>
+<h3>问题二　为什么通用模型能够操作机器人？</h3>
+<p>作者把两种能力分开检验。一种是生成关节运动和逐帧轨迹，另一种是估计任务所需的空间目标。把运动学计算交给工具，或把逐帧运动交给插值器，能帮助我们判断模型在哪一层贡献更大。</p>
+<table>
+<thead><tr><th scope="col">评测范围</th><th scope="col">成功率</th><th scope="col">如何理解</th></tr></thead>
+<tbody>
+<tr><td data-col="评测范围">20 项开发任务 · 初始配置</td><td data-col="成功率">43.3%</td><td data-col="如何理解">GPT-6-Astra medium，绝对关节角，15 帧。</td></tr>
+<tr><td data-col="评测范围">20 项开发任务 · 最终配置</td><td data-col="成功率">96.7%</td><td data-col="如何理解">逐步选择接口和模型配置，最后加入 VLA 动作修正。</td></tr>
+<tr><td data-col="评测范围">完整 RoboLab-120 仿真</td><td data-col="成功率">83.3%</td><td data-col="如何理解">120 项桌面任务，涵盖视觉、关系与程序性推理。</td></tr>
+<tr><td data-col="评测范围">四项真机零样本任务</td><td data-col="成功率">75%（15/20）</td><td data-col="如何理解">每项试五次，未提供任务专属记忆或提示。</td></tr>
+</tbody>
+</table>
+<p>表 2 还报告了子任务平均完成度。Embo-Harness 的完成度为 89.2，任务成功率为 83.3%。同样使用 GPT-6-Astra 的 SenseNova-RoboRSI 在表中分别为 69.9 和 57.1%。成功率相差 26.2 个百分点，但这组系统比较无法把收益归给某一个设计。</p>
+<p class="note"><strong>96.7% 是开发子集成绩。</strong>作者在其中 20 项任务上逐步选择配置，每项运行三次。完整的 120 项包含这一子集，不能当作全部未参与调试的独立测试集。下文数字按论文 v1 的表格列出，Dhow 尚未独立复现。文中的公式是为解释机制所作的抽象，实验建议与论文已有结果分开标明。</p>
+</section>
+<section id="paradigms"><span class="kicker">02　/　EMBO-HARNESS</span>
+<h2>当前的机器人 Agent 有哪三种范式？</h2>
+<p>三种系统都可以闭环，都可以写代码、调用工具。区分它们的关键是，看到新观测之后，谁决定机器人接下来怎么动？</p>
+<h3>2.1　Tool / Code as Policy</h3>
+<figure class="flow" id="fig-cap"><figcaption>图 1　Tool / Code as Policy<button class="zoom" type="button" hidden aria-label="放大查看图 1　Tool / Code as Policy">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 1　Tool / Code as Policy" viewBox="0 0 610 400" width="610" height="400"><defs><marker id="tip-cap" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M305 57V89" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><path d="M305 135V167" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><path d="M240 213V238H132V261" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><path d="M305 213V261" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><path d="M370 213V238H511V261" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><path d="M63 261V190H210" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><path d="M305 307V325H380V343" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><path d="M511 307V325H442V343" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><path d="M348.5 366H201V252H269V213" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-cap)"/><g><rect x="210" y="11" width="190" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="305" y="39" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Task Instruction</text></g><g><rect x="210" y="89" width="190" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="305" y="117" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Frontier Model</text></g><g><rect x="210" y="167" width="190" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="305" y="195" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Generated Code</text></g><g><rect x="13" y="261" width="172" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="99" y="289" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Perception Tools</text></g><g><rect x="217" y="261" width="176" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="305" y="289" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Motion Planning</text></g><g><rect x="422" y="261" width="178" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="511" y="289" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Control Primitives</text></g><g><rect x="348.5" y="343" width="125" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="411" y="371" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Robot</text></g><rect x="194" y="354" width="80" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="234" y="370" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">Feedback</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+  A["Task Instruction"]
+  B["Frontier Model"]
+  C["Generated Code"]
+  D["Perception Tools"]
+  E["Motion Planning"]
+  F["Control Primitives"]
+  G["Robot"]
+  A --&gt; B
+  B --&gt; C
+  C --&gt; D
+  C --&gt; E
+  C --&gt; F
+  D --&gt; C
+  E --&gt; G
+  F --&gt; G
+  G --&gt;|Feedback| C</code></pre></details></figure>
+<p>大模型理解任务、编写代码。生成的程序读取感知工具的结果，调用运动规划器或预定义运动基元。新画面回来后，程序根据已有逻辑选择分支、重试或退出。</p>
+<p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a>、VoxPoser、ReKep 和 X-Harness 的部分执行模式都可以从这个角度理解。程序能持续检查现场，即使最初写程序的模型已经退出。</p>
+<h3>2.2　Model as Policy</h3>
+<figure class="flow" id="fig-map"><figcaption>图 2　Model as Policy<button class="zoom" type="button" hidden aria-label="放大查看图 2　Model as Policy">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 2　Model as Policy" viewBox="0 0 500 390" width="500" height="390"><defs><marker id="tip-map" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M250 58V92" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-map)"/><path d="M250 138V172" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-map)"/><path d="M250 218V252" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-map)"/><path d="M250 298V332" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-map)"/><path d="M322.5 355H424V275H340" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-map)"/><path d="M177.5 355H76V115H150" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-map)"/><g><rect x="150" y="12" width="200" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="250" y="40" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Task Instruction</text></g><g><rect x="150" y="92" width="200" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="250" y="120" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Frontier Model</text></g><g><rect x="145" y="172" width="210" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="250" y="200" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Subgoal / Instruction</text></g><g><rect x="160" y="252" width="180" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="250" y="280" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">VLA / WAM</text></g><g><rect x="177.5" y="332" width="145" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="250" y="360" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Robot</text></g><rect x="362" y="304" width="124" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="424" y="320" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">Visual Feedback</text><rect x="20" y="223" width="112" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="76" y="239" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">Task Feedback</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+  A["Task Instruction"]
+  B["Frontier Model"]
+  C["Subgoal / Instruction"]
+  D["VLA / WAM"]
+  E["Robot"]
+  A --&gt; B
+  B --&gt; C
+  C --&gt; D
+  D --&gt; E
+  E --&gt;|Visual Feedback| D
+  E --&gt;|Task Feedback| B</code></pre></details></figure>
+<p>大模型把“把水果装进篮子”拆成局部目标。专门训练的视觉语言动作模型（VLA）或世界动作模型（WAM）接收子目标和视觉反馈，生成连续动作。是否完成、要不要重新安排任务，可以由上层模型判断。GPT 调用 π₀.₅ 就是一个例子。</p>
+<h3>2.3　Frontier Model as Policy</h3>
+<figure class="flow" id="fig-frontier"><figcaption>图 3　Frontier Model as Policy<button class="zoom" type="button" hidden aria-label="放大查看图 3　Frontier Model as Policy">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 3　Frontier Model as Policy" viewBox="0 0 680 445" width="680" height="445"><defs><marker id="tip-frontier" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M130 58V110H245" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><path d="M340 58V87" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><path d="M550 58V110H435" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><path d="M340 133V162" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><path d="M340 208V237" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><path d="M340 283V312" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><path d="M340 358V387" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><path d="M268 410H26V5H340V12" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><path d="M412 410H660V35H642.5" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-frontier)"/><g><rect x="48.5" y="12" width="163" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="130" y="40" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Task Instruction</text></g><g><rect x="244" y="12" width="192" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="340" y="40" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Visual Observations</text></g><g><rect x="457.5" y="12" width="185" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="550" y="40" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Interaction History</text></g><g><rect x="245" y="87" width="190" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="340" y="115" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Frontier Model</text></g><g><rect x="243" y="162" width="194" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="340" y="190" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Spatial Reasoning</text></g><g><rect x="242.5" y="237" width="195" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="340" y="265" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Target EEF Pose</text></g><g><rect x="242.5" y="312" width="195" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="340" y="340" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">IK / Interpolation</text></g><g><rect x="268" y="387" width="144" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="340" y="415" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Robot</text></g><rect x="24" y="240" width="132" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="90" y="256" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">New Observation</text><rect x="525" y="240" width="136" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="593" y="256" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">Action Feedback</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+  A["Task Instruction"]
+  C["Visual Observations"]
+  D["Interaction History"]
+  B["Frontier Model"]
+  E["Spatial Reasoning"]
+  F["Target EEF Pose"]
+  G["IK / Interpolation"]
+  H["Robot"]
+  A --&gt; B
+  C --&gt; B
+  D --&gt; B
+  B --&gt; E
+  E --&gt; F
+  F --&gt; G
+  G --&gt; H
+  H --&gt;|New Observation| C
+  H --&gt;|Action Feedback| D</code></pre></details></figure>
+<p>这是 Embo-Harness 主要研究的方向。前沿多模态模型根据指令、画面和交互历史，直接决定下一步末端执行器（EEF）的目标。逆运动学（IK）和插值模块负责把目标变成设备可执行的运动。</p>
+<p>基础模式不要求额外的 VLA 来选动作。最终方案也允许 VLA 提出候选动作，再由大模型检查和修改。这种分工和我们设想的通用具身求解器有一个共同点，模型可以在目标层做决定。</p>
+<small>原文第 2 节与图 2。三种划分描述的是动作生成方式，同一套系统可以在不同回合组合使用。</small>
+</section>
+<section id="architecture"><span class="kicker">03　/　EMBO-HARNESS</span>
+<h2>Embo-Harness 的完整架构</h2>
+<table>
+<thead><tr><th scope="col">设计维度</th><th scope="col">论文改变了什么</th></tr></thead>
+<tbody>
+<tr><td data-col="设计维度">Prompting · 提示和观测</td><td data-col="论文改变了什么">系统提示、操作提醒、外部视角、腕部视角及分辨率。</td></tr>
+<tr><td data-col="设计维度">Planning · 规划</td><td data-col="论文改变了什么">模型版本、推理强度、显式子任务规划和历史管理。</td></tr>
+<tr><td data-col="设计维度">Action Execution · 动作执行</td><td data-col="论文改变了什么">关节或末端坐标、绝对或相对动作、动作块长度和异步执行。</td></tr>
+<tr><td data-col="设计维度">Tool Use · 工具使用</td><td data-col="论文改变了什么">一次发出多个目标，调用 VLA，或修正 VLA 提案。</td></tr>
+</tbody>
+</table>
+<figure class="flow" id="fig-loop"><figcaption>图 4　Embo-Harness 的完整决策闭环<button class="zoom" type="button" hidden aria-label="放大查看图 4　Embo-Harness 的完整决策闭环">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 4　Embo-Harness 的完整决策闭环" viewBox="0 0 760 695" width="760" height="695"><defs><marker id="tip-loop" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><rect x="43" y="18" width="666" height="84" fill="none" stroke="#dfe5ea"/><rect x="310" y="20" width="139" height="22" fill="white"/><text x="380" y="36" font-size="14" text-anchor="middle" fill="#233448">Multimodal Context</text><path d="M133 91V120H292V138" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M295 91V110H349V138" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M452 91V110H411V138" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M613 91V120H468V138" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M380 184V215" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M327 261V279H154V299" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M380 261V299" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M433 261V279H606V299" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M606 345V380" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M606 426V461" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M154 345V565H270" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M380 345V542" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M606 507V565H490" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M380 588V625" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M282 648H15V8H295V45" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M478 648H745V8H452V45" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><path d="M461 625V610H720V68H696.5" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-loop)"/><g><rect x="56" y="45" width="154" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="133" y="73" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Task Instruction</text></g><g><rect x="216" y="45" width="158" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="295" y="73" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Third-person RGB</text></g><g><rect x="385.5" y="45" width="133" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="452" y="73" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Wrist RGB</text></g><g><rect x="529.5" y="45" width="167" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="613" y="73" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Interaction History</text></g><g><rect x="262" y="138" width="236" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="380" y="166" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">GPT-6-Astra · xhigh</text></g><g><rect x="285" y="215" width="190" height="46" rx="12" fill="#f5faff" stroke="#cedbe9" stroke-dasharray="4 3"/><text x="380" y="243" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Action Decision</text></g><g><rect x="62" y="299" width="184" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="154" y="327" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Single EEF Target</text></g><g><rect x="278.5" y="299" width="203" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="380" y="327" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Short Action Sequence</text></g><g><rect x="509.5" y="299" width="193" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="606" y="327" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Query VLA Proposal</text></g><g><rect x="546" y="380" width="120" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="606" y="408" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">VLA</text></g><g><rect x="509" y="461" width="194" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="606" y="489" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">GPT Refines Action</text></g><g><rect x="270" y="542" width="220" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="380" y="570" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">IK and Interpolation</text></g><g><rect x="282" y="625" width="196" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="380" y="653" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Robot Execution</text></g><rect x="14" y="437" width="128" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="78" y="453" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">Visual Feedback</text><rect x="616.5" y="636" width="129" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="681" y="652" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">Wrist Feedback</text><rect x="583.5" y="188" width="129" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="648" y="204" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">Action Feedback</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+  subgraph A["Multimodal Context"]
+    A1["Task Instruction"]
+    A2["Third-person RGB"]
+    A3["Wrist RGB"]
+    A4["Interaction History"]
+  end
+  B["GPT-6-Astra · xhigh"]
+  C{"Action Decision"}
+  D["Single EEF Target"]
+  E["Short Action Sequence"]
+  F["Query VLA Proposal"]
+  G["VLA"]
+  H["GPT Refines Action"]
+  I["IK and Interpolation"]
+  J["Robot Execution"]
+  A1 --&gt; B
+  A2 --&gt; B
+  A3 --&gt; B
+  A4 --&gt; B
+  B --&gt; C
+  C --&gt; D
+  C --&gt; E
+  C --&gt; F
+  F --&gt; G
+  G --&gt; H
+  D --&gt; I
+  E --&gt; I
+  H --&gt; I
+  I --&gt; J
+  J --&gt;|Visual Feedback| A2
+  J --&gt;|Wrist Feedback| A3
+  J --&gt;|Action Feedback| A4</code></pre></details></figure>
+<p>图中有三条动作路径。模型可以给一个目标，可以一次发出连续几个目标，也可以先询问 VLA，再修改它的提案。每条路径最后都会回到真实执行结果。选择连续动作时，中间几个目标之间不再请求新画面。</p>
+<h3>作者最终保留的六项设计</h3>
+<ol><li>使用绝对末端位姿（Absolute EEF Action）。</li><li>采用较短、固定长度的动作块，主要配置为 8 帧。</li><li>使用 GPT-6-Astra 的 xhigh 推理强度。</li><li>提供 640 × 360 的外部相机与腕部相机画面。</li><li>允许模型按需一次发出多个连续动作。</li><li>允许模型在执行前修正 VLA 建议的动作。</li></ol>
+<p class="sidenote">对应原文图 3、图 4 与第 3.5 节。论文设置和代码仓库当前默认配置可能不同。复现时需固定模型版本、动作接口、图像规格和 VLA 开关，不能把默认运行当作论文最终配置。</p>
+</section>
+<section id="action"><span class="kicker">04　/　EMBO-HARNESS</span>
+<h2>作者怎样从 43.3% 逐步走到 96.7%？</h2>
+<p>作者采用渐进式实验。每一步主要改变一个因素，选定配置后带入下一轮。优点是能看到工程上每步做了什么，局限是不能假定各项提升彼此独立，也不能把所有差值相加。</p>
+<h3>4.1　应该输出关节角，还是末端位姿？</h3>
+<table>
+<thead><tr><th scope="col">动作空间</th><th scope="col">成功率</th><th scope="col">完成度</th><th scope="col">Harness 耗时</th></tr></thead>
+<tbody>
+<tr><td data-col="动作空间">Joint Absolute</td><td data-col="成功率">43.3%</td><td data-col="完成度">52.2</td><td data-col="Harness 耗时">13.6 分钟</td></tr>
+<tr><td data-col="动作空间">Joint Delta</td><td data-col="成功率">48.3%</td><td data-col="完成度">53.8</td><td data-col="Harness 耗时">12.1 分钟</td></tr>
+<tr><td data-col="动作空间">EEF Absolute</td><td data-col="成功率">43.3%</td><td data-col="完成度">51.9</td><td data-col="Harness 耗时">8.6 分钟</td></tr>
+<tr><td data-col="动作空间">EEF Delta</td><td data-col="成功率">45.0%</td><td data-col="完成度">51.4</td><td data-col="Harness 耗时">9.0 分钟</td></tr>
+</tbody>
+</table>
+<p>四种接口都能工作。即使要求 GPT 报关节角，它也经常先写代码调用 IK。作者观察到只有约 30% 的情况是直接生成关节数值，且多为简单或重复运动。绝对末端位姿的成功率并非最高，但执行时间最短，作者将它用于后续实验。</p>
+<h4>对跨机械臂泛化意味着什么？</h4>
+<p>若模型直接输出关节空间动作，它需要适应当前机器人的关节数量、连杆关系、关节限制以及每个关节变化造成的空间位移。</p>
+<div class="equation"><math display="block" aria-label="q_(t+1) = π_θ(C_t)"><mrow><msub><mi>q</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div>
+<p>若模型给出末端目标，可以把一部分本体相关计算交给设备适配层。下式的 ℛ 表示具体机械臂。</p>
+<div class="derive"><div class="equation"><math display="block" aria-label="T_(t+1)^EEF = π_θ(C_t)"><mrow><msubsup><mi>T</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mi mathvariant="normal">EEF</mi></msubsup><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="q_(t+1) = IK_ℛ(T_(t+1)^EEF)"><mrow><msub><mi>q</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi mathvariant="normal">IK</mi><mi>ℛ</mi></msub><mo>(</mo><msubsup><mi>T</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mi mathvariant="normal">EEF</mi></msubsup><mo>)</mo></mrow></math></div></div>
+<p>这支持 Dhow-S1 保留 Target Pose。换了夹爪，仍要说明工具中心、方向约定和可达范围。绝对位姿和相对位姿在这里没有拉开足以决定路线的差距。</p>
+<h3>4.2　Action Chunk 应该多长？</h3>
+<table>
+<thead><tr><th scope="col">动作块长度</th><th scope="col">成功率</th><th scope="col">完成度</th><th scope="col">耗时</th></tr></thead>
+<tbody>
+<tr><td data-col="动作块长度">4 帧</td><td data-col="成功率">40.0%</td><td data-col="完成度">50.8</td><td data-col="耗时">9.0 分钟</td></tr>
+<tr><td data-col="动作块长度">8 帧</td><td data-col="成功率">58.3%</td><td data-col="完成度">68.3</td><td data-col="耗时">10.5 分钟</td></tr>
+<tr><td data-col="动作块长度">15 帧</td><td data-col="成功率">43.3%</td><td data-col="完成度">51.9</td><td data-col="耗时">9.0 分钟</td></tr>
+<tr><td data-col="动作块长度">30 帧</td><td data-col="成功率">21.7%</td><td data-col="完成度">28.1</td><td data-col="耗时">5.0 分钟</td></tr>
+<tr><td data-col="动作块长度">模型自选时长</td><td data-col="成功率">15.0%</td><td data-col="完成度">未报告</td><td data-col="耗时">未报告</td></tr>
+</tbody>
+</table>
+<p><strong>这里的 Chunk 8 只要求 GPT 给出一个目标位姿。</strong>执行器在八个控制帧内插值。让模型逐帧给出八个独立动作是另一项干预，详见<a href="#probes">第 10 节</a>。</p>
+<div class="derive"><div class="equation"><math display="block" aria-label="T* = π_θ(C_t)"><mrow><msup><mi>T</mi><mo>∗</mo></msup><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="T_(t+k) = Interp(T_t,T*,k/H)"><mrow><msub><mi>T</mi><mrow><mi>t</mi><mo>+</mo><mi>k</mi></mrow></msub><mo>=</mo><mi mathvariant="normal">Interp</mi><mo>(</mo><msub><mi>T</mi><mi>t</mi></msub><mo>,</mo><msup><mi>T</mi><mo>∗</mo></msup><mo>,</mo><mfrac><mi>k</mi><mi>H</mi></mfrac><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="k=1,…,H"><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>H</mi></mrow></math></div></div>
+<p>H 是执行帧数。位置和旋转可以采用各自合适的插值方法。相同的目标放在不同时间窗口里，执行器隐含的速度就变了。窗口太短可能还没到位就需要重复发令，窗口太长又可能耗尽回合步数。</p>
+<figure class="chart"><figcaption>控制帧数会改变模型选择的目标距离吗？</figcaption>
+<div class="controls" hidden role="group" aria-label="比较动作块实验指标"><button type="button" aria-pressed="true">相对位移</button><button type="button" aria-pressed="false">任务成功率</button></div>
+<div aria-live="polite" aria-atomic="true"><div class="chartline" data-distance="1.01" data-success="40"><span>4 帧</span><i aria-hidden="true"><span style="width:84.16666666666667%"></span></i><b>1.01×</b></div><div class="chartline" data-distance="1" data-success="58.3"><span>8 帧</span><i aria-hidden="true"><span style="width:83.33333333333334%"></span></i><b>1.00×</b></div><div class="chartline" data-distance="0.95" data-success="43.3"><span>15 帧</span><i aria-hidden="true"><span style="width:79.16666666666666%"></span></i><b>0.95×</b></div><div class="chartline" data-distance="1.1" data-success="21.7"><span>30 帧</span><i aria-hidden="true"><span style="width:91.66666666666667%"></span></i><b>1.10×</b></div><div class="chartline" data-distance="0.96" data-success="15"><span>自选时长</span><i aria-hidden="true"><span style="width:80%"></span></i><b>0.96×</b></div></div>
+<p id="chart-note">以 8 帧为 1.00 倍，横轴从 0 到 1.20 倍。固定帧数从 4 变到 30，平均位移仍在 0.95–1.10 倍之间。</p>
+<small>论文表 1、附录表 7。每个固定长度配置覆盖 20 个任务、60 条轨迹。橙色表示 8 帧参照组。</small></figure>
+<p>模型知道机械臂应该去哪里，却未必知道应该用多长时间到达。这个观察对带时间戳的稀疏轨迹很关键。要求模型输出下面这组数据，实际上同时考察了空间和时间两种能力。</p>
+<div class="equation"><math display="block" aria-label="{(T_1,t_1),(T_2,t_2),(T_3,t_3)}"><mrow><mo>{</mo><mo>(</mo><msub><mi>T</mi><mn>1</mn></msub><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo>)</mo><mo>,</mo><mo>(</mo><msub><mi>T</mi><mn>2</mn></msub><mo>,</mo><msub><mi>t</mi><mn>2</mn></msub><mo>)</mo><mo>,</mo><mo>(</mo><msub><mi>T</mi><mn>3</mn></msub><mo>,</mo><msub><mi>t</mi><mn>3</mn></msub><mo>)</mo><mo>}</mo></mrow></math></div>
+<table>
+<thead><tr><th scope="col">Dhow-S1 待测方案</th><th scope="col">求解器输出</th><th scope="col">由谁决定时间</th></tr></thead>
+<tbody>
+<tr><td data-col="Dhow-S1 待测方案">A</td><td data-col="求解器输出">一个目标位姿</td><td data-col="由谁决定时间">Sys0 根据距离和物理限制选择时长。</td></tr>
+<tr><td data-col="Dhow-S1 待测方案">B</td><td data-col="求解器输出">目标位姿与持续时间</td><td data-col="由谁决定时间">Sys1 估计时长，Sys0 执行。</td></tr>
+<tr><td data-col="Dhow-S1 待测方案">C</td><td data-col="求解器输出">多个目标位姿与时间戳</td><td data-col="由谁决定时间">Sys1 预测时序，Sys0 连续跟踪。</td></tr>
+</tbody>
+</table>
+<p>若 A 换设备后比 B、C 更稳定，就有理由先让 Sys0 承担更多时间规划。论文的八帧最优只适用于其测试设置，迁移时还要换算为真实控制周期。</p>
+<h3>4.3　异步推理是否有帮助？</h3>
+<table>
+<thead><tr><th scope="col">执行方式</th><th scope="col">成功率</th><th scope="col">完成度</th><th scope="col">耗时</th></tr></thead>
+<tbody>
+<tr><td data-col="执行方式">同步</td><td data-col="成功率">58.3%</td><td data-col="完成度">68.3</td><td data-col="耗时">10.5 分钟</td></tr>
+<tr><td data-col="执行方式">异步</td><td data-col="成功率">51.7%</td><td data-col="完成度">53.6</td><td data-col="耗时">12.5 分钟</td></tr>
+</tbody>
+</table>
+<p>当前动作尚未执行完，模型就开始推理下一段动作。这要求它预估机器人在下一段真正开始时的状态。</p>
+<div class="equation"><math display="block" aria-label="ŝ_(t+Δt) = f(s_t,a_t)"><mrow><msub><mover><mi>s</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>+</mo><mi>Δ</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div>
+<p>作者认为模型更关注当前动作，难以准确预估前一段运动结束后的状态。这里测的是同一个模型提前推理相邻动作块。SageVLA-D0 的两个系统在不同时间尺度上分工，处理的是另一种时序问题。</p>
+<table>
+<thead><tr><th scope="col">比较维度</th><th scope="col">Embo-Harness 异步消融</th><th scope="col">SageVLA-D0</th></tr></thead>
+<tbody>
+<tr><td data-col="比较维度">异步主体</td><td data-col="Embo-Harness 异步消融">同一大模型的相邻决策</td><td data-col="SageVLA-D0">System 1 和 System 0</td></tr>
+<tr><td data-col="比较维度">核心问题</td><td data-col="Embo-Harness 异步消融">提前生成下一段动作</td><td data-col="SageVLA-D0">按最新身体反馈细化当前运动</td></tr>
+<tr><td data-col="比较维度">状态信息</td><td data-col="Embo-Harness 异步消融">要估计动作真正开始时的状态</td><td data-col="SageVLA-D0">复用上游轨迹引导，同时刷新位姿和力矩信息</td></tr>
+<tr><td data-col="比较维度">力反馈</td><td data-col="Embo-Harness 异步消融">未作为核心能力研究</td><td data-col="SageVLA-D0">配对位姿与六维力／力矩预训练</td></tr>
+<tr><td data-col="比较维度">部署机制</td><td data-col="Embo-Harness 异步消融">大模型在上一段完成前推理</td><td data-col="SageVLA-D0">System 1 以 10 Hz 规划，System 0 以 40 Hz 细化</td></tr>
+</tbody>
+</table>
+<p>因此，这项结果无法否定 D0 的异步分层方式。它提醒我们，提前算出的下一步需要明确对应哪个时刻，而底层专家还要能根据实测反馈继续修正。D0 的部署频率与预训练方式见<a href="https://arxiv.org/abs/2612.02556">原论文</a>。</p>
+</section>
+<section id="planning"><span class="kicker">05　/　EMBO-HARNESS</span>
+<h2>推理、规划和上下文到底有多重要？</h2>
+<h3>5.1　更强的推理一定更好吗？</h3>
+<table>
+<thead><tr><th scope="col">模型与推理强度</th><th scope="col">成功率</th><th scope="col">耗时</th></tr></thead>
+<tbody>
+<tr><td data-col="模型与推理强度">GPT-6-Astra Medium</td><td data-col="成功率">58.3%</td><td data-col="耗时">10.5 分钟</td></tr>
+<tr><td data-col="模型与推理强度">GPT-6-Astra High</td><td data-col="成功率">51.7%</td><td data-col="耗时">14.5 分钟</td></tr>
+<tr><td data-col="模型与推理强度">GPT-6-Astra XHigh</td><td data-col="成功率">65.0%</td><td data-col="耗时">13.9 分钟</td></tr>
+<tr><td data-col="模型与推理强度">GPT-6.1-Sol Medium</td><td data-col="成功率">40.0%</td><td data-col="耗时">12.8 分钟</td></tr>
+<tr><td data-col="模型与推理强度">GPT-6.1-Terra Medium</td><td data-col="成功率">38.3%</td><td data-col="耗时">12.1 分钟</td></tr>
+</tbody>
+</table>
+<p>XHigh 得分最高，但 Medium 超过 High。推理计算量与操作成功率在这批任务上没有单调关系。每个条件只有 60 次运行，也不宜把一次排序解读成稳定的模型能力排名。</p>
+<p>对短推理更有用的问题是，哪些现场判断值得多花计算时间？下面是待验证的预算分配思路。</p>
+<table>
+<thead><tr><th scope="col">当前决策</th><th scope="col">可能需要的处理</th></tr></thead>
+<tbody>
+<tr><td data-col="当前决策">夹爪是否闭合</td><td data-col="可能需要的处理">读夹爪状态，极少推理。</td></tr>
+<tr><td data-col="当前决策">物体是否滑移</td><td data-col="可能需要的处理">比较前后图像、位姿和接触信号。</td></tr>
+<tr><td data-col="当前决策">目标相对位移是多少</td><td data-col="可能需要的处理">由几何工具直接换算。</td></tr>
+<tr><td data-col="当前决策">被遮挡的目标在哪</td><td data-col="可能需要的处理">恢复历史中的关键事件，检查目标身份。</td></tr>
+<tr><td data-col="当前决策">装配方向与约束是什么</td><td data-col="可能需要的处理">结合说明书和当前几何进行多步判断。</td></tr>
+<tr><td data-col="当前决策">为什么接连失败</td><td data-col="可能需要的处理">比较动作和后果，区分定位、执行与接触问题。</td></tr>
+</tbody>
+</table>
+<p>论文比较的是推理强度，没有直接证明短思维链能保留同样的能力。训练本地模型时需要单独报告短推理带来的延迟节省与失败类型变化。</p>
+<h3>5.2　是否需要显式规划？</h3>
+<table>
+<thead><tr><th scope="col">方式</th><th scope="col">成功率</th><th scope="col">耗时</th></tr></thead>
+<tbody>
+<tr><td data-col="方式">隐式规划</td><td data-col="成功率">65.0%</td><td data-col="耗时">13.9 分钟</td></tr>
+<tr><td data-col="方式">额外调用模型显式规划</td><td data-col="成功率">61.7%</td><td data-col="耗时">16.5 分钟</td></tr>
+</tbody>
+</table>
+<p>显式规划先额外调用模型，将任务分解为多个子任务，再由执行模型依次完成。这个配置多花了时间，得分没有提高。被测试的过程可以概括为</p>
+<div class="equation"><math display="block" aria-label="L→(g_1,g_2,…,g_n)"><mrow><mi>L</mi><mo>→</mo><mo>(</mo><msub><mi>g</mi><mn>1</mn></msub><mo>,</mo><msub><mi>g</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>g</mi><mi>n</mi></msub><mo>)</mo></mrow></math></div>
+<p>那 Sys2 还有必要吗？Dhow-S1 中，Sys2 按任务生成的是运行中的上下文构造程序。它可以随时读取现场，决定当前需要什么证据以及怎样组织问题。</p>
+<div class="derive"><div class="equation"><math display="block" aria-label="G_τ=Sys2(L,𝒯,ℰ)"><mrow><msub><mi>G</mi><mi>τ</mi></msub><mo>=</mo><mi mathvariant="normal">Sys2</mi><mo>(</mo><mi>L</mi><mo>,</mo><mi mathvariant="normal">𝒯</mi><mo>,</mo><mi>ℰ</mi><mo>)</mo></mrow></math></div><div class="equation"><math display="block" aria-label="C_t=G_τ(o_hist,h_t,𝒯)"><mrow><msub><mi>C</mi><mi>t</mi></msub><mo>=</mo><msub><mi>G</mi><mi>τ</mi></msub><mo>(</mo><msub><mi>o</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>h</mi><mi>t</mi></msub><mo>,</mo><mi mathvariant="normal">𝒯</mi><mo>)</mo></mrow></math></div></div>
+<p>这里 ℰ 表示设备和环境信息，𝒯 表示工具集。只给任务列一张步骤表，和在抓取失败后重新组织证据，需要两个不同的对照。若 Sys2 仅能多列几个步骤，额外调用未必值得。我们要测的是动态构造问题本身能带来多少收益。</p>
+<h3>5.3　历史信息一定要全部保留吗？</h3>
+<p>删除历史图像后，作者观察到部分执行时间缩短，成功率接近。但删除上下文中段也会改变可复用的公共前缀，导致更多输入需要重新计算。</p>
+<table>
+<thead><tr><th scope="col">指标</th><th scope="col">保留历史</th><th scope="col">移除历史视觉观测</th></tr></thead>
+<tbody>
+<tr><td data-col="指标">KV Cache 命中率</td><td data-col="保留历史">超过 95%</td><td data-col="移除历史视觉观测">约 25%</td></tr>
+<tr><td data-col="指标">未命中缓存的 token 消耗</td><td data-col="保留历史">1 倍</td><td data-col="移除历史视觉观测">7–8 倍</td></tr>
+</tbody>
+</table>
+<p>这里的倍数对应未缓存 token，不能直接当作总耗时或全部 token 的倍数。对本地部署，可以将上下文按刷新频率组织成三个部分。</p>
+<div class="equation"><math display="block" aria-label="C_t=C_static⊕C_memory⊕C_live"><mrow><msub><mi>C</mi><mi>t</mi></msub><mo>=</mo><msub><mi>C</mi><mi mathvariant="normal">static</mi></msub><mo>⊕</mo><msub><mi>C</mi><mi mathvariant="normal">memory</mi></msub><mo>⊕</mo><msub><mi>C</mi><mi mathvariant="normal">live</mi></msub></mrow></math></div>
+<ul><li><strong>相对稳定的前缀。</strong>设备说明、标定信息、任务约束和参考材料。</li><li><strong>任务记忆。</strong>已确认的事实、历史动作、遮挡前的关键画面和失败记录。</li><li><strong>实时观测。</strong>当前画面、深度、本体状态和力触反馈。</li></ul>
+<p>这是缓存管理上的建议，不要求每个任务都用同一种输入模板。可以保留长公共前缀，再让当前证据按需变化。是否保留某帧，还要看删掉它会不会丢失唯一一次可见的任务线索。</p>
+</section>
+<section id="vision"><span class="kicker">06　/　EMBO-HARNESS</span>
+<h2>最值得关注的一组实验，视觉信息</h2>
+<h3>6.1　单视角和双视角</h3>
+<table>
+<thead><tr><th scope="col">相机输入</th><th scope="col">成功率</th></tr></thead>
+<tbody>
+<tr><td data-col="相机输入">仅第三人称 RGB</td><td data-col="成功率">30.0%</td></tr>
+<tr><td data-col="相机输入">第三人称 RGB + 腕部 RGB</td><td data-col="成功率">65.0%</td></tr>
+</tbody>
+</table>
+<p>增加腕部视角，成功率提高了 35 个百分点。外部相机能看清物体之间的关系，手靠近之后，腕部画面往往能提供夹爪和物体边缘的相对位置。这是互补视角可能起作用的原因，不能据此断言所有任务都需要两台相机。</p>
+<h3>6.2　图像分辨率</h3>
+<table>
+<thead><tr><th scope="col">图像分辨率</th><th scope="col">成功率</th><th scope="col">耗时</th></tr></thead>
+<tbody>
+<tr><td data-col="图像分辨率">224 × 126</td><td data-col="成功率">65.0%</td><td data-col="耗时">13.9 分钟</td></tr>
+<tr><td data-col="图像分辨率">320 × 180</td><td data-col="成功率">71.7%</td><td data-col="耗时">13.4 分钟</td></tr>
+<tr><td data-col="图像分辨率">640 × 360</td><td data-col="成功率">83.3%</td><td data-col="耗时">14.6 分钟</td></tr>
+</tbody>
+</table>
+<h3>6.3　把失败经验写进提示词有用吗？</h3>
+<p>作者从失败记录中提取了 12 条与具体任务无关的操作提醒。加入提醒后，成功率从 65.0% 降到 60.0%，耗时从 13.9 分钟升至 15.3 分钟。这一实验考察通用提醒，不能替代对当前物体刚刚发生过什么的真实记录。</p>
+<table>
+<thead><tr><th scope="col">设计变化</th><th scope="col">成功率变化</th></tr></thead>
+<tbody>
+<tr><td data-col="设计变化">增加腕部视角</td><td data-col="成功率变化">+35.0 个百分点</td></tr>
+<tr><td data-col="设计变化">224 × 126 提升到 640 × 360</td><td data-col="成功率变化">+18.3 个百分点</td></tr>
+<tr><td data-col="设计变化">Medium 提升到 XHigh</td><td data-col="成功率变化">+6.7 个百分点</td></tr>
+<tr><td data-col="设计变化">额外增加显式规划</td><td data-col="成功率变化">−3.3 个百分点</td></tr>
+<tr><td data-col="设计变化">加入操作提醒</td><td data-col="成功率变化">−5.0 个百分点</td></tr>
+</tbody>
+</table>
+<p>这些来自表 1 不同阶段的局部对照，不能相加。对这组任务，给模型补充可直接辨认的视觉证据，比再增加几句提醒更有价值。下一步应当问，究竟是哪一种缺失信息让动作难以确定？</p>
+</section>
+<section id="ambiguity"><span class="kicker">07　/　EMBO-HARNESS</span>
+<h2>这篇论文如何支持具身决策的欠定性假设？</h2>
+<p>把传统 VLA 写成下面的形式。即使模型容量足够，给定的观测、语言和本体状态也可能无法唯一确定正确动作。</p>
+<div class="equation"><math display="block" aria-label="a_t=π_θ(o_t,l,s_t)"><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><mi>l</mi><mo>,</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div>
+<p>以单幅图像上的一个像素为例。给定内参 K，它能确定从相机中心出发的一条射线。缺少深度 z，射线上的许多空间位置都可能投到同一个点。</p>
+<div class="equation"><math display="block" aria-label="p=(u,v)"><mrow><mi>p</mi><mo>=</mo><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo></mrow></math></div>
+<div class="equation"><math display="block" aria-label="P_c = z K⁻¹ [u v 1]ᵀ"><mrow><msub><mi>P</mi><mi>c</mi></msub><mo>=</mo><mi>z</mi><msup><mi>K</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>[</mo><mtable rowspacing=".12em"><mtr><mtd><mi>u</mi></mtd></mtr><mtr><mtd><mi>v</mi></mtd></mtr><mtr><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>即使知道目标三维位置，仍可能缺少相机外参、当前末端方向、夹爪几何、可抓取区域、遮挡关系以及接触与摩擦状态。增加视角能解除其中一些歧义，不能保证其他条件也都明确。</p>
+<h3>7.1　单独测量三维位置估计误差</h3>
+<table>
+<thead><tr><th scope="col">推理强度</th><th scope="col">平均误差</th><th scope="col">中位误差</th><th scope="col">误差 ≤ 5 cm</th></tr></thead>
+<tbody>
+<tr><td data-col="推理强度">Medium</td><td data-col="平均误差">14.10 cm</td><td data-col="中位误差">11.24 cm</td><td data-col="误差 ≤ 5 cm">7.4%</td></tr>
+<tr><td data-col="推理强度">High</td><td data-col="平均误差">10.67 cm</td><td data-col="中位误差">9.21 cm</td><td data-col="误差 ≤ 5 cm">10.0%</td></tr>
+<tr><td data-col="推理强度">XHigh</td><td data-col="平均误差">9.07 cm</td><td data-col="中位误差">7.04 cm</td><td data-col="误差 ≤ 5 cm">28.1%</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th scope="col">分辨率</th><th scope="col">平均误差</th><th scope="col">中位误差</th><th scope="col">误差 ≤ 5 cm</th></tr></thead>
+<tbody>
+<tr><td data-col="分辨率">224 × 126</td><td data-col="平均误差">14.14 cm</td><td data-col="中位误差">11.39 cm</td><td data-col="误差 ≤ 5 cm">10.0%</td></tr>
+<tr><td data-col="分辨率">320 × 180</td><td data-col="平均误差">11.57 cm</td><td data-col="中位误差">9.58 cm</td><td data-col="误差 ≤ 5 cm">12.5%</td></tr>
+<tr><td data-col="分辨率">640 × 360</td><td data-col="平均误差">9.07 cm</td><td data-col="中位误差">7.04 cm</td><td data-col="误差 ≤ 5 cm">28.1%</td></tr>
+</tbody>
+</table>
+<p>推理强度和图像分辨率提高时，平均定位误差都在下降。它们和操作成功率的总体变化方向相近，但只有这层相关性还不能说明所有操作收益都由空间定位带来。</p>
+<h3>7.2　主动靠近，再重新估计位置</h3>
+<table>
+<thead><tr><th scope="col">实验条件</th><th scope="col">平均误差</th><th scope="col">中位误差</th><th scope="col">误差 ≤ 5 cm</th></tr></thead>
+<tbody>
+<tr><td data-col="实验条件">直接观察</td><td data-col="平均误差">9.07 cm</td><td data-col="中位误差">7.04 cm</td><td data-col="误差 ≤ 5 cm">28.1%</td></tr>
+<tr><td data-col="实验条件">先靠近再观察</td><td data-col="平均误差">7.15 cm</td><td data-col="中位误差">5.48 cm</td><td data-col="误差 ≤ 5 cm">48.4%</td></tr>
+<tr><td data-col="实验条件">失败抓取时夹爪到目标的距离</td><td data-col="平均误差">11.04 cm</td><td data-col="中位误差">8.39 cm</td><td data-col="误差 ≤ 5 cm">17.2%</td></tr>
+</tbody>
+</table>
+<small>论文表 6、附录第 6 节。空间估计用 20 个任务，每种设置每个任务一轮，最后一行仅统计失败抓取。三行的统计对象并不完全相同。</small>
+<p><strong>平均定位误差还有 9 厘米，为什么完整基准成功率却能达到 83.3%？</strong>前者测的是一次位置估计，后者允许完整闭环操作。最初的估计可能足以支持靠近，却还不足以支持合爪。机械臂移动后，腕部视角会改变，模型有机会再判断一次。</p>
+<figure class="flow" id="fig-active"><figcaption>图 5　靠近目标也能获得新的证据<button class="zoom" type="button" hidden aria-label="放大查看图 5　靠近目标也能获得新的证据">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 5　靠近目标也能获得新的证据" viewBox="0 0 490 605" width="490" height="605"><defs><marker id="tip-active" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><path d="M225 59V87" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M225 133V161" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M225 207V235" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M225 281V309" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M225 355V383" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M132 406H55V184H132" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M225 429V469" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M225 515V551" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M270 551V535H417V258H318" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><path d="M298 574H348.5" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-active)"/><g><rect x="132" y="13" width="186" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="225" y="41" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">远距离观察</text></g><g><rect x="132" y="87" width="186" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="225" y="115" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">粗略估计目标位置</text></g><g><rect x="132" y="161" width="186" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="225" y="189" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">机械臂靠近目标</text></g><g><rect x="132" y="235" width="186" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="225" y="263" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">获得新的腕部图像</text></g><g><rect x="132" y="309" width="186" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="225" y="337" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">重新估计目标位置</text></g><g><rect x="132" y="383" width="186" height="46" rx="12" fill="#f5faff" stroke="#cedbe9" stroke-dasharray="4 3"/><text x="225" y="411" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">信息是否充足？</text></g><g><rect x="152" y="469" width="146" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="225" y="497" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">尝试抓取</text></g><g><rect x="152" y="551" width="146" height="46" rx="12" fill="#f5faff" stroke="#cedbe9" stroke-dasharray="4 3"/><text x="225" y="579" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">抓取成功？</text></g><g><rect x="348.5" y="551" width="125" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="411" y="579" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">继续任务</text></g><rect x="30" y="279" width="50" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="55" y="295" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">不足</text><rect x="200" y="437" width="50" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="225" y="453" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">充足</text><rect x="400" y="396" width="34" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="417" y="412" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">否</text><rect x="306" y="562" width="30" height="24" rx="12" fill="#f6faff" stroke="#cfdceb" /><text x="321" y="578" text-anchor="middle" font-size="12" font-weight="550" fill="#255799">是</text></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+  A["远距离观察"]
+  B["粗略估计目标位置"]
+  C["机械臂靠近目标"]
+  D["获得新的腕部图像"]
+  E["重新估计目标位置"]
+  F{"信息是否充足？"}
+  G["尝试抓取"]
+  H{"抓取成功？"}
+  I["继续任务"]
+  A --&gt; B
+  B --&gt; C
+  C --&gt; D
+  D --&gt; E
+  E --&gt; F
+  F --&gt;|不足| C
+  F --&gt;|充足| G
+  G --&gt; H
+  H --&gt;|否| D
+  H --&gt;|是| I</code></pre></details></figure>
+<p>作者在视频中观察到先靠近、尝试抓取、失败后再修正的行为。两组实验的任务范围与统计口径不同，不能用它们直接算出闭环纠错的因果收益。要回答这个问题，还需在相同初态下控制能否补观测、能否重试。</p>
+<h3>7.3　动作本身也可以减少欠定性</h3>
+<p>靠近目标同时有两种价值。它缩短了机械臂与物体的距离，也改变了下一帧能看清的细节。为了表达这个思路，可以在任务价值之外加上信息增益项。</p>
+<div class="derive"><div class="equation"><math display="block" aria-label="Q(C_t,a_t)=Q_task(C_t,a_t)+λI(Z_t;O_next∣C_t,a_t)"><mrow><mi>Q</mi><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo><mo>=</mo><msub><mi>Q</mi><mi mathvariant="normal">task</mi></msub><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo><mo>+</mo><mi>λ</mi><mi>I</mi><mo>(</mo><msub><mi>Z</mi><mi>t</mi></msub><mo>;</mo><msub><mi>O</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>C</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div></div>
+<p>这里 Z<sub>t</sub> 是尚不清楚的变量，O<sub>t+1</sub> 是动作之后的新观测。条件互信息表示这一步预计能消除多少不确定性，λ 控制权重。这是沿着论文结果提出的主动感知设想，论文没有训练这个目标函数。</p>
+<p>例如，夹爪挡住了花瓶口，继续往下走能更接近目标，但向侧面移动一点更容易看清开口。Sys1 是否知道现在能否直接插入？如果证据不足，它能否指出哪个视角能解除歧义？又该在什么时候停止观察、开始操作？这些选择比单独回归一个位姿更接近通用决策求解。</p>
+</section>
+<section id="sequence"><span class="kicker">08　/　EMBO-HARNESS</span>
+<h2>一次输出多个动作，是否值得？</h2>
+<p>作者提供了一个新工具，允许 GPT 在一次回复里给出几个连续目标。执行这些目标时，中间不读取新的观测。</p>
+<table>
+<thead><tr><th scope="col">动作方式</th><th scope="col">成功率</th><th scope="col">耗时</th></tr></thead>
+<tbody>
+<tr><td data-col="动作方式">每次一个目标</td><td data-col="成功率">83.3%</td><td data-col="耗时">14.6 分钟</td></tr>
+<tr><td data-col="动作方式">允许连续多个目标</td><td data-col="成功率">90.0%</td><td data-col="耗时">10.5 分钟</td></tr>
+</tbody>
+</table>
+<p>约 30% 的情况下，模型会用这个工具，每次平均给出三个动作。常见组合有靠近、抓取、撤回，下放、释放、撤回，以及重复一段已经执行过的动作序列。下面用伪代码说明三个目标分别代表什么。</p>
+<pre><code>actions = [
+    {"pose": pre_grasp, "gripper": "open"},
+    {"pose": grasp,     "gripper": "close"},
+    {"pose": lift,      "gripper": "close"}
+]</code></pre>
+<p>这里的每一点都有操作含义。换成逐帧输出，模型就要写出两个关键位置之间的连续运动，还要为每一帧生成数值。</p>
+<pre><code>trajectory = [
+    pose_1, pose_2, pose_3,
+    # 每个控制帧对应一个位姿
+    # ...
+    pose_50
+]</code></pre>
+<table>
+<thead><tr><th scope="col">表达</th><th scope="col">实际含义</th></tr></thead>
+<tbody>
+<tr><td data-col="表达">Action Chunk</td><td data-col="实际含义">连续执行的一段控制帧。论文的主配置用一个目标插值得到。</td></tr>
+<tr><td data-col="表达">Sparse Waypoints</td><td data-col="实际含义">少量关键位姿，可由下游补齐中间运动。</td></tr>
+<tr><td data-col="表达">Multi-action Sequence</td><td data-col="实际含义">一次提交几个有独立操作含义的动作，期间不再观测。</td></tr>
+<tr><td data-col="表达">Dense Trajectory</td><td data-col="实际含义">逐个控制帧给出轨迹。</td></tr>
+</tbody>
+</table>
+<p>这和 Dhow-S1 设想的 1–3 个稀疏目标很接近。什么时候可以连续执行仍然需要判断。若合爪后发生滑移，能否在抬升前打断序列，取决于下游执行器能读取什么反馈。</p>
+</section>
+<section id="refinement"><span class="kicker">09　/　EMBO-HARNESS</span>
+<h2>如何结合 VLA？谁提出动作，谁做最后修正？</h2>
+<h3>方案 A　GPT 自己决策</h3>
+<div class="equation"><math display="block" aria-label="a_t = π_GPT(C_t)"><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><msub><mi>π</mi><mi mathvariant="normal">GPT</mi></msub><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div>
+<h3>方案 B　VLA Selection</h3>
+<p>GPT 先判断当前应该自己执行，还是把动作交给 VLA。</p>
+<div class="equation"><math display="block" aria-label="a_t = π_GPT(C_t) 或 π_VLA(o_t,l)"><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><mrow><mo stretchy="true">{</mo><mtable columnalign="left"><mtr><mtd><msub><mi>π</mi><mi mathvariant="normal">GPT</mi></msub><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>)</mo></mtd></mtr><mtr><mtd><msub><mi>π</mi><mi mathvariant="normal">VLA</mi></msub><mo>(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><mi>l</mi><mo>)</mo></mtd></mtr></mtable></mrow></mrow></math></div>
+<h3>方案 C　VLA Refinement</h3>
+<p>VLA 先根据当前画面和任务给出候选动作。GPT 看到提案后，结合上下文检查并修改，决定真正执行什么。</p>
+<div class="derive"><div class="equation"><math display="block" aria-label="â_t = π_VLA(o_t,l)"><mrow><msub><mover><mi>a</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mi>π</mi><mi mathvariant="normal">VLA</mi></msub><mo>(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><mi>l</mi><mo>)</mo></mrow></math></div><div class="equation"><math display="block" aria-label="a_t = π_GPT(C_t,â_t)"><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><msub><mi>π</mi><mi mathvariant="normal">GPT</mi></msub><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>,</mo><msub><mover><mi>a</mi><mo>^</mo></mover><mi>t</mi></msub><mo>)</mo></mrow></math></div></div>
+<table>
+<thead><tr><th scope="col">开发子集 · 20 项任务</th><th scope="col">成功率</th><th scope="col">耗时</th></tr></thead>
+<tbody>
+<tr><td data-col="开发子集 · 20 项任务">GPT Only</td><td data-col="成功率">90.0%</td><td data-col="耗时">10.5 分钟</td></tr>
+<tr><td data-col="开发子集 · 20 项任务">VLA Selection</td><td data-col="成功率">58.3%</td><td data-col="耗时">4.4 分钟</td></tr>
+<tr><td data-col="开发子集 · 20 项任务">VLA Refinement</td><td data-col="成功率">96.7%</td><td data-col="耗时">14.8 分钟</td></tr>
+</tbody>
+</table>
+<p>作者观察到，GPT 难以判断现有 VLA 在哪些状态下可靠，容易把过多动作交给它。允许模型先看提案、再修改，取得了最高成功率，也消耗了最多时间。若能提供经过校准的策略置信度或成功与失败记录，选择式调用是否还能改善，论文留作开放问题。</p>
+<h3>9.1　它和 SageVLA-D0 有什么关系？</h3>
+<p>两者都把已有策略的输出作为下一次决策的条件，让另一个模型根据额外信息修正。区别在于谁有最新证据，以及它要解决哪一类偏差。</p>
+<figure class="flow" id="fig-refine"><figcaption>图 6　两种动作修正机制<button class="zoom" type="button" hidden aria-label="放大查看图 6　两种动作修正机制">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 6　两种动作修正机制" viewBox="0 0 740 470" width="740" height="470"><defs><marker id="tip-refine" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><rect x="8" y="6" width="356" height="458" rx="4" fill="#fff" stroke="#dfe5ea" /><text x="186" y="28" text-anchor="middle" font-size="14" font-weight="500" fill="#233448">Embo-Harness</text><rect x="376" y="6" width="356" height="458" rx="4" fill="#fff" stroke="#dfe5ea" /><text x="554" y="28" text-anchor="middle" font-size="14" font-weight="500" fill="#233448">SageVLA-D0</text><path d="M185 92V122" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M132 168V256" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M276 232V279H221" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M132 302V332" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M132 378V408" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M552 92V122" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M552 168V256" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M503 232V256" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M602 232V256" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M552 302V332" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><path d="M552 378V408" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-refine)"/><g><rect x="118.5" y="46" width="133" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="185" y="74" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">VLA</text></g><g><rect x="95.5" y="122" width="179" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="185" y="150" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Action Proposal</text></g><g><rect x="43" y="256" width="178" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="132" y="284" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">GPT-6-Astra</text></g><g><rect x="198" y="186" width="156" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="276" y="214" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Visual Context</text></g><g><rect x="43" y="332" width="178" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="132" y="360" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Refined Target</text></g><g><rect x="68" y="408" width="128" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="132" y="436" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Robot</text></g><g><rect x="474" y="46" width="156" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="552" y="74" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">System 1</text></g><g><rect x="445.5" y="122" width="213" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="552" y="150" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Arm Trajectory Guidance</text></g><g><rect x="472" y="256" width="160" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="552" y="284" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">System 0</text></g><g><rect x="387" y="186" width="158" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="466" y="205.5" text-anchor="middle" font-size="14" font-weight="550" fill="#1d51a2">Cached Visual</text><text x="466" y="222.5" text-anchor="middle" font-size="14" font-weight="550" fill="#1d51a2">Context</text></g><g><rect x="560" y="186" width="164" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="642" y="205.5" text-anchor="middle" font-size="14" font-weight="550" fill="#1d51a2">Fresh Pose-Wrench</text><text x="642" y="222.5" text-anchor="middle" font-size="14" font-weight="550" fill="#1d51a2">History</text></g><g><rect x="441" y="332" width="222" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="552" y="360" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Refined Arm Trajectory</text></g><g><rect x="490.5" y="408" width="123" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="552" y="436" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Robot</text></g></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+  subgraph ABCDEF["Embo-Harness"]
+    A["VLA"]
+    B["Action Proposal"]
+    C["GPT-6-Astra"]
+    D["Visual Context"]
+    E["Refined Target"]
+    F["Robot"]
+  end
+  subgraph GHIJKLM["SageVLA-D0"]
+    G["System 1"]
+    H["Arm Trajectory Guidance"]
+    I["System 0"]
+    J["Cached Visual Context"]
+    K["Fresh Pose-Wrench History"]
+    L["Refined Arm Trajectory"]
+    M["Robot"]
+  end
+  A --&gt; B
+  B --&gt; C
+  D --&gt; C
+  C --&gt; E
+  E --&gt; F
+  G --&gt; H
+  H --&gt; I
+  J --&gt; I
+  K --&gt; I
+  I --&gt; L
+  L --&gt; M</code></pre></details></figure>
+<table>
+<thead><tr><th scope="col">维度</th><th scope="col">Embo-Harness</th><th scope="col">SageVLA-D0</th></tr></thead>
+<tbody>
+<tr><td data-col="维度">初始动作</td><td data-col="Embo-Harness">已有 VLA 提案</td><td data-col="SageVLA-D0">System 1 预测的手臂轨迹</td></tr>
+<tr><td data-col="维度">修正者</td><td data-col="Embo-Harness">通用前沿大模型</td><td data-col="SageVLA-D0">专门预训练的 System 0</td></tr>
+<tr><td data-col="维度">依据</td><td data-col="Embo-Harness">图像、任务信息和候选动作</td><td data-col="SageVLA-D0">轨迹引导、缓存的视觉语言上下文、最新位姿和六维力／力矩历史</td></tr>
+<tr><td data-col="维度">主要偏差</td><td data-col="Embo-Harness">目标理解或空间决策偏差</td><td data-col="SageVLA-D0">接触变化与局部运动偏差</td></tr>
+<tr><td data-col="维度">修正节奏</td><td data-col="Embo-Harness">受大模型在线调用耗时影响</td><td data-col="SageVLA-D0">40 Hz 手臂轨迹细化</td></tr>
+<tr><td data-col="维度">独立的交互预训练</td><td data-col="Embo-Harness">论文未设计这一环节</td><td data-col="SageVLA-D0">以配对位姿与力／力矩数据预训练</td></tr>
+<tr><td data-col="维度">主要目标</td><td data-col="Embo-Harness">通用机器人操作泛化</td><td data-col="SageVLA-D0">接触丰富的灵巧操作</td></tr>
+</tbody>
+</table>
+<p>如果花瓶口位置选错了，应重新判断目标。如果目标正确，花茎却在接触瓶沿时发生偏转，就需要在运动中及时做局部修正。两类错误可能同时出现。<a href="#d0">第 14 节</a>讨论这两层能否串联。</p>
+</section>
+<section id="probes"><span class="kicker">10　/　EMBO-HARNESS</span>
+<h2>大模型究竟学会了什么？</h2>
+<p>前面的实验研究怎样让系统做得更好。原文第 4 节换了一个角度。如果把工具原先承担的计算重新交给模型，成功率怎样变化？这三组干预是我认为全文最有价值的部分。</p>
+<h3>10.1　限制模型使用 IK 和 FK</h3>
+<table>
+<thead><tr><th scope="col">关节动作</th><th scope="col">允许 IK / FK 辅助</th><th scope="col">要求直接生成</th><th scope="col">差值</th></tr></thead>
+<tbody>
+<tr><td data-col="关节动作">绝对关节角</td><td data-col="允许 IK / FK 辅助">43.3%</td><td data-col="要求直接生成">20.0%</td><td data-col="差值">−23.3 个百分点</td></tr>
+<tr><td data-col="关节动作">相对关节角</td><td data-col="允许 IK / FK 辅助">48.3%</td><td data-col="要求直接生成">16.7%</td><td data-col="差值">−31.6 个百分点</td></tr>
+</tbody>
+</table>
+<p>当模型可以用正、逆运动学把空间目标换算成关节值，它的表现好得多。仅看最终命令是关节角，很容易高估模型原生计算关节运动的能力。当前公开配置中的 <code>disable_ik</code> 通过提示限制模型使用 IK/FK，复现时还应核对实际调用记录。</p>
+<h3>10.2　要求 GPT 生成完整的逐帧动作</h3>
+<table>
+<thead><tr><th scope="col">执行长度</th><th scope="col">目标位姿 + 插值</th><th scope="col">逐帧生成</th><th scope="col">差值</th></tr></thead>
+<tbody>
+<tr><td data-col="执行长度">8 帧</td><td data-col="目标位姿 + 插值">58.3%</td><td data-col="逐帧生成">40.0%</td><td data-col="差值">−18.3 个百分点</td></tr>
+<tr><td data-col="执行长度">15 帧</td><td data-col="目标位姿 + 插值">43.3%</td><td data-col="逐帧生成">33.3%</td><td data-col="差值">−10.0 个百分点</td></tr>
+</tbody>
+</table>
+<p>逐帧生成仍能完成部分任务，说明模型有一定连续运动生成能力。可是在相同帧数下，把中间运动交给执行器，两个长度的表现都更好。</p>
+<h3>10.3　直接预测最终目的位姿</h3>
+<table>
+<thead><tr><th scope="col">动作接口</th><th scope="col">成功率</th><th scope="col">完成度</th></tr></thead>
+<tbody>
+<tr><td data-col="动作接口">EEF Absolute</td><td data-col="成功率">43.3%</td><td data-col="完成度">51.9</td></tr>
+<tr><td data-col="动作接口">EEF Delta</td><td data-col="成功率">45.0%</td><td data-col="完成度">51.4</td></tr>
+<tr><td data-col="动作接口">EEF Destination</td><td data-col="成功率">50.0%</td><td data-col="完成度">55.0</td></tr>
+</tbody>
+</table>
+<p>前两项给出近期的目标或偏移量。第三项让模型直接说最终要到哪里，由执行器按预定义速度逐步接近。这里的 50.0% 来自表 5 的独立能力实验，不能与最终的 96.7% 作直接比较。它也不能推出 Destination 在所有设置下都优于固定八帧。</p>
+<h3>这些实验能证明低层动作知识不重要吗？</h3>
+<p>我认为还不能。逐帧生成需要更多浮点数和更长的输出序列，对数值精度、动作接口熟悉度和时间一致性提出了额外要求。IK 和插值器还替系统提供了运动约束。接口不同，结果中就混合了知识、表达和执行三方面因素。</p>
+<p>作者也在第 4.3 节承认，模型仍可能在选择空间目标时利用隐含的动作知识。附录里 GPT 和 π₀.₅ 的轨迹分布有差异，执行器本身也会影响速度和加加速度。更稳妥的结论是，<strong>在论文测试的条件下，让通用模型选空间目标、根据反馈纠错，能更有效地利用其已有能力。</strong></p>
+</section>
+<section id="real"><span class="kicker">11　/　EMBO-HARNESS</span>
+<h2>真机 Zero-Shot 做到了什么程度？</h2>
+<p>真机使用 Franka Research 3、Robotiq 2F-85 夹爪、外部 ZED 2 相机与腕部 ZED Mini。作者报告没有提供任务专属记忆或提示。每项任务独立尝试五次。</p>
+<table>
+<thead><tr><th scope="col">真机任务</th><th scope="col">初始配置</th><th scope="col">Embo-Harness</th></tr></thead>
+<tbody>
+<tr><td data-col="真机任务">搭积木</td><td data-col="初始配置">4 / 5</td><td data-col="Embo-Harness">5 / 5</td></tr>
+<tr><td data-col="真机任务">水果装篮</td><td data-col="初始配置">3 / 5</td><td data-col="Embo-Harness">5 / 5</td></tr>
+<tr><td data-col="真机任务">洗碗场景</td><td data-col="初始配置">0 / 5</td><td data-col="Embo-Harness">2 / 5</td></tr>
+<tr><td data-col="真机任务">插花</td><td data-col="初始配置">0 / 5</td><td data-col="Embo-Harness">3 / 5</td></tr>
+<tr><td data-col="真机任务">合计</td><td data-col="初始配置">7 / 20</td><td data-col="Embo-Harness">15 / 20</td></tr>
+</tbody>
+</table>
+<p>论文把第三项称作 Dish Washing，附录明确写的是打开玩具水槽的水龙头。开关很小，定位困难。插花时，腕部倾斜后又不容易看到花瓶开口。两个任务都涉及精确空间对齐。</p>
+<p>这 20 次是现场操作试验。与只在录像上判断下一步相比，它们更直接反映了采取动作后的连锁影响。也要看到，每个任务只有五次，硬件还与仿真 DROID 配置相近。这里的 zero-shot 不能直接外推到跨机械臂、跨末端工具或广泛场景泛化。</p>
+<small>原文表 3 与附录第 6 节。项目页包含更多演示，演示数量不计入表 3 的分母。</small>
+</section>
+<section id="x-harness"><span class="kicker">12　/　DHOW S1 · 读后分析</span>
+<h2>Embo-Harness 和 X-Harness 有没有矛盾？</h2>
+<p><a href="x-harness.html#action">X-Harness 的位姿实验</a>发现，直接让 VLM 从图像估计三维夹爪位姿经常失败。Embo-Harness 却把预测 EEF 目标作为主要接口。为什么两篇工作给人的印象相反？</p>
+<table>
+<thead><tr><th scope="col">比较维度</th><th scope="col">X-Harness</th><th scope="col">Embo-Harness</th></tr></thead>
+<tbody>
+<tr><td data-col="比较维度">核心问题</td><td data-col="X-Harness">代码、感知工具、动作基元和 VLA 怎样分工？</td><td data-col="Embo-Harness">怎样让前沿大模型直接承担策略决策？</td></tr>
+<tr><td data-col="比较维度">评测范围</td><td data-col="X-Harness">八个仿真基准与补充真机验证</td><td data-col="Embo-Harness">RoboLab-120 与四项真机测试</td></tr>
+<tr><td data-col="比较维度">直接位姿消融</td><td data-col="X-Harness">Flash、Sonnet、Opus 等</td><td data-col="Embo-Harness">主要为 GPT-6-Astra</td></tr>
+<tr><td data-col="比较维度">执行方式</td><td data-col="X-Harness">主要方案预先生成并演化程序，也测试在线决策</td><td data-col="Embo-Harness">在线多轮观察、给目标和纠错</td></tr>
+<tr><td data-col="比较维度">视觉条件</td><td data-col="X-Harness">比较视频、检测、标定深度和多种工具</td><td data-col="Embo-Harness">强调高分辨率的外部与腕部视角</td></tr>
+<tr><td data-col="比较维度">位姿参照组</td><td data-col="X-Harness">比较直接报位姿、标记目标后交给 VLA、使用几何工具</td><td data-col="Embo-Harness">比较报目标后插值、逐帧生成、直接报关节和最终目的位姿</td></tr>
+<tr><td data-col="比较维度">适配与成本</td><td data-col="X-Harness">主实验有目标任务训练回合，追求减少测试时大模型调用</td><td data-col="Embo-Harness">强调零样本执行，开发子集仍用于选择系统配置</td></tr>
+</tbody>
+</table>
+<p>两篇论文比较的替代方案不同。一个模型完全可能在<strong>“选目标还是逐帧生成”</strong>这个问题上更适合选目标，同时在<strong>“直接估计三维位姿还是先标记二维点、交给熟悉任务的策略”</strong>这个问题上更适合后者。</p>
+<p>例如，X-Harness 在 RoboMME 上用 Flash 预测关键位姿并配合运动规划，成功率为 17.3%，改用带目标点的子目标加 VLA 后是 51.9%。Embo-Harness 的 58.3% 和 40.0% 则比较 RoboLab 开发集上的八帧插值与逐帧生成。模型、任务和执行器都变了，绝对分数不能横比。</p>
+<div class="derive"><div class="equation"><math display="block" aria-label="P(Success)=f(Model,Context,Geometry,Feedback,Execution)"><mrow><mi>P</mi><mo>(</mo><mi mathvariant="normal">Success</mi><mo>)</mo><mo>=</mo><mi>f</mi><mo>(</mo><mi>M</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>F</mi><mo>,</mo><mi>E</mi><mo>)</mo></mrow></math></div></div>
+<p>这里 M、C、G、F、E 分别表示模型、上下文、几何条件、反馈和执行方式。它是一张实验变量清单。要回答何时适合直接预测目标位姿，必须把这几项放进同一套评测，固定其余条件逐项改变。</p>
+</section>
+<section id="solver"><span class="kicker">13　/　DHOW S1 · 读后分析</span>
+<h2>这篇论文与 Dhow-S1 到底有多接近？</h2>
+<table>
+<thead><tr><th scope="col">维度</th><th scope="col">Embo-Harness</th><th scope="col">Dhow-S1 设想</th></tr></thead>
+<tbody>
+<tr><td data-col="维度">策略主体</td><td data-col="Embo-Harness">GPT-6-Astra</td><td data-col="Dhow-S1 设想">计划训练的 27B 通用求解器</td></tr>
+<tr><td data-col="维度">输入</td><td data-col="Embo-Harness">任务、视觉、交互历史与工具结果</td><td data-col="Dhow-S1 设想">按任务动态构造的多模态决策问题</td></tr>
+<tr><td data-col="维度">输出</td><td data-col="Embo-Harness">末端目标、短动作序列、修正后的候选动作</td><td data-col="Dhow-S1 设想">位姿、轨迹、参数化动作、点、框、状态判断和求助反馈</td></tr>
+<tr><td data-col="维度">上下文构造</td><td data-col="Embo-Harness">预先设计的 Harness 与在线交互</td><td data-col="Dhow-S1 设想">Sys2 根据任务生成并按需修改程序</td></tr>
+<tr><td data-col="维度">动作生成</td><td data-col="Embo-Harness">通用前沿模型在线决策</td><td data-col="Dhow-S1 设想">跨任务共享的 Learned Solver 根据当前证据求解</td></tr>
+<tr><td data-col="维度">低层执行</td><td data-col="Embo-Harness">IK、插值与设备控制器</td><td data-col="Dhow-S1 设想">Sys0 高频交互控制</td></tr>
+<tr><td data-col="维度">力与触觉</td><td data-col="Embo-Harness">非核心研究变量</td><td data-col="Dhow-S1 设想">希望作为原生多模态证据和闭环反馈</td></tr>
+<tr><td data-col="维度">延迟口径</td><td data-col="Embo-Harness">表 1 报告分钟级任务耗时</td><td data-col="Dhow-S1 设想">目标为单轮 200–400 毫秒，尚待实测</td></tr>
+<tr><td data-col="维度">泛化目标</td><td data-col="Embo-Harness">零样本操作</td><td data-col="Dhow-S1 设想">跨任务、跨设备、跨本体的决策求解</td></tr>
+</tbody>
+</table>
+<h3>Embo-Harness 的决策链</h3>
+<p>为了看清基本路径，暂时省略可选的 VLA 提案。外部图像、腕部图像、指令和交互历史进入同一大模型，执行器将输出转换为动作。</p>
+<div class="equation"><math display="block" aria-label="a_t = Executor(π_GPT(I_t^ext, I_t^wrist, L, H_t))"><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><mi mathvariant="normal">Executor</mi><mo>(</mo><msub><mi>π</mi><mi mathvariant="normal">GPT</mi></msub><mo>(</mo><msubsup><mi>I</mi><mi>t</mi><mi mathvariant="normal">ext</mi></msubsup><mo>,</mo><msubsup><mi>I</mi><mi>t</mi><mi mathvariant="normal">wrist</mi></msubsup><mo>,</mo><mi>L</mi><mo>,</mo><msub><mi>H</mi><mi>t</mi></msub><mo>)</mo><mo>)</mo></mrow></math></div>
+<h3>Dhow-S1 的决策链</h3>
+<div class="derive"><div class="equation"><math display="block" aria-label="G_τ=Sys2(L,𝒯,ℰ)"><mrow><msub><mi>G</mi><mi>τ</mi></msub><mo>=</mo><mi mathvariant="normal">Sys2</mi><mo>(</mo><mi>L</mi><mo>,</mo><mi mathvariant="normal">𝒯</mi><mo>,</mo><mi>ℰ</mi><mo>)</mo></mrow></math></div><div class="equation"><math display="block" aria-label="C_t=G_τ(o_hist,h_t,𝒯)"><mrow><msub><mi>C</mi><mi>t</mi></msub><mo>=</mo><msub><mi>G</mi><mi>τ</mi></msub><mo>(</mo><msub><mi>o</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>h</mi><mi>t</mi></msub><mo>,</mo><mi mathvariant="normal">𝒯</mi><mo>)</mo></mrow></math></div><div class="equation"><math display="block" aria-label="y_t=π_θ(C_t)"><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>C</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div><div class="equation"><math display="block" aria-label="a_t=Sys0(y_t,s_t,f_t)"><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><mi mathvariant="normal">Sys0</mi><mo>(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>,</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>f</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div></div>
+<p>Sys2 读取任务、工具接口和设备信息，写出程序 G<sub>τ</sub>。Harness 持续运行它，把当前观测、历史和工具结果整理成 C<sub>t</sub>。共享的 Sys1 给出解 y<sub>t</sub>。如果是动作目标，Sys0 再结合本体状态与最新力触反馈执行。若是定位答案、状态判断或补观测请求，则先返回 Harness。</p>
+<p>两套系统都希望利用通用模型的理解和求解能力。Dhow-S1 还需要回答三个问题。</p>
+<ol><li>能否按任务自动构造足够的决策条件，同时避免程序预先写入动作答案？</li><li>能否把这种能力迁移到可本地部署的 27B 模型，做到低延迟决策？</li><li>能否把空间决策和高频物理交互进一步分开，在接触变化时仍维持任务意图？</li></ol>
+</section>
+<section id="d0"><span class="kicker">14　/　DHOW S1 · 读后分析</span>
+<h2>结合已有的 SageVLA-D0，下一步可以怎样衔接？</h2>
+<p><a href="https://arxiv.org/abs/2612.02556">SageVLA-D0</a> 已经研究了一个直接相关的问题。当任务模型能提出合理的运动意图，但现场接触不断变化时，怎样让机器人及时调整？</p>
+<p>D0 的 System 1 先学习视觉语言条件下的臂手协同规划。随后冻结 System 1，用配对的末端位姿与六维力／力矩数据预训练 System 0。System 0 根据历史预测未来末端位姿，并用未来力与力矩作辅助监督。部署时，它复用上层缓存的视觉语言上下文和手臂轨迹，同时读取新鲜的物理反馈。</p>
+<figure class="flow" id="fig-system"><figcaption>图 7　Dhow-S1 与 D0 的衔接设想<button class="zoom" type="button" hidden aria-label="放大查看图 7　Dhow-S1 与 D0 的衔接设想">放大 ↗</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 7　Dhow-S1 与 D0 的衔接设想" viewBox="0 0 768 918" width="768" height="918"><defs><marker id="tip-system" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#63717f" stroke-width="1.2"/></marker></defs><rect x="67" y="5" width="663" height="169" rx="4" fill="#fff" stroke="#dfe5ea" /><text x="398.5" y="27" text-anchor="middle" font-size="14" font-weight="500" fill="#233448">Sys2 · Problem Formulation</text><rect x="61" y="202" width="679" height="97" rx="4" fill="#fff" stroke="#dfe5ea" /><text x="400.5" y="224" text-anchor="middle" font-size="14" font-weight="500" fill="#233448">Harness · Evidence Collection</text><rect x="64" y="341" width="668" height="237" rx="4" fill="#fff" stroke="#dfe5ea" /><text x="384" y="357" text-anchor="middle" font-size="14" font-weight="500" fill="#233448">Dhow-S1 · Decision Solving</text><rect x="65" y="598" width="665" height="240" rx="4" fill="#fff" stroke="#dfe5ea" /><text x="397.5" y="620" text-anchor="middle" font-size="14" font-weight="500" fill="#233448">D0-derived Sys0 · Physical Interaction</text><path d="M381 86V116" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M325 162V186H151V237" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M356 162V196H252V237" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M408 162V196H545V237" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M439 162V186H666V237" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M151 283V322H253V361" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M328 283V332H272V361" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M507 283V322H499V361" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M666 283V332H515V361" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M381 407V437" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M431 483V500H457V518" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M331 483V500H183V518" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M75.5 541H45V139H256.5" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M457 564V587H217V636" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M298 682V699H328V711" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M570 682V734H485" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M381 757V786" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M381 832V842" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M447.5 865H746V659H694" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M314.5 865H14V260H70.5" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><path d="M434 888V905H754V260H733" fill="none" stroke="#6a7886" stroke-linejoin="round" stroke-width="1.35" marker-end="url(#tip-system)"/><g><rect x="286" y="40" width="190" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="381" y="68" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">GPT / Frontier Agent</text></g><g><rect x="256.5" y="116" width="249" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="381" y="144" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Dynamic Context Program</text></g><g><rect x="70.5" y="237" width="161" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="151" y="265" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Vision and Depth</text></g><g><rect x="243.5" y="237" width="169" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="328" y="265" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">History and Memory</text></g><g><rect x="424" y="237" width="166" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="507" y="265" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Geometry and Tools</text></g><g><rect x="599" y="237" width="134" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="666" y="265" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Force and Tactile</text></g><g><rect x="236" y="361" width="290" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="381" y="389" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Dynamic Multimodal Context</text></g><g><rect x="269" y="437" width="224" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="381" y="465" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">27B Learned Solver</text></g><g><rect x="321" y="518" width="272" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="457" y="546" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Target Pose / Sparse Trajectory</text></g><g><rect x="75.5" y="518" width="215" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="183" y="546" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Request More Evidence</text></g><g><rect x="197" y="636" width="202" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="298" y="664" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Motion Guidance</text></g><g><rect x="277" y="711" width="208" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="381" y="739" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Interaction Expert</text></g><g><rect x="446" y="636" width="248" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="570" y="664" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Fresh Pose-Wrench History</text></g><g><rect x="266" y="786" width="230" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="381" y="814" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">High-Frequency Motion</text></g><g><rect x="314.5" y="842" width="133" height="46" rx="12" fill="#e7f3ff" stroke="#cedbe9" /><text x="381" y="870" text-anchor="middle" font-size="15" font-weight="550" fill="#1d51a2">Robot</text></g></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+  subgraph AB["Sys2 · Problem Formulation"]
+    A["GPT / Frontier Agent"]
+    B["Dynamic Context Program"]
+  end
+  subgraph CDEF["Harness · Evidence Collection"]
+    C["Vision and Depth"]
+    D["History and Memory"]
+    E["Geometry and Tools"]
+    F["Force and Tactile"]
+  end
+  subgraph GIJK["Dhow-S1 · Decision Solving"]
+    G["Dynamic Multimodal Context"]
+    I["27B Learned Solver"]
+    J["Target Pose / Sparse Trajectory"]
+    K["Request More Evidence"]
+  end
+  subgraph LMNO["D0-derived Sys0 · Physical Interaction"]
+    L["Motion Guidance"]
+    M["Interaction Expert"]
+    N["Fresh Pose-Wrench History"]
+    O["High-Frequency Motion"]
+  end
+  P["Robot"]
+  A --&gt; B
+  B --&gt; C
+  B --&gt; D
+  B --&gt; E
+  B --&gt; F
+  C --&gt; G
+  D --&gt; G
+  E --&gt; G
+  F --&gt; G
+  G --&gt; I
+  I --&gt; J
+  I --&gt; K
+  K --&gt; B
+  J --&gt; L
+  L --&gt; M
+  N --&gt; M
+  M --&gt; O
+  O --&gt; P
+  P --&gt; N
+  P --&gt; C
+  P --&gt; F</code></pre></details></figure>
+<p class="note"><strong>图 7 是后续研究设想。</strong>已发表的 D0 没有采用图中这套 27B 求解器。把新 Sys1 接到 D0 的 System 0，还需要验证稀疏位姿与原有轨迹引导是否兼容、视觉上下文怎样对齐，以及目标过期时如何刷新。</p>
+<table>
+<thead><tr><th scope="col">系统</th><th scope="col">要回答的问题</th><th scope="col">承担的能力</th></tr></thead>
+<tbody>
+<tr><td data-col="系统">Sys2</td><td data-col="要回答的问题">What information is needed?</td><td data-col="承担的能力">理解任务、选择证据、构造问题。</td></tr>
+<tr><td data-col="系统">Sys1</td><td data-col="要回答的问题">What should be done next?</td><td data-col="承担的能力">根据当前信息做决定，必要时要求补充证据。</td></tr>
+<tr><td data-col="系统">Sys0</td><td data-col="要回答的问题">How should the motion adapt?</td><td data-col="承担的能力">根据实际运动、接触变化和力反馈持续调整。</td></tr>
+</tbody>
+</table>
+<p>图里还保留了两条不同的反馈路径。机器人把视觉和力触信息交给 Harness，帮助下一轮决策。最新位姿与力／力矩也直接进入交互专家，让局部修正无须等待下一次大模型推理。</p>
+</section>
+<section id="experiments"><span class="kicker">15　/　DHOW S1 · 读后分析</span>
+<h2>在正式训练 27B 之前，先做四组能力拆解</h2>
+<p>以下是从论文延伸出来的实验建议，尚未执行。它们只用于讨论怎样验证研究假设，和 Dhow-S1 主实验分开编号。</p>
+<h3>实验一　空间信息是否决定了操作能力？</h3>
+<p>固定模型、输出和控制器，逐步改变模型能够获得的证据。</p>
+<table>
+<thead><tr><th scope="col">组别</th><th scope="col">模型输入</th></tr></thead>
+<tbody>
+<tr><td data-col="组别">A</td><td data-col="模型输入">外部 RGB。</td></tr>
+<tr><td data-col="组别">B</td><td data-col="模型输入">外部 RGB + 腕部 RGB。</td></tr>
+<tr><td data-col="组别">C</td><td data-col="模型输入">双视角 + 更高分辨率。</td></tr>
+<tr><td data-col="组别">D</td><td data-col="模型输入">双视角 + 深度。</td></tr>
+<tr><td data-col="组别">E</td><td data-col="模型输入">双视角 + 深度 + 相机标定。</td></tr>
+<tr><td data-col="组别">F</td><td data-col="模型输入">双视角 + 显式三维几何工具结果。</td></tr>
+<tr><td data-col="组别">G</td><td data-col="模型输入">Sys2 在相同传感器权限下动态构造上下文。</td></tr>
+</tbody>
+</table>
+<p>同时测量三维定位误差、目标抓取位姿误差、首次抓取成功率、完整闭环成功率、平均纠错次数和推理延迟。比较深度时固定分辨率，比较 F 和 G 时固定可用证据与工具，避免把额外传感器的收益归给提问方式。</p>
+<h3>实验二　通用模型到底需要学习哪一种动作表达？</h3>
+<table>
+<thead><tr><th scope="col">组别</th><th scope="col">输出形式</th></tr></thead>
+<tbody>
+<tr><td data-col="组别">A</td><td data-col="输出形式">关节动作（Joint Action）。</td></tr>
+<tr><td data-col="组别">B</td><td data-col="输出形式">逐帧末端轨迹（Dense EEF Trajectory）。</td></tr>
+<tr><td data-col="组别">C</td><td data-col="输出形式">单个末端目标位姿。</td></tr>
+<tr><td data-col="组别">D</td><td data-col="输出形式">2–3 个稀疏关键位姿。</td></tr>
+<tr><td data-col="组别">E</td><td data-col="输出形式">稀疏位姿与时间戳。</td></tr>
+<tr><td data-col="组别">F</td><td data-col="输出形式">二维目标点，由几何工具恢复空间坐标。</td></tr>
+<tr><td data-col="组别">G</td><td data-col="输出形式">在统一的接口集合内按当前问题选择输出形式。</td></tr>
+</tbody>
+</table>
+<p>尽可能统一执行器、可用观测和总时限。对于确实需要不同后处理的动作，分别记录模型原始目标误差和执行偏差。这样才知道收益来自选对目标、用了更好的几何工具，还是控制器本身更强。</p>
+<h3>实验三　主动获取证据能否提高泛化？</h3>
+<table>
+<thead><tr><th scope="col">组别</th><th scope="col">机制</th></tr></thead>
+<tbody>
+<tr><td data-col="组别">A</td><td data-col="机制">固定输入直接回答。</td></tr>
+<tr><td data-col="组别">B</td><td data-col="机制">一次提供全部可用信息。</td></tr>
+<tr><td data-col="组别">C</td><td data-col="机制">让 Sys2 动态组织已有信息。</td></tr>
+<tr><td data-col="组别">D</td><td data-col="机制">允许 Sys1 请求补充观测。</td></tr>
+<tr><td data-col="组别">E</td><td data-col="机制">允许 Sys1 为了消除歧义主动移动。</td></tr>
+</tbody>
+</table>
+<p>我认为这是最能体现 Dhow-S1 研究特色的一组。先用同一份观测回放比较 B 与 C，隔离组织信息的价值。再从配对初态开始做 D 与 E 的闭环实验，给补拍、移动和重复推理计时。额外记录新视角纠正了多少次错误，又把多少次正确判断改错。</p>
+<h3>实验四　D0 的 Sys0 能否提高通用求解器的真机能力？</h3>
+<p>固定同一个 Sys1，保留相同的上游目标和时间约束，只切换底层执行方式。</p>
+<table>
+<thead><tr><th scope="col">组别</th><th scope="col">底层执行</th></tr></thead>
+<tbody>
+<tr><td data-col="组别">A</td><td data-col="底层执行">逆运动学和轨迹插值。</td></tr>
+<tr><td data-col="组别">B</td><td data-col="底层执行">传统阻抗控制。</td></tr>
+<tr><td data-col="组别">C</td><td data-col="底层执行">学习型运动细化，不提供力反馈。</td></tr>
+<tr><td data-col="组别">D</td><td data-col="底层执行">D0 式位姿与力／力矩反馈细化。</td></tr>
+</tbody>
+</table>
+<p>分别在自由空间、抓取、接触、插入和持续交互任务中测试。除了任务成功率，还要分开统计接触前的定位偏差、接触后的调整次数、峰值接触力和恢复耗时。若上游选错目标，不能把失败全部归给底层。如果上游目标正确而 D 仍能比 C 处理更多接触变化，才有依据判断力反馈的额外价值。</p>
+</section>
+<section id="conclusion"><span class="kicker">16　/　DHOW S1 · 读后分析</span>
+<h2>我的最终判断</h2>
+<table>
+<thead><tr><th scope="col">工作</th><th scope="col">最值得带走的问题</th></tr></thead>
+<tbody>
+<tr><td data-col="工作"><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a></td><td data-col="最值得带走的问题">怎样用程序表达机器人策略？</td></tr>
+<tr><td data-col="工作"><a href="https://arxiv.org/abs/2609.12541">Agent as Policy</a></td><td data-col="最值得带走的问题">通用 Agent 能否全程在线自主决策？</td></tr>
+<tr><td data-col="工作"><a href="x-harness.html">X-Harness</a></td><td data-col="最值得带走的问题">代码、工具与 VLA 应该怎样分工？</td></tr>
+<tr><td data-col="工作"><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a></td><td data-col="最值得带走的问题">通用模型的机器人操作能力来自哪里？</td></tr>
+<tr><td data-col="工作"><a href="https://arxiv.org/abs/2611.18562">PEAR</a></td><td data-col="最值得带走的问题">能否通过仿真强化学习，把原生操作能力训练进模型？</td></tr>
+<tr><td data-col="工作"><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a></td><td data-col="最值得带走的问题">如何通过三维工具和简短推理降低决策延迟？</td></tr>
+<tr><td data-col="工作"><a href="https://arxiv.org/abs/2612.02556">SageVLA-D0</a></td><td data-col="最值得带走的问题">如何通过独立的位姿与力／力矩预训练实现高频交互？</td></tr>
+<tr><td data-col="工作">Dhow-S1</td><td data-col="最值得带走的问题">动态构造问题和通用决策求解能否解耦？</td></tr>
+</tbody>
+</table>
+<p>Embo-Harness 为通用具身求解器提供了一条实验线索。模型第一次估计目标可能还有数厘米偏差，逐帧写出运动也未必准确，却能靠推理、工具调用、主动观察和后续修正完成许多任务。</p>
+<p>这让我更想追问，<strong>机器人操作中，有多少能力可以通过通用问题求解获得，又有多少能力必须通过真实的物理交互数据学习？</strong></p>
+<p>把花瓶口看清楚，判断应该从哪里接近，是一个问题。花茎碰到瓶沿后感到阻力，决定怎样调整眼下的运动，是另一个问题。让 Dhow-S1 与 D0 在同一批任务上分别回答它们，才有机会看清两种能力的边界。</p>
+<h3>回查原始数据</h3>
+<ul><li><a href="https://arxiv.org/html/2611.31201v1">Embo-Harness 原文</a>　表 1 查渐进消融和耗时，表 2、3 查完整基准与真机，表 4–6 查动作和定位干预，附录表 7 查动作时长与位移。</li><li><a href="https://dravenalg.github.io/projects/Embo-Harness/">作者项目页</a>　查看腕部与外部相机演示。<a href="https://github.com/DravenALG/Embo-Harness/blob/main/config/harness/robolab.yaml">公开配置</a>可核对动作模式、IK 提示限制、动作序列和 VLA 开关。</li><li><a href="https://arxiv.org/html/2611.34778v2">X-Harness v2</a>　附录 F.1 的直接位姿与子目标消融。<a href="https://arxiv.org/abs/2612.02556">SageVLA-D0</a>　两阶段预训练和异步交互控制。</li></ul>
+</section>
+<nav class="pages"><a href="../papers.html#embo-harness">← 返回 Embo-Harness 概述</a><a href="x-harness.html">对读 X-Harness →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-14">2026.12.14</time></footer>
+</article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+function fitMath(){
+  document.querySelectorAll('.equation math').forEach(math=>{
+    math.style.fontSize='';
+    const width=math.getBoundingClientRect().width;
+    const limit=math.parentElement.clientWidth-4;
+    if(width>limit && limit>0) math.style.fontSize=Math.max(.72,limit/width)+'em';
+  });
+}
+fitMath();
+window.addEventListener('resize',fitMath);
+document.fonts.ready.then(fitMath);
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    const id = svg.querySelector('marker').id;
+    svg.querySelector('marker').id=id+'-dialog';
+    svg.querySelectorAll('[marker-end]').forEach(p=>p.setAttribute('marker-end','url(#'+id+'-dialog)'));
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(560,svg.viewBox.baseVal.width));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const chart = document.querySelector('.chart');
+const controls = chart.querySelector('.controls');
+const buttons = controls.querySelectorAll('button');
+const note = chart.querySelector('#chart-note');
+const firstNote = note.textContent;
+buttons.forEach((btn,i)=>btn.addEventListener('click',()=>{
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
+  chart.querySelectorAll('.chartline').forEach(row=>{
+    const v=Number(i ? row.dataset.success : row.dataset.distance);
+    row.querySelector('b').textContent= v.toFixed(i?1:2)+(i?'%':'×');
+    row.querySelector('i span').style.width=(i?v:v*100/1.2)+'%';
+  });
+  note.textContent=i?'横轴从 0 到 100%。8 帧时成功率最高，模型自选时长时只有 15.0%。':firstNote;
+}));
+controls.hidden=false;
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
