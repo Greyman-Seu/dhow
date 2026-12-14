@@ -24,8 +24,9 @@
 <a class="sub" href="#fast-rua">7.8　Fast-RUA</a>
 <a class="sub" href="#embo-harness">7.9　Embo-Harness</a>
 <a class="sub" href="#show-harness">7.10　Show-Harness</a>
-<a class="sub" href="#grounding-literature">7.11　环境辨识与任务记忆</a>
-<a class="sub" href="#more">7.12　已有工作与研究边界</a>
+<a class="sub" href="#x-harness">7.11　X-Harness</a>
+<a class="sub" href="#grounding-literature">7.12　环境辨识与任务记忆</a>
+<a class="sub" href="#more">7.13　已有工作与研究边界</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
 <p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
@@ -35,6 +36,7 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">闭环代码能替代哪些模型决策？</td><td data-col="建议先读"><a href="#x-harness">X-Harness 概述</a> · <a href="papers/x-harness.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="papers/x-harness.html#solver">固定工具权限，比较程序决策与 Sys1 求解。</a></td></tr>
 <tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">Lento 1.0</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
 <tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">PyRUA-Coder 1.0</a></td><td data-col="回到 Dhow S1">分开测<a href="ablation.html#geometry-test">深度与外参</a>，再看<a href="ablation.html#memory-test">抓空后的恢复</a>。</td></tr>
 <tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
@@ -43,7 +45,7 @@
 <tr><td data-col="研究问题">哪些经验能够迁移？</td><td data-col="建议先读"><a href="#zap">ZAP</a>、<a href="#show-harness">Show-Harness</a>、<a href="#wicl">WICL</a></td><td data-col="回到 Dhow S1">分别统计任务示范、环境探测和换臂适配成本。</td></tr>
 </tbody>
 </table>
-<small>2026.12.14 更新　·　下列三篇的数字来自作者报告，Dhow S1 尚未复现。各自的仿真与真机结果分开列出。</small>
+<small>2026.12.14 更新　·　本页引用的实验数字来自作者报告，Dhow S1 尚未复现。各自的仿真与真机结果分开列出。</small>
 </section>
 <section id="lento">
 <span class="kicker">7.2　/　2026.12.14</span>
@@ -146,8 +148,16 @@
 <p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 让模型输出离散的语义动作，再由每台设备的程序翻译成本机命令。统一的动作词汇便于复用，但要检查转换程序里是否写进了任务特例。</p>
 <p><strong>我们的对照</strong>　两台机器人接收相同的问题，分别预测相对位姿和语义动作。记录标定、运动学、控制接口所需的工作量，以及有没有为某个物体或任务新增程序分支。</p>
 </section>
+<section id="x-harness">
+<span class="kicker">7.11　/　论文解读</span>
+<h2><a href="papers/x-harness.html">X-Harness</a> · 程序已经能闭环，哪些判断还需要模型？</h2>
+<p>在 RoboMME 上，Opus 写出的程序拿到了 89.7% 的成功率。翻到附录表 21，会看到一个容易漏掉的数字。成功回合里，程序调用 VLA 的比例为 0%。换到标准 LIBERO，这个比例变成了 100%。</p>
+<p>作者让大模型提前写好 Python 策略，在训练回合里反复检查、修改。执行时，程序能读取现场反馈，选择调用感知工具、运动基元或 VLA。模型权重始终冻结，程序已经针对任务做过适配。</p>
+<p><strong>对 Dhow S1 的启发</strong>　给程序和 Sys1 相同的观测、几何工具与动作接口，比较它们在新任务第一次抓空后如何恢复。再单独测量允许试错后，两者能多解决多少任务。</p>
+<p><a href="papers/x-harness.html"><strong>阅读全文　七组实验、插销案例与真机证据 →</strong></a>　·　<a href="https://arxiv.org/html/2611.34778v2">原论文 v2</a></p>
+</section>
 <section id="grounding-literature">
-<span class="kicker">7.11</span>
+<span class="kicker">7.12</span>
 <h2>机器人在开始任务前能学到什么？</h2>
 <h3>从画面猜相机位置，还是读取真实标定？</h3>
 <p><a href="https://arxiv.org/abs/2510.02268">Do You Know Where Your Camera Is?</a> 在 RoboSuite 和 ManiSkill 中分别改变背景和相机姿态，研究如何把相机外参编码进策略。若桌面始终相同，模型可能凭背景猜出相机位置。我们会分别测“只换背景”和“只换相机”，并在没有外参时加入主动运动记录。</p>
@@ -158,7 +168,7 @@
 <h3 id="wicl">换场景能复用的经验，换任务还能用吗？</h3><p><a href="https://arxiv.org/abs/2611.12885">World In-Context Learning</a>（WICL）中的 RoboScript 从每个任务的一条示范出发，在仿真中演练，把反馈写入任务记忆，以便换场景后继续使用。Dhow S1 的<a href="libero.html#experiment0">实验 0</a>先不透露测试任务，完成环境辨识后再换任务。两者复用的知识和使用的示范不同，成功率不能直接横比。</p>
 </section>
 <section id="more">
-<span class="kicker">7.12</span>
+<span class="kicker">7.13</span>
 <h2>哪些做法已有先例？</h2>
 <p><a href="https://arxiv.org/abs/2210.03094">VIMA</a> 用多模态提示表达不同操作任务。Dhow S1 要进一步比较的是，在执行时都能获得新观测的前提下，按需改写当前问题能否带来收益。</p>
 <p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> 让语言模型生成能处理感知结果并调用控制接口的程序。我们限制程序权限，让程序组织材料，保留 Sys1 对现场动作的判断。再用简单规则替换 Sys1，检查程序本身能完成多少工作。</p>
@@ -167,7 +177,7 @@
 <p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="real.html#first-run">未见组合盲测</a>判断能否迁移。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v8</time></footer></article></div></main>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v9</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

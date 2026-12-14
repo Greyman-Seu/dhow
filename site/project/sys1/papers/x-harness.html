@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>X-Harness · 闭环代码能替代哪些模型决策？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="解读 X-Harness 的七组机器人实验。结合 RoboMME 插销案例、VLA 调用比例与真机回放，区分程序决策和 Dhow S1 的动态上下文求解。">
+<style>
+.chart [hidden]{display:none}
+figure{margin:20px 0 12px}
+figcaption{font-weight:600;line-height:1.55}
+.comparison{display:grid;gap:13px;padding:12px 0;font-variant-numeric:tabular-nums}
+.barline{display:grid;grid-template-columns:8.6em minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:.92rem}
+.barline b{text-align:right;font:500 .91rem var(--mono)}
+.track{height:10px;border-radius:2px;background:#e4ebf2;overflow:hidden}
+.fill{display:block;height:100%;background:#285574}
+.barline:first-child .fill{background:var(--accent)}
+.chart{padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:white}
+.chart .controls{margin:12px 0 4px}
+.chart small{margin:6px 0 0}
+.chart p{margin:8px 0 0;font-size:.94rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#edf2f7;border-radius:8px;font: .86rem/1.7 var(--mono)}
+article a{overflow-wrap:anywhere}
+article h3 .kicker{margin-right:10px}
+article h3[id]{scroll-margin-top:14px}
+article .source{font-size:.88rem;color:var(--muted);line-height:1.7}
+@media(max-width:540px){.chart{padding:14px}.barline{font-size:.81rem;gap:6px;grid-template-columns:7.3em minmax(0,1fr) 3.7em}.barline b{font-size:.8rem}.chart .controls button{padding:5px 9px}pre{font-size:.77rem;padding:12px}}
+</style>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#x-harness">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　X-Harness</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#x-harness">← 相关工作总页</a>
+<a href="#main" aria-current="page">X-Harness</a>
+<a class="sub" href="#routing">01　成功时谁在控制</a>
+<a class="sub" href="#episode">02　插销任务怎么跑</a>
+<a class="sub" href="#studies">03　七组设计实验</a>
+<a class="sub" href="#transfer">04　真机与零样本</a>
+<a class="sub" href="#solver">05　对 Dhow S1 的启发</a>
+<a class="sub" href="#sources">06　原文与数据索引</a>
+</nav></details>
+<article>
+<span class="kicker">07　/　RELATED WORK　·　论文解读</span>
+<h1>X-Harness · 闭环代码能替代哪些模型决策？</h1>
+<p class="intro">机器人看完插销示范，要记住拿哪一根、抓哪一端、从哪边插入。等夹爪第一次抓空，谁来决定下一步？X-Harness 让大模型提前写出处理这类反馈的程序。程序有时把动作交给 VLA，有时直接用几何工具完成任务。</p>
+<p class="source">Yuxiang Lai 等　·　2026.12.07　·　<a href="https://arxiv.org/html/2611.34778v2">arXiv v2 ↗</a>　·　<a href="https://github.com/google-research/x-as-policies">代码 ↗</a><br>以下数字来自论文，Dhow S1 尚未独立复现。第 5 节是我们的实验设想。</p>
+<section id="routing">
+<span class="kicker">01　/　执行分工</span>
+<h2>同一套框架，为什么有时完全用不上 VLA？</h2>
+<p>看论文表 2，Opus 生成的策略在 RoboMME 上拿到 89.7% 的成功率。再读附录表 21，成功回合中有 <strong>0%</strong> 调用过视觉语言动作模型（VLA）。这里的 89.7% 是整套系统的成绩。要判断模型贡献了什么，得看程序把哪些动作交给了它。</p>
+<figure class="chart">
+<figcaption>成功回合中，至少有一步由 VLA 控制的比例</figcaption>
+<div class="controls" role="group" aria-label="选择编写策略的模型" hidden>
+<button type="button" aria-pressed="true">Opus</button>
+<button type="button" aria-pressed="false">Sonnet</button>
+<button type="button" aria-pressed="false">Flash</button>
+</div>
+<div class="comparison" aria-live="polite" aria-atomic="true">
+<div class="barline" data-values="0,1.6,38.6"><span>RoboMME</span><span class="track" aria-hidden="true"><span class="fill" style="width:0%"></span></span><b>0%</b></div>
+<div class="barline" data-values="58.7,66.8,74.6"><span>LIBERO-PRO</span><span class="track" aria-hidden="true"><span class="fill" style="width:58.7%"></span></span><b>58.7%</b></div>
+<div class="barline" data-values="93.4,90.6,98.1"><span>RoboTwin 2.0</span><span class="track" aria-hidden="true"><span class="fill" style="width:93.4%"></span></span><b>93.4%</b></div>
+<div class="barline" data-values="100,100,100"><span>LIBERO</span><span class="track" aria-hidden="true"><span class="fill" style="width:100%"></span></span><b>100%</b></div>
+</div>
+<p id="interpretation">Opus 写的程序在 RoboMME 的成功回合里完全依靠其他工具。在标准 LIBERO 上，每个成功回合都用到了 VLA。</p>
+<small>论文表 21 · 离线执行 · 0–100%。分母仅含成功回合，柱长不表示成功率，也不表示 VLA 控制的步数占比。</small>
+</figure>
+<h3>把调用记录和成功率一起看</h3>
+<table>
+<thead><tr><th scope="col">仿真基准</th><th scope="col">基础策略复测</th><th scope="col">Opus 离线策略</th><th scope="col">变化（百分点）</th></tr></thead>
+<tbody>
+<tr><td data-col="仿真基准">RoboMME</td><td data-col="基础策略复测">50.0%</td><td data-col="Opus 离线策略">89.7%</td><td data-col="变化（百分点）">+39.7</td></tr>
+<tr><td data-col="仿真基准">LIBERO-PRO（四类变化）</td><td data-col="基础策略复测">58.6%</td><td data-col="Opus 离线策略">95.4%</td><td data-col="变化（百分点）">+36.8</td></tr>
+<tr><td data-col="仿真基准">RoboTwin 2.0</td><td data-col="基础策略复测">76.6%</td><td data-col="Opus 离线策略">88.6%</td><td data-col="变化（百分点）">+12.0</td></tr>
+<tr><td data-col="仿真基准">LIBERO 标准集</td><td data-col="基础策略复测">97.2%</td><td data-col="Opus 离线策略">96.1%</td><td data-col="变化（百分点）">−1.1</td></tr>
+<tr><td data-col="仿真基准">VLABench</td><td data-col="基础策略复测">25.5%</td><td data-col="Opus 离线策略">68.3%</td><td data-col="变化（百分点）">+42.8</td></tr>
+<tr><td data-col="仿真基准">RoboDojo</td><td data-col="基础策略复测">9.6%</td><td data-col="Opus 离线策略">28.1%</td><td data-col="变化（百分点）">+18.5</td></tr>
+<tr><td data-col="仿真基准">RoboCasa365 固定底座</td><td data-col="基础策略复测">29.1%</td><td data-col="Opus 离线策略">37.6%</td><td data-col="变化（百分点）">+8.5</td></tr>
+<tr><td data-col="仿真基准">RoboCasa365 移动底座</td><td data-col="基础策略复测">6.2%</td><td data-col="Opus 离线策略">28.8%</td><td data-col="变化（百分点）">+22.7</td></tr>
+<tr><td data-col="仿真基准">SimplerEnv</td><td data-col="基础策略复测">57.5%</td><td data-col="Opus 离线策略">82.5%</td><td data-col="变化（百分点）">+25.0</td></tr>
+</tbody>
+</table>
+<small>论文表 2 上半部分，程序经过八轮演化。RoboMME 的基线用记忆版 MME-VLA，程序可调用目标标注版。SimplerEnv 用 π₀，其余行用 π₀.₅。没有基础 VLA 的 ManiSkill3 未列入比较。</small>
+<p>标准 LIBERO 上，基础策略本来就很熟练，增加程序后还低了 1.1 个百分点。换到物体位置或任务要求发生变化的场景，程序可以重新定位目标，直接调用运动基元。附录 F.5 的位置变化子集里，32 项任务有 29 项用到了这种几何控制。</p>
+<p><strong>调用比例只能告诉我们谁动了手。</strong>要知道去掉 VLA 会损失多少，还得做消融。附录 G 报告，在 RoboTwin 的随机化环境中，允许程序调用 VLA 后，成功率提高了 14.6 个百分点。</p>
+</section>
+<section id="episode">
+<span class="kicker">02　/　工作机制</span>
+<h2>从示范视频到第一次抓空</h2>
+<p>作者把连接大模型、传感器、执行接口和反馈的运行框架称为 Harness。它规定大模型能看到什么、代码能调用什么，以及何时需要大模型重新介入。看附录 I 的 InsertPeg，就能理解这些设计如何协作。</p>
+<div class="timeline">
+<div class="step"><span class="indexno">1</span><h3>看示范，确定任务约束</h3><p>要插的是哪根销？抓哪一端？从哪侧插？只看当前画面，几个选择可能都合理。示范提供了区分它们的证据。</p></div>
+<div class="step"><span class="indexno">2</span><h3>写程序，保留执行状态</h3><p>Flash 生成的 Python 程序经过八轮修改，形成抓取和插入两个状态。模型可以自由编程，这两个状态由它自己组织。</p></div>
+<div class="step"><span class="indexno">3</span><h3>读现场，决定是否重试</h3><p>程序查询三维场景图，在图像上标出目标，并把局部指令交给 VLA。下一步检查夹爪状态。抓空就更新位置再抓，确认夹住才进入插入状态。</p></div>
+</div>
+<details class="fold"><summary>展开查看一次决策的伪代码</summary>
+<pre><code>def step(obs, memory):
+    scene = scene_graph(obs)
+    if not holding(obs.gripper):
+        point = grasp_end(scene, memory.demo)
+        return vla("抓住示范中的一端", point)
+
+    point = insertion_side(scene, memory.demo)
+    return vla("从示范的一侧插入", point)</code></pre>
+<p>依据图 16 简化，只展示抓取反馈如何改变下一次调用。原程序有 261 行。这里使用 Flash 的个例，上节的 0% 对应 Opus。</p></details>
+<p>这就是论文所说的 <strong>Offline</strong>。测试时不再询问写程序的视觉语言模型（VLM），程序仍然读取最新观测，也能调用本地策略。它沿用了 Code as Policies 的闭环编程思路。遇到计划外的困难时，系统还可以切换到由 Agent 多轮观察和纠错的方式。</p>
+</section>
+<section id="studies">
+<span class="kicker">03　/　七组对照</span>
+<h2>怎样决定交给模型什么、什么时候再问它？</h2>
+<p>作者在 8 个仿真基准、267 项任务上研究了 6 个云端 VLM 和 15 个动作模型检查点，记录了 489,380 次运行。这一总数包括训练期的代码迭代和测试。下面每组数字只在各自的实验条件下比较。</p>
+<h3 id="action"><span class="kicker">01</span>给出一个目标点，还是直接报三维位姿？</h3>
+<table>
+<thead><tr><th scope="col">RoboMME 动作接口</th><th scope="col">Flash 成功率</th></tr></thead>
+<tbody>
+<tr><td data-col="RoboMME 动作接口">直接输出夹爪位姿</td><td data-col="Flash 成功率">13.1%</td></tr>
+<tr><td data-col="RoboMME 动作接口">关键位姿交给运动规划器</td><td data-col="Flash 成功率">17.3%</td></tr>
+<tr><td data-col="RoboMME 动作接口">语言子目标交给 VLA</td><td data-col="Flash 成功率">34.0%</td></tr>
+<tr><td data-col="RoboMME 动作接口">语言子目标加图像目标点，交给 VLA</td><td data-col="Flash 成功率">51.9%</td></tr>
+</tbody>
+</table>
+<p>即便改用高推理强度的 Opus，关键位姿也只达到 30.0%，带目标点的子目标达到 53.9%。这些实验考察通用 VLM 从图像读出位姿的能力。给模型补充标定和深度，或专门训练它预测相对位姿，仍需另测。</p>
+<h3 id="context"><span class="kicker">02</span>同一张图里，“右边”是谁的右边？</h3>
+<p>在 Swing 任务中，机器人的右边位于画面左侧。作者补充了方向约定，得分从 0% 升至 98%。这组实验让脚本控制器执行 Flash 的决定，以单独检查任务理解。它说明有些错误靠一句准确的说明就能避免。</p>
+<table>
+<thead><tr><th scope="col">单独改变的条件</th><th scope="col">原条件</th><th scope="col">补充信息后</th></tr></thead>
+<tbody>
+<tr><td data-col="单独改变的条件">RoboMME 记忆任务，Flash</td><td data-col="原条件">首帧和当前帧 30.3%</td><td data-col="补充信息后">完整视频 51.9%</td></tr>
+<tr><td data-col="单独改变的条件">生成程序前的视觉信息，Opus</td><td data-col="原条件">无感知工具 53.1%</td><td data-col="补充信息后">预先给检测结果 65.5%</td></tr>
+<tr><td data-col="单独改变的条件">五个基准的冻结程序</td><td data-col="原条件">单目估深 60.6%</td><td data-col="补充信息后">仿真相机深度 77.0%</td></tr>
+</tbody>
+</table>
+<p>对 Dhow S1 来说，这提供了一个检查<a href="../method.html#ambiguity">决策欠定性</a>的办法。固定模型和现场，只补上坐标约定、历史事件或尺度信息中的一项，观察原来选错的动作能否改对。论文没有直接测量动作分布的条件熵。</p>
+<h3><span class="kicker">03</span>哪些反馈可以直接写进程序？</h3>
+<p>在 RoboMME 上，两组都用 Flash 生成未经演化的代码。一组只看初始画面，成功率为 26.8%。另一组在执行中持续检查图像和机器人状态，达到 41.3%。夹爪抓空后立刻重试，就是可以写进程序的反馈。</p>
+<p>另一组计时实验中，演化后的离线程序每回合用时 31–35 秒，在线方案用时 43–327 秒。离线程序事先用过训练回合，这组差距不能全部归给调用频率。</p>
+<h3><span class="kicker">04</span>预先规定状态机，能帮模型写好程序吗？</h3>
+<p>作者比较了自由 Python、协程、条件规则、行为树、PDDL 和 ReKep。按基准切片平均，套用模板让 Flash 提高 7.6 个百分点，Sonnet 和 Opus 分别下降 5.9 和 3.0 个百分点。不同任务差异很大。这里检验的是<strong>上层写程序的自由度</strong>，还不能据此确定下游模型应该用什么输入格式。</p>
+<h3><span class="kicker">05</span>什么时候值得把执行交给 VLA？</h3>
+<p>在 LIBERO-PRO 的位置和任务变化实验中，每回合重新生成代码。只用运动基元时，Flash 得分 10.6%，增加 VLA 工具后达到 36.2%。Opus 在相同设置下从 56.9% 降至 48.4%。结合<a href="#routing">前面的调用记录</a>看，工具的价值取决于编程模型能否选对方法，以及下游策略是否熟悉当前场景。</p>
+<h3 id="evolution"><span class="kicker">06</span>怎样让程序记住失败，又不改坏已经会做的事？</h3>
+<p>每轮，模型读入旧代码、运行结果和最多三个失败案例，提出修改。默认规则要求训练成功数增加，且原来能通过、改完却失败的回合最多两个。RoboDojo 上，初稿为 30.9%，保留所有修改后变成 29.1%，筛选修改后达到 34.9%。</p>
+<p>大部分收益在前四轮出现，八轮后趋于平稳。八轮通常要为每项任务投入约 35 万到 44 万 token 和 1.1–1.5 GPU 小时。另一个值得复现的结果是，在 166 个仍有提升空间的配置中，只修改共享工具库四轮得分 63.5%，修改完整策略八轮为 63.4%。</p>
+<h3 id="rescue"><span class="kicker">07</span>执行卡住后，何时再请大模型参与？</h3>
+<table>
+<thead><tr><th scope="col">RoboCasa365 · Awomo-0.5I</th><th scope="col">成功率</th><th scope="col">每回合平均 VLM 轮数</th></tr></thead>
+<tbody>
+<tr><td data-col="RoboCasa365 · Awomo-0.5I">Offline · 运行冻结程序</td><td data-col="成功率">65.6%</td><td data-col="每回合平均 VLM 轮数">0</td></tr>
+<tr><td data-col="RoboCasa365 · Awomo-0.5I">Semi-online · 触发后多轮恢复</td><td data-col="成功率">77.3%</td><td data-col="每回合平均 VLM 轮数">5.3</td></tr>
+<tr><td data-col="RoboCasa365 · Awomo-0.5I">Full-online · 每个子目标都询问</td><td data-col="成功率">76.8%</td><td data-col="每回合平均 VLM 轮数">8.6</td></tr>
+</tbody>
+</table>
+<p>在三模型候选池实验中，检测到执行停滞等信号后，大模型逐步查看动作后果，再决定下一步。51.4% 的回合根本没触发恢复。与全程在线相比，按需介入的成功率接近，token 消耗减少约 42%。只在出错时让模型一次性接管、重写整段代码，反而容易破坏已经验证过的处理逻辑。</p>
+</section>
+<section id="transfer">
+<span class="kicker">04　/　评测边界</span>
+<h2>机器人第一次遇到新任务，也能做到这些吗？</h2>
+<p><strong>先看程序见过什么。</strong>模型权重全程冻结，但主要结果用每项任务 5–40 个训练回合来修改和筛选代码。测试时换用留出的初态和布局。这样的实验能说明一段程序可以适应同一任务的新场景，无法直接回答完全没试过该任务时能否一次成功。</p>
+<p><strong>再看哪些几何量是已知的。</strong>仿真测试不读取物体真值位姿或真值掩码。八个基准里有七个提供标定相机的深度，供几何工具使用，VLA 仍看 RGB。RoboDojo 只提供 RGB，扩展实验借助已知相机、机器人和桌面几何为单目深度恢复真实尺度。迁移时也要计入获得这些信息的成本。</p>
+<h3>真机附录里的 100% 衡量了什么？</h3>
+<p>作者在双臂 YAM 上研究两个任务。一个要记住香蕉藏在哪个箱子里，另一个要按灯闪烁的次数舀豆。设备使用三台未标定的 RGB 相机，底层 π₀.₅ 已经针对任务适配。附录 J 给出了三类证据。</p>
+<table>
+<thead><tr><th scope="col">证据</th><th scope="col">实际测量</th></tr></thead>
+<tbody>
+<tr><td data-col="证据">留出录像回放</td><td data-col="实际测量">双箱任务 30 段、舀豆任务 44 段。干净条件下高层决策准确率均为 100%。这些录像不会因新动作而改变。</td></tr>
+<tr><td data-col="证据">动作服务验证</td><td data-col="实际测量">在回放输入上连接实际策略服务，226 个动作块全部通过有效性检查。每块耗时 72–76 毫秒。</td></tr>
+<tr><td data-col="证据">现场执行</td><td data-col="实际测量">展示了灯闪三次、连续舀豆三次的真实执行。论文没有为这类现场试验提供足够的独立重复次数来估算端到端成功率。</td></tr>
+</tbody>
+</table>
+<p>同理，附录里的低于 1 毫秒指高层代码做决定的耗时。评估真机响应还要加上取图、感知、动作模型推理和控制器接收命令的时间。</p>
+</section>
+<section id="solver">
+<span class="kicker">05　/　DHOW S1　·　读后分析</span>
+<h2>如果程序能闭环，Sys1 还需要学什么？</h2>
+<p>X-Harness 已经能根据反馈更新记忆、选择工具、构造局部目标。对 Dhow S1 更有区分度的问题是，<strong>面对程序没有预料到的情况，谁来解释新证据，并决定下一步？</strong></p>
+<p>以抓碗为例。夹爪闭合了，碗仍在桌面，碗沿的深度又因反光出现空洞。两种系统都能重新读取画面，差别在于程序最后交付什么。</p>
+<table>
+<thead><tr><th scope="col">同一次抓空</th><th scope="col">程序负责的部分</th><th scope="col">下一步由谁决定</th></tr></thead>
+<tbody>
+<tr><td data-col="同一次抓空">X-Harness 式策略程序</td><td data-col="程序负责的部分">检查夹爪和物体位置，按代码选择重新定位、重试或请求上层恢复。</td><td data-col="下一步由谁决定">程序选择运动基元或 VLA 子目标。触发恢复后，大模型可以接手。</td></tr>
+<tr><td data-col="同一次抓空">Dhow S1 的上下文程序</td><td data-col="程序负责的部分">整理抓取前后图像、深度有效区、实测位移和夹爪反馈，提出当前问题。</td><td data-col="下一步由谁决定">共享的 Sys1 判断应该改抓点、补观测，还是反馈当前证据不足。</td></tr>
+</tbody>
+</table>
+<p>如果姿态变换和距离计算已有可靠算法，就让两组共用。真正要比较的是，当深度和抓取反馈相互矛盾时，学习得到的判断能否比写在代码里的规则更可靠。</p>
+<h3>一个可以区分两种解释的对照</h3>
+<p>以下是读完论文后的补充设想，尚未验证。它只讨论怎样检验程序与模型各自的贡献。</p>
+<ol>
+<li><strong>对比谁做决定。</strong>给两组相同的相机、几何计算、历史记录、动作接口和耗时预算。一组由程序直接选动作，另一组由程序整理证据、Sys1 选动作。单独记录是否调用了额外策略或上层救援。</li>
+<li><strong>隔离动态上下文的作用。</strong>固定同一份 Sys1 权重和可访问的信息，一组按固定顺序提供观测，一组由 Sys2 生成的程序按任务选择相关材料。这样可以拆开“换了决策者”和“换了信息组织方式”两种影响。</li>
+<li><strong>分开首次尝试和任务适配。</strong>第一次执行前不提供目标任务试跑。之后分别允许 1、5、10 次开发回合，再用留出的新布局评估。记录首次成功率、抓空后的恢复率、总耗时和上层调用成本。</li>
+</ol>
+<p class="note">如果程序在相同信息和时间预算下也能稳定恢复，就应把这部分收益归给工具与反馈逻辑。只有换到未见过的任务、设备或接触条件后，Sys1 仍能处理更多失败，才有证据说明学习到的判断值得保留。</p>
+</section>
+<section id="sources">
+<span class="kicker">06　/　原文与数据索引</span>
+<h2>回到论文查哪些表？</h2>
+<p lang="en"><a href="https://arxiv.org/html/2611.34778v2">Toward Agentic Robotics: A Large-Scale Study of Harness Design for Robot-Use Agents</a></p>
+<ul>
+<li><strong>表 2、19、21</strong>　分别查整体成功率、分布变化子集和成功回合中的 VLA 调用情况。</li>
+<li><strong>附录 F，表 6、8、9、15–18、24</strong>　查动作形式、观测、深度、反馈、程序模板和代码筛选实验。</li>
+<li><strong>附录 G，表 32–33</strong>　查候选程序池、按需恢复和调用成本。</li>
+<li><strong>附录 I、J，图 16–17 与表 37</strong>　查插销程序、双臂录像回放及真机动作验证。</li>
+</ul>
+</section>
+<nav class="pages"><a href="../papers.html#x-harness">← 返回 X-Harness 概述</a><a href="../papers.html#overview">按问题选读 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-14">2026.12.14</time></footer>
+</article></div></main>
+<script src="../../nav.js"></script>
+<script>
+const chart = document.querySelector('.chart');
+const controls = chart.querySelector('.controls');
+const buttons = controls.querySelectorAll('button');
+const captions = [
+  document.querySelector('#interpretation').textContent,
+  'Sonnet 写的程序在 RoboMME 成功回合里极少调用 VLA，到了 RoboTwin 2.0，调用比例超过九成。',
+  'Flash 在 RoboMME 上比另两种编程模型更常调用 VLA。标准 LIBERO 的成功回合则都调用了 VLA。'
+];
+buttons.forEach((button, i) => button.addEventListener('click', () => {
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  chart.querySelectorAll('.barline').forEach(row => {
+    const percent = row.dataset.values.split(',')[i] + '%';
+    row.querySelector('.fill').style.width = percent;
+    row.querySelector('b').textContent = percent;
+  });
+  document.querySelector('#interpretation').textContent = captions[i];
+}));
+controls.hidden = false;
+const sections = Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
