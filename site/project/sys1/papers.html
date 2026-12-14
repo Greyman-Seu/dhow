@@ -30,6 +30,7 @@
 <a class="sub" href="#agentic-robotics">7.14　Agentic Robotics</a>
 <a class="sub" href="#cap-x">7.15　CaP-X</a>
 <a class="sub" href="#robo-harness-k1">7.16　Robo-Harness K1</a>
+<a class="sub" href="#neso">7.17　Neso</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
 <p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
@@ -39,6 +40,7 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">只在仿真里练搬碗，换台机器人还能抓吗？</td><td data-col="建议先读"><a href="#neso">Neso 概述</a> · <a href="papers/neso.html#geometry">几何工具对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/neso.html#experiments">固定信息来源，比较主动查询与动态构造上下文。</a></td></tr>
 <tr><td data-col="研究问题">相机固定了，目标位置还要更新吗？</td><td data-col="建议先读"><a href="#robo-harness-k1">Robo-Harness K1 概述</a> · <a href="papers/robo-harness-k1.html#anchor-tracking">锚点专题 →</a></td><td data-col="回到 Dhow S1"><a href="papers/robo-harness-k1.html#relative-target">比较固定坐标与相对目标，检查执行时证据是否仍有效。</a></td></tr>
 <tr><td data-col="研究问题">抓取是模型算的，还是接口已经做好了？</td><td data-col="建议先读"><a href="#cap-x">CaP-X 概述</a> · <a href="papers/cap-x.html#python">逐层读抓取代码 →</a></td><td data-col="回到 Dhow S1"><a href="papers/cap-x.html#grasp">固定候选，改变任务，看 Sys1 如何选择。</a></td></tr>
 <tr><td data-col="研究问题">每轮决策需要哪些证据？</td><td data-col="建议先读"><a href="#agentic-robotics">Agentic Robotics 概述</a> · <a href="papers/agentic-robotics.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="method.html#context-selection">从信息状态中选择本轮上下文。</a></td></tr>
@@ -208,7 +210,14 @@
 <p>一个值得追问的细节是，Gemini 没有主动调用显式追踪工具，Harness 却一直在刷新视觉锚点。移除跨帧追踪后，另一组 30 个案例的成功率由 70% 降至 40%。即使桌面相机固定，刚才测过的碗也可能已经被碰走。</p>
 <p><a href="papers/robo-harness-k1.html"><strong>完整解读　四类工具、真机实验与 9B 蒸馏 →</strong></a>　·　<a href="papers/robo-harness-k1.html#anchor-tracking">Anchor Tracking 七节专题</a>　·　<a href="papers/robo-harness-k1.html#freshness">传送带延迟估算</a>　·　<a href="https://arxiv.org/html/2609.29389v2">原文 v2</a></p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v13</time></footer></article></div></main>
+<section id="neso">
+<span class="kicker">7.17　/　论文解读</span>
+<h2><a href="papers/neso.html">Neso</a> · 只练搬碗，能迁移到什么程度？</h2>
+<p>用仿真 Franka 练习抓放黑碗，Neso-27B 在 LIBERO-Spatial 上从 0.2% 提升到 70.6%。换到双臂 RoboDojo，通用抓取成功率为 60%，三项任务平均为 25.1%。换到 OpenArm 真机，四类任务共成功 12/40 次。</p>
+<p>作者另取六项仿真任务，保持模型权重不变，接入 RGB-D 定位后平均成功率从 11.7% 提升到 31.7%。Dhow-S1 可以继续追问，如果程序提前准备好同样的证据，能省下多少轮模型调用？</p>
+<p><a href="papers/neso.html"><strong>完整解读　从在线强化学习到真机迁移 →</strong></a>　·　<a href="papers/neso.html#solver">与 Dhow-S1 的分工</a>　·　<a href="papers/neso.html#distill">18K 轨迹如何用</a>　·　<a href="papers/neso.html#experiments">P0 对照实验</a>　·　<a href="https://arxiv.org/html/2612.02557v1">原文 v1</a></p>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v14</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
