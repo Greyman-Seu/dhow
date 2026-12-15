@@ -3,6 +3,66 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><title>相关工作 · Dhow S1</title>
 <link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="s1.css?v=6">
+<style>
+#overview{margin-top:20px;padding-top:16px}
+.paper-map{--tone:#274765;--tint:#f0f4f8;color:#19324b;margin:16px 0}
+.legend,.map-title,.links,.bar{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center}
+.legend{font-size:13px;color:#495d75;margin-bottom:12px}
+.legend i{display:inline-block;width:31px;vertical-align:middle;border-top:2px solid #274765;margin-right:10px;position:relative}
+.legend span+span i{border-top:2px dashed #8292a5}
+.legend span:first-child i:after{content:"";position:absolute;border:4px solid transparent;border-left:6px solid #274765;right:-7px;top:-5px}
+.paper-map .paper-node{display:grid;grid-template-columns:1fr auto;gap:0 5px;align-items:center;font:15px/1.4 system-ui,sans-serif;text-decoration:none;padding:10px 11px;border-radius:8px;border:1px solid #dae2ea;background:white;color:var(--tone);overflow-wrap:anywhere}
+.paper-node small{color:var(--muted);margin:0;font:12px var(--mono)}
+.paper-map .paper-node:hover,.paper-map .paper-node:focus-visible{border-color:var(--tone);box-shadow:0 2px 6px #1d365011}
+.paper-node span{grid-column:1/-1;font-size:13px;margin-top:3px;color:#455770}
+.bookend .paper-node{background:var(--tint);grid-template-columns:auto 1fr auto;column-gap:16px;padding:12px 15px}
+.bookend span{grid-area:1/2;margin:0}
+.bookend small{grid-column:3}
+.map-title{font-size:14px;margin:16px 0 10px;gap:3px 14px}
+.map-title b{font-size:17px;color:var(--tone)}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lane,.program{border-radius:12px;background:var(--tint);padding:11px}
+.lane{display:flex;flex-direction:column}
+.pose{--tone:#215690;--tint:#eaf2fc}
+.tools{--tone:#14685d;--tint:#e6f4f0}
+.code{--tone:#5c4693;--tint:#f0edfa}
+.lane h3{color:var(--tone);font:600 16px/1.4 system-ui,sans-serif;margin:3px 2px 11px}
+.lane h3 span{display:block;font:500 12px/1.4 var(--mono);margin-top:2px}
+.edge{position:relative;display:flex;align-items:center;flex:1 0 auto;min-height:32px;margin-left:18px;padding:5px 4px 5px 13px;font-size:12px;line-height:1.45;color:#45546a;border-left:1.5px dashed #8999aa}
+.edge.direct{border-left:2px solid var(--tone);color:var(--tone);font-weight:600}
+.edge.direct:after{content:'';position:absolute;bottom:-1px;left:-5px;border:4px solid transparent;border-top:7px solid var(--tone);border-bottom:0}
+.program{--tone:#934117;--tint:#fbefe6;margin:12px 0}
+.program .map-title{margin:0 3px 9px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.pair>span{font-size:12px;color:#805132;padding:0 7px;display:flex;align-items:center;gap:5px}
+.pair>span:before,.pair>span:after{content:"";border-top:1px dashed #af795f;width:16px}
+article .aside-note,.paper figcaption,.links,.prior>summary{font-size:14px;line-height:1.75;color:var(--muted)}
+.paper h2 a{text-decoration:none;color:var(--ink)}
+.paper h2 a:hover{text-decoration:underline;color:var(--accent)}
+.paper figure{margin:20px 0 16px}
+.zoom{position:relative;display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.zoom img{display:block;width:100%;height:auto;max-height:580px;object-fit:contain}
+.zoom span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:4px 3px 0}
+.paper figcaption{margin:7px 4px}
+article .relation{border-left:3px solid #bb5732;padding:11px 16px;background:#fbf1e9}
+.links{margin-top:18px}
+.links a:first-child{font-weight:600}
+.links a:last-child{margin-left:auto;color:var(--muted)}
+.prior{margin-top:13px}
+.prior>summary{cursor:pointer;font-weight:550;padding:6px 0}
+.prior[open]>summary{color:var(--accent)}
+#viewer{width:min(96vw,1660px);padding:0;border:0;border-radius:12px;background:white;color:var(--ink);max-height:95dvh;max-width:96vw}
+#viewer::backdrop{background:#102237ce}
+.bar{padding:8px 14px;font-size:14px;gap:7px 12px;border-bottom:1px solid var(--rule)}
+.bar strong{margin-right:auto}
+.canvas{overflow:auto;max-height:calc(94dvh - 100px)}
+.canvas img{display:block;margin:auto;width:100%;max-height:calc(94dvh - 100px);object-fit:contain;cursor:zoom-in}
+.canvas.large img{width:200%;max-width:none;max-height:none;cursor:zoom-out}
+body:has(#viewer[open]){overflow:hidden}
+@media(max-width:980px) and (min-width:761px){.layout{gap:24px;grid-template-columns:174px minmax(0,1fr)}.lane{padding:6px}.lanes{gap:6px}.paper-map .paper-node{font-size:14px;padding:9px 6px}.paper-node small{font-size:11px}}
+@media(max-width:680px){.lanes,.pair{grid-template-columns:minmax(0,1fr)}.bookend .paper-node{grid-template-columns:1fr auto}.bookend span{grid-area:2/1/3/3}.bookend small{grid-column:2}.pair>span{padding:6px 0 6px 12px;border-left:1px dashed #af795f;margin-left:18px}.pair>span:before,.pair>span:after{display:none}.map-title b{width:100%}.links{gap:7px 12px}.legend{gap:7px 14px}.legend i{width:18px}.bar strong{width:100%}.bar button:last-child{margin-left:auto}.zoom{padding:5px}article .relation{padding:10px 12px}.paper h2{overflow-wrap:anywhere}}
+@media print{.zoom span,.links,.prior:not([open]),#viewer{display:none}.paper figure,.paper-map,.lane{break-inside:avoid}}
+</style>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
@@ -15,7 +75,7 @@
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html" aria-current="page">07　相关工作</a>
 <div class="group">导读与综述</div>
-<a class="sub" href="#overview">7.1　按问题选读</a>
+<a class="sub" href="#overview">7.1　论文关系图</a>
 <a class="sub" href="#agentic-robotics">7.2　Agentic Robotics</a>
 <div class="group">动作学习与推理效率</div>
 <a class="sub" href="#zap">7.3　ZAP</a>
@@ -45,12 +105,22 @@
 <a class="sub" href="#more">7.23　已有工作与研究边界</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
-<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
-<p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
-<section id="overview">
-<span class="kicker">7.1　/　导读与综述</span>
-<h2>从哪篇读起？</h2>
-<table>
+<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>机器人操作的决策方式</h1><p class="intro">同样是抓空后重试，有的机器人等模型重新判断，有的直接执行程序里的分支。Dhow-S1 想检验另一种分工。Sys2 按任务编写收集证据的程序，Sys1 根据当前证据作出判断，Sys0 高频执行。</p>
+<section id="overview"><span class="kicker">7.1　/　20 篇论文</span>
+<h2>谁在决定下一步动作？</h2>
+<p>点击论文名，查看方法、论文原图和对 Dhow-S1 的启发。图按主要决策方式组织，同一篇论文只出现一次，编号沿用目录。</p>
+<div class="paper-map" aria-label="论文关系图">
+<div class="legend"><span><i></i>方法沿用或教师数据</span><span><i></i>按问题对读</span></div>
+<div class="bookend"><a class="paper-node" href="#agentic-robotics"><b>Agentic Robotics</b><small>7.2</small><span>综述 · 从感知、动作、决策和反馈理解系统</span></a></div>
+<div class="map-title"><b>Agent as Policy</b>模型每轮根据反馈决定下一步。这里按三种常见输出分组。</div>
+<div class="lanes"><div class="lane pose"><h3>给出末端目标<span>EEF as Action</span></h3><a class="paper-node" href="#embo-harness"><b>Embo-Harness</b><small>7.9</small></a><div class="edge">目标与动作精度</div><a class="paper-node" href="#zap"><b>ZAP</b><small>7.3</small></a><div class="edge">简单任务的迁移</div><a class="paper-node" href="#neso"><b>Neso</b><small>7.5</small></a><div class="edge">过程奖励与终局奖励</div><a class="paper-node" href="#pear"><b>PEAR</b><small>7.4</small></a><div class="edge direct">教师成功轨迹</div><a class="paper-node" href="#turborua"><b>TurboRUA</b><small>7.6</small></a></div><div class="lane tools"><h3>选择工具或技能<span>Tool / Skill Calling</span></h3><a class="paper-node" href="#show-harness"><b>Show-Harness</b><small>7.15</small></a><div class="edge">语义动作如何表示</div><a class="paper-node" href="#nanoastra"><b>nanoAstra</b><small>7.18</small></a><div class="edge">动作需要哪些测量</div><a class="paper-node" href="#robo-harness-k1"><b>Robo-Harness K1</b><small>7.16</small></a><div class="edge">空间锚点与动作预演</div><a class="paper-node" href="#waa"><b>WAA</b><small>7.19</small></a><div class="edge">工具调用如何蒸馏</div><a class="paper-node" href="#tinyastral"><b>TinyAstral</b><small>7.20</small></a></div><div class="lane code"><h3>逐轮写执行代码<span>Code as Action</span></h3><a class="paper-node" href="#pyrua-lean"><b>PyRUA-Lean</b><small>7.11</small></a><div class="edge direct">扩展交互式代码框架</div><a class="paper-node" href="#pyrua"><b>PyRUA-Coder 1.0</b><small>7.12</small></a><div class="edge">基础接口的设计</div><a class="paper-node" href="#lento"><b>Lento 1.0</b><small>7.13</small></a><div class="edge">低延迟决策</div><a class="paper-node" href="#fast-rua"><b>Fast-RUA</b><small>7.7</small></a><div class="edge">视觉问答与工具调用</div><a class="paper-node" href="#evipilot"><b>EviPilot</b><small>7.17</small></a><div class="edge">静态练习与在线纠错</div><a class="paper-node" href="#embodyagent"><b>EmbodyAgent</b><small>7.21</small></a></div></div>
+<div class="program">
+<div class="map-title"><b>Code as Policy</b>模型写出控制程序，由程序根据现场反馈选择动作。</div>
+<div class="pair"><a class="paper-node" href="#cap-x"><b>CaP-X</b><small>7.8</small><span>生成程序与可复用技能</span></a><span>闭环逻辑写在哪里？</span><a class="paper-node" href="#x-harness"><b>X-Harness</b><small>7.10</small><span>预先演化策略，失败时回调模型</span></a></div>
+</div>
+<div class="bookend"><a class="paper-node" href="#starroboeval"><b>starRoboEval</b><small>7.22</small><span>评测 · 统一观测权限，隔离仿真器和评分器</span></a></div></div>
+<p class="aside-note">同样写 Python，PyRUA-Coder 每轮生成一段动作，X-Harness 则可复用预先写好的策略。这里按典型配置归类，一篇论文也可能比较多种做法。实验数字取自原论文，文中的 Dhow-S1 对照均为研究设想。图片保留完整内容，网页预览已转为 WebP。</p>
+<details class="prior"><summary>按研究问题选读 · 22 个入口</summary><table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
 <tr><td data-col="研究问题">每轮决策需要哪些证据？</td><td data-col="建议先读"><a href="#agentic-robotics">7.2&nbsp;Agentic Robotics 概述</a> · <a href="papers/agentic-robotics.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="method.html#context-selection">从信息状态中选择本轮上下文。</a></td></tr>
@@ -76,87 +146,183 @@
 <tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">7.22&nbsp;starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
 <tr><td data-col="研究问题">怎样单独检验动态构造上下文的作用？</td><td data-col="建议先读"><a href="#more">7.23&nbsp;已有工作与研究边界</a></td><td data-col="回到 Dhow S1"><a href="real.html#first-run">固定 Sys1 和工具权限，对比固定程序与按任务生成的程序。</a></td></tr>
 </tbody>
-</table>
-<small>2026.12.15 更新　·　本页引用的实验数字来自作者报告，Dhow S1 尚未复现。各自的仿真与真机结果分开列出。</small>
-</section>
-<section id="agentic-robotics">
-<span class="kicker">7.2　/　导读与综述　/　综述解读</span>
-<h2><a href="papers/agentic-robotics.html">Agentic Robotics</a> · 每轮决策需要哪些证据？</h2>
+</table></details></section>
+<section id="agentic-robotics" class="paper">
+<div class="kicker">7.2　/　综述</div>
+<h2><a href="papers/agentic-robotics.html">Agentic Robotics</a> · 把杯子放进柜子，需要哪些判断？</h2>
+<p>杯子刚才还在桌上，现在夹爪已经闭合，机器人凭什么判断杯子在手里？这篇综述用放杯入柜的例子，讨论机器人如何记住场景、检查技能的执行条件、预判动作结果，以及用新反馈纠错。作者还区分了当场补救和把经验保留到下次任务这两种学习机会。</p>
+<figure>
+<a href="https://arxiv.org/html/2611.39572v2/figures/chapter1/overview_v2.png" class="zoom" aria-label="放大 Agentic Robotics 论文图 1"><img src="papers/figures/agentic-robotics.webp" width="1760" height="1073" alt="Agentic Robotics 图 1。放杯入柜的四类判断。半透明的杯子代表预测状态，便于和执行后的实际观测比较。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2611.39572v2#p2.fig1">Shaoli Hu 等，图 1</a>　放杯入柜的四类判断。半透明的杯子代表预测状态，便于和执行后的实际观测比较。 <a href="https://arxiv.org/html/2611.39572v2/figures/chapter1/overview_v2.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　Sys2 写的程序可以保留抓取前的位置、最新腕部图和夹爪开度，Sys1 据此判断杯子有没有被提起。把同一次抓取分别配上完整历史和最后一帧，就能检验哪条证据真正改变了判断。</p>
+<nav class="links" aria-label="Agentic Robotics 相关链接"><a href="papers/agentic-robotics.html">完整解读 →</a><a href="https://arxiv.org/html/2611.39572v2">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>杯子刚才在桌面，夹爪也已经闭合。凭这两条记录，机器人就能确定自己抓住杯子了吗？<i>Agentic Robotics: A Functional Perspective</i> 从这个问题背后的四类功能展开，讨论信息如何保留、动作由谁求解、何时再决策，以及怎样验证执行结果。</p>
 <p>论文式（5）与式（6）把持续更新的信息状态和模型这一轮看到的上下文分开。Dhow-S1 设想由 Sys2 按任务编写选择程序，Harness 实时运行，Sys1 根据选出的证据求解。换掉生成程序以后，同一模型能否继续作出合理决定，仍需实验验证。</p>
 <p><a href="papers/agentic-robotics.html"><strong>完整解读　公式、五幅流程图与四组 P0 实验 →</strong></a>　·　<a href="papers/agentic-robotics.html#evidence">核对实验数据</a>　·　<a href="method.html#context-selection">Method 图解</a>　·　<a href="https://arxiv.org/html/2611.39572v2">原文 v2</a></p>
+</details>
 </section>
-<section id="zap">
-<span class="kicker">7.3　/　动作学习与推理效率</span>
-<h2>ZAP · 简单动作能组合成新任务吗？</h2>
+<section id="zap" class="paper">
+<div class="kicker">7.3　/　EEF as Action</div>
+<h2><a href="https://arxiv.org/html/2610.35817v3">ZAP</a> · 目标选对了，为什么还会抓空？</h2>
+<p>模型能认出黄油盒，也知道要把它放到哪里，却可能在盒盖上方就合上夹爪。ZAP 在 40 个仿真任务中通过短程强化学习和前缀树搜索收集模型自己的成功尝试，用它们做监督微调，再按接近、抓住、抬起和放置的进度给奖励，让模型学会控制末端位姿和夹爪。</p>
+<figure>
+<a href="https://arxiv.org/pdf/2610.35817v3#page=4" class="zoom" aria-label="放大 ZAP 论文图 3"><img src="papers/figures/zap.webp" width="1760" height="566" alt="ZAP 图 3。两种探索方式为监督微调提供成功轨迹，随后用分阶段的奖励继续强化学习。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2610.35817v3#S3.F3">Benjamin Pikus 等，图 3</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　两种探索方式为监督微调提供成功轨迹，随后用分阶段的奖励继续强化学习。 <a href="https://arxiv.org/pdf/2610.35817v3#page=4">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　可以把“选对物体”和“给对抓取位姿”分开计分。先让 Sys2 提供正确的目标和坐标系，检验 Sys1 的抓取精度，再换成未见过的技能组合，观察运动能力能否迁移。</p>
+<nav class="links" aria-label="ZAP 相关链接"><a href="https://arxiv.org/pdf/2610.35817v3">论文 PDF ↗</a><a href="https://arxiv.org/html/2610.35817v3">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p><a href="https://arxiv.org/abs/2610.35817">ZAP</a> 利用预训练模型已有的语义能力，让模型从简单仿真任务的成功尝试中学习运动控制。它提供了一条从简单技能走向复杂任务的路径。分步问答是否额外有用，还需单独检验。</p>
 <p><strong>我们的对照</strong>　训练时分开练习开抽屉、放入物品，测试时才要求组合完成。失败时，先查模型是否意识到抽屉已经打开，再查它能否抓稳物品并放到正确位置。</p>
+</details>
 </section>
-<section id="pear">
-<span class="kicker">7.4　/　动作学习与推理效率</span>
-<h2>PEAR · 直接预测位姿，能走多远？</h2>
+<section id="pear" class="paper">
+<div class="kicker">7.4　/　EEF as Action</div>
+<h2><a href="https://arxiv.org/html/2611.18562v2">PEAR</a> · 仅靠仿真试错，能学会直接控制机械臂吗？</h2>
+<p>PEAR 让 27B 推理模型每轮读取相机画面、机器人状态和历史，直接给出下一步末端位姿指令。逆运动学和控制器负责执行。模型没有专家示范可照抄，训练时从同一起点尝试多次，用任务最终的成败比较各次尝试，通过 GRPO 同时改进推理和动作。</p>
+<figure>
+<a href="https://arxiv.org/html/2611.18562v2/fig_method.png" class="zoom" aria-label="放大 PEAR 论文图 1"><img src="papers/figures/pear.webp" width="821" height="485" alt="PEAR 图 1。机器人使用强化学习的训练与部署流程。上方是观测、推理和动作循环，下方是不同条件下的泛化结果。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2611.18562v2#S0.F1">Jiaming Tang 等，图 1</a>　机器人使用强化学习的训练与部署流程。上方是观测、推理和动作循环，下方是不同条件下的泛化结果。 <a href="https://arxiv.org/html/2611.18562v2/fig_method.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　这是检验动态上下文价值的直接基线。固定同一决策模型和 Sys0，一组直接读取原始观测，另一组增加 Sys2 程序选出的证据。在相同时间预算下比较遮挡抓取的成功率和决策延迟。</p>
+<nav class="links" aria-label="PEAR 相关链接"><a href="https://arxiv.org/pdf/2611.18562v2">论文 PDF ↗</a><a href="https://arxiv.org/html/2611.18562v2">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p><a href="https://arxiv.org/abs/2611.18562">PEAR</a> 是面向机器人操作的后训练框架。研究者让一个 27B 推理模型在仿真中通过强化学习训练，不用专家示范。模型根据观测推理，直接给出下一时刻的末端位姿。</p>
 <p><strong>我们的对照</strong>　直接预测组也应有机会检查自己的答案。用相同的模型和时间预算，比较直接预测、自检、分步作答在无遮挡和遮挡场景中的表现。若直接预测已经足够好，就没必要强制多轮。</p>
+</details>
 </section>
-<section id="neso">
-<span class="kicker">7.5　/　动作学习与推理效率　/　论文解读</span>
-<h2><a href="papers/neso.html">Neso</a> · 只练搬碗，能迁移到什么程度？</h2>
+<section id="neso" class="paper">
+<div class="kicker">7.5　/　EEF as Action</div>
+<h2><a href="papers/neso.html">Neso</a> · 从搬碗学起，如何奖励掉落后的重抓？</h2>
+<p>只看最终成败，手还没碰到碗和抬起后滑落都会得到失败。Neso 按接近、抓取、抬升和放置的进度变化逐轮计奖，先练子任务，再解锁组合任务。作者还逐步缩短上下文，筛选 27B 模型的轨迹教给 4B 模型，最后让小模型继续在仿真里试错。</p>
+<figure>
+<a href="https://arxiv.org/html/2612.02557v1/training-pipeline.png" class="zoom" aria-label="放大 Neso 论文图 3"><img src="papers/figures/neso.webp" width="1688" height="820" alt="Neso 图 3。上方是 27B 到 4B 的五阶段训练流程，下方展示课程安排和物体掉落时的进度变化。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2612.02557v1#S2.F3">Kehan Li 等，图 3</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　上方是 27B 到 4B 的五阶段训练流程，下方展示课程安排和物体掉落时的进度变化。 <a href="https://arxiv.org/html/2612.02557v1/training-pipeline.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　可把“抬起后滑落”当成单独的决策样本。给 Sys1 相同的历史和当前观测，比较只按最终成败训练和加入进度奖励的策略。训练时可用仿真真值计奖，部署时只让模型看真实可得的证据。</p>
+<nav class="links" aria-label="Neso 相关链接"><a href="papers/neso.html">完整解读 →</a><a href="https://arxiv.org/html/2612.02557v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>用仿真 Franka 练习抓放黑碗，Neso-27B 在 LIBERO-Spatial 上从 0.2% 提升到 70.6%。换到双臂 RoboDojo，通用抓取成功率为 60%，三项任务平均为 25.1%。换到 OpenArm 真机，四类任务共成功 12/40 次。</p>
 <p>作者另取六项仿真任务，保持模型权重不变，接入 RGB-D 定位后平均成功率从 11.7% 提升到 31.7%。Dhow-S1 可以继续追问，如果程序提前准备好同样的证据，能省下多少轮模型调用？</p>
 <p><a href="papers/neso.html"><strong>完整解读　从在线强化学习到真机迁移 →</strong></a>　·　<a href="papers/neso.html#solver">与 Dhow-S1 的分工</a>　·　<a href="papers/neso.html#distill">18K 轨迹如何用</a>　·　<a href="papers/neso.html#experiments">P0 对照实验</a>　·　<a href="https://arxiv.org/html/2612.02557v1">原文 v1</a></p>
+</details>
 </section>
-<section id="turborua">
-<span class="kicker">7.6　/　动作学习与推理效率　/　论文解读</span>
-<h2><a href="papers/turborua.html">TurboRUA</a> · 把 27B 的操作能力教给 4B，哪些推理值得留下？</h2>
+<section id="turborua" class="paper">
+<div class="kicker">7.6　/　EEF as Action</div>
+<h2><a href="papers/turborua.html">TurboRUA</a> · 怎样把长程操作教给 4B 模型？</h2>
+<p>PEAR 的成功轨迹能教会学生基本动作，却覆盖不了教师也会失败的起点。TurboRUA 把教师轨迹、专家示范和学生自己重试成功的轨迹合并做监督微调，再用在线强化学习奖励进展、抑制重复。推理时保留近期和关键事件的完整记录，压缩其余轮次。</p>
+<figure>
+<a href="https://arxiv.org/html/2612.21840v1/fig_overview.svg" class="zoom" aria-label="放大 TurboRUA 论文图 1"><img src="papers/figures/turborua.webp" width="1760" height="620" alt="TurboRUA 图 1。从多源监督微调、在线强化学习到推理时的历史筛选。下方比较训练成本、动作耗时和成功率。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2612.21840v1#S0.F1">Dengming Zhang 等，图 1</a>　从多源监督微调、在线强化学习到推理时的历史筛选。下方比较训练成本、动作耗时和成功率。 <a href="https://arxiv.org/html/2612.21840v1/fig_overview.svg">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　抓空那一轮的图像也许比最新三帧更有用。固定 Sys1 和输入长度，比较只保留最近几轮、按夹爪事件留帧、由 Sys2 按任务写筛选程序三种方式，测重抓成功率和等待时间。</p>
+<nav class="links" aria-label="TurboRUA 相关链接"><a href="papers/turborua.html">完整解读 →</a><a href="https://arxiv.org/html/2612.21840v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>先跟 PEAR 学，再用专家演示补齐教师做不出的任务，让 4B 学生自己重做难题。经过多源监督微调和仿真在线强化学习，TurboRUA 在 LIBERO 达到 74.7%，与 PEAR 的 74.4% 接近。单张 RTX 5090 上，每次决策平均仍需 8.62 秒。</p>
 <p><strong>值得参考的是作者怎样检查一条训练样本是否有用。</strong>专家动作压成低频指令后要回放验证。教师推理清洗后，动作损失降低 66.8%，LIBERO 子集却少成功 6 次。对 Dhow-S1，可以把历史运动提供的几何证据写进上下文，再测短输出能否保住闭环成功率。</p>
 <p><a href="papers/turborua.html"><strong>完整解读与复用建议 →</strong></a>　·　<a href="papers/turborua.html#expert">专家轨迹转换</a>　·　<a href="papers/turborua.html#sft">多轮训练</a>　·　<a href="papers/turborua.html#cot">CoT 清洗</a>　·　<a href="papers/turborua.html#experiments">四组对照实验</a>　·　<a href="https://github.com/Littleor/TurboRUA/blob/main/assets/turborua-paper.pdf">论文 PDF</a></p>
+</details>
 </section>
-<section id="fast-rua">
-<span class="kicker">7.7　/　动作学习与推理效率　/　论文解读</span>
-<h2><a href="papers/fast-rua.html">Fast-RUA</a> · 少说几句话，机器人就会快吗？</h2>
+<section id="fast-rua" class="paper">
+<div class="kicker">7.7　/　Code as Action</div>
+<h2><a href="papers/fast-rua.html">Fast-RUA</a> · 把几何计算交给工具，能省下多少时间？</h2>
+<p>如果模型每轮都要从像素推算距离，再写出长篇推理，机器人就得等。Fast-RUA 提供定位和尺寸估计等三维工具，用简短专家示范和视觉问答联合微调，再让模型在 LIBERO 里依据任务成败做在线强化学习。一次生成的代码可以连续调用多个动作。</p>
+<figure>
+<a href="https://arxiv.org/html/2612.06021v3/fast_rua_method.png" class="zoom" aria-label="放大 Fast-RUA 论文图 3"><img src="papers/figures/fast-rua.webp" width="810" height="267" alt="Fast-RUA 图 3。左侧是仿真示范和视觉问答，中间是在线强化学习，右侧是真机解题与书写。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2612.06021v3#S2.F3">Yanjiang Guo 等，图 3</a>　左侧是仿真示范和视觉问答，中间是在线强化学习，右侧是真机解题与书写。 <a href="https://arxiv.org/html/2612.06021v3/fast_rua_method.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　可让 Sys2 预先组织几何测量，让 Sys1 只回答必要的目标或短轨迹。比较时分别记录图像编码、生成、工具等待和命令下发时间。一次调用不到一秒，仍不能据此推算机械臂的闭环更新频率。</p>
+<nav class="links" aria-label="Fast-RUA 相关链接"><a href="papers/fast-rua.html">完整解读 →</a><a href="https://arxiv.org/html/2612.06021v3">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 把部分三维计算交给工具，并用简短的专家推理示范和仿真强化学习训练模型。在留出的 RoboLab-120 上，接入工具的基座成功率为 20.0%，监督微调后为 42.1%，在 LIBERO 做强化学习后为 50.8%。</p>
 <p><strong>能迁移到什么程度？</strong>　<a href="https://arxiv.org/pdf/2612.06021v3">论文 v3 §4.4</a> 的五项真机任务各测十次。同一套工具下，基座完成 9/50，训练后完成 35/50。作者没有用真机轨迹训练策略，<a href="papers/fast-rua.html#real">真机版权重</a>另外使用了 RoboLab 和 11 类定制 FR3 仿真任务，其中包括插笔和汉诺塔。这个结果支持仿真训练迁移到真机，跨未见本体还要另测。</p>
 <p><strong>借用工具，保留决策。</strong>　仿真与真机都提供带时间戳的观测、局部三维测量、坐标变换与可达性检查。Dhow S1 让 Sys2 编写上下文程序，Sys1 选择抓取位置并输出位姿，Sys0 执行。Fast-RUA 的一次调用可以包含多个动作，不能据其亚秒延迟推算我们的位姿更新频率。</p>
 <p><a href="https://tenstep.top/wiki/synthesis/rua-training-and-evaluation">TenStep 的 RUA 横向调研</a>还给出另一条线索。<a href="papers/tinyastral.html#results">TinyAstral</a> 在 RoboTwin 上保持教师模型不变，仅更换演化后的 Harness，成功率从 33.4% 升到 63.6%。因此<a href="real.html#first-run">真机实验</a>先固定权重比较两种上下文，再固定动态程序的生成机制比较训练前后。测试期间禁止跨题积累工具。</p>
 <p><strong>我们的对照</strong>　固定工具和调用次数，先比较只给答案与附一句依据，再比较一次和多次调用。分别计时图像编码、模型生成、工具等待和命令下发。一次工具调用的耗时无法代表整轮决策的耗时。</p>
 <p><a href="papers/fast-rua.html"><strong>完整解读 →</strong></a>　·　<a href="papers/fast-rua.html#data">公开数据</a>　·　<a href="papers/fast-rua.html#cot">精简推理</a>　·　<a href="papers/fast-rua.html#samples">S1 样本转换</a>　·　<a href="papers/fast-rua.html#latency">异步时序</a>　·　<a href="papers/fast-rua.html#experiments">五组对照</a>　·　<a href="https://arxiv.org/html/2612.06021v3">论文 v3 ↗</a></p>
+</details>
 </section>
-<section id="cap-x">
-<span class="kicker">7.8　/　代码策略与动作接口　/　论文解读</span>
-<h2><a href="papers/cap-x.html">CaP-X</a> · 机器人抓取，哪一步是模型写的？</h2>
+<section id="cap-x" class="paper">
+<div class="kicker">7.8　/　Code as Policy</div>
+<h2><a href="papers/cap-x.html">CaP-X</a> · 一行抓取代码里，哪些能力是预先写好的？</h2>
+<p>看到 pick_object()，很难判断抓取到底是谁算出来的。CaP-X 在七项任务上逐步撤去高层接口和示例，测量十二个模型对这些条件的依赖。CaP-Agent0 从成功程序中提取可复用技能，把画面变化和执行日志反馈给编程模型，再合并多个候选程序。</p>
+<figure>
+<a href="https://arxiv.org/html/2603.22435v1/capagent0_figure.png" class="zoom" aria-label="放大 CaP-X 论文图 7"><img src="papers/figures/cap-x.webp" width="1760" height="939" alt="CaP-X 图 7。CaP-Agent0 如何组合技能库、并行生成的候选代码和环境反馈，并在沙箱里执行程序。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2603.22435v1#S3.F7">Max Fu 等，图 7</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　CaP-Agent0 如何组合技能库、并行生成的候选代码和环境反馈，并在沙箱里执行程序。 <a href="https://arxiv.org/html/2603.22435v1/capagent0_figure.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　抓取候选可以由工具产生，选哪一个仍要考虑下一步。固定杯子、相机和候选抓法，只把任务从“倒水”换成“递给人”，看 Sys1 是否为后续动作留出合适的空间。这样能单独衡量模型的选择能力。</p>
+<nav class="links" aria-label="CaP-X 相关链接"><a href="papers/cap-x.html">完整解读 →</a><a href="https://arxiv.org/html/2603.22435v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>看起来只调用了一行 <code>pick_object()</code>。翻回 211 行的方块重排程序，才看出 Gemini 为当前任务写了这个函数。它调用的抓取候选来自预先接好的 Contact-GraspNet，筛选垂直抓取的函数则来自先前成功程序里提炼的九个 Skill。</p>
 <p><a href="https://arxiv.org/html/2603.22435v1">CaP-X</a> 用八档配置比较接口、执行反馈与视觉差分。另一个实验用仿真奖励训练 7B 代码模型，在 Franka 上抬起和堆叠方块分别成功 21/25 和 19/25 次。两个任务都在仿真中训练过。</p>
 <p>对 Dhow-S1，一个直接的检验是保持杯子、图像与抓取候选不变，只把后续任务从倒水改成递给人。Sys1 能否重新选择抓法，让下一步更容易完成？</p>
 <p><a href="papers/cap-x.html"><strong>阅读全文　从基础接口到真机迁移 →</strong></a>　·　<a href="papers/cap-x.html#skills">九个 Skill 的来源</a>　·　<a href="papers/cap-x.html#solver">与 Dhow-S1 的差异</a>　·　<a href="papers/cap-x.html#experiments">四组对照实验</a></p>
+</details>
 </section>
-<section id="embo-harness">
-<span class="kicker">7.9　/　代码策略与动作接口　/　论文解读</span>
-<h2><a href="papers/embo-harness.html">Embo-Harness</a> · 拆到哪一步就该停？</h2>
+<section id="embo-harness" class="paper">
+<div class="kicker">7.9　/　EEF as Action</div>
+<h2><a href="papers/embo-harness.html">Embo-Harness</a> · 模型预测目标，控制器走完路径，效果怎样？</h2>
+<p>Embo-Harness 逐项改变视觉输入、动作表示、规划和工具调用，检查模型应该把动作描述到多细。在 20 项开发任务上，让模型逐帧生成八步动作，成功率为 40.0%。改为根据外部和腕部视角给出八步后的目标位姿，由控制器插值执行，成功率为 58.3%。</p>
+<figure>
+<a href="https://arxiv.org/html/2611.31201v1/embo-harness.png" class="zoom" aria-label="放大 Embo-Harness 论文图 4"><img src="papers/figures/embo-harness.webp" width="901" height="1081" alt="Embo-Harness 图 4。模型从多视角图像预测短时动作，也可以连续给出多个动作或对 VLA 的动作提议做修正。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2611.31201v1#S3.F4">Xiao-Ming Wu 等，图 4</a>　模型从多视角图像预测短时动作，也可以连续给出多个动作或对 VLA 的动作提议做修正。 <a href="https://arxiv.org/html/2611.31201v1/embo-harness.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　这给 Sys1 和 Sys0 的分工提供了一个对照。让 Sys1 输出相同的稀疏位姿和时间戳，再比较固定插值与 SageVLA-D0 这类利用最新位姿和力反馈的动作细化方法。重点看接触后的偏差和恢复时间。</p>
+<nav class="links" aria-label="Embo-Harness 相关链接"><a href="papers/embo-harness.html">完整解读 →</a><a href="https://arxiv.org/html/2611.31201v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p><a href="https://arxiv.org/abs/2611.31201">Embo-Harness</a> 分别研究提示、规划、执行方式和工具调用如何影响机器人操作。程序替模型规定的步骤越来越多，有时也会限制模型利用视觉信息的能力。</p>
 <p>在 20 项开发任务上，让 GPT-6-Astra 直接生成八帧动作，成功率为 40.0%。让它只给一个末端目标，由执行器插值走完八帧，成功率为 58.3%。这个差距引出了一个问题。机器人操作中，哪些判断需要通用模型，哪些运动交给控制器更合适？</p>
 <p>完整方案在 RoboLab-120 仿真中达到 83.3%，四项真机任务共成功 15 次，尝试 20 次。独立解读对照了 X-Harness 的位姿实验，也比较了 Embo-Harness 与 SageVLA-D0 修正动作时各自使用的反馈。</p>
 <p><strong>我们的对照</strong>　在目标已经明确的任务上，比较直接回答、固定三问和条件不足才追问。记录额外一轮有多少次纠正了错误，又有多少次把原本正确的动作改错。</p>
 <p><a href="papers/embo-harness.html"><strong>阅读全文　从空间目标到闭环纠错 →</strong></a>　·　<a href="papers/embo-harness.html#solver">与 Dhow-S1 的差异</a></p>
+</details>
 </section>
-<section id="x-harness">
-<span class="kicker">7.10　/　代码策略与动作接口　/　论文解读</span>
+<section id="x-harness" class="paper">
+<div class="kicker">7.10　/　Code as Policy</div>
 <h2><a href="papers/x-harness.html">X-Harness</a> · 程序已经能闭环，哪些判断还需要模型？</h2>
+<p>X-Harness 让视觉语言模型预先编写任务策略，在训练场景里运行，依据失败记录修订代码并回归测试。部署时，程序读取图像与夹爪状态，按条件调用动作原语或向 VLA 下发子目标。常规重试可以在本地完成，遇到停滞再请求大模型介入。</p>
+<figure>
+<a href="https://arxiv.org/html/2611.34778v2/fig2_harness.svg" class="zoom" aria-label="放大 X-Harness 论文图 1"><img src="papers/figures/x-harness.webp" width="1760" height="1289" alt="X-Harness 图 1。七项设计研究覆盖输入信息、策略代码、动作接口和模型调用时机，虚线表示失败后的回调。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2611.34778v2#S3.F1">Yuxiang Lai 等，图 1</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　七项设计研究覆盖输入信息、策略代码、动作接口和模型调用时机，虚线表示失败后的回调。 <a href="https://arxiv.org/html/2611.34778v2/fig2_harness.svg">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　这是最直接的分工对照。让同一套工具报告碗的位置、夹爪开度和抓取历史，一组由程序决定是否重抓，另一组由 Sys2 的程序整理证据、Sys1 选择动作。换碗或移动相机后再测哪种方案更稳。</p>
+<nav class="links" aria-label="X-Harness 相关链接"><a href="papers/x-harness.html">完整解读 →</a><a href="https://arxiv.org/html/2611.34778v2">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>在 RoboMME 上，Opus 写出的程序拿到了 89.7% 的成功率。翻到附录表 21，会看到一个容易漏掉的数字。成功回合里，程序调用 VLA 的比例为 0%。换到标准 LIBERO，这个比例变成了 100%。</p>
 <p>作者让大模型提前写好 Python 策略，在训练回合里反复检查、修改。执行时，程序能读取现场反馈，选择调用感知工具、运动基元或 VLA。模型权重始终冻结，程序已经针对任务做过适配。</p>
 <p><strong>对 Dhow S1 的启发</strong>　给程序和 Sys1 相同的观测、几何工具与动作接口，比较它们在新任务第一次抓空后如何恢复。再单独测量允许试错后，两者能多解决多少任务。</p>
 <p><a href="papers/x-harness.html"><strong>阅读全文　七组实验、插销案例与真机证据 →</strong></a>　·　<a href="https://arxiv.org/html/2611.34778v2">原论文 v2</a></p>
+</details>
 </section>
-<section id="pyrua-lean">
-<span class="kicker">7.11　/　代码策略与动作接口　/　论文解读</span>
-<h2><a href="papers/pyrua-lean.html">PyRUA-Lean</a> · Python 是策略，还是运行环境？</h2>
+<section id="pyrua-lean" class="paper">
+<div class="kicker">7.11　/　Code as Action</div>
+<h2><a href="papers/pyrua-lean.html">PyRUA-Lean</a> · 动作之间要等模型再看一次吗？</h2>
+<p>逐步调用工具时，下一步往往要等模型读取上一步结果，还可能回传多张无关图像。PyRUA-Lean 把一串动作原语写进同一个 Python 代码块，在本地检查结果、计算相对位置并决定是否重试。变量跨轮保留，模型只接收程序明确请求的图像和打印结果。</p>
+<figure>
+<a href="https://arxiv.org/html/2610.01939v2/method_red.svg" class="zoom" aria-label="放大 PyRUA-Lean 论文图 2"><img src="papers/figures/pyrua-lean.webp" width="1760" height="690" alt="PyRUA-Lean 图 2。逐步调用工具与代码执行的区别。放碗案例把原本需要四次模型调用的操作合并到一次。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2610.01939v2#S3.F2">Ruiyang Si 等，图 2</a>　逐步调用工具与代码执行的区别。放碗案例把原本需要四次模型调用的操作合并到一次。 <a href="https://arxiv.org/html/2610.01939v2/method_red.svg">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　值得借鉴的是按需回传和跨轮复用。Sys2 可以生成缓存测量结果的程序，同时保留时间戳。执行中把碗挪走，观察 Sys1 能否识别旧位置已失效并请求复测，再与程序直接决定放置的方案比较。</p>
+<nav class="links" aria-label="PyRUA-Lean 相关链接"><a href="papers/pyrua-lean.html">完整解读 →</a><a href="https://arxiv.org/html/2610.01939v2">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>研究者搭建 Harness，GPT-6 Astra 生成的 Python 直接决定动作并筛选反馈。搬碗时，π0.5 尝试抓取，程序再根据碗底和盘面的相对位置决定下降与释放。RoboDojo 配置移除了 VLA，保留多视角测量与基础控制，五项能力平均成功率为 51.62%。</p>
 <p><strong>按需取图也可能多花推理轮次。</strong>在 LIBERO-PRO 上，仅让工具改为按需回图，成功率从 83.0% 降到 68.5%。组合执行与选择性反馈一起使用时达到 94.0%。Dhow S1 可把持续测量和失效检查放进 Harness，单独检验 Sys1 能否根据证据求解。</p>
 <p><a href="papers/pyrua-lean.html"><strong>完整解读 →</strong></a>　·　<a href="papers/pyrua-lean.html#vla">哪些实验有 VLA</a>　·　<a href="papers/pyrua-lean.html#feedback">取图消融</a>　·　<a href="papers/pyrua-lean.html#solver">S1 的职责</a>　·　<a href="papers/pyrua-lean.html#experiments">实验设计</a>　·　<a href="https://arxiv.org/html/2610.01939v2">论文 v2</a></p>
+</details>
 </section>
-<section id="pyrua">
-<span class="kicker">7.12　/　代码策略与动作接口　/　2026.12.14</span>
-<h2><a href="papers/pyrua-coder.html">PyRUA-Coder 1.0</a> · 换了相机，哪些信息要重新取得？</h2>
+<section id="pyrua" class="paper">
+<div class="kicker">7.12　/　Code as Action</div>
+<h2><a href="papers/pyrua-coder.html">PyRUA-Coder 1.0</a> · 多步动作写进代码后，如何记住上次为什么失败？</h2>
+<p>PyRUA-Coder 1.0 延续 PyRUA-Lean 的交互式 Python 接口，把坐标运算、动作顺序和条件判断写进代码，用短注释保留变量表达不出的意图和失败原因。作者先做上下文蒸馏，再在多个仿真环境里进行强化学习，让 27B 模型学会跨轮调整操作。</p>
+<figure>
+<a href="https://arxiv.org/html/2612.17172v1/fig_method.png" class="zoom" aria-label="放大 PyRUA-Coder 1.0 论文图 2"><img src="papers/figures/pyrua.webp" width="1250" height="739" alt="PyRUA-Coder 1.0 图 2。上方对比单步动作、先推理再写代码和在程序中保留必要注释，下方展示模型训练与推理加速。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2612.17172v1#S1.F2">Ruiyang Si 等，图 2</a>　上方对比单步动作、先推理再写代码和在程序中保留必要注释，下方展示模型训练与推理加速。 <a href="https://arxiv.org/html/2612.17172v1/fig_method.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　一次生成多个动作可以减少调用次数。若要验证异步求解的价值，可让 Sys0 执行当前轨迹时，Sys1 同时读取新观测、计算下一段。中途移动目标，比较串行与异步两组的停顿、纠偏延迟和旧指令执行次数。</p>
+<nav class="links" aria-label="PyRUA-Coder 1.0 相关链接"><a href="papers/pyrua-coder.html">完整解读 →</a><a href="https://arxiv.org/html/2612.17172v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p><a href="papers/pyrua-coder.html"><strong>完整论文解读 →</strong></a>　·　<a href="papers/pyrua-coder.html#camera">Qwen 怎样读内外参</a>　·　<a href="papers/pyrua-coder.html#rotate">旋转坐标轴实验</a>　·　<a href="papers/pyrua-coder.html#finish">1,755 条评测复算</a>　·　<a href="papers/pyrua-coder.html#experiments">S1 四组对照</a></p>
 <p><a href="papers/pyrua-lean.html#training">前作 PyRUA-Lean 如何训练 4B 写代码？ →</a></p>
 <p><a href="https://arxiv.org/html/2612.17172v1">PyRUA-Coder 1.0</a> 用统一提示词和 12 个机器人函数连接多个平台。机器人名称、基座位姿、夹爪范围、相机参数和步数预算写在随设备更换的 Embodiment Card 中。策略可以在持续运行的 Python 会话里测量、执行动作并读取反馈。</p>
@@ -188,10 +354,19 @@
 <p>双臂 Franka 真机另有两项连续重复测试。参考图堆叠成功 7/10，杂乱场景搜索成功 8/10。表 7 的平均耗时 99.6 秒和 108.8 秒只统计成功回合。与 Lento 的任务、平台和计时范围都不同。</p>
 </details>
 <p><a href="https://arxiv.org/html/2612.17172v1">原文 §2.1、§2.3、§3.1、§4.2 与表 7</a>　·　<a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">项目页</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean">PyRUA-Lean</a></p>
+</details>
 </section>
-<section id="lento">
-<span class="kicker">7.13　/　代码策略与动作接口　/　2026.12.14</span>
-<h2><a href="papers/lento.html">Lento 1.0</a> · 模型选对了碗，谁把手移到碗沿？</h2>
+<section id="lento" class="paper">
+<div class="kicker">7.13　/　Code as Action</div>
+<h2><a href="papers/lento.html">Lento 1.0</a> · 模型选对了碗，谁把夹爪移到碗沿？</h2>
+<p>Lento 1.0 把定位、相对运动和执行回执整理成一组基本接口，用 6,584 条包含失败恢复过程的仿真轨迹微调 27B 模型。模型结合新图像、语义地图和上次执行结果生成短 Python 程序。接口既允许按目标位置移动，也允许模型自己给出相对位移。</p>
+<figure>
+<a href="https://arxiv.org/html/2612.18627v1/lento_overview.png" class="zoom" aria-label="放大 Lento 1.0 论文图 1"><img src="papers/figures/lento.webp" width="1600" height="900" alt="Lento 1.0 图 1。从仿真训练到真机迁移。中间展示基本接口、操作能力和 RUAInfer 推理系统，右侧比较成功率与延迟。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2612.18627v1#S0.F1">Yixian Zhang 等，图 1</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　从仿真训练到真机迁移。中间展示基本接口、操作能力和 RUAInfer 推理系统，右侧比较成功率与延迟。 <a href="https://arxiv.org/html/2612.18627v1/lento_overview.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　让 Sys1 在同一张图上先选出碗沿，再要求它给出相对位移。固定定位结果，单独开关工具的坐标换算，就能判断错误发生在目标选择、几何推算还是底层执行。</p>
+<nav class="links" aria-label="Lento 1.0 相关链接"><a href="papers/lento.html">完整解读 →</a><a href="https://arxiv.org/html/2612.18627v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p><a href="papers/lento.html"><strong>完整论文解读 →</strong></a>　·　<a href="papers/lento.html#ablation">接口消融对照</a>　·　<a href="papers/lento.html#offline">闭环数据与专家轨迹</a>　·　<a href="papers/lento.html#latency">A800 时延</a>　·　<a href="papers/lento.html#ambiguity">黑碗消歧实验</a>　·　<a href="papers/lento.html#experiments">S1 五组对照</a></p>
 <p>桌上有两只黑碗。模型说“抓中央黑碗的右侧碗沿”，定位工具可以把这句话变成空间坐标。若要求模型自己报出夹爪还要移动多少毫米，同一条指令就多考了一项能力。<a href="https://arxiv.org/html/2612.18627v1">Lento 1.0</a> 把这两种动作放在同一套接口里，因而可以分开测试。</p>
 <p>作者提出最小完备接口（Min ARI）。策略每轮读取新画面、语义地图、本体状态和此前的执行回执，直接生成短 Python 代码。核心操作包括定位、按定位结果到达、相对移动、开合夹爪和结束任务。定位依赖 MolmoPoint 和标定后的深度信息。模型还可以在代码里检查执行结果，再决定是否继续。</p>
@@ -211,6 +386,7 @@
 </details>
 <p><strong>对 Dhow S1 的启发</strong>　Lento 让策略写能执行动作的代码。我们让 Sys2 写取数、组织证据和提问的程序，Sys1 根据现场证据求解，Sys0 执行。比较两种上下文时，先固定同一套几何工具和动作出口。<a href="ablation.html#interface-test">再单独测工具代算了多少</a>。</p>
 <p><a href="https://arxiv.org/html/2612.18627v1">原文 §2、§3.2、§3.4、§5 与附录 13</a>　·　<a href="https://lento-1.github.io/">项目页</a>　·　<a href="https://github.com/RLinf/RUAInfer">RUAInfer</a></p>
+</details>
 </section>
 <section id="grounding-literature">
 <span class="kicker">7.14　/　环境辨识与主动观测</span>
@@ -223,64 +399,136 @@
 <p><a href="https://arxiv.org/abs/2611.28308">Probing Invisible Actuation Shifts</a> 提出的 PEA 在任务执行前主动探测机器人的实际响应，用来估计和补偿执行偏差。我们会把控制命令、实测位移和像素变化分开记录，避免把控制器变化误判成相机移动。每回合重新探测和一次探测跨任务复用，也要分开报告。</p>
 <h3 id="wicl">换场景能复用的经验，换任务还能用吗？</h3><p><a href="https://arxiv.org/abs/2611.12885">World In-Context Learning</a>（WICL）中的 RoboScript 从每个任务的一条示范出发，在仿真中演练，把反馈写入任务记忆，以便换场景后继续使用。Dhow S1 的<a href="libero.html#experiment0">实验 0</a>先不透露测试任务，完成环境辨识后再换任务。两者复用的知识和使用的示范不同，成功率不能直接横比。</p>
 </section>
-<section id="show-harness">
-<span class="kicker">7.15　/　环境辨识与主动观测　/　论文解读</span>
-<h2><a href="papers/show-harness.html">Show-Harness</a> · 换臂后，适配工作交给了谁？</h2>
+<section id="show-harness" class="paper">
+<div class="kicker">7.15　/　Tool / Skill Calling</div>
+<h2><a href="papers/show-harness.html">Show-Harness</a> · 同一句“向左移”，换台机械臂后怎么执行？</h2>
+<p>Show-Harness 让模型根据多视角画面、夹爪状态和动作历史选择“左移一步”“闭合夹爪”等语义动作，再由每台设备的解释器把指令翻译成本机运动。模型读取执行后的画面，判断是否还需微调，抓空后可以重新定位并重试。</p>
+<figure>
+<a href="https://arxiv.org/html/2609.10522v1/method.png" class="zoom" aria-label="放大 Show-Harness 论文图 3"><img src="papers/figures/show-harness.webp" width="1064" height="529" alt="Show-Harness 图 3。感知、推理和执行通过共享的语义动作接口相连，下层解释器负责适配不同设备。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2609.10522v1#S2.F3">Yanzhe Chen 等，图 3</a>　感知、推理和执行通过共享的语义动作接口相连，下层解释器负责适配不同设备。 <a href="https://arxiv.org/html/2609.10522v1/method.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　可以保持画面不变，反转一条控制轴。让 Sys2 把设备的坐标约定或一次试探运动加入上下文，检查 Sys1 给出的首步位移是否随之反向。把适配器做的换算单列出来，才能看清跨臂泛化来自哪里。</p>
+<nav class="links" aria-label="Show-Harness 相关链接"><a href="papers/show-harness.html">完整解读 →</a><a href="https://arxiv.org/html/2609.10522v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p><a href="papers/show-harness.html"><strong>完整论文解读 →</strong></a>　·　<a href="papers/show-harness.html#grounding">图 10 动作映射</a>　·　<a href="papers/show-harness.html#probe">试一试方向反转</a>　·　<a href="papers/show-harness.html#prompts">提示词里的策略</a>　·　<a href="papers/show-harness.html#experiments">四组 S1 实验</a></p>
 <p>把六个方向键改成字母，写清每个键的物理效果，Gemini 3.1 Pro 在方块和香蕉放盘任务中成功 19/20。拿掉说明，让模型自行试探，成功 1/20。<a href="https://arxiv.org/pdf/2609.10522v1#page=16">论文图 10</a> 给出了一个可以复现的欠定问题。</p>
 <p>只用仿真演示训练的 Qwen3.5-2B 在真实 Franka 上成功 13/20。另一个跨本体实验的微调模型同时见过两台设备的演示。<a href="papers/show-harness.html#results">表 2 的三组测试分别说明什么？</a></p>
 <p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 让模型输出离散的语义动作，再由每台设备的程序翻译成本机命令。统一的动作词汇便于复用，但要检查转换程序里是否写进了任务特例。</p>
 <p><strong>我们的对照</strong>　两台机器人接收相同的问题，分别预测相对位姿和语义动作。记录标定、运动学、控制接口所需的工作量，以及有没有为某个物体或任务新增程序分支。</p>
+</details>
 </section>
-<section id="robo-harness-k1">
-<span class="kicker">7.16　/　环境辨识与主动观测　/　论文解读</span>
-<h2><a href="papers/robo-harness-k1.html">Robo-Harness K1</a> · 测过的空间位置，还能用多久？</h2>
+<section id="robo-harness-k1" class="paper">
+<div class="kicker">7.16　/　Tool / Skill Calling</div>
+<h2><a href="papers/robo-harness-k1.html">Robo-Harness K1</a> · 目标离开画面后，之前量的位置还能用吗？</h2>
+<p>Robo-Harness K1 把区域定位、深度测量、跨帧锚点跟踪和抓取姿态提议封装成工具。模型按需查询，结合图像标注和数值回执选择动作。比如轻提夹爪之后，比较碗上的锚点和夹爪是否一起移动，判断碗有没有被抓住。</p>
+<figure>
+<a href="https://arxiv.org/html/2609.29389v2/k1_framework.png" class="zoom" aria-label="放大 Robo-Harness K1 论文图 2"><img src="papers/figures/robo-harness-k1.webp" width="1760" height="1106" alt="Robo-Harness K1 图 2。上半部展示空间工具、回合记忆和动作接口如何协作，下半部展示小模型训练和换臂实验。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2609.29389v2#S1.F2">Zexi Li 等，图 2</a>　上半部展示空间工具、回合记忆和动作接口如何协作，下半部展示小模型训练和换臂实验。 <a href="https://arxiv.org/html/2609.29389v2/k1_framework.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　可以让 Sys2 的程序给锚点附上测量时间、参考系和最近一次可见的位置。遮住碗后分别保持原位和悄悄移动，检验 Sys1 何时会请求新观察。除了成功率，还要统计把旧位置当成当前位置的次数。</p>
+<nav class="links" aria-label="Robo-Harness K1 相关链接"><a href="papers/robo-harness-k1.html">完整解读 →</a><a href="https://arxiv.org/html/2609.29389v2">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>在 LIBERO-PRO 的 60 个配对案例上，接入 K1 后 Gemini 3.7 Flash 从 16.7% 提高到 71.7%，GPT-6 Astra 从 63.3% 提高到 93.3%。两套接口还改变了记忆、运动和完成反馈。<a href="papers/robo-harness-k1.html#completion">分开看各自的作用 →</a></p>
 <p>一个值得追问的细节是，Gemini 没有主动调用显式追踪工具，Harness 却一直在刷新视觉锚点。移除跨帧追踪后，另一组 30 个案例的成功率由 70% 降至 40%。即使桌面相机固定，刚才测过的碗也可能已经被碰走。</p>
 <p><a href="papers/robo-harness-k1.html"><strong>完整解读　四类工具、真机实验与 9B 蒸馏 →</strong></a>　·　<a href="papers/robo-harness-k1.html#anchor-tracking">Anchor Tracking 七节专题</a>　·　<a href="papers/robo-harness-k1.html#freshness">传送带延迟估算</a>　·　<a href="https://arxiv.org/html/2609.29389v2">原文 v2</a></p>
+</details>
 </section>
-<section id="evipilot">
-<span class="kicker">7.17　/　环境辨识与主动观测　/　论文解读</span>
-<h2><a href="papers/evipilot.html">EviPilot</a> · 谁来决定下一步看什么？</h2>
+<section id="evipilot" class="paper">
+<div class="kicker">7.17　/　Code as Action</div>
+<h2><a href="papers/evipilot.html">EviPilot</a> · 什么时候值得换个角度再看一次？</h2>
+<p>EviPilot 先在静态视觉问答中训练模型用 Python 组合分割、定位和几何计算，保留中间结果并根据工具反馈修正判断。随后冻结参数，把同一套接口用于观测不断变化的闭环任务。在相同工具环境下，VIGIL 综合分从 39.5 提升到 50.5。</p>
+<figure>
+<a href="https://arxiv.org/html/2612.05163v1/method_overview.png" class="zoom" aria-label="放大 EviPilot 论文图 2"><img src="papers/figures/evipilot.webp" width="1760" height="594" alt="EviPilot 图 2。从静态视觉问题中的工具调用和纠错，到无需继续更新参数的闭环迁移。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2612.05163v1#S2.F2">Zhe Hu 等，图 2</a>　从静态视觉问题中的工具调用和纠错，到无需继续更新参数的闭环迁移。 <a href="https://arxiv.org/html/2612.05163v1/method_overview.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　Sys2 可以提前写好调用腕部相机和测量工具的程序，Sys1 则要判断当前证据是否足够。让目标先被遮住，比较一直补拍、从不补拍和按需补拍，记录有多少次补拍改变了动作，以及因此多花了多少时间。</p>
+<nav class="links" aria-label="EviPilot 相关链接"><a href="papers/evipilot.html">完整解读 →</a><a href="https://arxiv.org/html/2612.05163v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>初次搜索没有找到目标，换个视角才看见香蕉。EviPilot 在固定的视觉问答输入上学习使用工具、检查反馈和修正计算，再把这套能力迁移到仿真闭环。相同 Harness 下，VIGIL 综合分从 39.5 提升至 50.5，其中单做 SFT 就达到 49.5。</p>
 <p><strong>我们的对照</strong>　先固定画面和工具，比较模型自行调用工具与 Sys2 预先编排程序。再单独允许补拍，记录哪些决策因此改变、用了多少次调用、花了多少时间。用同一画面配不同的坐标映射，检验 S1 能否在缺少标定时请求补充信息。</p>
 <p><a href="papers/evipilot.html"><strong>完整解读 →</strong></a>　·　<a href="papers/evipilot.html#training">训练与恢复轨迹</a>　·　<a href="papers/evipilot.html#results">消融结果</a>　·　<a href="papers/evipilot.html#grounding">欠定与消歧</a>　·　<a href="papers/evipilot.html#samples">短决策监督</a>　·　<a href="papers/evipilot.html#experiments">P0 实验</a>　·　<a href="https://arxiv.org/html/2612.05163v1">论文 v1</a></p>
+</details>
 </section>
-<section id="nanoastra">
-<span class="kicker">7.18　/　数据、蒸馏与纠错　/　论文解读</span>
-<h2><a href="papers/nanoastra.html">nanoAstra</a> · 从真机示范中提取决策样本，哪些标注可以复用？</h2>
+<section id="nanoastra" class="paper">
+<div class="kicker">7.18　/　Tool / Skill Calling</div>
+<h2><a href="papers/nanoastra.html">nanoAstra</a> · 怎样把连续的真机示范切成决策样本？</h2>
+<p>同一个抓取动作，执行快慢不同，记录下来的轨迹长度也不同。nanoAstra 在夹爪开合、停顿和转向处切分示范，统一几何表示，把决策时的画面与当前进度、带参数的动作原语配对。训练时再混入通用视觉问答样本，保留模型原有的视觉理解能力。</p>
+<figure>
+<a href="https://arxiv.org/html/2611.29338v1/method.png" class="zoom" aria-label="放大 nanoAstra 论文图 2"><img src="papers/figures/nanoastra.webp" width="1354" height="557" alt="nanoAstra 图 2。从原始示范筛选、坐标对齐和子任务切分，到一条带有进度说明和动作参数的训练样本。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2611.29338v1#S2.F2">Meng-Hao Guo 等，图 2</a>　从原始示范筛选、坐标对齐和子任务切分，到一条带有进度说明和动作参数的训练样本。 <a href="https://arxiv.org/html/2611.29338v1/method.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　可以从同一批数据生成定时采样和事件采样两组训练样本，保留决定下一步所需的历史。固定 Sys1 的训练预算，检查它能否区分“正要夹取”和“已经夹住”，并统计重复闭爪和提前抬升的比例。</p>
+<nav class="links" aria-label="nanoAstra 相关链接"><a href="papers/nanoastra.html">完整解读 →</a><a href="https://arxiv.org/html/2611.29338v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>在夹爪开合、停顿和转向处切分轨迹，用局部目标和一组动作训练 Qwen3.5-9B。模型只用真实操作数据和通用视觉语言样本训练，在 RoboTwin 2.0 随机化仿真中取得 17.8% 的零样本成功率。</p>
 <p><strong>作者尚未发布加工后的训练标注。</strong>公开的 500 条评测记录可用于分析错误。训练可先从 ABC-130K 的 42,980 条带子任务标注的轨迹入手。对 Dhow S1，优先测试改变相机方向后，坐标标尺能否帮助模型给出物理上等价的动作。</p>
 <p><a href="papers/nanoastra.html"><strong>完整解读 →</strong></a>　·　<a href="papers/nanoastra.html#data">数据与标注</a>　·　<a href="papers/nanoastra.html#abc">ABC-130K</a>　·　<a href="papers/nanoastra.html#grounding">坐标消歧</a>　·　<a href="papers/nanoastra.html#streaming">异步执行</a>　·　<a href="papers/nanoastra.html#experiments">四组对照</a>　·　<a href="https://arxiv.org/html/2611.29338v1">论文 v1</a></p>
+</details>
 </section>
-<section id="waa">
-<span class="kicker">7.19　/　数据、蒸馏与纠错　/　论文解读</span>
-<h2><a href="papers/waa.html">World Action Agent</a> · 动作能预演，决策该怎么学？</h2>
+<section id="waa" class="paper">
+<div class="kicker">7.19　/　Tool / Skill Calling</div>
+<h2><a href="papers/waa.html">World Action Agent</a> · 怎样在真正移动之前看出夹爪没有对准？</h2>
+<p>World Action Agent（WAA）围绕交互位置选取两个互补视角，把候选夹爪姿态叠加在图像上，结合运动规划反馈检查可达性和碰撞风险。执行后，模型可以直接在看出偏差的视图里拖动目标，系统把二维修正转换成末端位移。</p>
+<figure>
+<a href="https://arxiv.org/html/2609.29964v1/waa_method.png" class="zoom" aria-label="放大 World Action Agent 论文图 2"><img src="papers/figures/waa.webp" width="1760" height="1177" alt="World Action Agent 图 2。左上是观察、预演和执行后的修正。其余部分展示技能如何整理，以及怎样从交互轨迹训练小模型。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2609.29964v1#S3.F2">Yehang Zhang 等，图 2</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　左上是观察、预演和执行后的修正。其余部分展示技能如何整理，以及怎样从交互轨迹训练小模型。 <a href="https://arxiv.org/html/2609.29964v1/waa_method.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　论文用 112 条成功轨迹提取 1,774 次主模型工具调用。Dhow-S1 可以保存完整轨迹，只把“给定这两幅图和预演结果，该执行还是修正”作为 Sys1 的训练样本。选视角、查技能和组织上下文仍交给 Sys2 的程序。</p>
+<nav class="links" aria-label="World Action Agent 相关链接"><a href="papers/waa.html">完整解读 →</a><a href="https://arxiv.org/html/2609.29964v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>正面看碗已居中，侧面却露出偏差。WAA 根据交互位置挑选两个互补视角，让模型在执行前检查虚拟夹爪，执行后直接在看见误差的图上修正。结合从 LIBERO-90 学到的多模态技能，系统在 LIBERO-Pro 仿真中平均成功率为 75.6%。</p>
 <p>另一组实验把 112 条成功轨迹整理成 1,774 次主模型工具调用，离线微调 Qwen3.5-9B。未见随机种子上的成功率从 1.7% 升到 43.3%，子 Agent 和视觉定位仍使用 Gemini。Dhow-S1 可以保留完整采集过程，只把给定上下文后的求解结果作为 Sys1 的训练目标。Sys2 与 Harness 继续负责组织上下文。</p>
 <p><a href="papers/waa.html"><strong>完整解读　预演、技能与训练 →</strong></a>　·　<a href="papers/waa.html#training">轨迹与 SFT</a>　·　<a href="papers/waa.html#solver">Sys1 的职责边界</a>　·　<a href="papers/waa.html#samples">求解样本示例</a>　·　<a href="https://arxiv.org/html/2609.29964v1">原文 v1</a></p>
+</details>
 </section>
-<section id="tinyastral">
-<span class="kicker">7.20　/　数据、蒸馏与纠错　/　论文解读</span>
-<h2><a href="papers/tinyastral.html">TinyAstral</a> · 4B 学会了哪些决策，哪些工作留给了工具？</h2>
+<section id="tinyastral" class="paper">
+<div class="kicker">7.20　/　Tool / Skill Calling</div>
+<h2><a href="papers/tinyastral.html">TinyAstral</a> · 4B 模型学会了哪些判断，工具又替它做了什么？</h2>
+<p>TinyAstral 先冻结教师模型，依据失败记录改进工具、记忆和恢复逻辑，在相同初态上筛选改动。然后固定框架，用教师的推理、工具调用和成功纠错轨迹训练学生。在 RoboTwin 上，教师成功率随框架改进从 33.4% 升到 63.6%，复用框架的 4B 学生达到 62.8%。</p>
+<figure>
+<a href="https://arxiv.org/html/2610.41216v2/fig_overview_3col.png" class="zoom" aria-label="放大 TinyAstral 论文图 2"><img src="papers/figures/tinyastral.webp" width="825" height="344" alt="TinyAstral 图 2。左侧展示如何固定教师、迭代框架，右侧展示如何固定框架、蒸馏并部署小模型。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2610.41216v2#S3.F2">Kehong Gong 等，图 2</a>　左侧展示如何固定教师、迭代框架，右侧展示如何固定框架、蒸馏并部署小模型。 <a href="https://arxiv.org/html/2610.41216v2/fig_overview_3col.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　把两个问题分开测。先冻结 Sys1，只让 Sys2 增加抓空后的腕部观测。再冻结上下文程序，比较用过和没用过恢复样本的 Sys1。在同一次滑落上，分别统计识别失败和成功重抓的比例。</p>
+<nav class="links" aria-label="TinyAstral 相关链接"><a href="papers/tinyastral.html">完整解读 →</a><a href="https://arxiv.org/html/2610.41216v2">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>在相同的 500 个 RoboTwin 回合中，冻结 180B 教师，改进工具、反馈与记忆后，严格成功率从 33.4% 升到 63.6%。复用同一套工具，4B 学生蒸馏后达到 62.8%。抓取几何和运动规划仍由程序完成。</p>
 <p><strong>对 Dhow S1，先区分动作失败和观测不足。</strong>仿真中有 7,807 条扰动后的恢复决策。可以从相同状态分叉，分别改变物体位置和可用证据，检验模型何时应该修正动作，何时应该请求新观测。</p>
 <p><a href="papers/tinyastral.html"><strong>完整解读 →</strong></a>　·　<a href="papers/tinyastral.html#evolution">Harness 演化</a>　·　<a href="papers/tinyastral.html#recovery">失败恢复</a>　·　<a href="papers/tinyastral.html#cot">CoT 消融</a>　·　<a href="papers/tinyastral.html#real">真机验证</a>　·　<a href="papers/tinyastral.html#experiments">四组对照</a>　·　<a href="https://arxiv.org/html/2610.41216v2">论文 v2</a></p>
+</details>
 </section>
-<section id="embodyagent">
-<span class="kicker">7.21　/　数据、蒸馏与纠错　/　论文解读</span>
-<h2><a href="papers/embodyagent.html">EmbodyAgent</a> · 学会示范后，机器人怎样从自己的失误中学会纠错？</h2>
+<section id="embodyagent" class="paper">
+<div class="kicker">7.21　/　Code as Action</div>
+<h2><a href="papers/embodyagent.html">EmbodyAgent</a> · 学生偏离教师轨迹以后，怎样学会纠错？</h2>
+<p>EmbodyAgent 先用教师的成功示范微调 9B 模型，再让学生自己在仿真里执行 Python 程序，根据任务成败和运行错误做在线强化学习。每轮由模型决定连续执行几步、何时再看。在 LIBERO-Spatial 十项已知任务的 100 个留出起点上，成功数从微调后的 14 次提高到 84 次。</p>
+<figure>
+<a href="https://arxiv.org/html/2611.26196v1/pipeline_v2.png" class="zoom" aria-label="放大 EmbodyAgent 论文图 1"><img src="papers/figures/embodyagent.webp" width="834" height="548" alt="EmbodyAgent 图 1。从教师示范、监督微调到学生在线试错。下方展示留出场景中的连续操作。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2611.26196v1#S3.F1">Wei Dai 等，图 1</a>　从教师示范、监督微调到学生在线试错。下方展示留出场景中的连续操作。 <a href="https://arxiv.org/html/2611.26196v1/pipeline_v2.png">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　可以先收集 Sys1 自己抓偏后看到的画面，把教师纠正、学生在线练习和单独补充观测分成三组。固定 Sys2 的程序和 Sys0 的执行接口，检验学生是否学会从自己的偏差恢复，再单独测试未见任务。</p>
+<nav class="links" aria-label="EmbodyAgent 相关链接"><a href="papers/embodyagent.html">完整解读 →</a><a href="https://arxiv.org/html/2611.26196v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p>用 Astra Medium 的 100 条成功轨迹训练 Qwen3.5-9B，再让学生自己生成并执行控制程序。LIBERO-Spatial 十项已知任务的 100 个留出起点上，成功数从 14 次提高到 84 次。作者逐轮查看测试成绩，报告其中最佳结果。</p>
 <p><strong>对 Dhow-S1，值得保留的是学生第一次抓偏时看到的证据。</strong>从相同状态比较补充观测、教师纠正与在线强化学习。同时记录重复失误和决策延迟。论文中每任务调用次数中位数从 36 降到 11，成功任务的中位耗时却从 117 秒升到 136 秒。</p>
 <p><a href="papers/embodyagent.html"><strong>完整解读与复用建议 →</strong></a>　·　<a href="papers/embodyagent.html#timing">变频决策</a>　·　<a href="papers/embodyagent.html#errors">错误循环</a>　·　<a href="papers/embodyagent.html#grounding">信息消歧</a>　·　<a href="papers/embodyagent.html#experiments">三组对照实验</a>　·　<a href="https://arxiv.org/html/2611.26196v1">原文 v1</a></p>
+</details>
 </section>
-<section id="starroboeval">
-<span class="kicker">7.22　/　评测与研究边界　/　2026.12.14</span>
-<h2>starRoboEval · 怎样确认生成的程序没读到答案？</h2>
+<section id="starroboeval" class="paper">
+<div class="kicker">7.22　/　评测</div>
+<h2><a href="https://arxiv.org/html/2612.17522v1">starRoboEval</a> · 怎样确认机器人没有从仿真器读到答案？</h2>
+<p>如果生成的程序能读场景文件或评分代码，成功率就可能高估视觉和控制能力。starRoboEval 把仿真器与评分器放在独立主机，智能体只能通过受限接口读取任务、画面、机器人状态和执行反馈。作者用同一提示词和决策循环评测 14 个基准，并保留各自的动作接口与评分规则。</p>
+<figure>
+<a href="https://arxiv.org/html/2612.17522v1/art-service-overview.svg" class="zoom" aria-label="放大 starRoboEval 论文图 2"><img src="papers/figures/starroboeval.webp" width="1760" height="986" alt="starRoboEval 图 2。蓝色标出实测策略和已接入的 14 个仿真基准，虚线标出可扩展的方法与设备。" loading="lazy" decoding="async"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/html/2612.17522v1#S3.F2">StarVLA Community，图 2</a>　蓝色标出实测策略和已接入的 14 个仿真基准，虚线标出可扩展的方法与设备。 <a href="https://arxiv.org/html/2612.17522v1/art-service-overview.svg">原图 ↗</a></figcaption>
+</figure>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　Sys2 写出的程序也要遵守同样的权限边界。在双路线任务里遮掉调度单，仅交换仿真器内部的正确路线。若交给 Sys1 的上下文跟着变化，就应先检查文件名、重置编号和工具回执是否泄漏了答案。</p>
+<nav class="links" aria-label="starRoboEval 相关链接"><a href="https://arxiv.org/pdf/2612.17522v1">论文 PDF ↗</a><a href="https://arxiv.org/html/2612.17522v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>实验结果、对照与延伸阅读</summary>
 <p><a href="https://arxiv.org/html/2612.17522v1">starRoboEval</a> 用同一套提示词和决策循环，在 14 个仿真基准上评测 GPT-6 Astra。模型能看到任务、画面、机器人状态和动作反馈。仿真器、场景文件与评分逻辑留在服务端，模型所在环境只通过受限接口交互。</p>
 <p>该协议下，LIBERO 完成 69/200（34.5%），RoboDojo 完成 42/210（20.0%）。其他报告采用的观测、动作接口、示范和任务子集各有差异。直接相减无法估计 Harness 带来的收益。</p>
 <p><strong>放到双路线实验中</strong>　机器人可以读取调度单和区域图。若拿走调度单，程序还能从文件名、重置编号或评分接口推出预留通道，这道题就失去了检验价值。我们计划在<a href="libero.html#isolation">评测前检查程序可读的信息</a>，再用原有的换号和缺条件回合检验它是否真正使用了调度单。</p>
 <p><a href="https://arxiv.org/html/2612.17522v1">原文 §2–4 与附录 A</a>　·　<a href="https://starvla.github.io/blogs/starRoboEval/">评测主页</a>　·　<a href="https://github.com/starVLA/starRoboEval">代码</a></p>
+</details>
 </section>
 <section id="more">
 <span class="kicker">7.23　/　评测与研究边界</span>
@@ -292,10 +540,44 @@
 <p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="real.html#first-run">未见组合盲测</a>判断能否迁移。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v22</time></footer></article></div></main>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v23</time></footer></article></div></main>
+<dialog id="viewer" aria-label="论文原图预览"><div class="bar"><strong></strong><button type="button" id="scale">放大</button><a target="_blank" rel="noopener" id="original">原图 ↗</a><button id="dismiss" type="button">关闭 ×</button></div><div class="canvas"><img alt=""></div></dialog>
 <script src="../nav.js"></script>
 <script>
 
+
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const full = canvas.querySelector('img');
+const scale = viewer.querySelector('#scale');
+function zoomFigure(big) {
+  canvas.classList.toggle('large',big);
+  scale.textContent=big?'适应窗口':'放大';
+  canvas.scrollTo(0,0);
+}
+if (viewer.showModal) {
+  document.querySelectorAll('.zoom').forEach(link=>link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+    event.preventDefault();
+    const image=link.querySelector('img');
+    full.src=image.src;
+    full.alt=image.alt;
+    viewer.querySelector('strong').textContent=image.alt.split('。')[0];
+    viewer.querySelector('#original').href=link.href;
+    viewer.showModal();
+    zoomFigure(false);
+  }));
+  scale.onclick=full.onclick=()=>zoomFigure(!canvas.classList.contains('large'));
+  viewer.querySelector('#dismiss').onclick=()=>viewer.close();
+  viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close();});
+}
+function restoreAnchor(){
+  const target=document.getElementById(location.hash.slice(1));
+  const parent=target?.closest('details.prior');
+  if(parent){parent.open=true;target.scrollIntoView();}
+}
+window.addEventListener('hashchange',restoreAnchor);
+restoreAnchor();
 
 const sections = Array.from(document.querySelectorAll('article section'));
 function mark(){
