@@ -35,6 +35,7 @@
 <a class="sub" href="#turborua">7.19　TurboRUA</a>
 <a class="sub" href="#pyrua-lean">7.20　PyRUA-Lean</a>
 <a class="sub" href="#embodyagent">7.21　EmbodyAgent</a>
+<a class="sub" href="#nanoastra">7.22　nanoAstra</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
 <p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
@@ -44,6 +45,7 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">如何从真机演示中提取决策样本？哪些子任务标签能下载？</td><td data-col="建议先读"><a href="#nanoastra">nanoAstra 概述</a> · <a href="papers/nanoastra.html#data">标注清单 →</a></td><td data-col="回到 Dhow S1"><a href="papers/nanoastra.html#experiments">换相机和工具，检验模型是否读懂了坐标提示。</a></td></tr>
 <tr><td data-col="研究问题">学生抓偏后，怎样从自己的失误中学会纠正？</td><td data-col="建议先读"><a href="#embodyagent">EmbodyAgent 概述</a> · <a href="papers/embodyagent.html#rl">在线强化学习 →</a></td><td data-col="回到 Dhow S1"><a href="papers/embodyagent.html#experiments">分开比较教师纠正、闭环训练与补充环境信息。</a></td></tr>
 <tr><td data-col="研究问题">谁决定下一步动作，Python、VLA 还是 Sys1？</td><td data-col="建议先读"><a href="#pyrua-lean">PyRUA-Lean 概述</a> · <a href="papers/pyrua-lean.html#bowl">搬碗的六轮记录 →</a></td><td data-col="回到 Dhow S1"><a href="papers/pyrua-lean.html#experiments">固定几何证据与执行器，分开测上下文和决策能力。</a></td></tr>
 <tr><td data-col="研究问题">压缩推理后，动作更好学，机器人也做得更好吗？</td><td data-col="建议先读"><a href="#turborua">TurboRUA 概述</a> · <a href="papers/turborua.html#cot">附录 G 的对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/turborua.html#experiments">固定动作接口，分开检验补充条件、缩短输出和高频反馈。</a></td></tr>
@@ -261,7 +263,14 @@
 <p><strong>对 Dhow-S1，值得保留的是学生第一次抓偏时看到的证据。</strong>从相同状态比较补充观测、教师纠正与在线强化学习。同时记录重复失误和决策延迟。论文中每任务调用次数中位数从 36 降到 11，成功任务的中位耗时却从 117 秒升到 136 秒。</p>
 <p><a href="papers/embodyagent.html"><strong>完整解读与复用建议 →</strong></a>　·　<a href="papers/embodyagent.html#timing">变频决策</a>　·　<a href="papers/embodyagent.html#errors">错误循环</a>　·　<a href="papers/embodyagent.html#grounding">信息消歧</a>　·　<a href="papers/embodyagent.html#experiments">三组对照实验</a>　·　<a href="https://arxiv.org/html/2611.26196v1">原文 v1</a></p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v18</time></footer></article></div></main>
+<section id="nanoastra">
+<span class="kicker">7.22　/　论文解读</span>
+<h2><a href="papers/nanoastra.html">nanoAstra</a> · 从真机示范中提取决策样本，哪些标注可以复用？</h2>
+<p>在夹爪开合、停顿和转向处切分轨迹，用局部目标和一组动作训练 Qwen3.5-9B。模型只用真实操作数据和通用视觉语言样本训练，在 RoboTwin 2.0 随机化仿真中取得 17.8% 的零样本成功率。</p>
+<p><strong>作者尚未发布加工后的训练标注。</strong>公开的 500 条评测记录可用于分析错误。训练可先从 ABC-130K 的 42,980 条带子任务标注的轨迹入手。对 Dhow S1，优先测试改变相机方向后，坐标标尺能否帮助模型给出物理上等价的动作。</p>
+<p><a href="papers/nanoastra.html"><strong>完整解读 →</strong></a>　·　<a href="papers/nanoastra.html#data">数据与标注</a>　·　<a href="papers/nanoastra.html#abc">ABC-130K</a>　·　<a href="papers/nanoastra.html#grounding">坐标消歧</a>　·　<a href="papers/nanoastra.html#streaming">异步执行</a>　·　<a href="papers/nanoastra.html#experiments">四组对照</a>　·　<a href="https://arxiv.org/html/2611.29338v1">论文 v1</a></p>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v19</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

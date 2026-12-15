@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>nanoAstra · 如何从真机示范中提取决策样本？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="nanoAstra 论文与公开代码解读，核对 Subtask 标注、坐标辅助线、语义动作监督及 Dhow S1 实验设计。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article .flow svg{width:100%;max-height:780px} .flow svg text,dialog svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .canvas{overscroll-behavior:contain} dialog{margin:auto}dialog .canvas{max-height:calc(94dvh - 106px)} @media(min-width:761px){.side nav{max-height:calc(100dvh - 110px);overflow:auto}} article td:first-child{min-width:0} article table{width:100%} .source a{white-space:normal}
+.take{margin:24px 0 15px;border-block:1px solid var(--rule);padding:14px 0 7px}
+article .take h2{margin:0 0 6px;font-size:1.12rem}
+.take a{display:flex;align-items:baseline;gap:16px;text-decoration:none;padding:10px 6px}
+.take a+a{border-top:1px solid var(--rule)}
+.take a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.take a>span{font:14px var(--mono);color:var(--muted)}
+.take small{margin:2px 0 0;font-size:.9rem;line-height:1.55}
+article .figtext{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 16px 15px}
+article .flow svg{max-height:none;width:auto;max-width:100%}
+.flow .drawing{overflow:auto}
+.budget{background:#edf3f9;border-radius:10px;padding:16px 19px;margin:20px 0}
+.budget h3{margin:0}.budget output{display:block;color:#174878;font-weight:600;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+article th{white-space:normal}
+@media(min-width:761px){article th,article td{padding:10px 9px}.side nav{scrollbar-width:thin}}
+@media(max-width:760px){article .flow .drawing svg{max-width:none;width:100%;margin:0 auto}.drawing{overscroll-behavior-x:contain}article .flow .drawing{padding:6px 9px 13px}.budget{padding:14px}.take a{gap:10px}article .figtext{margin-inline:10px}}
+@media print{article .flow .drawing svg{max-width:100%;max-height:220mm}.flow .drawing{overflow:visible}}
+.take small{display:block;color:var(--muted)}.lab{margin:18px 0;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px}.lab svg{max-width:100%;height:auto;margin:auto;display:block}.lab output{display:block;color:#174878;font-weight:600;margin-top:10px;font-variant-numeric:tabular-nums}.lab input{width:100%;accent-color:#21527c}.lab label{font-size:.92rem}.lab button{margin-left:8px;font-size:.85rem}.lab p{margin:5px 0}.lab-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.lab text{font-family:system-ui,sans-serif;letter-spacing:0}article section h3{font-size:1.08rem;margin-top:1.5em}article .flow .drawing svg{width:100%;max-width:632px}article pre{white-space:pre-wrap;overflow-wrap:anywhere}.lab button{border:1px solid #c1cee0;border-radius:6px;padding:4px 10px;background:#f1f5fa;color:#21456b;cursor:pointer}article .source{overflow-wrap:anywhere}.take a>span{flex:none;white-space:nowrap}.take a>div{min-width:0}.lab output{word-break:normal}article section:first-of-type{margin-top:28px}</style>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#nanoastra">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　nanoAstra</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#nanoastra">← 相关工作总页</a><a href="#main" aria-current="page">nanoAstra</a>
+<a class="sub" href="#results">01　成绩与评测条件</a>
+<a class="sub" href="#data">02　数据与标注开放情况</a>
+<a class="sub" href="#sources">03　四个原始数据源</a>
+<a class="sub" href="#abc">04　ABC-130K 如何复用</a>
+<a class="sub" href="#pipeline">05　切分与语义动作</a>
+<a class="sub" href="#interface">06　一轮的输入输出</a>
+<a class="sub" href="#grounding">07　坐标辅助与消歧</a>
+<a class="sub" href="#training">08　CP-SFT 与数字损失</a>
+<a class="sub" href="#retention">09　通用能力保留</a>
+<a class="sub" href="#streaming">10　异步执行与延迟</a>
+<a class="sub" href="#failures">11　失败案例与记忆</a>
+<a class="sub" href="#solver">12　S1 与上下游分工</a>
+<a class="sub" href="#samples">13　短输出与变频决策</a>
+<a class="sub" href="#experiments">14　四组对照实验</a>
+<a class="sub" href="#next">15　复现顺序</a>
+</nav></details><article><span class="kicker">7.22　/　RELATED WORK　·　清华大学 × 腾讯混元　·　2026.11.22</span>
+<h1>nanoAstra · 如何从真机示范中提取决策样本？</h1>
+<p class="intro">夹爪向杯子移动 12 厘米，有人用一秒，有人用两秒。两条轨迹的控制点相差一倍，下一步要到哪里却可以相同。nanoAstra 把示范切在行为发生变化的时刻，让 9B 模型用一句局部目标和一组动作回答。</p>
+<p class="source" lang="en">A Glimpse of Training VLMs as Foundation Models for Robotic Manipulation<br>Meng-Hao Guo et al. · arXiv 2611.29338v1</p>
+<p class="source"><a href="https://arxiv.org/html/2611.29338v1">论文 v1</a>　·　<a href="https://nanoastra.github.io/">项目主页</a>　·　<a href="https://github.com/CSCG-FIT/nanoAstra">推理代码</a>　·　<a href="https://huggingface.co/Hugo-AGI/nanoAstra">模型权重</a>　·　<a href="https://nanoastra.github.io/episodes/">逐轮回放</a></p>
+<div class="take"><h2>从哪个问题开始？</h2>
+<a href="#data"><span>01</span><div><strong>能直接下载 Subtask 标注吗？</strong><small>核对训练集、评测记录和四个原始数据源。ABC-130K 有 42,980 条带标注轨迹。</small></div></a>
+<a href="#grounding"><span>02</span><div><strong>图像向右，机械臂该往哪边走？</strong><small>旋转示意图中的相机，观察像素变化和机器人坐标之间的关系。</small></div></a>
+<a href="#experiments"><span>03</span><div><strong>如何检验 S1 真的读懂了环境规则？</strong><small>从同一状态出发，对照坐标提示、轨迹表示、短输出和动态上下文。</small></div></a></div><section id="results"><span class="kicker">01　/　论文解读</span><h2>9B 从真机示范中学到了什么？</h2>
+<p>清华大学与腾讯混元以 Qwen3.5-9B 为底座，用真实机器人、手持夹爪示范和通用视觉语言数据做全参数监督微调。训练没有使用 RoboTwin 示范或仿真轨迹，也没有在线强化学习阶段。模型沿用文本生成接口，关闭显式 Thinking，直接输出当前局部目标和动作。</p>
+<table><thead><tr><th scope="col">模型</th><th scope="col">RoboTwin 随机化成功率</th><th scope="col">评测设置</th></tr></thead><tbody><tr><td data-col="模型">Qwen3.5-9B</td><td data-col="RoboTwin 随机化成功率">3.2% → 8.2%</td><td data-col="评测设置">关闭 → 开启 Thinking</td></tr>
+<tr><td data-col="模型">Qwen3.8-27B</td><td data-col="RoboTwin 随机化成功率">3.6% → 10.8%</td><td data-col="评测设置">关闭 → 开启 Thinking</td></tr>
+<tr><td data-col="模型">Qwen3.5-35B-A3B</td><td data-col="RoboTwin 随机化成功率">3.4% → 9.0%</td><td data-col="评测设置">关闭 → 开启 Thinking</td></tr>
+<tr><td data-col="模型">Qwen3.5-397B-A17B</td><td data-col="RoboTwin 随机化成功率">4.0% → 9.0%</td><td data-col="评测设置">关闭 → 开启 Thinking</td></tr>
+<tr><td data-col="模型">LingBot-VLA-2.0</td><td data-col="RoboTwin 随机化成功率">10.8%</td><td data-col="评测设置">表 1 中最高的 VLA 基线</td></tr>
+<tr><td data-col="模型"><strong>nanoAstra-9B</strong></td><td data-col="RoboTwin 随机化成功率"><strong>17.8%</strong></td><td data-col="评测设置">关闭 Thinking，输出 progress 和 steps</td></tr></tbody></table>
+<p>RoboTwin 2.0 共 50 个任务，每项 10 次。相对同底座关闭 Thinking 的结果，成功率增加 14.6 个百分点。换到 RoboDojo Open 的 8 个任务、10 个种子、每个种子 5 次，模型只成功 19/400 次，成功率为 4.75%。同底座关闭 Thinking 时为 0.25%。</p>
+<div class="note"><strong>证据范围</strong>　这里的 zero-shot 指实物示范训练后迁移到仿真基准。论文没有报告真机 zero-shot 成功率，也没有对不同规模的底座做同配方训练。不能据此决定 S1 应选 9B 还是 27B。</div><p class="source"><a href="https://arxiv.org/html/2611.29338v1#S3">论文 §3，表 1、表 4</a>　·　<a href="https://nanoastra.github.io/episodes/">复查 500 条评测轨迹</a></p></section>
+<section id="data"><span class="kicker">02　/　发布记录　·　2026.12.15</span><h2>能拿到作者标的 Subtask 吗？</h2>
+<p><strong>nanoAstra 加工后的训练集尚未开放。</strong>第一作者 Meng-Hao Guo 在 2026 年 11 月 30 日回复 <a href="https://github.com/CSCG-FIT/nanoAstra/issues/2">GitHub Issue #2</a>，训练数据暂不开放，可能在 2027 年发布。作者没有承诺具体日期，也没有确认会单独发布子任务边界。</p>
+<table><thead><tr><th scope="col">资源</th><th scope="col">可获得的内容</th><th scope="col">使用限制</th></tr></thead><tbody><tr><td data-col="资源"><a href="https://huggingface.co/Hugo-AGI/nanoAstra">模型权重</a> 和 <a href="https://github.com/CSCG-FIT/nanoAstra">GitHub</a></td><td data-col="可获得的内容">9B 权重、推理提示词、坐标辅助线、动作执行和评测程序</td><td data-col="使用限制">未找到完整 CP-SFT 训练与自动标注程序</td></tr>
+<tr><td data-col="资源"><a href="https://huggingface.co/datasets/Hugo-AGI/nanoAstra-RoboTwin-episodes">RoboTwin 评测记录</a></td><td data-col="可获得的内容">500 条回放，约 5.78 GB，含逐轮图像、输入、回复与执行结果</td><td data-col="使用限制">progress 是模型预测，包含错误和重复动作</td></tr>
+<tr><td data-col="资源">作者处理后的机器人语料</td><td data-col="可获得的内容">论文报告 5,310.5 小时、约 81.8 万条轨迹、1,490 万个样本</td><td data-col="使用限制">未见公开下载入口</td></tr>
+<tr><td data-col="资源">子任务与动作标签</td><td data-col="可获得的内容">论文描述了片段标注方法、决策点与语义动作构造</td><td data-col="使用限制">未见单独发布的 122B 描述、起止时间、切分点或对应动作序列</td></tr></tbody></table>
+<p>下载评测包后，先看 <code>index.json</code>，按任务、种子和成败筛选。再读每条轨迹的 <code>episode.json</code>，核对模型看到的文字、实际回复、各步执行结果与视频时间。三路 JPG 对应当轮输入。视频按执行步采样，无法据此还原原始高频控制轨迹。</p>
+<div class="note">想复用数据格式，可以看<a href="https://nanoastra.github.io/episodes/">逐轮回放</a>。想得到真实演示的专家监督，优先从下方原始数据集开始。若使用这些评测记录调试或训练，应另留独立测试集，单独披露接触过的任务和种子。</div><p class="source"><a href="https://github.com/CSCG-FIT/nanoAstra/issues/2">作者答复</a>　·　<a href="https://github.com/CSCG-FIT/nanoAstra">发布仓库</a>　·　<a href="https://huggingface.co/datasets/Hugo-AGI/nanoAstra-RoboTwin-episodes">评测集文件说明</a></p></section>
+<section id="sources"><span class="kicker">03　/　数据核对</span><h2>哪些原始示范已经带有时间边界？</h2>
+<p>下表的小时数来自论文清洗后的保留量。各数据源当前发布的版本和规模可能变化，表中可下载的内容也不等同于作者实际使用的子集。</p>
+<table><thead><tr><th scope="col">数据源</th><th scope="col">保留时长</th><th scope="col">标注核对</th></tr></thead><tbody><tr><td data-col="数据源"><a href="https://huggingface.co/datasets/XDOF/ABC-130k">ABC-130K</a></td><td data-col="保留时长">1,203.4 h</td><td data-col="标注核对">YAM 共 130,703 条，其中 42,980 条附带 annotation.mcap，含分段标签。下载前须接受访问条件。</td></tr>
+<tr><td data-col="数据源"><a href="https://huggingface.co/datasets/agibot-world/AgiBotWorld-Beta/blob/main/README.md">AgiBot World Beta</a></td><td data-col="保留时长">990.0 h</td><td data-col="标注核对">action_config 定义动作切片，key_frame 记录关键帧。文档仍提示部分文字字段缺失，需核对实际文件。</td></tr>
+<tr><td data-col="数据源"><a href="https://huggingface.co/datasets/simple-world-lab/HiFi-UMI-2K">HiFi-UMI-2K</a></td><td data-col="保留时长">1,784.6 h</td><td data-col="标注核对">采集流程含子任务边界和人工复核。公开格式列出任务文本及轨迹索引，尚未确认逐段边界能否直接读取。</td></tr>
+<tr><td data-col="数据源"><a href="https://huggingface.co/datasets/tencent/Hy-Embodied-0.5-VLA-Data/blob/main/README.md">HY-UMI</a></td><td data-col="保留时长">1,332.5 h</td><td data-col="标注核对">Lance 表提供中文 task。公开字段说明中未确认逐段子任务起止时间。</td></tr>
+<tr><td data-col="数据源">合计</td><td data-col="保留时长">5,310.5 h</td><td data-col="标注核对">两项 UMI 数据合计 3,117.1 小时，占约 58.7%。</td></tr></tbody></table>
+<p>四个数据源中，ABC-130K 的标注文件说明最明确。其他来源即使有任务指令，也要检查它是否关联到特定时间范围。只给整条轨迹写一句说明，无法定位某次闭合之前的决策点。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.29338v1#S2.SS1">论文 §2.1 与图 4</a>　·　上表每个数据集名称均链接到官方说明。</p></section>
+<section id="abc"><span class="kicker">04　/　Dhow S1　·　建议方案</span><h2>从 42,980 条带标签的演示开始</h2>
+<p><a href="https://huggingface.co/datasets/XDOF/ABC-130k">ABC-130K</a> 的 <code>episode.mcap</code> 保存相机、位姿、关节及夹爪数据。带标注的轨迹另有 <code>annotation.mcap</code>，其中 <code>/instruction</code> 表示整项任务，<code>/subtask-annotation</code> 提供分段标签。两个文件共用绝对纳秒时间基准。计算相对时间时，两边减去同一个 episode 起点。</p>
+<figure class="flow"><figcaption>图 1　从已有标注提取求解样本<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从已有标注提取求解样本" width="632" height="474" viewBox="0 0 632 474"><rect x="14" y="8" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="38" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">annotation.mcap</text><rect x="322" y="8" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="38" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">episode.mcap</text><path d="M162 56 V71 H162 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M158 83 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="90" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="120" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">子任务时间段和文本</text><path d="M470 56 V71 H470 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M466 83 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="90" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="120" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">位姿、夹爪与相机</text><path d="M217.44 138 V153 H260.56 V167" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M256.56 165 h8 l-4 7z" fill="#728aa4"/><path d="M414.56 138 V153 H371.44 V167" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M367.44 165 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="172" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="202" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">共用时间轴，截取同一子任务</text><path d="M316 220 V235 H316 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M312 247 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="254" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="284" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">检测运动变化，保留子任务边界</text><path d="M260.56 302 V317 H217.44 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M213.44 329 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="336" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="366" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">截至决策点的观测</text><path d="M371.44 302 V317 H414.56 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M410.56 329 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="336" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="366" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">决策点之后的运动</text><path d="M217.44 384 V399 H260.56 V413" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M256.56 411 h8 l-4 7z" fill="#728aa4"/><path d="M414.56 384 V399 H371.44 V413" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M367.44 411 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="418" width="604" height="48" rx="8" fill="#fff1e7" stroke="#d99970"/><text x="316" y="448" font-size="18" fill="#8c391a" text-anchor="middle" font-weight="550">组合输入与监督标签，回放验证</text></svg></div><p class="figtext">两侧数据只在构造训练对时合并。未来视频可辅助离线标注，不能作为当前轮输入。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N00["annotation.mcap"]
+    N01["episode.mcap"]
+    N10["子任务时间段和文本"]
+    N00 --&gt; N10
+    N11["位姿、夹爪与相机"]
+    N01 --&gt; N11
+    N20["共用时间轴，截取同一子任务"]
+    N10 --&gt; N20
+    N11 --&gt; N20
+    N30["检测运动变化，保留子任务边界"]
+    N20 --&gt; N30
+    N40["截至决策点的观测"]
+    N30 --&gt; N40
+    N41["决策点之后的运动"]
+    N30 --&gt; N41
+    N50["组合输入与监督标签，回放验证"]
+    N40 --&gt; N50
+    N41 --&gt; N50
+</pre></details></figure>
+<table><thead><tr><th scope="col">粒度</th><th scope="col">以把苹果装进篮子为例</th><th scope="col">标签来源</th></tr></thead><tbody><tr><td data-col="粒度">整项任务</td><td data-col="以把苹果装进篮子为例">把苹果放进篮子</td><td data-col="标签来源">任务指令</td></tr>
+<tr><td data-col="粒度">子任务</td><td data-col="以把苹果装进篮子为例">抓住苹果</td><td data-col="标签来源">已有分段标签或重新标注</td></tr>
+<tr><td data-col="粒度">语义步骤</td><td data-col="以把苹果装进篮子为例">移动至苹果上方</td><td data-col="标签来源">由位姿与夹爪变化切分</td></tr>
+<tr><td data-col="粒度">运动参数</td><td data-col="以把苹果装进篮子为例">末端沿任务坐标前移 12 cm</td><td data-col="标签来源">由对应区间的实测轨迹计算</td></tr></tbody></table>
+<p>建议先抽取不同任务和相机配置的带标注片段，检查文字和时间对应关系、参考点定义、左右臂同步、轨迹回放误差。按完整 episode 和任务拆分训练与验证，再切样本。先验证这一小批数据能否闭环执行，再考虑给其余 87,723 条轨迹补标。</p>
+<div class="note">原始标签可用作局部目标的候选。仍需检查段内是否包含多次接近、闭合、滑脱和重抓。把整段压成一个位移会丢失这些关键动作。</div></section>
+<section id="pipeline"><span class="kicker">05　/　论文解读</span><h2>从 30 Hz 的控制点到一次决策</h2>
+<p>同样的接近动作持续一秒会产生 30 个采样点，持续两秒则有 60 个。nanoAstra 先定位行为变化，再让模型从变化前的观测预测接下来要执行的运动。子任务和语义动作有不同粒度。</p>
+<figure class="flow"><figcaption>图 2　nanoAstra 的训练样本构造<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="nanoAstra 的训练样本构造" width="632" height="638" viewBox="0 0 632 638"><rect x="14" y="8" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="38" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">真实机器人示范</text><rect x="322" y="8" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="38" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">手持夹爪示范</text><path d="M217.44 56 V71 H260.56 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M256.56 83 h8 l-4 7z" fill="#728aa4"/><path d="M414.56 56 V71 H371.44 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M367.44 83 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="90" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="120" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">检查时序、状态与动作，统一参考系</text><path d="M316 138 V153 H316 V167" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M312 165 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="172" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="202" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">按操作事件和夹爪变化分出子任务</text><path d="M260.56 220 V235 H217.44 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M213.44 247 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="254" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="284" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">视频片段交给 122B</text><path d="M371.44 220 V235 H414.56 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M410.56 247 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="254" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="284" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">末端轨迹与夹爪信号</text><path d="M162 302 V317 H162 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M158 329 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="336" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="366" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">局部目标描述</text><path d="M470 302 V317 H470 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M466 329 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="336" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="366" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">段内切分与运动参数</text><path d="M217.44 384 V399 H260.56 V413" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M256.56 411 h8 l-4 7z" fill="#728aa4"/><path d="M414.56 384 V399 H371.44 V413" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M367.44 411 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="418" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="448" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">决策点观测 → progress 与 steps</text><path d="M260.56 466 V481 H217.44 V495" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M213.44 493 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="500" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="530" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">机器人样本</text><path d="M371.44 466 V481 H414.56 V495" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M410.56 493 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="500" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="530" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">通用视觉语言样本</text><path d="M217.44 548 V563 H260.56 V577" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M256.56 575 h8 l-4 7z" fill="#728aa4"/><path d="M414.56 548 V563 H371.44 V577" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M367.44 575 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="582" width="604" height="48" rx="8" fill="#fff1e7" stroke="#d99970"/><text x="316" y="612" font-size="18" fill="#8c391a" text-anchor="middle" font-weight="550">联合微调 Qwen3.5-9B</text></svg></div><p class="figtext">按论文 §2 重绘。122B 根据视频生成局部描述，运动参数取自记录的轨迹。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N00["真实机器人示范"]
+    N01["手持夹爪示范"]
+    N10["检查时序、状态与动作，统一参考系"]
+    N00 --&gt; N10
+    N01 --&gt; N10
+    N20["按操作事件和夹爪变化分出子任务"]
+    N10 --&gt; N20
+    N30["视频片段交给 122B"]
+    N20 --&gt; N30
+    N31["末端轨迹与夹爪信号"]
+    N20 --&gt; N31
+    N40["局部目标描述"]
+    N30 --&gt; N40
+    N41["段内切分与运动参数"]
+    N31 --&gt; N41
+    N50["决策点观测 → progress 与 steps"]
+    N40 --&gt; N50
+    N41 --&gt; N50
+    N60["机器人样本"]
+    N50 --&gt; N60
+    N61["通用视觉语言样本"]
+    N50 --&gt; N61
+    N70["联合微调 Qwen3.5-9B"]
+    N60 --&gt; N70
+    N61 --&gt; N70
+</pre></details></figure>
+<table><thead><tr><th scope="col">处理环节</th><th scope="col">论文做法</th></tr></thead><tbody><tr><td data-col="处理环节">清洗</td><td data-col="论文做法">排除视频与状态错位、时间戳缺失、动作不一致和无法校准的片段。对超过 0.5 秒的冗余停顿等做帧级掩码。</td></tr>
+<tr><td data-col="处理环节">坐标对齐</td><td data-col="论文做法">机械臂采用基座系，手持夹爪采用固定场景系。统一四元数布局、夹爪方向及单位。</td></tr>
+<tr><td data-col="处理环节">子任务标注</td><td data-col="论文做法">Qwen3.5-122B-A10B 为局部视频描述操作、物体与目的地。</td></tr>
+<tr><td data-col="处理环节">段内切分</td><td data-col="论文做法">在夹爪变化、停顿、急转弯和大幅腕部旋转处切分，所有子任务边界保留。</td></tr>
+<tr><td data-col="处理环节">训练配对</td><td data-col="论文做法">取每段起始帧作为决策点，监督当前局部目标和有序的动作步骤。</td></tr></tbody></table>
+<p>以一次抓取为例，接近、旋转和闭合可以落在三个不同区间。切分依据来自演示本身，部署时无需预先给每类任务写好阶段表。论文没有公开全部切分阈值，复现时应记录阈值与回放通过率。</p>
+</section>
+<section id="interface"><span class="kicker">06　/　公开实现</span><h2>同一步的两条移动指令怎样执行？</h2>
+<p>在 RoboTwin 评测里，System Prompt 说明机器人、工作空间、坐标方向、图像顺序和可执行动作。每轮附当前任务、上一轮各步结果、左右臂状态、全局图和两张腕部图。上下文还保留上一轮文字与回复，不保留上一轮图像。</p>
+<pre><code>{
+  "progress": "Grasp the cup.",
+  "steps": [
+    {"left": ["move x +12", "move y -3"], "right": ["wait"]},
+    {"left": ["move z -6"], "right": ["wait"]},
+    {"left": ["gripper close"], "right": ["wait"]}
+  ]
+}</code></pre><p>上面是按公开接口编写的示例。第一步左臂沿两个轴的位移合成为一个目标。第二步下降，第三步才闭合。若把闭合写进第二步，夹爪将在运动中闭合。左右臂在同一步同时执行，路径由运动规划器选择。</p>
+<table><thead><tr><th scope="col">指令</th><th scope="col">语义</th></tr></thead><tbody><tr><td data-col="指令">move / rotate</td><td data-col="语义">沿任务轴平移，或绕参考点旋转。单位为厘米和度。</td></tr>
+<tr><td data-col="指令">point / home</td><td data-col="语义">调用预设朝向，或返回初始位姿。</td></tr>
+<tr><td data-col="指令">gripper / wait</td><td data-col="语义">设定开口，或让该臂等待。</td></tr>
+<tr><td data-col="指令">done</td><td data-col="语义">请求停止。是否完成由环境判定。</td></tr>
+<tr><td data-col="指令">FAILED / INVALID</td><td data-col="语义">本轮后续步骤跳过，模型依据新的观测重新判断。</td></tr></tbody></table>
+<p class="source"><a href="https://github.com/CSCG-FIT/nanoAstra/blob/main/nanoastra/prompt.py">动作与回复格式</a>　·　<a href="https://github.com/CSCG-FIT/nanoAstra/blob/main/nanoastra/agent.py">对话历史实现</a>　·　<a href="https://huggingface.co/datasets/Hugo-AGI/nanoAstra-RoboTwin-episodes">评测数据说明</a></p></section>
+<section id="grounding"><span class="kicker">07　/　公开实现　·　Environment Grounding</span><h2>同一个杯子，换个相机方向怎么走？</h2>
+<p>作者在 RoboTwin 接口里把机器人前方、左方和上方分别定义为 +X、+Y、+Z。抓取参考点位于双指之间，距指尖末端 3.5 cm。状态还给出接近方向、夹爪开合轴、实测开度与指令开度。后两者之间的差值有助于判断接触，仍需结合图像确认抓取。</p>
+<p>全局图上，青色代表左臂，橙色代表右臂。相机内外参把抓取点及其所在高度的 X、Y 辅助线投影到画面，再从抓取点向下画 Z 线。每 5 cm 一格，每 10 cm 标注坐标。两张腕部图没有这套辅助线。</p>
+<figure class="flow"><figcaption>图 3　几何信息怎样进入模型<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="几何信息怎样进入模型" width="632" height="392" viewBox="0 0 632 392"><rect x="14" y="8" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="38" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">内外参与标定结果</text><rect x="322" y="8" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="38" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">当前关节和工具定义</text><path d="M217.44 56 V71 H260.56 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M256.56 83 h8 l-4 7z" fill="#728aa4"/><path d="M414.56 56 V71 H371.44 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M367.44 83 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="90" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="120" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">计算抓取点及任务轴的三维位置</text><path d="M316 138 V153 H316 V167" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M312 165 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="172" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="202" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">投影到全局图，绘制标尺与方向</text><path d="M242.08 220 V235 H184.58666666666664 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M180.58666666666664 247 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="254" width="193.33333333333334" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="110.66666666666667" y="284" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">带标尺的全局图</text><path d="M316 220 V235 H316 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M312 247 h8 l-4 7z" fill="#728aa4"/><rect x="219.33333333333331" y="254" width="193.33333333333334" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="316" y="284" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">两张腕部图</text><path d="M389.92 220 V235 H447.41333333333336 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M443.41333333333336 247 h8 l-4 7z" fill="#728aa4"/><rect x="424.6666666666667" y="254" width="193.33333333333334" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="521.3333333333334" y="284" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">本体与执行反馈</text><path d="M184.58666666666664 302 V317 H242.08 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M238.08 329 h8 l-4 7z" fill="#728aa4"/><path d="M316 302 V317 H316 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M312 329 h8 l-4 7z" fill="#728aa4"/><path d="M447.41333333333336 302 V317 H389.92 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M385.92 329 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="336" width="604" height="48" rx="8" fill="#fff1e7" stroke="#d99970"/><text x="316" y="366" font-size="18" fill="#8c391a" text-anchor="middle" font-weight="550">模型输出局部目标和运动参数</text></svg></div><p class="figtext">依据公开代码重绘。全局图中的标尺随末端移动，标尺不会直接给出杯子的深度。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N00["内外参与标定结果"]
+    N01["当前关节和工具定义"]
+    N10["计算抓取点及任务轴的三维位置"]
+    N00 --&gt; N10
+    N01 --&gt; N10
+    N20["投影到全局图，绘制标尺与方向"]
+    N10 --&gt; N20
+    N30["带标尺的全局图"]
+    N20 --&gt; N30
+    N31["两张腕部图"]
+    N20 --&gt; N31
+    N32["本体与执行反馈"]
+    N20 --&gt; N32
+    N40["模型输出局部目标和运动参数"]
+    N30 --&gt; N40
+    N31 --&gt; N40
+    N32 --&gt; N40
+</pre></details></figure>
+<p>下图固定机械臂和杯子，只旋转相机。试着把相机转到 90°。杯心从画面右上方移到左上方，机器人在任务坐标中仍需前进 8 cm、向右 6 cm。</p>
+<div class="lab"><div class="lab-controls" hidden id="demoControls"><label for="angle">相机顺时针旋转 <b id="degrees">0°</b></label><span><button type="button" data-deg="0">复位</button><button type="button" data-deg="90">转到 90°</button></span></div>
+<input hidden id="angle" type="range" min="0" max="360" value="0" step="15">
+<svg viewBox="0 0 460 326" width="460" role="img" aria-label="固定机械臂和杯子，绕光轴旋转俯视相机，目标在图像中的方向随之改变。">
+<rect x="6" y="6" width="448" height="314" rx="9" fill="#f4f7fb"/>
+<g transform="translate(230 163)" stroke="#aebfd3" fill="none"><circle r="100" stroke-dasharray="3 6"/><circle r="50" stroke-dasharray="3 6"/></g>
+<g id="view" transform="translate(230 163) rotate(0)">
+<path d="M0 115V-122 M115 0H-122 M-5 -115L0 -124L5 -115 M-115 -5L-124 0L-115 5 M-5 50H5 M-5 100H5 M-5 -50H5 M-5 -100H5 M50 -5V5 M100 -5V5 M-50 -5V5 M-100 -5V5" stroke="#356693" stroke-width="2" fill="none"/>
+<path d="M0 0L60 -80" stroke="#bd582c" stroke-dasharray="5 4" stroke-width="2.6"/>
+<circle r="8" fill="#165686" stroke="white" stroke-width="2"/>
+<circle cx="60" cy="-80" r="12" fill="#be5126" stroke="#fff" stroke-width="2"/></g>
+<g fill="#194f7c" text-anchor="middle" font-weight="600" font-size="16"><text id="xend" x="230" y="28">+X</text><text id="yend" x="90" y="168">+Y</text></g>
+<text x="20" y="31" font-size="15" fill="#165686">● 抓取点</text><text x="20" y="54" font-size="15" fill="#ae461e">● 杯心</text>
+<text x="443" y="303" text-anchor="end" font-size="14" fill="#556982">每格 5 cm</text></svg>
+<output id="pixels" for="angle">图像位移为 (+60, −80) px，机器人位移为 (+8, −6) cm。</output>
+<p class="source">Dhow S1 教学示意。正交俯视、同一高度、10 px/cm，图像向右和向下为正。初始时机器人 +X 朝图像上方，+Y 朝左。这里只比较平面位移，不包含抓取高度和姿态。</p></div><div class="note">标尺只能解释部分空间关系。若杯口和抓取点高度不同，透视投影会使同一平面上的比较失效。可以补充深度、第二视角或带时间戳的历史运动，再决定是否能给出三维目标。</div><p class="source"><a href="https://github.com/CSCG-FIT/nanoAstra/blob/main/nanoastra/robotwin/env.py">相机与机器人配置</a>　·　<a href="https://github.com/CSCG-FIT/nanoAstra/blob/main/nanoastra/overlay.py">坐标辅助线实现</a>　·　<a href="https://github.com/CSCG-FIT/nanoAstra/blob/main/nanoastra/prompt.py">状态文字与动作接口</a></p></section>
+<section id="training"><span class="kicker">08　/　论文解读</span><h2>如何让同一个模型既能控制机器人，也能回答问题？</h2>
+<p>机器人专用系统提示词描述本体、坐标、动作词表和返回格式，配合结构化目标形成软约束。通用问答保留原有回复方式。模型全部参数参与更新，因此仍需单独检测通用能力是否下降。</p>
+<table><thead><tr><th scope="col">数据</th><th scope="col">样本量</th><th scope="col">可训练 token</th></tr></thead><tbody><tr><td data-col="数据">机器人示范</td><td data-col="样本量">1,490 万</td><td data-col="可训练 token">22.9 亿，占 62.7%</td></tr>
+<tr><td data-col="数据">Honey-Data-V2 通用样本</td><td data-col="样本量">155 万</td><td data-col="可训练 token">13.6 亿，占 37.3%</td></tr></tbody></table>
+<p>训练采用 56 张 H20、ms-swift、BF16、ZeRO-2 和 AdamW，跑 1 个 epoch。峰值学习率 10⁻⁵，最大序列 8,192 token，每图预算 392 个视觉 token。每步 56 个数据包，平均约 188 个原始样本。</p>
+<p>每条原始样本先对监督 token 求平均，再把样本等权汇总。通用样本占可训练 token 的 37.3%，按条数算只占约 9.4%。复现时需要同时报告混合比例和归一化方式。</p>
+<p><strong>数字误差怎么计入训练？</strong> 目标为 +12.5 时，末位预测为 4 和 9，对应不同的距离误差。论文在交叉熵外加入改进的 Wasserstein Number Token Loss，将概率在 0 至 9 的数字上重新归一化，按位计算期望绝对差，再单独惩罚符号翻转。</p>
+<pre><code>L = mean_samples(CE + 0.3 × L_num)
+L_num = mean_numbers(L_digit + L_sign)
+L_digit = Σⱼ wⱼ Σᵥ pⱼ(v) |v − dⱼ|
+w(+12.5) = (10, 1, 0.1) / 11.1</code></pre><p>逐位损失没有直接表示跨进位的真实距离，例如 9.9 与 10.0。S1 可把文本交叉熵、文本加数字损失、连续回归头和混合输出做同数据对照，用毫米误差、旋转角误差及闭环成功率选型。论文没有单独报告数字损失或 progress 各自的收益。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.29338v1#S2.SS2">论文 §2.2，公式 1–3</a></p></section>
+<section id="retention"><span class="kicker">09　/　论文解读</span><h2>动作学会了，哪些能力仍在下降？</h2>
+<table><thead><tr><th scope="col">评测</th><th scope="col">训练前 → 训练后</th><th scope="col">变化（百分点）</th></tr></thead><tbody><tr><td data-col="评测">MMMU</td><td data-col="训练前 → 训练后">58.6 → 53.1</td><td data-col="变化（百分点）">−5.5</td></tr>
+<tr><td data-col="评测">ERQA</td><td data-col="训练前 → 训练后">47.3 → 41.0</td><td data-col="变化（百分点）">−6.3</td></tr>
+<tr><td data-col="评测">CV-Bench 2D</td><td data-col="训练前 → 训练后">82.2 → 81.6</td><td data-col="变化（百分点）">−0.6</td></tr>
+<tr><td data-col="评测">CV-Bench 3D</td><td data-col="训练前 → 训练后">92.6 → 87.6</td><td data-col="变化（百分点）">−5.0</td></tr></tbody></table>
+<p>二维能力恢复得最多，具身问答下降最明显。训练曲线能说明最终保留水平，缺少移除混训或系统提示词的对照，不能确定哪一项减少了遗忘。S1 训练时可以同时跟踪几何问答、说明书理解、坐标变换、信息不足判断和未见设备上的闭环成功率。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.29338v1#S3.SS5">论文图 7 与训练监控</a></p></section>
+<section id="streaming"><span class="kicker">10　/　论文解读</span><h2>机器人少等待，遇到变化能多快反应？</h2>
+<p>作者比较了生成一次回复所用的时间和这次回复对应的运动时间。两者之比小于 1 时，系统有机会把推理安排在运动期间。能否做到还取决于动作何时可用、队列剩余时长以及异常能否打断动作。</p>
+<table><thead><tr><th scope="col">策略与硬件</th><th scope="col">推理 / 对应运动</th><th scope="col">时间比</th></tr></thead><tbody><tr><td data-col="策略与硬件">π0.5 · RTX 4090</td><td data-col="推理 / 对应运动">101 ms / 2.70 s</td><td data-col="时间比">0.037</td></tr>
+<tr><td data-col="策略与硬件">Qwen3.5-9B Thinking · RTX 4090</td><td data-col="推理 / 对应运动">60.7 s / 1.42 s</td><td data-col="时间比">42.8</td></tr>
+<tr><td data-col="策略与硬件">nanoAstra · RTX 4090</td><td data-col="推理 / 对应运动">3.89 s / 2.87 s</td><td data-col="时间比">1.36</td></tr>
+<tr><td data-col="策略与硬件">nanoAstra · H20</td><td data-col="推理 / 对应运动">1.69 s / 2.66 s</td><td data-col="时间比">0.64</td></tr></tbody></table>
+<figure class="flow"><figcaption>图 4　第 3、4 步怎样与下一轮推理重叠<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="第 3、4 步怎样与下一轮推理重叠" width="632" height="310" viewBox="0 0 632 310"><rect x="14" y="8" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="38" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">第 k 轮依次生成 A1、A2、A3、A4</text><path d="M316 56 V71 H316 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M312 83 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="90" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="120" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">执行 A1、A2 后采集新观测</text><path d="M260.56 138 V153 H217.44 V167" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M213.44 165 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="172" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="202" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">预填 A3、A4，续写 B1、B2</text><path d="M371.44 138 V153 H414.56 V167" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M410.56 165 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="172" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="202" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">队列继续执行 A3、A4</text><path d="M217.44 220 V235 H260.56 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M256.56 247 h8 l-4 7z" fill="#728aa4"/><path d="M414.56 220 V235 H371.44 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M367.44 247 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="254" width="604" height="48" rx="8" fill="#fff1e7" stroke="#d99970"/><text x="316" y="284" font-size="18" fill="#8c391a" text-anchor="middle" font-weight="550">成功后衔接 B1、B2，失败时重新观察</text></svg></div><p class="figtext">按图 6 绘制。预填动作告诉模型哪些运动已经排入队列，不能由此推断所有历史视觉 token 都实现了缓存复用。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N00["第 k 轮依次生成 A1、A2、A3、A4"]
+    N10["执行 A1、A2 后采集新观测"]
+    N00 --&gt; N10
+    N20["预填 A3、A4，续写 B1、B2"]
+    N10 --&gt; N20
+    N21["队列继续执行 A3、A4"]
+    N10 --&gt; N21
+    N30["成功后衔接 B1、B2，失败时重新观察"]
+    N20 --&gt; N30
+    N21 --&gt; N30
+</pre></details></figure>
+<table><thead><tr><th scope="col">RoboTwin 协议</th><th scope="col">成功率</th><th scope="col">等待占比</th></tr></thead><tbody><tr><td data-col="RoboTwin 协议">推理暂停仿真，每任务 10 次</td><td data-col="成功率">17.8%</td><td data-col="等待占比">未按该口径统计</td></tr>
+<tr><td data-col="RoboTwin 协议">仿真持续运行，阻塞执行，每任务 5 次</td><td data-col="成功率">11.2%</td><td data-col="等待占比">35.0%</td></tr>
+<tr><td data-col="RoboTwin 协议">仿真持续运行，流式执行，每任务 5 次</td><td data-col="成功率">12.9%</td><td data-col="等待占比">6.9%</td></tr></tbody></table>
+<p>表 3 的等待统计排除了第一轮和受失败步骤影响的轮次。公开评测程序在持续运行模式下模拟 H20 延迟。17.8% 来自暂停仿真的另一套协议，比较流式执行应看后两行。</p>
+<div class="note"><strong>S1 的指标要分开报。</strong> 队列能降低停顿，却可能让旧动作继续执行。建议同时记录观测到首个可执行目标的 P50/P95、突发接触到动作改变的时延、旧目标丢弃率和空闲时间。200–400 ms 是 Dhow S1 的设计目标，论文的 1.69 秒是完整回复耗时。</div><p class="source"><a href="https://arxiv.org/html/2611.29338v1#S3.SS3">论文图 6 与表 2、3</a>　·　<a href="https://github.com/CSCG-FIT/nanoAstra">运行模式与复现说明</a></p></section>
+<section id="failures"><span class="kicker">11　/　论文解读</span><h2>门只开了一半，罐子却被重复抓取</h2>
+<p>论文图 8 给出两条失败轨迹。两条轨迹都用尽了决策轮数，但缺少的证据和可尝试的修正方法不同。</p>
+<table><thead><tr><th scope="col">观察到的现象</th><th scope="col">可检验的解释</th><th scope="col">S1 对照实验</th></tr></thead><tbody><tr><td data-col="观察到的现象">微波炉门只开了一部分，模型多次沿直线拉动</td><td data-col="可检验的解释">门把手受铰链约束，单次直线目标难以跟随圆弧</td><td data-col="S1 对照实验">同一初始状态，对比仅给把手位置、补充转轴和近期位姿、再允许输出稀疏轨迹</td></tr>
+<tr><td data-col="观察到的现象">第 2 轮罐子已入篮，第 6 轮重做旧任务，第 14 轮抓篮子，第 35 轮转向鞋子</td><td data-col="可检验的解释">完成状态没有被长期保存或被错误更新</td><td data-col="S1 对照实验">固定当前图像，比较仅上一轮文字、已验证事件记录、包含关键帧的事件记录</td></tr></tbody></table>
+<p>在第二个任务里，Harness 可以记录“第 2 轮，罐子在篮内”及支持它的图像。若后续观测显示罐子掉出，则让旧记录失效。Sys1 据此决定是否需要重抓。仅凭两个案例无法判断这些原因在全部失败中占多大比例。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.29338v1#S3.SS6">论文图 8</a>　·　<a href="https://nanoastra.github.io/episodes/">查看原始评测回放</a></p></section>
+<section id="solver"><span class="kicker">12　/　Dhow S1　·　研究设想</span><h2>固定接口可以复用，问题由谁构造？</h2>
+<p>可以把 nanoAstra 看作一个固定机器人接口下的对照组。提示与程序预先组织坐标、状态和辅助线，模型输出局部目标和参数化动作。Dhow S1 想验证的进一步问题是，在不同机器人和工具上，Sys2 临时构造的上下文能否让同一个策略求解新问题。</p>
+<figure class="flow"><figcaption>图 5　同一条演示如何分别监督 Sys1 与 Sys0<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一条演示如何分别监督 Sys1 与 Sys0" width="632" height="392" viewBox="0 0 632 392"><rect x="14" y="8" width="604" height="48" rx="8" fill="#e6f0fa" stroke="#8bacce"/><text x="316" y="38" font-size="18" fill="#154879" text-anchor="middle" font-weight="550">带时间戳的视觉、位姿、夹爪和力觉</text><path d="M260.56 56 V71 H217.44 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M213.44 83 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="90" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="120" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">事件及决策时刻</text><path d="M371.44 56 V71 H414.56 V85" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M410.56 83 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="90" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="120" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">高频运动片段</text><path d="M162 138 V153 H162 V167" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M158 165 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="172" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="202" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">目标位姿、接触判断或求助</text><path d="M470 138 V153 H470 V167" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M466 165 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="172" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="202" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">引导轨迹与局部运动修正</text><path d="M162 220 V235 H162 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M158 247 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="254" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="162" y="284" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">Sys1 预测当前解</text><path d="M470 220 V235 H470 V249" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M466 247 h8 l-4 7z" fill="#728aa4"/><rect x="322" y="254" width="296" height="48" rx="8" fill="#f4f7fb" stroke="#b6c7da"/><text x="470" y="284" font-size="18" fill="#253e5c" text-anchor="middle" font-weight="550">Sys0 学习反馈控制</text><path d="M217.44 302 V317 H260.56 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M256.56 329 h8 l-4 7z" fill="#728aa4"/><path d="M414.56 302 V317 H371.44 V331" fill="none" stroke="#728aa4" stroke-width="1.6"/><path d="M367.44 329 h8 l-4 7z" fill="#728aa4"/><rect x="14" y="336" width="604" height="48" rx="8" fill="#fff1e7" stroke="#d99970"/><text x="316" y="366" font-size="18" fill="#8c391a" text-anchor="middle" font-weight="550">异步执行时按时间戳对齐，检查实际执行偏差</text></svg></div><p class="figtext">Dhow S1 方案。只有具备真实力觉记录的片段才能承担对应监督。视觉演示中缺失的力信号保持缺失。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N00["带时间戳的视觉、位姿、夹爪和力觉"]
+    N10["事件及决策时刻"]
+    N00 --&gt; N10
+    N11["高频运动片段"]
+    N00 --&gt; N11
+    N20["目标位姿、接触判断或求助"]
+    N10 --&gt; N20
+    N21["引导轨迹与局部运动修正"]
+    N11 --&gt; N21
+    N30["Sys1 预测当前解"]
+    N20 --&gt; N30
+    N31["Sys0 学习反馈控制"]
+    N21 --&gt; N31
+    N40["异步执行时按时间戳对齐，检查实际执行偏差"]
+    N30 --&gt; N40
+    N31 --&gt; N40
+</pre></details></figure>
+<table><thead><tr><th scope="col">模块</th><th scope="col">负责什么</th><th scope="col">如何处理抓取偏差</th></tr></thead><tbody><tr><td data-col="模块">Sys2</td><td data-col="负责什么">读取设备与工具接口，按任务生成或更新上下文程序</td><td data-col="如何处理抓取偏差">选择标定、局部图、运动记录等证据来源</td></tr>
+<tr><td data-col="模块">Harness</td><td data-col="负责什么">持续执行上游程序，构造当轮可见的多模态问题</td><td data-col="如何处理抓取偏差">给出命令和实际位姿、最新关键帧与坐标定义</td></tr>
+<tr><td data-col="模块">Sys1</td><td data-col="负责什么">直接回答当前问题，可返回位姿、轨迹、点、分类、参数化动作或信息不足</td><td data-col="如何处理抓取偏差">估计修正量，证据不足时反馈缺失条件</td></tr>
+<tr><td data-col="模块">Sys0</td><td data-col="负责什么">依据最新状态和力觉，高频执行并反馈</td><td data-col="如何处理抓取偏差">沿用 D0 的 60 Hz 闭环，报告实际运动与接触异常</td></tr></tbody></table>
+<p>例如同一只夹爪装上移液枪后，任务关心的是枪头。把基座到末端的变换与末端到工具作用点的固定变换相乘，得到作用点位姿。允许更换工具的前提是这段几何关系可获取或可估计。</p>
+<pre><code>T_base,tool = T_base,eef × T_eef,tool
+C_t = Harness(observations_≤t, rules, verified_history)
+y_t = Sys1(C_t)</code></pre><p>与 <a href="turborua.html#expert">TurboRUA</a> 对读时，重点比较专家动作怎样转换为低频决策。与 <a href="waa.html#solver">WAA</a> 对读时，重点区分获取信息的工具调用和拿到信息后的物理求解。完整日志可以保存，Sys1 的标签只选它应该回答的部分。</p>
+</section>
+<section id="samples"><span class="kicker">13　/　Dhow S1　·　样本示意</span><h2>从一次插入尝试中提取两种训练题</h2>
+<p>假设下压指令为 3 mm，实测只移动 0.2 mm，轴向力上升。仅凭这些证据无法唯一判断横向偏差。把缺失条件和补全后的上下文做成一对样本，可以直接检验模型是否在盲猜。</p>
+<table><thead><tr><th scope="col">给定条件</th><th scope="col">当轮问题</th><th scope="col">可接受输出示例</th></tr></thead><tbody><tr><td data-col="给定条件">只有位姿与轴向力变化</td><td data-col="当轮问题">能否给出横向纠偏方向？</td><td data-col="可接受输出示例">信息不足，缺少横向相对位置或等效运动证据</td></tr>
+<tr><td data-col="给定条件">再给标定后的局部图、当前工具参考点和孔中心</td><td data-col="当轮问题">计算平面内的对齐偏差</td><td data-col="可接受输出示例">若同一坐标系下两点分别为 (12, 7) 与 (13, 6.5) mm，几何偏差为 (+1, −0.5) mm</td></tr></tbody></table>
+<p>第二题只问几何偏差。接触状态下能否直接移动，还需要执行条件和反馈验证。训练时可从同一观测派生接触分类、二维定位或稀疏轨迹问题，每种问题只声明必要的输出类型。</p>
+<p>自由空间的长距离移动可输出带时间戳的目标位姿，曲线运动可输出 2–3 个点。接触变化、夹爪切换和失败事件可以触发新决策。事件采样不等于部署时固定按事件切换频率，后者还要结合上次推理耗时与队列剩余时间测试。</p>
+</section>
+<section id="experiments"><span class="kicker">14　/　Dhow S1　·　待验证</span><h2>怎样证明模型用到了补充的证据？</h2>
+<p>优先做第一组。选择相同起始状态，改变相机外参或工具偏置，让模型分别接收缺失、正确和过期的几何信息。正确证据应改善求解，过期证据应触发冲突检查。对出现矛盾的条件，单独统计模型是否仍然自信地下发动作。</p>
+<table><thead><tr><th scope="col">问题</th><th scope="col">只改变的变量</th><th scope="col">主要指标</th></tr></thead><tbody><tr><td data-col="问题">① 环境规则能否消歧</td><td data-col="只改变的变量">RGB 与状态 → 补本体定义 → 分别给外参、投影标尺、历史运动 → 动态选取证据</td><td data-col="主要指标">方向正确率、毫米误差、条件不足时误执行率、闭环成功率</td></tr>
+<tr><td data-col="问题">② 哪种动作表示可迁移</td><td data-col="只改变的变量">固定频率增量、固定动作块、语义步骤、事件目标位姿、稀疏轨迹、多类型问题</td><td data-col="主要指标">未见任务和工具成功率、轨迹回放误差、训练成本</td></tr>
+<tr><td data-col="问题">③ 短文本保留什么</td><td data-col="只改变的变量">动作、局部目标加动作、物理状态加动作、两者加动作、短推理与长推理</td><td data-col="主要指标">成功率、数字误差、首动作和整轮延迟</td></tr>
+<tr><td data-col="问题">④ 动态上下文是否必要</td><td data-col="只改变的变量">当前观测、上一轮文字、固定历史窗、已验证事件、动态 Harness</td><td data-col="主要指标">遮挡恢复、重复已完成任务比例、长程成功率与开销</td></tr></tbody></table>
+<p><strong>坐标一致性检查。</strong> 论文对每个轴随机平移原点 ±30 cm，单条轨迹内保持一致。S1 可以扩展到坐标旋转，对状态、历史、标签、相机映射和文字规则做同一变换。点含平移，位移向量只旋转。</p>
+<pre><code>p′ = R p + b
+Δp′ = R Δp
+一致性误差 = ‖Rᵀ Δp′_pred − Δp_pred‖₂</code></pre><p>把新坐标的预测转回原坐标，再比较物理动作。还要与专家动作或环境成功判据比较，避免恒定输出零位移的模型凭一致性获得高分。先把坐标重表达与实际移动相机分成两组，后者还会改变遮挡和可见区域。</p>
+<p>对输入提示的对照固定权重、起点、接口和执行器，另报构造上下文的耗时。涉及训练的对照分别报告等原始轨迹量和等训练 token 预算。按任务、机器人、工具和相机配置留出测试集，区分仿真暂停、持续运行与真机结果。</p>
+</section>
+<section id="next"><span class="kicker">15　/　Dhow S1　·　复现建议</span><h2>先检验坐标提示，再投入大规模标注</h2>
+<p>第一步，用<a href="https://huggingface.co/datasets/Hugo-AGI/nanoAstra-RoboTwin-episodes">公开评测包</a>定位失败发生在哪一轮。500 条轨迹里有 89 条成功，411 条失败。可按目标理解、几何估计、运动约束、接触不可见、任务记忆和底层执行问题做多标签审阅，保留无法判定的类别。</p>
+<p>第二步，用<a href="https://huggingface.co/Hugo-AGI/nanoAstra">公开权重</a>和<a href="https://github.com/CSCG-FIT/nanoAstra">评测接口</a>在独立起点上重跑。只改一项线索，先看动作方向和求助是否改变，再看闭环结果。离线改写一条回复无法验证后续执行是否成功。</p>
+<p>第三步，从 <a href="https://huggingface.co/datasets/XDOF/ABC-130k">ABC-130K</a> 的带标注轨迹构造小规模训练集，先比较纯动作与局部语义监督。确认轨迹可回放、几何变换正确、动作满足延迟预算之后，再扩大到其他数据源。</p>
+<div class="note">最值得复用的两点是<strong>从行为变化中选取决策样本</strong>，以及<strong>把可测的几何关系放进当前观测</strong>。S1 的进一步检验是换掉相机、工具和任务后，模型能否利用新条件修正动作，并在仍然缺少必要信息时主动反馈。</div><p class="source"><a href="https://arxiv.org/html/2611.29338v1">论文</a>　·　<a href="https://github.com/CSCG-FIT/nanoAstra">开源实现</a>　·　<a href="https://github.com/CSCG-FIT/nanoAstra/issues/2">数据发布答复</a>　·　<a href="#data">返回标注清单</a></p></section>
+<nav class="pages"><a href="../papers.html#nanoastra">← 返回 nanoAstra 概述</a><a href="turborua.html">对读 TurboRUA →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-15">2026.12.15</time></footer></article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+const byId=id=>document.getElementById(id);
+const angle=byId('angle');
+function renderView(){
+ const d=Number(angle.value),a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ byId('view').setAttribute('transform','translate(230 163) rotate('+(-d)+')');
+ for(const [id,x,y] of [['xend',0,-140],['yend',-140,0]]){
+  byId(id).setAttribute('x',230+c*x+s*y);
+  byId(id).setAttribute('y',168-s*x+c*y);
+ }
+ const fmt=v=>{const n=Math.round(v);return (n>0?'+':'')+n;};
+ byId('degrees').textContent=d+'°';
+ byId('pixels').textContent='图像位移为 ('+fmt(60*c-80*s)+', '+fmt(-60*s-80*c)+') px，机器人位移为 (+8, −6) cm。';
+}
+byId('demoControls').hidden=false;
+angle.hidden=false;
+angle.addEventListener('input',renderView);
+document.querySelectorAll('[data-deg]').forEach(b=>b.addEventListener('click',()=>{angle.value=b.dataset.deg;renderView()}));
+renderView();
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.55,btn.closest("figure").querySelector("svg").getBoundingClientRect().width*1.32));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ const nav=document.querySelector('.side nav');
+ const prev=nav.querySelector('.active');
+ const next=active&&nav.querySelector('a[href="#'+active.id+'"]');
+ if(prev===next)return;
+ if(prev)prev.classList.remove('active');
+ if(next){
+   next.classList.add('active');
+   if(window.innerWidth>760){
+     const y=next.getBoundingClientRect(),box=nav.getBoundingClientRect();
+     if(y.top<box.top||y.bottom>box.bottom)nav.scrollTop+=(y.top-box.top)-nav.clientHeight/2;
+   }
+ }
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
