@@ -33,6 +33,7 @@
 <a class="sub" href="#neso">7.17　Neso</a>
 <a class="sub" href="#waa">7.18　World Action Agent</a>
 <a class="sub" href="#turborua">7.19　TurboRUA</a>
+<a class="sub" href="#pyrua-lean">7.20　PyRUA-Lean</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
 <p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
@@ -42,6 +43,7 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">谁决定下一步动作，Python、VLA 还是 Sys1？</td><td data-col="建议先读"><a href="#pyrua-lean">PyRUA-Lean 概述</a> · <a href="papers/pyrua-lean.html#bowl">搬碗的六轮记录 →</a></td><td data-col="回到 Dhow S1"><a href="papers/pyrua-lean.html#experiments">固定几何证据与执行器，分开测上下文和决策能力。</a></td></tr>
 <tr><td data-col="研究问题">压缩推理后，动作更好学，机器人也做得更好吗？</td><td data-col="建议先读"><a href="#turborua">TurboRUA 概述</a> · <a href="papers/turborua.html#cot">附录 G 的对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/turborua.html#experiments">固定动作接口，分开检验补充条件、缩短输出和高频反馈。</a></td></tr>
 <tr><td data-col="研究问题">从教师轨迹里，Sys1 应该学哪一步？</td><td data-col="建议先读"><a href="#waa">WAA 概述</a> · <a href="papers/waa.html#training">9B 如何训练 →</a></td><td data-col="回到 Dhow S1"><a href="papers/waa.html#samples">保留完整轨迹，提取独立求解样本。</a></td></tr>
 <tr><td data-col="研究问题">只在仿真里练搬碗，换台机器人还能抓吗？</td><td data-col="建议先读"><a href="#neso">Neso 概述</a> · <a href="papers/neso.html#geometry">几何工具对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/neso.html#experiments">固定信息来源，比较主动查询与动态构造上下文。</a></td></tr>
@@ -84,6 +86,7 @@
 <section id="pyrua">
 <span class="kicker">7.3　/　2026.12.14</span>
 <h2>PyRUA-Coder 1.0 · 换了相机，哪些信息要重新取得？</h2>
+<p><a href="papers/pyrua-lean.html#training">前作 PyRUA-Lean 如何训练 4B 写代码？ →</a></p>
 <p><a href="https://arxiv.org/html/2612.17172v1">PyRUA-Coder 1.0</a> 用统一提示词和 12 个机器人函数连接多个平台。机器人名称、基座位姿、夹爪范围、相机参数和步数预算写在随设备更换的 Embodiment Card 中。策略可以在持续运行的 Python 会话里测量、执行动作并读取反馈。</p>
 <p>设备卡回答了“已知的几何关系放在哪里”。<a href="libero.html#experiment0">实验 0</a> 追问的是另一件事。接入一台没有外参的新设备，能否在看到测试指令之前，用少量运动估出可复用的局部关系？相机移动后，哪一次观测足以说明旧关系已经失效？</p>
 <h3>撤掉标定，成功率究竟降了多少？</h3>
@@ -235,7 +238,14 @@
 <p><strong>值得参考的是作者怎样检查一条训练样本是否有用。</strong>专家动作压成低频指令后要回放验证。教师推理清洗后，动作损失降低 66.8%，LIBERO 子集却少成功 6 次。对 Dhow-S1，可以把历史运动提供的几何证据写进上下文，再测短输出能否保住闭环成功率。</p>
 <p><a href="papers/turborua.html"><strong>完整解读与复用建议 →</strong></a>　·　<a href="papers/turborua.html#expert">专家轨迹转换</a>　·　<a href="papers/turborua.html#sft">多轮训练</a>　·　<a href="papers/turborua.html#cot">CoT 清洗</a>　·　<a href="papers/turborua.html#experiments">四组对照实验</a>　·　<a href="https://github.com/Littleor/TurboRUA/blob/main/assets/turborua-paper.pdf">论文 PDF</a></p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v16</time></footer></article></div></main>
+<section id="pyrua-lean">
+<span class="kicker">7.20　/　论文解读</span>
+<h2><a href="papers/pyrua-lean.html">PyRUA-Lean</a> · Python 是策略，还是运行环境？</h2>
+<p>研究者搭建 Harness，GPT-6 Astra 生成的 Python 直接决定动作并筛选反馈。搬碗时，π0.5 尝试抓取，程序再根据碗底和盘面的相对位置决定下降与释放。RoboDojo 配置移除了 VLA，保留多视角测量与基础控制，五项能力平均成功率为 51.62%。</p>
+<p><strong>按需取图也可能多花推理轮次。</strong>在 LIBERO-PRO 上，仅让工具改为按需回图，成功率从 83.0% 降到 68.5%。组合执行与选择性反馈一起使用时达到 94.0%。Dhow S1 可把持续测量和失效检查放进 Harness，单独检验 Sys1 能否根据证据求解。</p>
+<p><a href="papers/pyrua-lean.html"><strong>完整解读 →</strong></a>　·　<a href="papers/pyrua-lean.html#vla">哪些实验有 VLA</a>　·　<a href="papers/pyrua-lean.html#feedback">取图消融</a>　·　<a href="papers/pyrua-lean.html#solver">S1 的职责</a>　·　<a href="papers/pyrua-lean.html#experiments">实验设计</a>　·　<a href="https://arxiv.org/html/2610.01939v2">论文 v2</a></p>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v17</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

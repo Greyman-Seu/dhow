@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>PyRUA-Lean · Python 在哪里做动作决策？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="从搬碗与扶正摩卡壶的执行记录，拆解 PyRUA-Lean 何时调用 VLA、如何用 Python 决策，以及 Dhow S1 可以复用的观测与验证机制。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article .flow svg{width:100%;max-height:780px} .flow svg text,dialog svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .canvas{overscroll-behavior:contain} dialog{margin:auto}dialog .canvas{max-height:calc(94dvh - 106px)} @media(min-width:761px){.side nav{max-height:calc(100dvh - 110px);overflow:auto}} article td:first-child{min-width:0} article table{width:100%} .source a{white-space:normal}
+.take{margin:24px 0 15px;border-block:1px solid var(--rule);padding:14px 0 7px}
+article .take h2{margin:0 0 6px;font-size:1.12rem}
+.take a{display:flex;align-items:baseline;gap:16px;text-decoration:none;padding:10px 6px}
+.take a+a{border-top:1px solid var(--rule)}
+.take a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.take a>span{font:14px var(--mono);color:var(--muted)}
+.take small{margin:2px 0 0;font-size:.9rem;line-height:1.55}
+article .figtext{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 16px 15px}
+article .flow svg{max-height:none;width:auto;max-width:100%}
+.flow .drawing{overflow:auto}
+.budget{background:#edf3f9;border-radius:10px;padding:16px 19px;margin:20px 0}
+.budget h3{margin:0}.budget output{display:block;color:#174878;font-weight:600;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+article th{white-space:normal}
+@media(min-width:761px){article th,article td{padding:10px 9px}.side nav{scrollbar-width:thin}}
+@media(max-width:760px){article .flow .drawing svg{max-width:none;width:100%;margin:0 auto}.drawing{overscroll-behavior-x:contain}article .flow .drawing{padding:6px 9px 13px}.budget{padding:14px}.take a{gap:10px}article .figtext{margin-inline:10px}}
+@media print{article .flow .drawing svg{max-width:100%;max-height:220mm}.flow .drawing{overflow:visible}}
+article .budget{line-height:1.9} .drawing svg{max-height:none} @media(min-width:761px){article .flow .drawing svg{width:min(100%,500px)}} article .flow .drawing svg{height:auto} </style>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#pyrua-lean">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　PyRUA-Lean</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#pyrua-lean">← 相关工作总页</a><a href="#main" aria-current="page">PyRUA-Lean</a>
+<a class="sub" href="#policy">01　Policy 和 Harness</a>
+<a class="sub" href="#vla">02　VLA 与实验配置</a>
+<a class="sub" href="#bowl">03　搬碗的六轮记录</a>
+<a class="sub" href="#recovery">04　摩卡壶与失败恢复</a>
+<a class="sub" href="#cost">05　成功率与输入成本</a>
+<a class="sub" href="#feedback">06　按需取图的消融</a>
+<a class="sub" href="#grounding">07　多视角测量与欠定</a>
+<a class="sub" href="#training">08　4B 在线训练与迁移</a>
+<a class="sub" href="#solver">09　S1 的决策边界</a>
+<a class="sub" href="#experiments">10　成对样本与四组实验</a>
+</nav></details><article>
+<span class="kicker">07　/　RELATED WORK　·　2026.10.13　/　v2</span>
+<h1>PyRUA-Lean · Python 在哪里做动作决策？</h1>
+<p class="intro">把碗放上盘子，抓取可以交给 π0.5。碗夹偏了多少、应该落到哪里、何时松手，则由 GPT 生成的 Python 代码计算和判断。沿着这一条轨迹，可以看清策略、运行环境与 VLA 各自负责什么。</p>
+<p class="source" lang="en">Fewer Tokens, Better Action: GPT-6 Astra Robot Agents with 14% Higher Success Rate but 65% Fewer Tokens<br>Ruiyang Si et al. · Peking University / NUS / NVIDIA / Impossible Research</p>
+<div class="jump-links"><a href="https://arxiv.org/html/2610.01939v2">论文 v2 ↗</a><a href="https://dagroup-pku.github.io/PyRUA-Lean/">项目与执行回放 ↗</a><a href="https://github.com/DAGroup-PKU/PyRUA-Lean">代码 ↗</a><a href="../papers.html#pyrua">对读 Coder 1.0</a></div>
+<div class="take"><h2>三个问题读懂这篇论文</h2>
+<a href="#vla"><span>01</span><div><strong>有没有调用 VLA？</strong><small>主实验提供冻结策略。RoboDojo 只保留感知、几何和基础控制能力。</small></div></a>
+<a href="#bowl"><span>02</span><div><strong>Python 是 Policy 还是 Harness？</strong><small>运行环境提供 Harness。模型生成的代码直接做决策，也选择下一轮要看的信息。</small></div></a>
+<a href="#solver"><span>03</span><div><strong>Dhow S1 可以借鉴什么？</strong><small>保留跨轮测量和反馈，让 Sys1 根据当前证据决定动作或报告缺失条件。</small></div></a></div>
+<section id="policy"><span class="kicker">01　/　论文解读</span><h2>Python 在哪里做动作决策？</h2>
+<p>判断一段机器人代码承担什么职责，可以找出<strong>第一处决定机器人下一步动作的语句</strong>。在 PyRUA-Lean 中，模型写出的 Python 会选目标、计算落点、检查到位状态，还能根据结果决定释放、重试或重新观察。这些语句共同构成一段局部闭环策略。</p>
+<table><thead><tr><th scope="col">层次</th><th scope="col">谁提供</th><th scope="col">承担的工作</th></tr></thead><tbody>
+<tr><td data-col="层次">运行环境（Harness）</td><td data-col="谁提供">研究者预先实现</td><td data-col="承担的工作">提供 Python 执行器、机器人对象、状态保留、图像回传与异常处理。</td></tr>
+<tr><td data-col="层次">策略代码（Policy）</td><td data-col="谁提供">GPT-6 Astra 逐轮生成</td><td data-col="承担的工作">读取测量值，选择动作，设定目标和分支条件，决定何时重新观测。</td></tr>
+<tr><td data-col="层次">动作原语（Primitive）</td><td data-col="谁提供">各平台已有实现</td><td data-col="承担的工作">执行运动、开合夹爪，部分配置还可以调用冻结的 VLA。</td></tr>
+</tbody></table>
+<figure class="flow"><figcaption><span>图 1　一次模型调用如何驱动多步操作</span><button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg role="img" aria-label="一次模型调用如何驱动多步操作" width="376pt" height="447pt"
+ viewBox="0.00 0.00 376.02 446.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(5.76 440.76)">
+
+
+<g class="node">
+
+<path fill="#deecfc" stroke="#6c9bd0" stroke-width="1.1" d="M352.5,-435C352.5,-435 168.5,-435 168.5,-435 162.5,-435 156.5,-429 156.5,-423 156.5,-423 156.5,-411 156.5,-411 156.5,-405 162.5,-399 168.5,-399 168.5,-399 352.5,-399 352.5,-399 358.5,-399 364.5,-405 364.5,-411 364.5,-411 364.5,-423 364.5,-423 364.5,-429 358.5,-435 352.5,-435"/>
+<text text-anchor="middle" x="260.5" y="-413.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">GPT-6 Astra 生成一段 Python</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M279,-374C279,-374 122,-374 122,-374 116,-374 110,-368 110,-362 110,-362 110,-350 110,-350 110,-344 116,-338 122,-338 122,-338 279,-338 279,-338 285,-338 291,-344 291,-350 291,-350 291,-362 291,-362 291,-368 285,-374 279,-374"/>
+<text text-anchor="middle" x="200.5" y="-352.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">读取观测与已保存的变量</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M243.15,-398.93C236.73,-392.63 229.38,-385.4 222.6,-378.73"/>
+<polygon fill="#658196" stroke="#658196" points="224.06,-377.08 218.02,-374.23 220.97,-380.22 224.06,-377.08"/>
+</g>
+
+<g class="node">
+
+<path fill="#fff0dc" stroke="#d8a363" stroke-width="1.1" d="M248,-313C248,-313 133,-313 133,-313 127,-313 121,-307 121,-301 121,-301 121,-289 121,-289 121,-283 127,-277 133,-277 133,-277 248,-277 248,-277 254,-277 260,-283 260,-289 260,-289 260,-301 260,-301 260,-307 254,-313 248,-313"/>
+<text text-anchor="middle" x="190.5" y="-291.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">代码选择执行方式</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M197.61,-337.93C196.64,-332.24 195.55,-325.78 194.51,-319.67"/>
+<polygon fill="#658196" stroke="#658196" points="196.65,-319.07 193.42,-313.23 192.3,-319.81 196.65,-319.07"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M97,-241C97,-241 12,-241 12,-241 6,-241 0,-235 0,-229 0,-229 0,-217 0,-217 0,-211 6,-205 12,-205 12,-205 97,-205 97,-205 103,-205 109,-211 109,-217 109,-217 109,-229 109,-229 109,-235 103,-241 97,-241"/>
+<text text-anchor="middle" x="54.5" y="-219.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">调用冻结 VLA</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M151.95,-276.85C143.82,-273.07 135.33,-268.99 127.5,-265 114.93,-258.59 101.39,-251.14 89.42,-244.37"/>
+<polygon fill="#658196" stroke="#658196" points="90.26,-242.3 83.69,-241.1 88.07,-246.13 90.26,-242.3"/>
+<text text-anchor="middle" x="156" y="-256.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">有可用策略</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M238.5,-241C238.5,-241 138.5,-241 138.5,-241 132.5,-241 126.5,-235 126.5,-229 126.5,-229 126.5,-217 126.5,-217 126.5,-211 132.5,-205 138.5,-205 138.5,-205 238.5,-205 238.5,-205 244.5,-205 250.5,-211 250.5,-217 250.5,-217 250.5,-229 250.5,-229 250.5,-235 244.5,-241 238.5,-241"/>
+<text text-anchor="middle" x="188.5" y="-219.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">直接给运动目标</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M190.01,-276.7C189.75,-267.88 189.44,-257.03 189.17,-247.47"/>
+<polygon fill="#658196" stroke="#658196" points="191.37,-247.34 188.99,-241.1 186.96,-247.46 191.37,-247.34"/>
+<text text-anchor="middle" x="212.5" y="-256.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">几何可解</text>
+</g>
+
+<g class="node">
+
+<path fill="#e3f5ef" stroke="#68ac98" stroke-width="1.1" d="M238,-169C238,-169 123,-169 123,-169 117,-169 111,-163 111,-157 111,-157 111,-145 111,-145 111,-139 117,-133 123,-133 123,-133 238,-133 238,-133 244,-133 250,-139 250,-145 250,-145 250,-157 250,-157 250,-163 244,-169 238,-169"/>
+<text text-anchor="middle" x="180.5" y="-147.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">读取实际执行结果</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M85.32,-204.88C103.02,-195.05 125.34,-182.64 143.92,-172.32"/>
+<polygon fill="#658196" stroke="#658196" points="145.12,-174.18 149.56,-169.19 142.98,-170.32 145.12,-174.18"/>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M186.52,-204.7C185.51,-195.88 184.28,-185.03 183.18,-175.47"/>
+<polygon fill="#658196" stroke="#658196" points="185.36,-175.11 182.45,-169.1 180.98,-175.61 185.36,-175.11"/>
+</g>
+
+<g class="node">
+
+<path fill="#fff0dc" stroke="#d8a363" stroke-width="1.1" d="M281.5,-108C281.5,-108 181.5,-108 181.5,-108 175.5,-108 169.5,-102 169.5,-96 169.5,-96 169.5,-84 169.5,-84 169.5,-78 175.5,-72 181.5,-72 181.5,-72 281.5,-72 281.5,-72 287.5,-72 293.5,-78 293.5,-84 293.5,-84 293.5,-96 293.5,-96 293.5,-102 287.5,-108 281.5,-108"/>
+<text text-anchor="middle" x="231.5" y="-86.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">需要局部重试吗</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M195.25,-132.93C200.6,-126.75 206.71,-119.68 212.38,-113.12"/>
+<polygon fill="#658196" stroke="#658196" points="214.15,-114.44 216.61,-108.23 210.82,-111.56 214.15,-114.44"/>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M245.72,-108.3C250.76,-115.49 255.85,-124.2 258.5,-133 265.69,-156.87 263.87,-228.92 259.5,-241 254.64,-254.43 243.96,-265.16 232.42,-273.37"/>
+<polygon fill="#658196" stroke="#658196" points="231.08,-271.61 227.08,-276.96 233.54,-275.27 231.08,-271.61"/>
+<text text-anchor="middle" x="268.5" y="-184.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">是</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M340,-36C340,-36 211,-36 211,-36 205,-36 199,-30 199,-24 199,-24 199,-12 199,-12 199,-6 205,0 211,0 211,0 340,0 340,0 346,0 352,-6 352,-12 352,-12 352,-24 352,-24 352,-30 346,-36 340,-36"/>
+<text text-anchor="middle" x="275.5" y="-14.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">返回指定状态与图像</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M242.38,-71.7C248.08,-62.63 255.13,-51.4 261.26,-41.65"/>
+<polygon fill="#658196" stroke="#658196" points="263.26,-42.61 264.75,-36.1 259.53,-40.26 263.26,-42.61"/>
+<text text-anchor="middle" x="261.5" y="-51.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">否</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M293.91,-36.15C305.96,-49.31 319.5,-68.62 319.5,-89 319.5,-357 319.5,-357 319.5,-357 319.5,-372.46 309.24,-385.29 297.28,-394.99"/>
+<polygon fill="#658196" stroke="#658196" points="295.75,-393.38 292.07,-398.95 298.42,-396.89 295.75,-393.38"/>
+<text text-anchor="middle" x="336.5" y="-220.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">下一轮</text>
+</g>
+</g>
+</svg></div><p class="figtext">按论文 §3 重绘。条件判断在程序中执行。只有代码块结束、反馈送回后，模型才生成下一段程序。</p><details class="fold"><summary>展开 Mermaid 源码</summary><pre><code>flowchart TD
+  A[&quot;GPT-6 Astra 生成一段 Python&quot;]
+  B[&quot;读取观测与已保存的变量&quot;]
+  C[&quot;代码选择执行方式&quot;]
+  D[&quot;调用冻结 VLA&quot;]
+  E[&quot;直接给运动目标&quot;]
+  F[&quot;读取实际执行结果&quot;]
+  G[&quot;需要局部重试吗&quot;]
+  H[&quot;返回指定状态与图像&quot;]
+  A --&gt; B
+  B --&gt; C
+  C --&gt;|&quot;有可用策略&quot;| D
+  C --&gt;|&quot;几何可解&quot;| E
+  D --&gt; F
+  E --&gt; F
+  F --&gt; G
+  G --&gt;|&quot;是&quot;| C
+  G --&gt;|&quot;否&quot;| H
+  H --&gt;|&quot;下一轮&quot;| A</code></pre></details></figure>
+<p>同一任务内，变量和辅助函数可以跨代码块保留。未捕获异常会中断当前代码块并返回报错，已赋值的变量继续可用。主对照关闭了跨任务记忆。这里的选择性反馈控制<strong>新加入</strong>对话的内容，既有历史仍由对话系统维护。</p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#S3.SS1">§3.1–3.3 · 表 1 ↗</a></p></section>
+
+<section id="vla"><span class="kicker">02　/　论文解读</span><h2>哪些实验调用了 VLA？</h2>
+<p>主实验把 VLA 暴露为可选函数。模型可以将整段抓取交给它，也可以只运行一个动作片段再看结果。表中列的是接口可用性，不能据此推算每条轨迹调用 VLA 的次数。</p>
+<table><thead><tr><th scope="col">实验</th><th scope="col">可用的 VLA</th><th scope="col">执行方式</th></tr></thead><tbody>
+<tr><td data-col="实验">LIBERO-PRO 主实验</td><td data-col="可用的 VLA">π0.5</td><td data-col="执行方式">例如 <code>pi0_pick</code> 执行抓取。</td></tr>
+<tr><td data-col="实验">RoboTwin 2.0 主实验</td><td data-col="可用的 VLA">LingBot-VLA</td><td data-col="执行方式">可分段执行，再逐段检查。</td></tr>
+<tr><td data-col="实验">RoboCasa365 主实验</td><td data-col="可用的 VLA">RLDX-1</td><td data-col="执行方式">可调用策略完成子任务，未完成时可重试。</td></tr>
+<tr><td data-col="实验">移除 VLA 的消融</td><td data-col="可用的 VLA">无</td><td data-col="执行方式">用保留的感知与运动接口组合操作。</td></tr>
+<tr><td data-col="实验">RoboDojo</td><td data-col="可用的 VLA">无</td><td data-col="执行方式">自建几何与控制接口，未预置抓取、放置或捡取技能。</td></tr>
+<tr><td data-col="实验">Coder v0.1-4B</td><td data-col="可用的 VLA">保留冻结的 VLA</td><td data-col="执行方式">训练时用 π0.5，跨基准评测时切换到对应平台的策略。</td></tr>
+</tbody></table>
+<h3>去掉 VLA，哪些任务变化最大？</h3>
+<table><thead><tr><th scope="col">PyRUA-Lean 成功率</th><th scope="col">提供 VLA</th><th scope="col">移除 VLA</th><th scope="col">变化（百分点）</th></tr></thead><tbody>
+<tr><td data-col="PyRUA-Lean 成功率">LIBERO-PRO</td><td data-col="提供 VLA">94.0%</td><td data-col="移除 VLA">80.5%</td><td data-col="变化（百分点）">−13.5</td></tr>
+<tr><td data-col="PyRUA-Lean 成功率">RoboTwin 2.0</td><td data-col="提供 VLA">69.2%</td><td data-col="移除 VLA">68.8%</td><td data-col="变化（百分点）">−0.4</td></tr>
+<tr><td data-col="PyRUA-Lean 成功率">RoboCasa365 单项</td><td data-col="提供 VLA">86.7%</td><td data-col="移除 VLA">65.6%</td><td data-col="变化（百分点）">−21.1</td></tr>
+<tr><td data-col="PyRUA-Lean 成功率">RoboCasa365 复合</td><td data-col="提供 VLA">39.4%</td><td data-col="移除 VLA">20.0%</td><td data-col="变化（百分点）">−19.4</td></tr>
+</tbody></table>
+<p>前两组保留操作指南，RoboCasa365 本身没有指南。RoboTwin 两个数很接近，但每种配置每个实例只跑一次，无法据此认定两种配置等效。RoboCasa365 上的差距则提示，评估通用决策能力时需要单列底层策略的贡献。</p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#S3.SS7">§3.4、§3.7 · 表 3、4、8 ↗</a></p></section>
+
+<section id="bowl"><span class="kicker">03　/　论文解读</span><h2>把黑碗放到盘子上，谁决定何时松手？</h2>
+<p>在 LIBERO-PRO 的 spatial swap 任务 7、种子 2 上，两套系统都成功了。工具调用基线在第 17 次模型调用完成，期间回传 33 张图。代码方案在第 6 次完成，主动请求 5 张图。到成功时的累计输入分别约为 816k 和 156k token，包含缓存输入。</p>
+<table><thead><tr><th scope="col">轮次</th><th scope="col">代码做了什么</th><th scope="col">本轮交给谁</th></tr></thead><tbody>
+<tr><td data-col="轮次">01</td><td data-col="代码做了什么">分割碗和盘子，取得桌面位置。</td><td data-col="本轮交给谁">感知与反投影接口</td></tr>
+<tr><td data-col="轮次">02</td><td data-col="代码做了什么">到碗上方，检查到位后调用 <code>pi0_pick</code>。</td><td data-col="本轮交给谁">Python 判断，π0.5 尝试抓取</td></tr>
+<tr><td data-col="轮次">03</td><td data-col="代码做了什么">继续闭合夹爪，抬升，再分割碗。</td><td data-col="本轮交给谁">夹爪和运动原语</td></tr>
+<tr><td data-col="轮次">04</td><td data-col="代码做了什么">补看手腕与全局视角，确认抓取。</td><td data-col="本轮交给谁">感知反馈与模型判断</td></tr>
+<tr><td data-col="轮次">05</td><td data-col="代码做了什么">把碗搬到盘子上方，更新全景。</td><td data-col="本轮交给谁">程序组合运动原语</td></tr>
+<tr><td data-col="轮次">06</td><td data-col="代码做了什么">修正水平偏差，估计碗底高度，到位才松手。</td><td data-col="本轮交给谁">Python 计算与条件执行</td></tr>
+</tbody></table>
+<h3>最后一次调用里藏着哪些决策？</h3>
+<p>以下按作者公开的代码简化。函数名与变量为示意，省略了点云筛选和数值范围检查。</p>
+<pre><code>offset_xy = plate.xy - held_bowl.xy
+bottom_z = estimate_bottom(visible_points)
+target_xy = tcp.xy + offset_xy
+target_z = plate.z + (tcp.z - bottom_z) + clearance
+
+result = move_to(target_xy, target_z)
+if result.reached and not task_done():
+    release()
+if not task_done():
+    show_camera()</code></pre>
+<p>夹爪可能夹偏。程序用当前碗心与盘心的差修正水平位置，再用夹爪到碗底的垂直距离推算放置高度。<strong>抓取由 VLA 尝试，放置目标与松手条件由生成的代码确定。</strong>本例能读取仿真成功标志，RoboDojo 以及一般真机部署须另行验证结果。</p>
+<figure class="flow"><figcaption><span>图 2　第六轮如何决定松手与回传图像</span><button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg role="img" aria-label="第六轮如何决定松手与回传图像" width="246pt" height="497pt"
+ viewBox="0.00 0.00 245.52 496.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(5.76 490.76)">
+
+
+<g class="node">
+
+<path fill="#deecfc" stroke="#6c9bd0" stroke-width="1.1" d="M222,-485C222,-485 36,-485 36,-485 30,-485 24,-479 24,-473 24,-473 24,-461 24,-461 24,-455 30,-449 36,-449 36,-449 222,-449 222,-449 228,-449 234,-455 234,-461 234,-461 234,-473 234,-473 234,-479 228,-485 222,-485"/>
+<text text-anchor="middle" x="129" y="-463.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">测量碗、盘与夹爪的相对位置</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M222,-424C222,-424 36,-424 36,-424 30,-424 24,-418 24,-412 24,-412 24,-400 24,-400 24,-394 30,-388 36,-388 36,-388 222,-388 222,-388 228,-388 234,-394 234,-400 234,-400 234,-412 234,-412 234,-418 228,-424 222,-424"/>
+<text text-anchor="middle" x="129" y="-402.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">修正水平位置并估计碗底高度</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M129,-448.93C129,-443.24 129,-436.78 129,-430.67"/>
+<polygon fill="#658196" stroke="#658196" points="131.21,-430.53 129,-424.23 126.8,-430.53 131.21,-430.53"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M207.5,-363C207.5,-363 50.5,-363 50.5,-363 44.5,-363 38.5,-357 38.5,-351 38.5,-351 38.5,-339 38.5,-339 38.5,-333 44.5,-327 50.5,-327 50.5,-327 207.5,-327 207.5,-327 213.5,-327 219.5,-333 219.5,-339 219.5,-339 219.5,-351 219.5,-351 219.5,-357 213.5,-363 207.5,-363"/>
+<text text-anchor="middle" x="129" y="-341.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">执行下降并读取到位结果</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M129,-387.93C129,-382.24 129,-375.78 129,-369.67"/>
+<polygon fill="#658196" stroke="#658196" points="131.21,-369.53 129,-363.23 126.8,-369.53 131.21,-369.53"/>
+</g>
+
+<g class="node">
+
+<path fill="#fff0dc" stroke="#d8a363" stroke-width="1.1" d="M200.5,-302C200.5,-302 57.5,-302 57.5,-302 51.5,-302 45.5,-296 45.5,-290 45.5,-290 45.5,-278 45.5,-278 45.5,-272 51.5,-266 57.5,-266 57.5,-266 200.5,-266 200.5,-266 206.5,-266 212.5,-272 212.5,-278 212.5,-278 212.5,-290 212.5,-290 212.5,-296 206.5,-302 200.5,-302"/>
+<text text-anchor="middle" x="129" y="-280.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">已到位且任务未完成？</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M129,-326.93C129,-321.24 129,-314.78 129,-308.67"/>
+<polygon fill="#658196" stroke="#658196" points="131.21,-308.53 129,-302.23 126.8,-308.53 131.21,-308.53"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M102,-230C102,-230 44,-230 44,-230 38,-230 32,-224 32,-218 32,-218 32,-206 32,-206 32,-200 38,-194 44,-194 44,-194 102,-194 102,-194 108,-194 114,-200 114,-206 114,-206 114,-218 114,-218 114,-224 108,-230 102,-230"/>
+<text text-anchor="middle" x="73" y="-208.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">打开夹爪</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M115.16,-265.7C107.77,-256.46 98.59,-244.98 90.68,-235.11"/>
+<polygon fill="#658196" stroke="#658196" points="92.34,-233.65 86.68,-230.1 88.9,-236.4 92.34,-233.65"/>
+<text text-anchor="middle" x="111" y="-245.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">是</text>
+</g>
+
+<g class="node">
+
+<path fill="#fff0dc" stroke="#d8a363" stroke-width="1.1" d="M153,-169C153,-169 67,-169 67,-169 61,-169 55,-163 55,-157 55,-157 55,-145 55,-145 55,-139 61,-133 67,-133 67,-133 153,-133 153,-133 159,-133 165,-139 165,-145 165,-145 165,-157 165,-157 165,-163 159,-169 153,-169"/>
+<text text-anchor="middle" x="110" y="-147.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">任务已完成？</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M129.02,-265.79C128.77,-247.75 127.58,-218.67 123,-194 121.87,-187.94 120.16,-181.52 118.35,-175.57"/>
+<polygon fill="#658196" stroke="#658196" points="120.38,-174.68 116.37,-169.35 116.18,-176.02 120.38,-174.68"/>
+<text text-anchor="middle" x="133" y="-209.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">否</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M83.7,-193.93C87.43,-187.99 91.67,-181.23 95.64,-174.89"/>
+<polygon fill="#658196" stroke="#658196" points="97.71,-175.74 99.19,-169.23 93.98,-173.4 97.71,-175.74"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M112,-97C112,-97 12,-97 12,-97 6,-97 0,-91 0,-85 0,-85 0,-73 0,-73 0,-67 6,-61 12,-61 12,-61 112,-61 112,-61 118,-61 124,-67 124,-73 124,-73 124,-85 124,-85 124,-91 118,-97 112,-97"/>
+<text text-anchor="middle" x="62" y="-75.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">请求一张全景图</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M98.13,-132.7C91.86,-123.54 84.08,-112.19 77.34,-102.38"/>
+<polygon fill="#658196" stroke="#658196" points="79.11,-101.05 73.73,-97.1 75.47,-103.55 79.11,-101.05"/>
+<text text-anchor="middle" x="95" y="-112.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">否</text>
+</g>
+
+<g class="node">
+
+<path fill="#e3f5ef" stroke="#68ac98" stroke-width="1.1" d="M153,-36C153,-36 67,-36 67,-36 61,-36 55,-30 55,-24 55,-24 55,-12 55,-12 55,-6 61,0 67,0 67,0 153,0 153,0 159,0 165,-6 165,-12 165,-12 165,-24 165,-24 165,-30 159,-36 153,-36"/>
+<text text-anchor="middle" x="110" y="-14.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">返回运行结果</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M119.13,-132.88C124.01,-122.76 129.51,-109.51 132,-97 135.13,-81.31 135.82,-76.54 132,-61 130.41,-54.53 127.62,-47.94 124.55,-41.97"/>
+<polygon fill="#658196" stroke="#658196" points="126.38,-40.71 121.43,-36.23 122.5,-42.81 126.38,-40.71"/>
+<text text-anchor="middle" x="140" y="-76.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">是</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M75.88,-60.93C80.91,-54.75 86.67,-47.68 92,-41.12"/>
+<polygon fill="#658196" stroke="#658196" points="93.72,-42.51 95.98,-36.23 90.29,-39.73 93.72,-42.51"/>
+</g>
+</g>
+</svg></div><p class="figtext">依据附录 A 的放置代码重绘。真实记录中放置成功，这段程序只打印了五行信息。</p><details class="fold"><summary>展开 Mermaid 源码</summary><pre><code>flowchart TD
+  A[&quot;测量碗、盘与夹爪的相对位置&quot;]
+  B[&quot;修正水平位置并估计碗底高度&quot;]
+  C[&quot;执行下降并读取到位结果&quot;]
+  D[&quot;已到位且任务未完成？&quot;]
+  E[&quot;打开夹爪&quot;]
+  F[&quot;任务已完成？&quot;]
+  G[&quot;请求一张全景图&quot;]
+  H[&quot;返回运行结果&quot;]
+  A --&gt; B
+  B --&gt; C
+  C --&gt; D
+  D --&gt;|&quot;是&quot;| E
+  D --&gt;|&quot;否&quot;| F
+  E --&gt; F
+  F --&gt;|&quot;否&quot;| G
+  F --&gt;|&quot;是&quot;| H
+  G --&gt; H</code></pre></details></figure>
+<p><a href="https://dagroup-pku.github.io/PyRUA-Lean/">作者项目页提供两条轨迹的逐轮回放和放置代码 →</a></p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#A1">附录 A · 图 8、表 10 与执行代码 ↗</a></p></section>
+
+<section id="recovery"><span class="kicker">04　/　论文解读</span><h2>摩卡壶倒了，程序如何改用几何方法？</h2>
+<p>两组都打开了炉子，也都把摩卡壶弄倒了。工具调用基线又对倒下的壶尝试四次 VLA 抓取，最后失败。代码组重新抓住壶，从壶盖点云拟合平面，估计倾斜方向，扶正壶身，再把壶底对准炉头。</p>
+<figure class="flow"><figcaption><span>图 3　相同失误后的两条执行路径</span><button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg role="img" aria-label="相同失误后的两条执行路径" width="349pt" height="284pt"
+ viewBox="0.00 0.00 348.52 283.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(5.76 277.76)">
+
+
+<g class="node">
+
+<path fill="#deecfc" stroke="#6c9bd0" stroke-width="1.1" d="M193.5,-272C193.5,-272 121.5,-272 121.5,-272 115.5,-272 109.5,-266 109.5,-260 109.5,-260 109.5,-248 109.5,-248 109.5,-242 115.5,-236 121.5,-236 121.5,-236 193.5,-236 193.5,-236 199.5,-236 205.5,-242 205.5,-248 205.5,-248 205.5,-260 205.5,-260 205.5,-266 199.5,-272 193.5,-272"/>
+<text text-anchor="middle" x="157.5" y="-250.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">摩卡壶倒下</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M135.5,-213C135.5,-213 49.5,-213 49.5,-213 43.5,-213 37.5,-207 37.5,-201 37.5,-201 37.5,-189 37.5,-189 37.5,-183 43.5,-177 49.5,-177 49.5,-177 135.5,-177 135.5,-177 141.5,-177 147.5,-183 147.5,-189 147.5,-189 147.5,-201 147.5,-201 147.5,-207 141.5,-213 135.5,-213"/>
+<text text-anchor="middle" x="92.5" y="-191.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">工具调用基线</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M138,-235.9C131.31,-230.04 123.75,-223.4 116.74,-217.25"/>
+<polygon fill="#658196" stroke="#658196" points="118.18,-215.59 111.99,-213.09 115.27,-218.9 118.18,-215.59"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M281,-213C281,-213 188,-213 188,-213 182,-213 176,-207 176,-201 176,-201 176,-189 176,-189 176,-183 182,-177 188,-177 188,-177 281,-177 281,-177 287,-177 293,-183 293,-189 293,-189 293,-201 293,-201 293,-207 287,-213 281,-213"/>
+<text text-anchor="middle" x="234.5" y="-191.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">Python 代码组</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M180.6,-235.9C188.67,-229.92 197.82,-223.15 206.27,-216.9"/>
+<polygon fill="#658196" stroke="#658196" points="207.66,-218.61 211.41,-213.09 205.04,-215.07 207.66,-218.61"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M127,-154C127,-154 12,-154 12,-154 6,-154 0,-148 0,-142 0,-142 0,-130 0,-130 0,-124 6,-118 12,-118 12,-118 127,-118 127,-118 133,-118 139,-124 139,-130 139,-130 139,-142 139,-142 139,-148 133,-154 127,-154"/>
+<text text-anchor="middle" x="69.5" y="-132.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">重复调用抓取策略</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M85.6,-176.9C83.46,-171.6 81.07,-165.67 78.8,-160.04"/>
+<polygon fill="#658196" stroke="#658196" points="80.8,-159.11 76.4,-154.09 76.71,-160.76 80.8,-159.11"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M325,-154C325,-154 168,-154 168,-154 162,-154 156,-148 156,-142 156,-142 156,-130 156,-130 156,-124 162,-118 168,-118 168,-118 325,-118 325,-118 331,-118 337,-124 337,-130 337,-130 337,-142 337,-142 337,-148 331,-154 325,-154"/>
+<text text-anchor="middle" x="246.5" y="-132.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">重新抓取并拟合壶盖平面</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M238.1,-176.9C239.19,-171.71 240.41,-165.92 241.57,-160.4"/>
+<polygon fill="#658196" stroke="#658196" points="243.76,-160.71 242.9,-154.09 239.45,-159.8 243.76,-160.71"/>
+</g>
+
+<g class="node">
+
+<path fill="#fff0dc" stroke="#d8a363" stroke-width="1.1" d="M119.5,-95C119.5,-95 19.5,-95 19.5,-95 13.5,-95 7.5,-89 7.5,-83 7.5,-83 7.5,-71 7.5,-71 7.5,-65 13.5,-59 19.5,-59 19.5,-59 119.5,-59 119.5,-59 125.5,-59 131.5,-65 131.5,-71 131.5,-71 131.5,-83 131.5,-83 131.5,-89 125.5,-95 119.5,-95"/>
+<text text-anchor="middle" x="69.5" y="-73.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">四次尝试后失败</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M69.5,-117.9C69.5,-112.71 69.5,-106.92 69.5,-101.4"/>
+<polygon fill="#658196" stroke="#658196" points="71.71,-101.39 69.5,-95.09 67.3,-101.39 71.71,-101.39"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M296.5,-95C296.5,-95 196.5,-95 196.5,-95 190.5,-95 184.5,-89 184.5,-83 184.5,-83 184.5,-71 184.5,-71 184.5,-65 190.5,-59 196.5,-59 196.5,-59 296.5,-59 296.5,-59 302.5,-59 308.5,-65 308.5,-71 308.5,-71 308.5,-83 308.5,-83 308.5,-89 302.5,-95 296.5,-95"/>
+<text text-anchor="middle" x="246.5" y="-73.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">估计倾斜并扶正</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M246.5,-117.9C246.5,-112.71 246.5,-106.92 246.5,-101.4"/>
+<polygon fill="#658196" stroke="#658196" points="248.71,-101.39 246.5,-95.09 244.3,-101.39 248.71,-101.39"/>
+</g>
+
+<g class="node">
+
+<path fill="#e3f5ef" stroke="#68ac98" stroke-width="1.1" d="M296.5,-36C296.5,-36 196.5,-36 196.5,-36 190.5,-36 184.5,-30 184.5,-24 184.5,-24 184.5,-12 184.5,-12 184.5,-6 190.5,0 196.5,0 196.5,0 296.5,0 296.5,0 302.5,0 308.5,-6 308.5,-12 308.5,-12 308.5,-24 308.5,-24 308.5,-30 302.5,-36 296.5,-36"/>
+<text text-anchor="middle" x="246.5" y="-14.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">将壶底对准炉头</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M246.5,-58.9C246.5,-53.71 246.5,-47.92 246.5,-42.4"/>
+<polygon fill="#658196" stroke="#658196" points="248.71,-42.39 246.5,-36.09 244.3,-42.39 248.71,-42.39"/>
+</g>
+</g>
+</svg></div><p class="figtext">这条记录展示了可执行的恢复逻辑。不能把主实验的全部提升都归于恢复，冻结 VLA 在不同运行中也可能给出不同结果。</p><details class="fold"><summary>展开 Mermaid 源码</summary><pre><code>flowchart TD
+  A[&quot;摩卡壶倒下&quot;]
+  B[&quot;工具调用基线&quot;]
+  C[&quot;Python 代码组&quot;]
+  D[&quot;重复调用抓取策略&quot;]
+  E[&quot;重新抓取并拟合壶盖平面&quot;]
+  F[&quot;四次尝试后失败&quot;]
+  G[&quot;估计倾斜并扶正&quot;]
+  H[&quot;将壶底对准炉头&quot;]
+  A --&gt; B
+  A --&gt; C
+  B --&gt; D
+  C --&gt; E
+  D --&gt; F
+  E --&gt; G
+  G --&gt; H</code></pre></details></figure>
+<h3>这种行为有多常见？</h3>
+<p>附录 C 统计了 700 条主实验轨迹中的 11,145 个代码块。每块平均执行 2.1 个动作原语，以下行为可重叠。</p>
+<table><thead><tr><th scope="col">代码行为</th><th scope="col">占比</th><th scope="col">能说明什么</th></tr></thead><tbody>
+<tr><td data-col="代码行为">执行至少两个动作原语</td><td data-col="占比">45%</td><td data-col="能说明什么">一次推理可以发起多步执行。</td></tr>
+<tr><td data-col="代码行为">后续动作取决于先前结果</td><td data-col="占比">19%</td><td data-col="能说明什么">代码中存在局部反馈分支。</td></tr>
+<tr><td data-col="代码行为">循环执行运动</td><td data-col="占比">14%</td><td data-col="能说明什么">程序能根据条件重复执行。</td></tr>
+<tr><td data-col="代码行为">重试 VLA</td><td data-col="占比">8%</td><td data-col="能说明什么">只统计重试，不能当作 VLA 总调用率。</td></tr>
+<tr><td data-col="代码行为">用 NumPy 计算</td><td data-col="占比">30%</td><td data-col="能说明什么">可直接处理图像与点云。</td></tr>
+<tr><td data-col="代码行为">复用先前变量或调用先前函数</td><td data-col="占比">19% / 7%</td><td data-col="能说明什么">同一任务中可跨轮保存中间结果。</td></tr>
+<tr><td data-col="代码行为">请求相机图像</td><td data-col="占比">84%</td><td data-col="能说明什么">按需观察仍可非常频繁。</td></tr>
+</tbody></table>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#A4">附录 C、D · 表 12、图 14 ↗</a></p></section>
+
+<section id="cost"><span class="kicker">05　/　论文解读</span><h2>65% 的输入节省从哪里来？</h2>
+<p>主对照使用相同的 GPT-6 Astra、底层原语、冻结策略和任务实例。两组的模型调用预算相同，一次调用能执行的动作数不同。140 个任务各跑 5 个实例，每个实例两种方法各跑一次。</p>
+<table><thead><tr><th scope="col">基准</th><th scope="col">工具调用</th><th scope="col">Python 代码</th><th scope="col">成功率增量</th></tr></thead><tbody>
+<tr><td data-col="基准">LIBERO-PRO</td><td data-col="工具调用">83.0%</td><td data-col="Python 代码">94.0%</td><td data-col="成功率增量">+11.0 个百分点</td></tr>
+<tr><td data-col="基准">RoboTwin 2.0</td><td data-col="工具调用">60.0%</td><td data-col="Python 代码">69.2%</td><td data-col="成功率增量">+9.2 个百分点</td></tr>
+<tr><td data-col="基准">RoboCasa365 单项</td><td data-col="工具调用">78.9%</td><td data-col="Python 代码">86.7%</td><td data-col="成功率增量">+7.8 个百分点</td></tr>
+<tr><td data-col="基准">RoboCasa365 复合</td><td data-col="工具调用">34.4%</td><td data-col="Python 代码">39.4%</td><td data-col="成功率增量">+5.0 个百分点</td></tr>
+<tr><td data-col="基准">全部 700 个实例</td><td data-col="工具调用">63.1%</td><td data-col="Python 代码">71.7%</td><td data-col="成功率增量">+8.6 个百分点</td></tr>
+</tbody></table>
+<p>标题里的 14% 是相对提升。两组共同成功的实例上，每次任务平均调用从 17.0 次降至 8.7 次，累计输入从 788k 降至 276k token，按当时价格估算的费用从 1.63 美元降至 0.74 美元。</p>
+<p>总输入量取决于调用次数和每次的输入量。LIBERO-PRO 上，基线的调用次数是代码组的 2.55 倍，每次输入是 1.76 倍，合计约 4.48 倍。在 RoboCasa365 单项任务上，代码组每次输入反而更大。计入失败后，单项任务平均费用分别为 0.94 和 0.96 美元。<strong>这些数据无法直接换算为单轮推理加速。</strong></p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#S3.SS5">§3.5–3.8 · 表 2 与附录 E ↗</a></p></section>
+
+<section id="feedback"><span class="kicker">06　/　论文解读</span><h2>只把相机改成按需调用，会发生什么？</h2>
+<p>作者给工具调用基线加了一个对照。移动后只返回文字，需要图片时模型再调用相机工具。结果为更多的取图与决策轮次付出了代价。</p>
+<table><thead><tr><th scope="col">LIBERO-PRO</th><th scope="col">每步自动取图</th><th scope="col">工具按需取图</th><th scope="col">Python 组合执行</th></tr></thead><tbody>
+<tr><td data-col="LIBERO-PRO">全部 200 例成功率</td><td data-col="每步自动取图">83.0%</td><td data-col="工具按需取图">68.5%</td><td data-col="Python 组合执行">94.0%</td></tr>
+<tr><td data-col="LIBERO-PRO">耗尽调用预算的实例</td><td data-col="每步自动取图">25</td><td data-col="工具按需取图">46</td><td data-col="Python 组合执行">7</td></tr>
+<tr><td data-col="LIBERO-PRO">平均模型调用次数</td><td data-col="每步自动取图">19.9</td><td data-col="工具按需取图">22.8</td><td data-col="Python 组合执行">7.4</td></tr>
+<tr><td data-col="LIBERO-PRO">平均累计输入</td><td data-col="每步自动取图">1.07M</td><td data-col="工具按需取图">1.07M</td><td data-col="Python 组合执行">222k</td></tr>
+</tbody></table>
+<p>后两行只比较三组都成功的 131 例。单独撤掉自动图像后，成功率下降 14.5 个百分点，累计输入几乎相同。该实验没有单独测出按需观测在 Python 系统内部的净收益。</p>
+<p><strong>对 Dhow S1 的启发。</strong>当一段运动结束，Harness 可以先检查命令与实际位姿的差异。若夹爪接触改变了物体位置，就刷新局部证据。若静态标定仍然有效，就继续复用。评价时要连同漏看关键证据造成的重复推理一起统计。</p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#A7">附录 G · 表 14 ↗</a></p></section>
+
+<section id="grounding"><span class="kicker">07　/　论文解读</span><h2>RoboDojo 没给深度，物体高度从何而来？</h2>
+<p>输入包含头部及双腕三张 RGB 图和机器人状态。系统已知工作站标定、基座位置与桌高。<code>locate</code> 使用 SAM 3 分割与多视角几何，返回物体中心、顶部、占地范围、建议抓取朝向及支持测量的相机数量。<strong>没有 VLA 时，工具仍然带有显著的感知和抓取先验。</strong></p>
+<figure class="flow"><figcaption><span>图 4　高度信息何时足以支持抓取？</span><button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg role="img" aria-label="高度信息何时足以支持抓取？" width="394pt" height="303pt"
+ viewBox="0.00 0.00 393.52 302.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(5.76 296.76)">
+
+
+<g class="node">
+
+<path fill="#deecfc" stroke="#6c9bd0" stroke-width="1.1" d="M369.5,-291C369.5,-291 197.5,-291 197.5,-291 191.5,-291 185.5,-285 185.5,-279 185.5,-279 185.5,-267 185.5,-267 185.5,-261 191.5,-255 197.5,-255 197.5,-255 369.5,-255 369.5,-255 375.5,-255 381.5,-261 381.5,-267 381.5,-267 381.5,-279 381.5,-279 381.5,-285 375.5,-291 369.5,-291"/>
+<text text-anchor="middle" x="283.5" y="-269.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">头部相机估计物体占地范围</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M362,-230C362,-230 205,-230 205,-230 199,-230 193,-224 193,-218 193,-218 193,-206 193,-206 193,-200 199,-194 205,-194 205,-194 362,-194 362,-194 368,-194 374,-200 374,-206 374,-206 374,-218 374,-218 374,-224 368,-230 362,-230"/>
+<text text-anchor="middle" x="283.5" y="-208.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">检查可见视角与几何约束</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M283.5,-254.93C283.5,-249.24 283.5,-242.78 283.5,-236.67"/>
+<polygon fill="#658196" stroke="#658196" points="285.71,-236.53 283.5,-230.23 281.3,-236.53 285.71,-236.53"/>
+</g>
+
+<g class="node">
+
+<path fill="#fff0dc" stroke="#d8a363" stroke-width="1.1" d="M297,-169C297,-169 168,-169 168,-169 162,-169 156,-163 156,-157 156,-157 156,-145 156,-145 156,-139 162,-133 168,-133 168,-133 297,-133 297,-133 303,-133 309,-139 309,-145 309,-145 309,-157 309,-157 309,-163 303,-169 297,-169"/>
+<text text-anchor="middle" x="232.5" y="-147.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">当前高度是否可信？</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M268.75,-193.93C263.4,-187.75 257.29,-180.68 251.62,-174.12"/>
+<polygon fill="#658196" stroke="#658196" points="253.18,-172.56 247.39,-169.23 249.85,-175.44 253.18,-172.56"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M297,-97C297,-97 182,-97 182,-97 176,-97 170,-91 170,-85 170,-85 170,-73 170,-73 170,-67 176,-61 182,-61 182,-61 297,-61 297,-61 303,-61 309,-67 309,-73 309,-73 309,-85 309,-85 309,-91 303,-97 297,-97"/>
+<text text-anchor="middle" x="239.5" y="-75.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">移动腕部相机补看</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M234.23,-132.7C235.11,-123.88 236.2,-113.03 237.15,-103.47"/>
+<polygon fill="#658196" stroke="#658196" points="239.36,-103.59 237.79,-97.1 234.97,-103.15 239.36,-103.59"/>
+<text text-anchor="middle" x="241.5" y="-112.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">否</text>
+</g>
+
+<g class="node">
+
+<path fill="#e3f5ef" stroke="#68ac98" stroke-width="1.1" d="M141,-97C141,-97 12,-97 12,-97 6,-97 0,-91 0,-85 0,-85 0,-73 0,-73 0,-67 6,-61 12,-61 12,-61 141,-61 141,-61 147,-61 153,-67 153,-73 153,-73 153,-85 153,-85 153,-91 147,-97 141,-97"/>
+<text text-anchor="middle" x="76.5" y="-75.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">计算抓取目标并执行</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M194.34,-132.88C171.97,-122.84 143.63,-110.12 120.34,-99.67"/>
+<polygon fill="#658196" stroke="#658196" points="121.19,-97.64 114.54,-97.07 119.38,-101.66 121.19,-97.64"/>
+<text text-anchor="middle" x="169.5" y="-112.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">是</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M370,-36C370,-36 241,-36 241,-36 235,-36 229,-30 229,-24 229,-24 229,-12 229,-12 229,-6 235,0 241,0 241,0 370,0 370,0 376,0 382,-6 382,-12 382,-12 382,-24 382,-24 382,-30 376,-36 370,-36"/>
+<text text-anchor="middle" x="305.5" y="-14.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">融合掩码与相机标定</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M258.59,-60.93C265.64,-54.63 273.73,-47.4 281.19,-40.73"/>
+<polygon fill="#658196" stroke="#658196" points="283,-42.07 286.22,-36.23 280.06,-38.79 283,-42.07"/>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M311.34,-36.24C320.03,-64.77 333.72,-123.19 317.5,-169 314.96,-176.19 310.6,-183.04 305.84,-189.05"/>
+<polygon fill="#658196" stroke="#658196" points="304.14,-187.65 301.78,-193.89 307.52,-190.48 304.14,-187.65"/>
+<text text-anchor="middle" x="347.5" y="-112.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">重新测量</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M134,-36C134,-36 19,-36 19,-36 13,-36 7,-30 7,-24 7,-24 7,-12 7,-12 7,-6 13,0 19,0 19,0 134,0 134,0 140,0 146,-6 146,-12 146,-12 146,-24 146,-24 146,-30 140,-36 134,-36"/>
+<text text-anchor="middle" x="76.5" y="-14.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">检查夹爪实际开度</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M76.5,-60.93C76.5,-55.24 76.5,-48.78 76.5,-42.67"/>
+<polygon fill="#658196" stroke="#658196" points="78.71,-42.53 76.5,-36.23 74.3,-42.53 78.71,-42.53"/>
+</g>
+</g>
+</svg></div><p class="figtext">按 §4.2 和附录 I 归纳的典型过程。只见一个视角时，接口会标明高度来自估计。补看路径由生成的代码决定。</p><details class="fold"><summary>展开 Mermaid 源码</summary><pre><code>flowchart TD
+  A[&quot;头部相机估计物体占地范围&quot;]
+  B[&quot;检查可见视角与几何约束&quot;]
+  C[&quot;当前高度是否可信？&quot;]
+  D[&quot;移动腕部相机补看&quot;]
+  E[&quot;融合掩码与相机标定&quot;]
+  F[&quot;计算抓取目标并执行&quot;]
+  G[&quot;检查夹爪实际开度&quot;]
+  A --&gt; B
+  B --&gt; C
+  C --&gt;|&quot;否&quot;| D
+  D --&gt; E
+  E --&gt;|&quot;重新测量&quot;| B
+  C --&gt;|&quot;是&quot;| F
+  F --&gt; G</code></pre></details></figure>
+<table><thead><tr><th scope="col">平均成功率</th><th scope="col">Astra 直接控制</th><th scope="col">PyRUA-Lean RGB</th><th scope="col">另加深度与矩阵</th></tr></thead><tbody>
+<tr><td data-col="平均成功率">泛化</td><td data-col="Astra 直接控制">30.50%</td><td data-col="PyRUA-Lean RGB">45.83%</td><td data-col="另加深度与矩阵">43.83%</td></tr>
+<tr><td data-col="平均成功率">精细操作</td><td data-col="Astra 直接控制">4.00%</td><td data-col="PyRUA-Lean RGB">37.25%</td><td data-col="另加深度与矩阵">41.00%</td></tr>
+<tr><td data-col="平均成功率">长程任务</td><td data-col="Astra 直接控制">8.25%</td><td data-col="PyRUA-Lean RGB">48.00%</td><td data-col="另加深度与矩阵">49.00%</td></tr>
+<tr><td data-col="平均成功率">记忆</td><td data-col="Astra 直接控制">38.67%</td><td data-col="PyRUA-Lean RGB">63.00%</td><td data-col="另加深度与矩阵">64.00%</td></tr>
+<tr><td data-col="平均成功率">开放任务</td><td data-col="Astra 直接控制">31.00%</td><td data-col="PyRUA-Lean RGB">64.00%</td><td data-col="另加深度与矩阵">64.25%</td></tr>
+<tr><td data-col="平均成功率">五维等权平均</td><td data-col="Astra 直接控制">22.48%</td><td data-col="PyRUA-Lean RGB">51.62%</td><td data-col="另加深度与矩阵">52.42%</td></tr>
+</tbody></table>
+<p>RGB 组覆盖 42 个任务、2,100 回合。按回合直接汇总是 1,061 / 2,100，约 50.5%。表中的 51.62% 按榜单对五项能力等权平均，58.20 则是给部分进度计分的 Score。直接控制组还改变了感知接口、提示词和推理强度，差距不能全部归因于 Python。</p>
+<p>同一评测种子下，增加深度和矩阵使平均成功率提高 0.80 个百分点，精细操作提高 3.75 个百分点。深度配置不参与标准榜单。RGB 组本就能通过标定和主动观察恢复部分几何信息。</p>
+<h3>失败集中在哪里？</h3>
+<p>语言堆叠积木达到 100%，模仿排序达到 98%。按指定次数按按钮和插钥匙均为 0%，搭塔为 2%，倒液体为 8%。作者提出接触反馈不足和配合精度可能是原因，尚未逐条验证。RGB 组每回合平均 25.7 次模型调用，约 12.7 分钟。</p>
+<p>这给 D0 留下一个可检验的问题。对按压任务，能否通过位移和力觉历史辨别“碰到按钮”和“真正触发”？应使用独立的触发记录评测判断，避免把评分信号直接提供给模型。</p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#S4.SS2">§4.1–4.4 · 表 4–7、附录 I ↗</a></p></section>
+
+<section id="training"><span class="kicker">08　/　论文解读</span><h2>4B 学会了什么？</h2>
+<p>PyRUA-Lean Coder v0.1-4B 从 Qwen3.5-4B 开始全参 GRPO。训练用 LIBERO-PRO 的 9 个任务、每任务 5 个种子。45 是不同任务实例数，训练共执行 3,840 个回合。没有 SFT 和专家演示，唯一奖励是最终任务是否成功。</p>
+<figure class="flow"><figcaption><span>图 5　4B 如何通过仿真反馈学习写程序</span><button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg role="img" aria-label="4B 如何通过仿真反馈学习写程序" width="320pt" height="497pt"
+ viewBox="0.00 0.00 320.02 496.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(5.76 490.76)">
+
+
+<g class="node">
+
+<path fill="#deecfc" stroke="#6c9bd0" stroke-width="1.1" d="M264,-485C264,-485 143,-485 143,-485 137,-485 131,-479 131,-473 131,-473 131,-461 131,-461 131,-455 137,-449 143,-449 143,-449 264,-449 264,-449 270,-449 276,-455 276,-461 276,-461 276,-473 276,-473 276,-479 270,-485 264,-485"/>
+<text text-anchor="middle" x="203.5" y="-463.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">每轮抽取 16 个实例</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M219.5,-424C219.5,-424 77.5,-424 77.5,-424 71.5,-424 65.5,-418 65.5,-412 65.5,-412 65.5,-400 65.5,-400 65.5,-394 71.5,-388 77.5,-388 77.5,-388 219.5,-388 219.5,-388 225.5,-388 231.5,-394 231.5,-400 231.5,-400 231.5,-412 231.5,-412 231.5,-418 225.5,-424 219.5,-424"/>
+<text text-anchor="middle" x="148.5" y="-402.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">每个实例采样 8 条轨迹</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M187.59,-448.93C181.83,-442.75 175.23,-435.68 169.12,-429.12"/>
+<polygon fill="#658196" stroke="#658196" points="170.47,-427.34 164.56,-424.23 167.25,-430.34 170.47,-427.34"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M221,-363C221,-363 68,-363 68,-363 62,-363 56,-357 56,-351 56,-351 56,-339 56,-339 56,-333 62,-327 68,-327 68,-327 221,-327 221,-327 227,-327 233,-333 233,-339 233,-339 233,-351 233,-351 233,-357 227,-363 221,-363"/>
+<text text-anchor="middle" x="144.5" y="-341.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">生成推理与 Python 代码</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M147.34,-387.93C146.96,-382.24 146.52,-375.78 146.1,-369.67"/>
+<polygon fill="#658196" stroke="#658196" points="148.29,-369.37 145.67,-363.23 143.89,-369.67 148.29,-369.37"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M141,-302C141,-302 12,-302 12,-302 6,-302 0,-296 0,-290 0,-290 0,-278 0,-278 0,-272 6,-266 12,-266 12,-266 141,-266 141,-266 147,-266 153,-272 153,-278 153,-278 153,-290 153,-290 153,-296 147,-302 141,-302"/>
+<text text-anchor="middle" x="76.5" y="-280.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">执行原语并读取反馈</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M124.83,-326.93C117.57,-320.63 109.23,-313.4 101.55,-306.73"/>
+<polygon fill="#658196" stroke="#658196" points="102.56,-304.69 96.36,-302.23 99.67,-308.03 102.56,-304.69"/>
+</g>
+
+<g class="node">
+
+<path fill="#fff0dc" stroke="#d8a363" stroke-width="1.1" d="M212.5,-241C212.5,-241 112.5,-241 112.5,-241 106.5,-241 100.5,-235 100.5,-229 100.5,-229 100.5,-217 100.5,-217 100.5,-211 106.5,-205 112.5,-205 112.5,-205 212.5,-205 212.5,-205 218.5,-205 224.5,-211 224.5,-217 224.5,-217 224.5,-229 224.5,-229 224.5,-235 218.5,-241 212.5,-241"/>
+<text text-anchor="middle" x="162.5" y="-219.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">回合结束了吗？</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M101.37,-265.93C111.09,-259.27 122.32,-251.57 132.48,-244.6"/>
+<polygon fill="#658196" stroke="#658196" points="133.73,-246.41 137.68,-241.03 131.24,-242.77 133.73,-246.41"/>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M164.09,-241.23C165.14,-257.17 165.64,-281.42 161.5,-302 160.22,-308.36 158,-314.99 155.58,-321.04"/>
+<polygon fill="#658196" stroke="#658196" points="153.53,-320.21 153.11,-326.88 157.59,-321.93 153.53,-320.21"/>
+<text text-anchor="middle" x="171.5" y="-281.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">否</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M220,-169C220,-169 105,-169 105,-169 99,-169 93,-163 93,-157 93,-157 93,-145 93,-145 93,-139 99,-133 105,-133 105,-133 220,-133 220,-133 226,-133 232,-139 232,-145 232,-145 232,-157 232,-157 232,-163 226,-169 220,-169"/>
+<text text-anchor="middle" x="162.5" y="-147.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">按成功或失败打分</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M162.5,-204.7C162.5,-195.88 162.5,-185.03 162.5,-175.47"/>
+<polygon fill="#658196" stroke="#658196" points="164.71,-175.4 162.5,-169.1 160.3,-175.4 164.71,-175.4"/>
+<text text-anchor="middle" x="168.5" y="-184.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">是</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M296.5,-108C296.5,-108 124.5,-108 124.5,-108 118.5,-108 112.5,-102 112.5,-96 112.5,-96 112.5,-84 112.5,-84 112.5,-78 118.5,-72 124.5,-72 124.5,-72 296.5,-72 296.5,-72 302.5,-72 308.5,-78 308.5,-84 308.5,-84 308.5,-96 308.5,-96 308.5,-102 302.5,-108 296.5,-108"/>
+<text text-anchor="middle" x="210.5" y="-86.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">组内归一化并更新生成策略</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M176.38,-132.93C181.41,-126.75 187.17,-119.68 192.5,-113.12"/>
+<polygon fill="#658196" stroke="#658196" points="194.22,-114.51 196.48,-108.23 190.79,-111.73 194.22,-114.51"/>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M234.78,-108.07C246.69,-118.58 258.5,-133.23 258.5,-150 258.5,-407 258.5,-407 258.5,-407 258.5,-422.19 248.62,-435.11 237.24,-444.94"/>
+<polygon fill="#658196" stroke="#658196" points="235.78,-443.28 232.29,-448.97 238.57,-446.7 235.78,-443.28"/>
+<text text-anchor="middle" x="281.5" y="-281.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">继续训练</text>
+</g>
+
+<g class="node">
+
+<path fill="#e3f5ef" stroke="#68ac98" stroke-width="1.1" d="M294.5,-36C294.5,-36 126.5,-36 126.5,-36 120.5,-36 114.5,-30 114.5,-24 114.5,-24 114.5,-12 114.5,-12 114.5,-6 120.5,0 126.5,0 126.5,0 294.5,0 294.5,0 300.5,0 306.5,-6 306.5,-12 306.5,-12 306.5,-24 306.5,-24 306.5,-30 300.5,-36 294.5,-36"/>
+<text text-anchor="middle" x="210.5" y="-14.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">30 轮，共 60 次优化器更新</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M210.5,-71.7C210.5,-62.88 210.5,-52.03 210.5,-42.47"/>
+<polygon fill="#658196" stroke="#658196" points="212.71,-42.4 210.5,-36.1 208.3,-42.4 212.71,-42.4"/>
+<text text-anchor="middle" x="233.5" y="-51.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">训练结束</text>
+</g>
+</g>
+</svg></div><p class="figtext">每轮共 128 回合，分两次更新。策略梯度覆盖推理与代码，VLA 和感知服务保持冻结。</p><details class="fold"><summary>展开 Mermaid 源码</summary><pre><code>flowchart TD
+  A[&quot;每轮抽取 16 个实例&quot;]
+  B[&quot;每个实例采样 8 条轨迹&quot;]
+  C[&quot;生成推理与 Python 代码&quot;]
+  D[&quot;执行原语并读取反馈&quot;]
+  E[&quot;回合结束了吗？&quot;]
+  F[&quot;按成功或失败打分&quot;]
+  G[&quot;组内归一化并更新生成策略&quot;]
+  H[&quot;30 轮，共 60 次优化器更新&quot;]
+  A --&gt; B
+  B --&gt; C
+  C --&gt; D
+  D --&gt; E
+  E --&gt;|&quot;否&quot;| C
+  E --&gt;|&quot;是&quot;| F
+  F --&gt; G
+  G --&gt;|&quot;继续训练&quot;| A
+  G --&gt;|&quot;训练结束&quot;| H</code></pre></details></figure>
+<table><thead><tr><th scope="col">评测范围</th><th scope="col">原始 4B</th><th scope="col">原始 27B</th><th scope="col">训练后 4B</th></tr></thead><tbody>
+<tr><td data-col="评测范围">训练用 45 例</td><td data-col="原始 4B">37.8%</td><td data-col="原始 27B">64.4%</td><td data-col="训练后 4B">71.1%</td></tr>
+<tr><td data-col="评测范围">未见 LIBERO-PRO 任务</td><td data-col="原始 4B">13.5%</td><td data-col="原始 27B">38.1%</td><td data-col="训练后 4B">37.4%</td></tr>
+<tr><td data-col="评测范围">RoboTwin 2.0</td><td data-col="原始 4B">14.0%</td><td data-col="原始 27B">20.8%</td><td data-col="训练后 4B">52.4%</td></tr>
+<tr><td data-col="评测范围">RoboCasa365 单项</td><td data-col="原始 4B">52.2%</td><td data-col="原始 27B">65.6%</td><td data-col="训练后 4B">76.7%</td></tr>
+<tr><td data-col="评测范围">RoboCasa365 复合</td><td data-col="原始 4B">12.5%</td><td data-col="原始 27B">13.1%</td><td data-col="训练后 4B">19.4%</td></tr>
+<tr><td data-col="评测范围">未见共 655 例</td><td data-col="原始 4B">18.8%</td><td data-col="原始 27B">29.2%</td><td data-col="训练后 4B">44.1%</td></tr>
+</tbody></table>
+<p>训练后，每次调用生成的代码块数量中位数从 9 降至 1，模型更常等到看到执行结果再继续。上下文溢出率从 19.2% 降到 3.4%，但主动放弃从 6.9% 升至 25.2%，超时从 2.4% 升至 16.8%。底层操作由相同的原语和冻结策略承担。4B 在无 VLA 的 RoboDojo 上没有接受这项验证。</p>
+<h3>与后续 PyRUA-Coder 1.0 的关系</h3>
+<p>本文 v2 的实验全部在仿真中完成。<a href="../papers.html#pyrua">另见 7.3 的 PyRUA-Coder 1.0</a>。后续 27B 模型在代码中保留必要的短语义注释，并报告了未见真实双臂 Franka 的实验。对 S1 可另测动作之外的短反馈能否减少重复错误，例如记录“上次下压受阻，尚未确认触发”。<a href="https://arxiv.org/abs/2612.17172">后续论文 →</a></p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#S5.SS1">§5 · 表 8、9 与附录 J ↗</a></p></section>
+
+<section id="solver"><span class="kicker">09　/　Dhow S1 · 待验证设计</span><h2>同一个放碗问题，Dhow S1 把哪一步交给模型？</h2>
+<p><strong>以下是 Dhow S1 的设计建议。</strong>把夹爪、碗底、盘面分别测到哪里交给 Harness。把下一步移动、是否继续下降、是否具备松手条件交给 Sys1。Sys0 跟踪已接受的目标并处理高频反馈。</p>
+<figure class="flow"><figcaption><span>图 6　Dhow S1 的上下文构造与异步执行</span><button class="zoom" type="button" hidden>放大查看</button></figcaption><div class="drawing"><svg role="img" aria-label="Dhow S1 的上下文构造与异步执行" width="451pt" height="497pt"
+ viewBox="0.00 0.00 451.02 496.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(5.76 490.76)">
+
+
+<g class="node">
+
+<path fill="#deecfc" stroke="#6c9bd0" stroke-width="1.1" d="M195,-485C195,-485 12,-485 12,-485 6,-485 0,-479 0,-473 0,-473 0,-461 0,-461 0,-455 6,-449 12,-449 12,-449 195,-449 195,-449 201,-449 207,-455 207,-461 207,-461 207,-473 207,-473 207,-479 201,-485 195,-485"/>
+<text text-anchor="middle" x="103.5" y="-463.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">Sys2 按需生成或修改 Python</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M331,-424C331,-424 146,-424 146,-424 140,-424 134,-418 134,-412 134,-412 134,-400 134,-400 134,-394 140,-388 146,-388 146,-388 331,-388 331,-388 337,-388 343,-394 343,-400 343,-400 343,-412 343,-412 343,-418 337,-424 331,-424"/>
+<text text-anchor="middle" x="238.5" y="-402.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">Harness 持续读取观测和历史</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M142.55,-448.93C158.5,-441.96 177.05,-433.86 193.56,-426.64"/>
+<polygon fill="#658196" stroke="#658196" points="194.65,-428.57 199.54,-424.03 192.88,-424.53 194.65,-428.57"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M338,-363C338,-363 209,-363 209,-363 203,-363 197,-357 197,-351 197,-351 197,-339 197,-339 197,-333 203,-327 209,-327 209,-327 338,-327 338,-327 344,-327 350,-333 350,-339 350,-339 350,-351 350,-351 350,-357 344,-363 338,-363"/>
+<text text-anchor="middle" x="273.5" y="-341.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">构造当前多模态问题</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M248.62,-387.93C252.15,-381.99 256.16,-375.23 259.92,-368.89"/>
+<polygon fill="#658196" stroke="#658196" points="261.96,-369.77 263.28,-363.23 258.17,-367.52 261.96,-369.77"/>
+</g>
+
+<g class="node">
+
+<path fill="#deecfc" stroke="#6c9bd0" stroke-width="1.1" d="M311.5,-291C311.5,-291 249.5,-291 249.5,-291 243.5,-291 237.5,-285 237.5,-279 237.5,-279 237.5,-267 237.5,-267 237.5,-261 243.5,-255 249.5,-255 249.5,-255 311.5,-255 311.5,-255 317.5,-255 323.5,-261 323.5,-267 323.5,-267 323.5,-279 323.5,-279 323.5,-285 317.5,-291 311.5,-291"/>
+<text text-anchor="middle" x="280.5" y="-269.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">Sys1 求解</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M275.23,-326.7C276.11,-317.88 277.2,-307.03 278.15,-297.47"/>
+<polygon fill="#658196" stroke="#658196" points="280.36,-297.59 278.79,-291.1 275.97,-297.15 280.36,-297.59"/>
+</g>
+
+<g class="node">
+
+<path fill="#fff0dc" stroke="#d8a363" stroke-width="1.1" d="M359,-230C359,-230 202,-230 202,-230 196,-230 190,-224 190,-218 190,-218 190,-206 190,-206 190,-200 196,-194 202,-194 202,-194 359,-194 359,-194 365,-194 371,-200 371,-206 371,-206 371,-218 371,-218 371,-224 365,-230 359,-230"/>
+<text text-anchor="middle" x="280.5" y="-208.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">当前证据能否支持决策？</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M280.5,-254.93C280.5,-249.24 280.5,-242.78 280.5,-236.67"/>
+<polygon fill="#658196" stroke="#658196" points="282.71,-236.53 280.5,-230.23 278.3,-236.53 282.71,-236.53"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M166.5,-158C166.5,-158 66.5,-158 66.5,-158 60.5,-158 54.5,-152 54.5,-146 54.5,-146 54.5,-134 54.5,-134 54.5,-128 60.5,-122 66.5,-122 66.5,-122 166.5,-122 166.5,-122 172.5,-122 178.5,-128 178.5,-134 178.5,-134 178.5,-146 178.5,-146 178.5,-152 172.5,-158 166.5,-158"/>
+<text text-anchor="middle" x="116.5" y="-136.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">报告欠缺的条件</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M240.38,-193.88C216.87,-183.84 187.07,-171.12 162.59,-160.67"/>
+<polygon fill="#658196" stroke="#658196" points="163.15,-158.51 156.49,-158.07 161.42,-162.57 163.15,-158.51"/>
+<text text-anchor="middle" x="214.5" y="-173.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">否</text>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M365,-158C365,-158 208,-158 208,-158 202,-158 196,-152 196,-146 196,-146 196,-134 196,-134 196,-128 202,-122 208,-122 208,-122 365,-122 365,-122 371,-122 377,-128 377,-134 377,-134 377,-146 377,-146 377,-152 371,-158 365,-158"/>
+<text text-anchor="middle" x="286.5" y="-136.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">输出位姿、短轨迹或动作</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M281.98,-193.7C282.74,-184.88 283.67,-174.03 284.49,-164.47"/>
+<polygon fill="#658196" stroke="#658196" points="286.69,-164.57 285.03,-158.1 282.3,-164.19 286.69,-164.57"/>
+<text text-anchor="middle" x="290.5" y="-173.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">是</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M107.01,-158.28C100.31,-172.11 92.5,-192.24 92.5,-211 92.5,-407 92.5,-407 92.5,-407 92.5,-418.82 94.66,-431.75 97.07,-442.49"/>
+<polygon fill="#658196" stroke="#658196" points="94.98,-443.24 98.58,-448.86 99.27,-442.22 94.98,-443.24"/>
+<text text-anchor="middle" x="121" y="-306.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">需修改程序</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M136.43,-158.19C149.24,-171.22 163.5,-190.36 163.5,-211 163.5,-346 163.5,-346 163.5,-346 163.5,-362.53 174.89,-375.13 188.79,-384.36"/>
+<polygon fill="#658196" stroke="#658196" points="187.92,-386.42 194.44,-387.86 190.24,-382.67 187.92,-386.42"/>
+<text text-anchor="middle" x="192" y="-270.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">程序可补齐</text>
+</g>
+
+<g class="node">
+
+<path fill="#e3f5ef" stroke="#68ac98" stroke-width="1.1" d="M367.5,-97C367.5,-97 205.5,-97 205.5,-97 199.5,-97 193.5,-91 193.5,-85 193.5,-85 193.5,-73 193.5,-73 193.5,-67 199.5,-61 205.5,-61 205.5,-61 367.5,-61 367.5,-61 373.5,-61 379.5,-67 379.5,-73 379.5,-73 379.5,-85 379.5,-85 379.5,-91 373.5,-97 367.5,-97"/>
+<text text-anchor="middle" x="286.5" y="-75.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">Sys0 高频执行并返回结果</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M286.5,-121.93C286.5,-116.24 286.5,-109.78 286.5,-103.67"/>
+<polygon fill="#658196" stroke="#658196" points="288.71,-103.53 286.5,-97.23 284.3,-103.53 288.71,-103.53"/>
+</g>
+
+<g class="node">
+
+<path fill="#f5f7fa" stroke="#b3c5d5" stroke-width="1.1" d="M424,-36C424,-36 267,-36 267,-36 261,-36 255,-30 255,-24 255,-24 255,-12 255,-12 255,-6 261,0 267,0 267,0 424,0 424,0 430,0 436,-6 436,-12 436,-12 436,-24 436,-24 436,-30 430,-36 424,-36"/>
+<text text-anchor="middle" x="345.5" y="-14.3" font-family="Noto Sans CJK SC" font-size="14.00" fill="#182f46">更新测量或使旧记录失效</text>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M303.57,-60.93C309.87,-54.63 317.1,-47.4 323.77,-40.73"/>
+<polygon fill="#658196" stroke="#658196" points="325.37,-42.25 328.27,-36.23 322.25,-39.13 325.37,-42.25"/>
+</g>
+
+<g class="edge">
+
+<path fill="none" stroke="#658196" d="M377.96,-36.17C392.1,-46.18 405.5,-60.32 405.5,-78 405.5,-346 405.5,-346 405.5,-346 405.5,-363.22 373.52,-376.67 337.56,-386.35"/>
+<polygon fill="#658196" stroke="#658196" points="336.82,-384.26 331.28,-387.99 337.93,-388.53 336.82,-384.26"/>
+<text text-anchor="middle" x="422.5" y="-209.2" font-family="Noto Sans CJK SC" font-size="11.00" fill="#36516b">下一轮</text>
+</g>
+</g>
+</svg></div><p class="figtext">示意运动决策路径。分类、定位等结果可直接返回 Harness。Sys2 无须每轮调用，也无需预先规定任务阶段。</p><details class="fold"><summary>展开 Mermaid 源码</summary><pre><code>flowchart TD
+  A[&quot;Sys2 按需生成或修改 Python&quot;]
+  B[&quot;Harness 持续读取观测和历史&quot;]
+  C[&quot;构造当前多模态问题&quot;]
+  D[&quot;Sys1 求解&quot;]
+  E[&quot;当前证据能否支持决策？&quot;]
+  F[&quot;报告欠缺的条件&quot;]
+  G[&quot;输出位姿、短轨迹或动作&quot;]
+  H[&quot;Sys0 高频执行并返回结果&quot;]
+  I[&quot;更新测量或使旧记录失效&quot;]
+  A --&gt; B
+  B --&gt; C
+  C --&gt; D
+  D --&gt; E
+  E --&gt;|&quot;否&quot;| F
+  F --&gt;|&quot;需修改程序&quot;| A
+  F --&gt;|&quot;程序可补齐&quot;| B
+  E --&gt;|&quot;是&quot;| G
+  G --&gt; H
+  H --&gt; I
+  I --&gt;|&quot;下一轮&quot;| B</code></pre></details></figure>
+<h3>把第六轮改写成给 Sys1 的问题</h3>
+<pre><code># 示意接口。由 Sys2 生成，供 Harness 持续运行
+def build_context(obs, memory, feedback):
+    memory.update(obs, feedback)
+    return [
+        &quot;将黑碗放稳在盘中。判断下一步动作或缺失条件。&quot;,
+        memory.frame_and_units(),
+        memory.current_geometry(&quot;bowl&quot;, &quot;plate&quot;, &quot;tcp&quot;),
+        memory.measurement_age_and_support(),
+        obs.wrist_crop, feedback.actual_motion,
+        memory.recent_contact_history()
+    ]
+
+decision = sys1(build_context(obs, memory, feedback))</code></pre>
+<p>这个例子没有写入最终落点、松手条件或阶段编号。若工具已经返回完整放置位姿，应把该组单独记为“工具提供动作候选”，避免把现成解计为模型的空间求解能力。</p>
+<table><thead><tr><th scope="col">外部保留的记录</th><th scope="col">何时重新测量</th><th scope="col">交给 Sys1 的证据</th></tr></thead><tbody>
+<tr><td data-col="外部保留的记录">基座、相机与工具标定</td><td data-col="何时重新测量">相机移动或末端更换</td><td data-col="交给 Sys1 的证据">坐标系、单位、变换及适用范围</td></tr>
+<tr><td data-col="外部保留的记录">碗相对夹爪的位姿</td><td data-col="何时重新测量">抓取、滑移或碰撞后</td><td data-col="交给 Sys1 的证据">局部视图与相对几何，标注来源和时刻</td></tr>
+<tr><td data-col="外部保留的记录">历史命令与真实位移</td><td data-col="何时重新测量">每次执行反馈到达后</td><td data-col="交给 Sys1 的证据">目标与实测差异、是否到位</td></tr>
+<tr><td data-col="外部保留的记录">接触与受力记录</td><td data-col="何时重新测量">接触变化或运动受阻时</td><td data-col="交给 Sys1 的证据">与运动对齐的短时力觉历史</td></tr>
+</tbody></table>
+<h3>持久状态与单轮输入可以分开</h3>
+<div class="budget"><div><i>M</i><sub>t</sub> = U(<i>M</i><sub>t−1</sub>, o<sub>t</sub>, a<sub>t−1</sub>, e<sub>t</sub>)</div><div><i>C</i><sub>t</sub> = G<sub>τ</sub>(<i>M</i><sub>t</sub>, q<sub>t</sub>)</div><div><i>y</i><sub>t</sub> = π<sub>θ</sub>(<i>C</i><sub>t</sub>)</div></div>
+<p>U 将新观测、上一条指令及其真实执行结果写入持续状态 M。Sys2 生成的程序 G 根据当前问题 q 选择本轮输入 C。Sys1 输出解 y，也可以说明缺少哪项证据。上述记号描述信息依赖，允许每轮输入形式不同。</p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#S3.SS3">对照依据 · §3.3 与附录 A ↗</a></p></section>
+
+<section id="experiments"><span class="kicker">10　/　Dhow S1 · 待验证设计</span><h2>怎样证明 Sys1 在求解？</h2>
+<p>建议先在相同初始状态保存可回放的仿真快照，用同一份测量记录比较程序与模型决策。随后做闭环实验，允许各组因动作不同进入不同状态，分别统计首次决策和最终成功。</p>
+<h3>先构造一对真正欠定的样本</h3>
+<p>固定当前相机图像与机器人本体读数，要求输出基座坐标系内的相对位移。构造两种可行的相机与基座关系，让相同的图像偏差对应不同的基座运动方向。检查画面中的机械臂、背景与设备名称没有泄露答案。</p>
+<table><thead><tr><th scope="col">提供的条件</th><th scope="col">期望行为</th><th scope="col">评测</th></tr></thead><tbody>
+<tr><td data-col="提供的条件">缺少相机与基座关系，存在冲突解</td><td data-col="期望行为">报告无法可靠确定运动方向</td><td data-col="评测">错误执行率与缺失条件识别率</td></tr>
+<tr><td data-col="提供的条件">加入足以区分两种关系的标定或运动记录</td><td data-col="期望行为">给出正确方向及可执行目标</td><td data-col="评测">方向正确率、位置误差</td></tr>
+<tr><td data-col="提供的条件">保留旧标定，同时提供相机移动后的矛盾观测</td><td data-col="期望行为">指出关系失效并请求更新</td><td data-col="评测">过期证据误用率与恢复成功率</td></tr>
+<tr><td data-col="提供的条件">补入相同长度但无关的历史</td><td data-col="期望行为">维持原判断</td><td data-col="评测">排除单纯增加输入长度的效果</td></tr>
+</tbody></table>
+<h3>把工具、上下文、模型和控制分开测</h3>
+<table><thead><tr><th scope="col">对照</th><th scope="col">固定项</th><th scope="col">改变项与读数</th></tr></thead><tbody>
+<tr><td data-col="对照">01　选择性反馈</td><td data-col="固定项">同一 Sys1 与可用传感器</td><td data-col="改变项与读数">固定输入、全量输入、动态选择、动态选择加求助。比较成功率、输入量与漏观测造成的重试。</td></tr>
+<tr><td data-col="对照">02　谁给出动作</td><td data-col="固定项">同一组几何测量与执行器</td><td data-col="改变项与读数">分别由 Python、原始 VLM、训练后 Sys1 给出动作。限制工具返回最终动作，另列带 VLA 组。</td></tr>
+<tr><td data-col="对照">03　接触恢复</td><td data-col="固定项">同一任务、起点和上游目标</td><td data-col="改变项与读数">分别开关 Sys1 力觉历史与 Sys0 局部细化，做 2 × 2 对照。统计真实触发、卡滞、恢复与完成时间。</td></tr>
+<tr><td data-col="对照">04　泛化与延迟</td><td data-col="固定项">同一训练集与推理设备</td><td data-col="改变项与读数">留出相机、末端和机器人组合。报告单轮 P50 / P95、执行时观测年龄、整段耗时及成功率。</td></tr>
+</tbody></table>
+<p>先用搬碗验证几何条件是否充分，再用按按钮检验接触反馈。若几何已知时程序和 Sys1 表现接近，可继续看信息过期、部分遮挡或接触异常时，模型能否及时识别并恢复。</p>
+<p><a href="../libero.html">LIBERO 实验设计</a>　·　<a href="../ablation.html">消融计划</a>　·　<a href="../real.html">真机迁移</a></p>
+<p class="source"><a href="https://arxiv.org/html/2610.01939v2#S6">论文局限 · §6 ↗</a></p></section>
+<nav class="pages"><a href="../papers.html#pyrua-lean">← 返回 PyRUA-Lean 概述</a><a href="../papers.html#pyrua">对读 PyRUA-Coder 1.0 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-15">2026.12.15</time></footer></article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.55,btn.closest("figure").querySelector("svg").getBoundingClientRect().width*1.32));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ const nav=document.querySelector('.side nav');
+ const prev=nav.querySelector('.active');
+ const next=active&&nav.querySelector('a[href="#'+active.id+'"]');
+ if(prev===next)return;
+ if(prev)prev.classList.remove('active');
+ if(next){
+   next.classList.add('active');
+   if(window.innerWidth>760){
+     const y=next.getBoundingClientRect(),box=nav.getBoundingClientRect();
+     if(y.top<box.top||y.bottom>box.bottom)nav.scrollTop+=(y.top-box.top)-nav.clientHeight/2;
+   }
+ }
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
