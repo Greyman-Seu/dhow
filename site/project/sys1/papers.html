@@ -32,6 +32,7 @@
 <a class="sub" href="#robo-harness-k1">7.16　Robo-Harness K1</a>
 <a class="sub" href="#neso">7.17　Neso</a>
 <a class="sub" href="#waa">7.18　World Action Agent</a>
+<a class="sub" href="#turborua">7.19　TurboRUA</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
 <p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
@@ -41,6 +42,7 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">压缩推理后，动作更好学，机器人也做得更好吗？</td><td data-col="建议先读"><a href="#turborua">TurboRUA 概述</a> · <a href="papers/turborua.html#cot">附录 G 的对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/turborua.html#experiments">固定动作接口，分开检验补充条件、缩短输出和高频反馈。</a></td></tr>
 <tr><td data-col="研究问题">从教师轨迹里，Sys1 应该学哪一步？</td><td data-col="建议先读"><a href="#waa">WAA 概述</a> · <a href="papers/waa.html#training">9B 如何训练 →</a></td><td data-col="回到 Dhow S1"><a href="papers/waa.html#samples">保留完整轨迹，提取独立求解样本。</a></td></tr>
 <tr><td data-col="研究问题">只在仿真里练搬碗，换台机器人还能抓吗？</td><td data-col="建议先读"><a href="#neso">Neso 概述</a> · <a href="papers/neso.html#geometry">几何工具对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/neso.html#experiments">固定信息来源，比较主动查询与动态构造上下文。</a></td></tr>
 <tr><td data-col="研究问题">相机固定了，目标位置还要更新吗？</td><td data-col="建议先读"><a href="#robo-harness-k1">Robo-Harness K1 概述</a> · <a href="papers/robo-harness-k1.html#anchor-tracking">锚点专题 →</a></td><td data-col="回到 Dhow S1"><a href="papers/robo-harness-k1.html#relative-target">比较固定坐标与相对目标，检查执行时证据是否仍有效。</a></td></tr>
@@ -226,7 +228,14 @@
 <p>另一组实验把 112 条成功轨迹整理成 1,774 次主模型工具调用，离线微调 Qwen3.5-9B。未见随机种子上的成功率从 1.7% 升到 43.3%，子 Agent 和视觉定位仍使用 Gemini。Dhow-S1 可以保留完整采集过程，只把给定上下文后的求解结果作为 Sys1 的训练目标。Sys2 与 Harness 继续负责组织上下文。</p>
 <p><a href="papers/waa.html"><strong>完整解读　预演、技能与训练 →</strong></a>　·　<a href="papers/waa.html#training">轨迹与 SFT</a>　·　<a href="papers/waa.html#solver">Sys1 的职责边界</a>　·　<a href="papers/waa.html#samples">求解样本示例</a>　·　<a href="https://arxiv.org/html/2609.29964v1">原文 v1</a></p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v15</time></footer></article></div></main>
+<section id="turborua">
+<span class="kicker">7.19　/　论文解读</span>
+<h2><a href="papers/turborua.html">TurboRUA</a> · 把 27B 的操作能力教给 4B，哪些推理值得留下？</h2>
+<p>先跟 PEAR 学，再用专家演示补齐教师做不出的任务，让 4B 学生自己重做难题。经过多源监督微调和仿真在线强化学习，TurboRUA 在 LIBERO 达到 74.7%，与 PEAR 的 74.4% 接近。单张 RTX 5090 上，每次决策平均仍需 8.62 秒。</p>
+<p><strong>值得参考的是作者怎样检查一条训练样本是否有用。</strong>专家动作压成低频指令后要回放验证。教师推理清洗后，动作损失降低 66.8%，LIBERO 子集却少成功 6 次。对 Dhow-S1，可以把历史运动提供的几何证据写进上下文，再测短输出能否保住闭环成功率。</p>
+<p><a href="papers/turborua.html"><strong>完整解读与复用建议 →</strong></a>　·　<a href="papers/turborua.html#expert">专家轨迹转换</a>　·　<a href="papers/turborua.html#sft">多轮训练</a>　·　<a href="papers/turborua.html#cot">CoT 清洗</a>　·　<a href="papers/turborua.html#experiments">四组对照实验</a>　·　<a href="https://github.com/Littleor/TurboRUA/blob/main/assets/turborua-paper.pdf">论文 PDF</a></p>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v16</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 
