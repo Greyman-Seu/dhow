@@ -151,13 +151,14 @@
 <p><strong>我们的对照</strong>　先固定画面和工具，比较模型自行调用工具与 Sys2 预先编排程序。再单独允许补拍，记录哪些决策因此改变、用了多少次调用、花了多少时间。</p>
 </section>
 <section id="fast-rua">
-<span class="kicker">7.8</span>
-<h2>Fast-RUA · 少说几句话，机器人就会快吗？</h2>
-<p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 把部分三维计算交给工具，并用简短的专家推理示范和仿真强化学习训练模型。它同时改变了模型要计算的内容和要生成的文字长度。</p>
-<p><strong>能迁移到什么程度？</strong>　<a href="https://arxiv.org/pdf/2612.06021v3">论文 v3 §4.4</a> 的五项真机任务各测十次。同一套工具下，基座完成 9/50，训练后完成 35/50。作者没有用真机轨迹训练策略，但 PDF 提到为真机版本补采了与目标平台配置相近的 RoboLab 仿真轨迹。这个结果支持仿真训练迁移到真机，跨未见本体还要另测。</p>
+<span class="kicker">7.8　/　论文解读</span>
+<h2><a href="papers/fast-rua.html">Fast-RUA</a> · 少说几句话，机器人就会快吗？</h2>
+<p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 把部分三维计算交给工具，并用简短的专家推理示范和仿真强化学习训练模型。在留出的 RoboLab-120 上，接入工具的基座成功率为 20.0%，监督微调后为 42.1%，在 LIBERO 做强化学习后为 50.8%。</p>
+<p><strong>能迁移到什么程度？</strong>　<a href="https://arxiv.org/pdf/2612.06021v3">论文 v3 §4.4</a> 的五项真机任务各测十次。同一套工具下，基座完成 9/50，训练后完成 35/50。作者没有用真机轨迹训练策略，<a href="papers/fast-rua.html#real">真机版权重</a>另外使用了 RoboLab 和 11 类定制 FR3 仿真任务，其中包括插笔和汉诺塔。这个结果支持仿真训练迁移到真机，跨未见本体还要另测。</p>
 <p><strong>借用工具，保留决策。</strong>　仿真与真机都提供带时间戳的观测、局部三维测量、坐标变换与可达性检查。Dhow S1 让 Sys2 编写上下文程序，Sys1 选择抓取位置并输出位姿，Sys0 执行。Fast-RUA 的一次调用可以包含多个动作，不能据其亚秒延迟推算我们的位姿更新频率。</p>
 <p><a href="https://tenstep.top/wiki/synthesis/rua-training-and-evaluation">TenStep 的 RUA 横向调研</a>还给出另一条线索。<a href="https://arxiv.org/abs/2610.41216">TinyAstral</a> 在 RoboTwin 上保持教师模型不变，仅更换演化后的 Harness，成功率从 33.4% 升到 63.6%。因此<a href="real.html#first-run">真机实验</a>先固定权重比较两种上下文，再固定动态程序的生成机制比较训练前后。测试期间禁止跨题积累工具。</p>
 <p><strong>我们的对照</strong>　固定工具和调用次数，先比较只给答案与附一句依据，再比较一次和多次调用。分别计时图像编码、模型生成、工具等待和命令下发。一次工具调用的耗时无法代表整轮决策的耗时。</p>
+<p><a href="papers/fast-rua.html"><strong>完整解读 →</strong></a>　·　<a href="papers/fast-rua.html#data">公开数据</a>　·　<a href="papers/fast-rua.html#cot">精简推理</a>　·　<a href="papers/fast-rua.html#samples">S1 样本转换</a>　·　<a href="papers/fast-rua.html#latency">异步时序</a>　·　<a href="papers/fast-rua.html#experiments">五组对照</a>　·　<a href="https://arxiv.org/html/2612.06021v3">论文 v3 ↗</a></p>
 </section>
 <section id="embo-harness">
 <span class="kicker">7.9　/　论文解读</span>
@@ -270,7 +271,7 @@
 <p><strong>作者尚未发布加工后的训练标注。</strong>公开的 500 条评测记录可用于分析错误。训练可先从 ABC-130K 的 42,980 条带子任务标注的轨迹入手。对 Dhow S1，优先测试改变相机方向后，坐标标尺能否帮助模型给出物理上等价的动作。</p>
 <p><a href="papers/nanoastra.html"><strong>完整解读 →</strong></a>　·　<a href="papers/nanoastra.html#data">数据与标注</a>　·　<a href="papers/nanoastra.html#abc">ABC-130K</a>　·　<a href="papers/nanoastra.html#grounding">坐标消歧</a>　·　<a href="papers/nanoastra.html#streaming">异步执行</a>　·　<a href="papers/nanoastra.html#experiments">四组对照</a>　·　<a href="https://arxiv.org/html/2611.29338v1">论文 v1</a></p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v19</time></footer></article></div></main>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v20</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

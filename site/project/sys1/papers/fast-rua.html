@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Fast-RUA · 机器人如何缩短每轮决策？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="从三维测量、精简推理到真机迁移，分析 Fast-RUA 的训练数据与实验边界，设计 Dhow S1 的动态上下文和异步执行实验。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article .flow svg{width:100%;max-height:780px} .flow svg text,dialog svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .canvas{overscroll-behavior:contain} dialog{margin:auto}dialog .canvas{max-height:calc(94dvh - 106px)} @media(min-width:761px){.side nav{max-height:calc(100dvh - 110px);overflow:auto}} article td:first-child{min-width:0} article table{width:100%} .source a{white-space:normal}
+.take{margin:24px 0 15px;border-block:1px solid var(--rule);padding:14px 0 7px}
+article .take h2{margin:0 0 6px;font-size:1.12rem}
+.take a{display:flex;align-items:baseline;gap:16px;text-decoration:none;padding:10px 6px}
+.take a+a{border-top:1px solid var(--rule)}
+.take a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.take a>span{font:14px var(--mono);color:var(--muted)}
+.take small{margin:2px 0 0;font-size:.9rem;line-height:1.55}
+article .figtext{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 16px 15px}
+article .flow svg{max-height:none;width:auto;max-width:100%}
+.flow .drawing{overflow:auto}
+.budget{background:#edf3f9;border-radius:10px;padding:16px 19px;margin:20px 0}
+.budget h3{margin:0}.budget output{display:block;color:#174878;font-weight:600;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+article th{white-space:normal}
+@media(min-width:761px){article th,article td{padding:10px 9px}.side nav{scrollbar-width:thin}}
+@media(max-width:760px){article .flow .drawing svg{max-width:none;width:100%;margin:0 auto}.drawing{overscroll-behavior-x:contain}article .flow .drawing{padding:6px 9px 13px}.budget{padding:14px}.take a{gap:10px}article .figtext{margin-inline:10px}}
+@media print{article .flow .drawing svg{max-width:100%;max-height:220mm}.flow .drawing{overflow:visible}}
+.take small{display:block;color:var(--muted)}.lab{margin:18px 0;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px}.lab svg{max-width:100%;height:auto;margin:auto;display:block}.lab output{display:block;color:#174878;font-weight:600;margin-top:10px;font-variant-numeric:tabular-nums}.lab input{width:100%;accent-color:#21527c}.lab label{font-size:.92rem}.lab button{margin-left:8px;font-size:.85rem}.lab p{margin:5px 0}.lab-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.lab text{font-family:system-ui,sans-serif;letter-spacing:0}article section h3{font-size:1.08rem;margin-top:1.5em}article .flow .drawing svg{width:100%;max-width:632px}article pre{white-space:pre-wrap;overflow-wrap:anywhere}.lab button{border:1px solid #c1cee0;border-radius:6px;padding:4px 10px;background:#f1f5fa;color:#21456b;cursor:pointer}article .source{overflow-wrap:anywhere}.take a>span{flex:none;white-space:nowrap}.take a>div{min-width:0}.lab output{word-break:normal}article section:first-of-type{margin-top:28px}.lab label{display:block;margin-top:12px}.lab label span{float:right;font-variant-numeric:tabular-nums}.lab output{line-height:1.6}article pre{line-height:1.65}.flow svg{height:auto}article .jump-links a{color:var(--accent)}article .take a{color:var(--ink)}article .take a strong{color:var(--accent)} .flow .drawing svg{aspect-ratio:auto} @media(max-width:500px){article h1{font-size:1.9rem}} </style>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#fast-rua">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Fast-RUA</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#fast-rua">← 相关工作总页</a><a href="#main" aria-current="page">Fast-RUA</a>
+<a class="sub" href="#results">01　核心结果与口径</a>
+<a class="sub" href="#route">02　与 PEAR 等工作的关系</a>
+<a class="sub" href="#harness">03　持久会话与三维工具</a>
+<a class="sub" href="#grounding">04　空间信息与欠定</a>
+<a class="sub" href="#data">05　三套数据与版本</a>
+<a class="sub" href="#cot">06　精简推理的训练方法</a>
+<a class="sub" href="#sft">07　多轮监督与 VQA</a>
+<a class="sub" href="#rl">08　终局奖励与冷启动</a>
+<a class="sub" href="#cost">09　速度、算力与模型规模</a>
+<a class="sub" href="#real">10　真机 35/50 的含义</a>
+<a class="sub" href="#skills">11　任务提示与泛化</a>
+<a class="sub" href="#solver">12　Sys2、Sys1、Sys0 分工</a>
+<a class="sub" href="#samples">13　把教师代码变成样本</a>
+<a class="sub" href="#latency">14　异步时序与延迟估算</a>
+<a class="sub" href="#experiments">15　五组对照实验</a>
+<a class="sub" href="#next">16　复现与训练顺序</a></nav></details>
+<article><span class="kicker">7.8　/　RELATED WORK　·　ROBOTERA　/　2026.12</span>
+<h1>Fast-RUA 如何把每轮决策缩短到 0.8 秒？</h1>
+<p class="intro">把相机几何交给程序算，让模型学习何时观察、如何行动、何时停下检查。对 Dhow S1，值得追问的是，哪些计算可以在模型做决定之前完成？</p>
+<p class="source" lang="en">Fast-RUA: Post-Training a Real-Time Robot-Use Agent · RobotEra Team · arXiv v3 · 2026-12-09</p>
+<div class="jump-links"><a href="https://arxiv.org/html/2612.06021v3">论文 v3 ↗</a><a href="https://roboterax.github.io/Fast-RUA/">真机视频 ↗</a><a href="https://github.com/roboterax/Fast-RUA">训练与部署代码 ↗</a><a href="#data">三套训练数据 ↓</a></div>
+<div class="take"><h2>对 Dhow S1 最有用的三个发现</h2>
+<a href="#cot"><span>01</span><div><strong>哪些轮次需要一句解释？</strong><small>公开推理版数据中，44.4% 的训练轮次直接调用工具。可以用同一批轨迹检验短说明的作用。</small></div></a>
+<a href="#real"><span>02</span><div><strong>真机 35/50 的训练条件是什么？</strong><small>真机权重单独训练，加入了 11 类定制仿真任务。还要区分有没有人工给出操作步骤。</small></div></a>
+<a href="#samples"><span>03</span><div><strong>如何把代码轨迹变成 S1 决策样本？</strong><small>以一次抓取为例，拆开测量事实、动作选择和执行反馈，再构造信息不足时的配对样本。</small></div></a></div><section id="results">
+<span class="kicker">01　/　FAST-RUA</span>
+<h2>先看没参与训练的 RoboLab-120</h2>
+<p>Fast-RUA 用 GPT-6 Astra 的仿真示范训练 Qwen3.8-27B，再让它在 LIBERO 中自行交互。最能说明迁移效果的一组实验，是在训练阶段留出 RoboLab，固定提示、感知工具和解码设置，比较同一批任务上的表现。</p>
+<figure class="flow"><figcaption>图 1　同一套工具下，哪一步带来提升？<button type="button" hidden class="zoom">放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 1　同一套工具下，哪一步带来提升？" viewBox="0 0 580 275" width="580" height="275" style="font-size:19px;fill:#193550"><path d="M180 12v221" stroke="#dce4eb"/><text x="180" y="260" text-anchor="middle">0%</text><path d="M292 12v221" stroke="#dce4eb"/><text x="292" y="260" text-anchor="middle">20%</text><path d="M404 12v221" stroke="#dce4eb"/><text x="404" y="260" text-anchor="middle">40%</text><path d="M516 12v221" stroke="#dce4eb"/><text x="516" y="260" text-anchor="middle">60%</text><g transform="translate(0 18)"><text x="10" y="24">基座＋工具</text><rect x="180" y="1" rx="4" width="112" height="32" fill="#aec9df"/><text x="302" y="24" font-weight="600">20.0%</text></g><g transform="translate(0 74)"><text x="10" y="24">再做 SFT</text><rect x="180" y="1" rx="4" width="235.76" height="32" fill="#568cb3"/><text x="425.76" y="24" font-weight="600">42.1%</text></g><g transform="translate(0 130)"><text x="10" y="24">SFT 后做 RL</text><rect x="180" y="1" rx="4" width="284.47999999999996" height="32" fill="#1e567f"/><text x="474.47999999999996" y="24" font-weight="600">50.8%</text></g><g transform="translate(0 186)"><text x="10" y="24">直接做 RL</text><rect x="180" y="1" rx="4" width="251.99999999999997" height="32" fill="#c2cbd3"/><text x="442" y="24" font-weight="600">45.0%</text></g></svg></div><p class="figtext">RoboLab-120，默认布局，每个任务 2 个种子。蓝色表示同一条训练路线，浅灰是跳过 SFT 的对照。横轴为成功率。</p></figure>
+<p>基座接入工具后成功率为 20.0%。监督微调（SFT）带来 22.1 个百分点的增益，再做强化学习（RL）提升 8.7 个百分点。直接用工具做 RL 达到 45.0%。在这个评测里，先用示范教会模型如何交互有实际收益。</p>
+<table><thead><tr><th scope="col">评测</th><th scope="col">结果</th><th scope="col">能回答的问题</th></tr></thead><tbody><tr><td data-col="评测">LIBERO 四套任务</td><td data-col="结果">88.76%</td><td data-col="能回答的问题">30 次 RL 更新后的训练成功率。论文引用的 Astra 80.6% 来自已有工作，接口和评测口径有差异。</td></tr>
+<tr><td data-col="评测">RoboDojo 抓取</td><td data-col="结果">45/50</td><td data-col="能回答的问题">SFT 后同域泛化。未见布局子集为 36/40。</td></tr>
+<tr><td data-col="评测">RoboLab-120</td><td data-col="结果">50.8%</td><td data-col="能回答的问题">留出整个仿真基准，每项任务两个种子，考查跨环境迁移。</td></tr>
+<tr><td data-col="评测">真机 Franka FR3</td><td data-col="结果">35/50</td><td data-col="能回答的问题">使用单独训练的真机版本，五项任务各十次。</td></tr></tbody></table>
+<p class="source"><a href="https://arxiv.org/html/2612.06021v3#S4">论文 §4，图 4–6 与表 2 ↗</a>　·　<a href="https://roboterax.github.io/Fast-RUA/">作者项目页 ↗</a></p>
+</section>
+<section id="route">
+<span class="kicker">02　/　FAST-RUA</span>
+<h2>把几何计算放在哪里？</h2>
+<p>拿起桌上的碗，至少需要找到目标、判断它与手的相对位置，再给出机器人能执行的动作。不同路线的关键差异，是哪些环节需要模型在本轮自行完成。</p>
+<table><thead><tr><th scope="col">路线</th><th scope="col">决策接口</th><th scope="col">适合对照的问题</th></tr></thead><tbody><tr><td data-col="路线"><a href="../papers.html#pear">PEAR</a></td><td data-col="决策接口">通过仿真 RL 学习从观测生成动作</td><td data-col="适合对照的问题">没有专用三维测量工具时，模型能学到什么？</td></tr>
+<tr><td data-col="路线"><a href="turborua.html">TurboRUA</a></td><td data-col="决策接口">多来源示范、学生轨迹与 RL，直接生成增量动作</td><td data-col="适合对照的问题">缩小基座、压缩推理后，操作与纠错能力保留多少？</td></tr>
+<tr><td data-col="路线">Fast-RUA</td><td data-col="决策接口">生成 Python，按需测量和执行</td><td data-col="适合对照的问题">工具能替代多少逐步计算？还需多少轮交互？</td></tr>
+<tr><td data-col="路线">Dhow S1 设想</td><td data-col="决策接口">Sys2 生成上下文程序，Sys1 输出局部决策，Sys0 持续执行</td><td data-col="适合对照的问题">提前准备证据后，能否同时减少等待并保持泛化能力？</td></tr></tbody></table>
+<p>如果把一个方法的单次增量动作与另一个方法的一段可执行程序直接比较，较短的响应时间可能掩盖更多决策轮次。对照时需同时报告整段任务用时和成功率。</p>
+</section>
+<section id="harness">
+<span class="kicker">03　/　FAST-RUA</span>
+<h2>程序能记住上一次测量</h2>
+<p>每个任务启动一个独立的 Python 会话。模型可以保存目标估计，在接近物体后用腕部图像更新它。程序只在需要模型重新判断时返回。这样，判断夹爪是否抓稳、满足条件后再抬升，可以写在同一段代码里。</p>
+<figure class="flow"><figcaption>图 2　一次模型回复可以包含多次调用<button type="button" hidden class="zoom">放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 2　一次模型回复可以包含多次调用" viewBox="0 0 580 330" width="580" height="330" style="font-size:19px;fill:#193550"><g transform="translate(8 8)"><rect width="506" height="60" rx="9" fill="#f0f4f7"/><text x="15" y="37" font-weight="600">当前上下文</text><text x="160" y="37">任务、相机观测、上轮反馈</text><path d="M252 60v19m-6 -6l6 6 6 -6" fill="none" stroke="#547793" stroke-width="2"/></g><g transform="translate(8 92)"><rect width="506" height="60" rx="9" fill="#d9eafb"/><text x="15" y="37" font-weight="600">模型生成代码</text><text x="160" y="37">测量目标，按条件调用运动接口</text><path d="M252 60v19m-6 -6l6 6 6 -6" fill="none" stroke="#547793" stroke-width="2"/></g><g transform="translate(8 176)"><rect width="506" height="60" rx="9" fill="#f0f4f7"/><text x="15" y="37" font-weight="600">Python 会话</text><text x="160" y="37">保留变量，依次执行各条指令</text><path d="M252 60v19m-6 -6l6 6 6 -6" fill="none" stroke="#547793" stroke-width="2"/></g><g transform="translate(8 260)"><rect width="506" height="60" rx="9" fill="#f0f4f7"/><text x="15" y="37" font-weight="600">返回证据</text><text x="160" y="37">图像、测量值、执行状态或报错</text></g><path d="M514 290H552V38H520l7 -6m-7 6 7 6" fill="none" stroke="#b85a33" stroke-width="2"/></svg></div><p class="figtext">蓝色是模型生成的部分。会话保留测量结果，工具返回值只进入下一轮上下文。执行分支可以根据夹爪状态决定是否继续。</p></figure>
+<table><thead><tr><th scope="col">接口</th><th scope="col">返回或执行的内容</th><th scope="col">仍需判断的事项</th></tr></thead><tbody><tr><td data-col="接口"><code>look</code> / <code>state</code></td><td data-col="返回或执行的内容">指定视角图像、机械臂与夹爪状态</td><td data-col="仍需判断的事项">当前视角能否区分目标？</td></tr>
+<tr><td data-col="接口"><code>find</code></td><td data-col="返回或执行的内容">按描述或像素位置得到候选掩码</td><td data-col="仍需判断的事项">哪个候选符合指令？</td></tr>
+<tr><td data-col="接口"><code>measure</code></td><td data-col="返回或执行的内容">由深度点或多视角几何估计中心和尺寸</td><td data-col="仍需判断的事项">遮挡是否使估计失真？</td></tr>
+<tr><td data-col="接口"><code>goto</code> / <code>gripper</code></td><td data-col="返回或执行的内容">移动末端或控制夹爪，返回执行反馈</td><td data-col="仍需判断的事项">动作是否达成意图？</td></tr></tbody></table>
+<p>RGB-D 环境可直接利用深度，纯 RGB 环境可结合轮廓、双视角三角测量或射线与平面求交。开源流程还使用 SAM3 服务。没有可靠标定、遮挡严重或物体反光时，返回的三维数字也可能出错。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.06021v3#S3.SS1">论文 §3.1 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA/tree/main/harness">Harness 源码 ↗</a></p>
+</section>
+<section id="grounding">
+<span class="kicker">04　/　FAST-RUA</span>
+<h2>知道目标在图里，不等于知道手该往哪走</h2>
+<p>想象两台相机从相反方向观察桌面。目标都出现在夹爪右方 30 像素，但对应的基座坐标位移可能方向相反。若当前输入无法辨别相机与基座的关系，仅增加推理长度也不能唯一确定运动方向。</p>
+<div class="derive"><p><strong>原始问题</strong>　给定图像 I、状态 s 和任务 l，预测动作 a。相机外参、目标深度和末端工具偏移都可能隐藏在环境变量 z 里。</p><p><strong>补充条件</strong>　程序把标定、深度或最近一次运动记录转为证据 c。策略改为根据 p(a ∣ I, s, l, c) 选择动作。</p></div>
+<p>作者将 RoboLab 上已有接口的 5.4% 与接入工具后的 20.0% 并列。两者相差 14.6 个百分点，但感知、几何、执行接口和记忆机制同时发生了变化。要识别消歧本身的贡献，需要固定控制器和任务，只改变模型能看到的证据。</p>
+<p class="note"><strong>S1 的判据</strong>　同一目标有多个可行抓点很正常。更值得研究的是，当前输入能否区分两个要求相反动作的物理情形。可先让人只看模型收到的信息，独立判断能否选对方向。</p>
+</section>
+<section id="data">
+<span class="kicker">05　/　FAST-RUA</span>
+<h2>先分清三个公开数据集</h2>
+<p>论文报告从四个仿真环境收集 2,793 条成功轨迹，覆盖 306 种任务设置。作者用终局结果筛选示范，移除这项判定，再将每轮交互展开为一个训练样本。</p>
+<table><thead><tr><th scope="col">可下载的数据</th><th scope="col">训练规模</th><th scope="col">适用场景</th></tr></thead><tbody><tr><td data-col="可下载的数据"><a href="https://huggingface.co/datasets/Haodong082399/Fast-RUA-SFT-Action">Action ↗</a></td><td data-col="训练规模">33,932 轮，另有 255 轮验证</td><td data-col="适用场景">建立标准机器人 SFT 基线，查看工具调用与多轮历史。</td></tr>
+<tr><td data-col="可下载的数据"><a href="https://huggingface.co/datasets/zhide730/Fast-RUA-SFT-Action-Reasoning">Action-Reasoning ↗</a></td><td data-col="训练规模">25,860 轮，另有 284 轮验证</td><td data-col="适用场景">研究动作前的简短说明。训练与验证均排除 RoboLab。</td></tr>
+<tr><td data-col="可下载的数据"><a href="https://huggingface.co/datasets/Haodong082399/Fast-RUA-SFT-VQA">VQA ↗</a></td><td data-col="训练规模">100,722 条</td><td data-col="适用场景">与机器人数据混合训练，保留通用视觉推理。</td></tr></tbody></table>
+<table><thead><tr><th scope="col">训练来源</th><th scope="col">Action</th><th scope="col">Reasoning</th><th scope="col">其中有文字说明</th></tr></thead><tbody><tr><td data-col="训练来源">LIBERO 系列</td><td data-col="Action">8,929</td><td data-col="Reasoning">10,021</td><td data-col="其中有文字说明">5,643</td></tr>
+<tr><td data-col="训练来源">RoboCasa</td><td data-col="Action">8,859</td><td data-col="Reasoning">9,057</td><td data-col="其中有文字说明">4,211</td></tr>
+<tr><td data-col="训练来源">RoboDojo</td><td data-col="Action">11,803</td><td data-col="Reasoning">3,314</td><td data-col="其中有文字说明">1,673</td></tr>
+<tr><td data-col="训练来源">RoboTwin 2.0</td><td data-col="Action">4,341</td><td data-col="Reasoning">3,468</td><td data-col="其中有文字说明">2,847</td></tr>
+<tr><td data-col="训练来源">总计</td><td data-col="Action">33,932</td><td data-col="Reasoning">25,860</td><td data-col="其中有文字说明">14,374</td></tr></tbody></table>
+<p>两版的来源比例差异很大，尤其是 RoboDojo。比较有无推理时，建议从同一版同一轮样本派生两个版本，固定图像、历史和目标动作，只改变可见说明。</p><p>标准版包含 38,783 张去重 RGB 图像，约 4.33 GB。深度在仿真过程中查询，没有单独保存为深度图。首轮还可能包含任务卡提示，复用前应记录并区分环境事实与操作建议。</p>
+<p class="source"><a href="https://github.com/roboterax/Fast-RUA/blob/main/sft/README.md">数据导出与训练说明 ↗</a>　·　<a href="https://arxiv.org/html/2612.06021v3#S4.SS1">论文 §4.1 ↗</a></p>
+</section>
+<section id="cot">
+<span class="kicker">06　/　FAST-RUA</span>
+<h2>哪些轮次值得多说一句？</h2>
+<p>教师可以使用高强度推理，学生在关闭 thinking 的部署格式下学习短回答。监督从空的 thinking 区域之后开始，回答由可选的简短说明和可执行代码组成。论文的每轮约 100–300 tokens 包含程序本身。</p>
+<p>更新后的 Reasoning 数据允许教师写 1–5 句观察与行动计划。25,860 个训练轮次中，14,374 轮给出文字说明，另有 11,486 轮直接调用工具。这是数据分布，不能据此认定 55.6% 是最优比例。</p>
+<table><thead><tr><th scope="col">现象</th><th scope="col">Fast-RUA 的做法或发现</th><th scope="col">给 S1 的实验</th></tr></thead><tbody><tr><td data-col="现象">关闭 thinking 后输出仍会变长</td><td data-col="Fast-RUA 的做法或发现">作者在 Issue #6 回忆，直接 RL 时普通回答也可能膨胀。</td><td data-col="给 S1 的实验">同时记录说明、代码、动作三个部分的长度。</td></tr>
+<tr><td data-col="现象">仅靠惩罚压缩回答</td><td data-col="Fast-RUA 的做法或发现">超过 400 tokens 开始扣分，超出 1,200 tokens 后惩罚封顶，收敛更慢。</td><td data-col="给 S1 的实验">先用短示范冷启动，再比较长度惩罚。</td></tr>
+<tr><td data-col="现象">不同决策需要不同证据</td><td data-col="Fast-RUA 的做法或发现">精简示范允许模型省略说明。</td><td data-col="给 S1 的实验">常规移动直接输出，发生滑移时附证据，深度不足时请求观测。</td></tr></tbody></table>
+<p class="source"><a href="https://arxiv.org/html/2612.06021v3#S4.SS3">论文 §4.3 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA/issues/6">作者对关闭 thinking 的补充 ↗</a>　·　<a href="https://huggingface.co/datasets/zhide730/Fast-RUA-SFT-Action-Reasoning">数据卡 ↗</a></p>
+</section>
+<section id="sft">
+<span class="kicker">07　/　FAST-RUA</span>
+<h2>历史全部可见，当前轮才计入动作损失</h2>
+<p>一个十轮的 episode 可以展开成十个逐步增长的前缀。每条样本保留有序图像、工具定义、对话消息与元数据。历史回答、工具返回和图像都能参与当前决策，训练器只监督最后一轮 assistant 的目标 token。</p>
+<pre><code>H₀ = 指令 + 初始图像
+H₁ = H₀ + 第 1 轮代码 + 测量结果
+H₂ = H₁ + 第 2 轮代码 + 腕部图像 + 执行反馈
+
+样本 3：输入 H₂，监督第 3 轮回答。</code></pre>
+<p>采集时保留首轮图像，图像预算用完后把较早的后续图片换成占位文字。原有代码和文字结果仍保留。追加历史有利于复用 KV Cache，但重写较早图像会改变公共前缀，部署时要实际测量缓存命中长度。</p>
+<h3>两种输出风格，分别计算平均损失</h3>
+<p>机器人样本训练快速决策，VQA 样本保留基座开启 thinking 时生成的完整回答。两种样本各占一半，先在各自的目标 token 内取均值，再对两项损失等权求和。</p>
+<div class="derive"><p><strong>L = 0.5 × L<sub>robot</sub> + 0.5 × L<sub>VQA</sub></strong></p><p>假设两类回答各一条，长度分别为 100 和 2,000 tokens。混合后直接平均，VQA 将占约 95.2% 的权重。按来源归一化后，两者各占 50%。</p></div>
+<table><thead><tr><th scope="col">通用评测</th><th scope="col">Qwen3.8-27B</th><th scope="col">Fast-RUA</th><th scope="col">变动（百分点）</th></tr></thead><tbody><tr><td data-col="通用评测">MMMU</td><td data-col="Qwen3.8-27B">80.70</td><td data-col="Fast-RUA">80.78</td><td data-col="变动（百分点）">+0.08</td></tr>
+<tr><td data-col="通用评测">RealWorldQA</td><td data-col="Qwen3.8-27B">84.10</td><td data-col="Fast-RUA">81.83</td><td data-col="变动（百分点）">−2.27</td></tr>
+<tr><td data-col="通用评测">ERQA</td><td data-col="Qwen3.8-27B">68.50</td><td data-col="Fast-RUA">64.25</td><td data-col="变动（百分点）">−4.25</td></tr></tbody></table>
+<p>表 1 的正文将评测对象说明为单独的 SFT 权重。ERQA 仍有下降，也缺少去掉 VQA 的完整配对消融。S1 应同时记录通用视觉、空间推理和机器人执行三类结果。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.06021v3#S3.SS2">论文公式 2 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA/blob/main/sft/README.md">训练器与监督范围 ↗</a></p>
+</section>
+<section id="rl">
+<span class="kicker">08　/　FAST-RUA</span>
+<h2>八次尝试里，何时能得到学习信号？</h2>
+<p>在线训练从 SFT 权重出发。在 LIBERO 的同一任务和初始状态下采样八次，任务成功记 1，失败记 0。GRPO 只更新同时出现成功与失败的组。全成功的初始状态以后会被降低采样频率。</p>
+<div class="derive"><p>每个生成 token 的优势为 <strong>A<sub>i,t</sub> = m<sub>i,t</sub> (R<sub>i</sub> − μ<sub>g</sub>) / (σ<sub>g</sub> + 10<sup>−6</sup>)</strong>。</p><p>同一轨迹中，所有轮次的模型文本与代码共享终局优势。相机图像和工具输出的掩码为零。一次成功可能包含失败后的补救，因此终局奖励无法单独说明每一步的好坏。</p></div>
+<div class="lab"><h3>八次采样得到混合结果的概率</h3>
+<p>假定同一初始状态的每次尝试独立，成功概率均为 p。出现两种结果的概率为 1 − p⁸ − (1 − p)⁸。</p>
+<label for="prob">单次成功率 <span id="pval">20%</span></label><input id="prob" type="range" min="0" max="100" value="20">
+<output for="prob" id="signal">约 83.2% 的组可用于相对比较。</output><p class="source">这是独立采样下的计算示例，真实轨迹可能相关。单次成功率接近 0 或 100% 时，可用组都会变少。</p></div>
+<p class="source"><a href="https://arxiv.org/html/2612.06021v3#S3.SS3">论文 §3.3 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA/blob/main/rl/README.md">在线 RL 代码 ↗</a></p>
+</section>
+<section id="cost">
+<span class="kicker">09　/　FAST-RUA</span>
+<h2>0.8 秒到哪一步为止？</h2>
+<p>作者从提交当前观测开始计时，到收到一条完整工具调用结束。此后运行分割、查询深度、执行运动以及依据新图像再次决策，都可能继续消耗时间。公开真机部署默认使用 vLLM 和 DFlash2 推测解码。</p>
+<table><thead><tr><th scope="col">图 5 的配置</th><th scope="col">约收敛更新数</th><th scope="col">估算 RL 卡时</th><th scope="col">约单轮耗时</th></tr></thead><tbody><tr><td data-col="图 5 的配置">PEAR</td><td data-col="约收敛更新数">参照曲线</td><td data-col="估算 RL 卡时">30,000</td><td data-col="约单轮耗时">26.7 s</td></tr>
+<tr><td data-col="图 5 的配置">加入工具直接 RL</td><td data-col="约收敛更新数">50</td><td data-col="估算 RL 卡时">8,000</td><td data-col="约单轮耗时">26.7 s</td></tr>
+<tr><td data-col="图 5 的配置">再加长度惩罚</td><td data-col="约收敛更新数">80</td><td data-col="估算 RL 卡时">3,200</td><td data-col="约单轮耗时">3.0 s</td></tr>
+<tr><td data-col="图 5 的配置">短示范 SFT 后 RL</td><td data-col="约收敛更新数">30</td><td data-col="估算 RL 卡时">650</td><td data-col="约单轮耗时">0.8 s</td></tr></tbody></table>
+<p>这些数值取自作者图 5 的近似估算。650 GPU-hours 只涵盖 RL，未计教师采集和 SFT。不同硬件与推理框架下的耗时需要重新测量。论文展示第 30 次更新时的成绩，官方推荐仿真权重标注为 44 次更新，复现时需记录具体版本。</p>
+<h3>相同 SFT 数据下的模型规模对照</h3>
+<table><thead><tr><th scope="col">基座</th><th scope="col">RoboLab-120</th><th scope="col">比较时的限制</th></tr></thead><tbody><tr><td data-col="基座">Qwen3.5-4B</td><td data-col="RoboLab-120">18.3%</td><td data-col="比较时的限制">适合先调试数据和接口。</td></tr>
+<tr><td data-col="基座">Qwen3.5-9B</td><td data-col="RoboLab-120">30.8%</td><td data-col="比较时的限制">与 4B 同系列。</td></tr>
+<tr><td data-col="基座">Qwen3.8-27B</td><td data-col="RoboLab-120">42.1%</td><td data-col="比较时的限制">版本与规模同时变化，不能把差距全归因于参数量。</td></tr>
+<tr><td data-col="基座"><a href="https://huggingface.co/zhide730/Fast-RUA-Qwen4-35B-A3B-SFT">Qwen4-35B-A3B ↗</a></td><td data-col="RoboLab-120">v3 未报告</td><td data-col="比较时的限制">仓库已有 SFT 权重，可在相同输入长度下实测速度和成功率。</td></tr></tbody></table>
+<p class="source"><a href="https://roboterax.github.io/Fast-RUA/assets/paper/rl-efficiency.webp">原始图 5 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA#model-checkpoints">权重版本 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA/blob/main/docs/real_robot.md">部署配置 ↗</a></p>
+</section>
+<section id="real">
+<span class="kicker">10　/　FAST-RUA</span>
+<h2>真机零示范，哪些任务在仿真中练过？</h2>
+<p>在相同三维感知和控制接口下，基座完成 9 次，Fast-RUA 完成 35 次。每项十次，因此单次成败会让该项成绩变化十个百分点。汉诺塔和白板书写只提供定性演示，未计入下表。</p>
+<table><thead><tr><th scope="col">真机任务</th><th scope="col">基座＋工具</th><th scope="col">真机版</th><th scope="col">定制仿真中的相关经验</th></tr></thead><tbody><tr><td data-col="真机任务">按颜色收进抽屉</td><td data-col="基座＋工具">0/10</td><td data-col="真机版">5/10</td><td data-col="定制仿真中的相关经验">开关抽屉、收放物体与分类</td></tr>
+<tr><td data-col="真机任务">按盖子颜色分试管</td><td data-col="基座＋工具">3/10</td><td data-col="真机版">8/10</td><td data-col="定制仿真中的相关经验">语言条件分类与颜色重排</td></tr>
+<tr><td data-col="真机任务">笔插入杯中</td><td data-col="基座＋工具">2/10</td><td data-col="真机版">7/10</td><td data-col="定制仿真中的相关经验">同类插笔任务 16 条</td></tr>
+<tr><td data-col="真机任务">递交圣诞树</td><td data-col="基座＋工具">3/10</td><td data-col="真机版">7/10</td><td data-col="定制仿真中的相关经验">物体扶正，与递交任务有区别</td></tr>
+<tr><td data-col="真机任务">算式积木</td><td data-col="基座＋工具">1/10</td><td data-col="真机版">8/10</td><td data-col="定制仿真中的相关经验">同类算式积木 20 条</td></tr>
+<tr><td data-col="真机任务">合计</td><td data-col="基座＋工具">9/50</td><td data-col="真机版">35/50</td><td data-col="定制仿真中的相关经验">两组相差 52 个百分点</td></tr></tbody></table>
+<h3>真机版的 31,327 轮从哪里来？</h3>
+<table><thead><tr><th scope="col">来源</th><th scope="col">轨迹</th><th scope="col">训练轮次</th></tr></thead><tbody><tr><td data-col="来源">LIBERO</td><td data-col="轨迹">1,240</td><td data-col="训练轮次">8,929</td></tr>
+<tr><td data-col="来源">RoboCasa</td><td data-col="轨迹">477</td><td data-col="训练轮次">8,859</td></tr>
+<tr><td data-col="来源">标准 RoboLab</td><td data-col="轨迹">466</td><td data-col="训练轮次">10,014</td></tr>
+<tr><td data-col="来源">定制 FR3 仿真</td><td data-col="轨迹">170</td><td data-col="训练轮次">3,525</td></tr>
+<tr><td data-col="来源">合计</td><td data-col="轨迹">2,353</td><td data-col="训练轮次">31,327</td></tr></tbody></table>
+<details class="fold"><summary>展开 11 类定制仿真任务与轨迹数</summary>
+<table><thead><tr><th scope="col">任务族</th><th scope="col">条数</th><th scope="col">任务族</th><th scope="col">条数</th></tr></thead><tbody><tr><td data-col="任务族">三层汉诺塔</td><td data-col="条数">14</td><td data-col="任务族">将笔插入杯中</td><td data-col="条数">16</td></tr>
+<tr><td data-col="任务族">瓶子扶正放到盒上</td><td data-col="条数">12</td><td data-col="任务族">算式积木</td><td data-col="条数">20</td></tr>
+<tr><td data-col="任务族">开抽屉</td><td data-col="条数">22</td><td data-col="任务族">关抽屉</td><td data-col="条数">20</td></tr>
+<tr><td data-col="任务族">打开、收纳再关闭</td><td data-col="条数">22</td><td data-col="任务族">按语言分类</td><td data-col="条数">16</td></tr>
+<tr><td data-col="任务族">双色积木塔分类</td><td data-col="条数">18</td><td data-col="任务族">积木塔重排</td><td data-col="条数">5</td></tr>
+<tr><td data-col="任务族">套娃按尺寸排序</td><td data-col="条数">5</td><td data-col="任务族">合计</td><td data-col="条数">170</td></tr></tbody></table></details>
+<p class="note"><strong>读数边界</strong>　留出 RoboLab 的仿真评测与面向 FR3 的真机部署使用不同权重。真机版没有用真实机器人示范训练，但其本体配置和部分任务在仿真里出现过。由此不能推出对陌生机械臂和全新任务类别的成功率。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.06021v3#S4.SS4">论文 §4.4 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA/blob/main/docs/real_robot.md">真机权重数据构成 ↗</a>　·　<a href="https://huggingface.co/Haodong082399/Fast-RUA-27B-Real">FR3 权重 ↗</a></p>
+</section>
+<section id="skills">
+<span class="kicker">11　/　FAST-RUA</span>
+<h2>一句环境说明，还是一套操作步骤？</h2>
+<p>论文提到，机器人反复水平接近抽屉把手时发生逆运动学错误，收到改变接近角度的提示后成功。这个现象说明自然语言可以纠正策略，也提醒我们记录提示包含了哪些信息。</p>
+<table><thead><tr><th scope="col">公开的可选任务说明</th><th scope="col">其中包含的操作知识</th></tr></thead><tbody><tr><td data-col="公开的可选任务说明"><a href="https://github.com/roboterax/Fast-RUA/blob/main/harness/skills/franka/hanoi_three_disks.md">三层汉诺塔 ↗</a></td><td data-col="其中包含的操作知识">维护柱上圆盘状态、测量柱中心、安排移动顺序、插入受阻时局部调整。</td></tr>
+<tr><td data-col="公开的可选任务说明"><a href="https://github.com/roboterax/Fast-RUA/blob/main/harness/skills/franka/write_whiteboard_math.md">白板书写 ↗</a></td><td data-col="其中包含的操作知识">放大检查数学符号、建立书写坐标系、选择抓笔方向及翻转方式。</td></tr>
+<tr><td data-col="公开的可选任务说明"><a href="https://github.com/roboterax/Fast-RUA/blob/main/harness/skills/franka/insert_pen.md">插笔 ↗</a></td><td data-col="其中包含的操作知识">抓住横放的笔、转为竖直、借助手腕视角对齐杯口。</td></tr></tbody></table>
+<p>仓库为七个演示任务提供可选 Skill，也支持不加载 Skill。论文没有逐次列明定量试验启用了哪些提示，不能据此断言所有成绩都依赖人工步骤。</p>
+<p><strong>给 S1 的分界</strong>　“夹爪中心与法兰相距多少”描述本体事实。“先沿哪条路径移动，失败后如何重试”已经提供策略。报告时将环境标定、任务说明书、人工步骤和在线帮助分别列出，才能看清决策由谁完成。</p>
+<p class="source"><a href="https://github.com/roboterax/Fast-RUA/blob/main/docs/real_robot.md">可选 Skill 与自由指令模式 ↗</a>　·　<a href="https://arxiv.org/html/2612.06021v3#S4.SS4">论文中的人工提示案例 ↗</a></p>
+</section>
+<section id="solver">
+<span class="kicker">12　/　DHOW S1　·　实验建议</span>
+<h2>让程序持续准备证据，让 S1 选择动作</h2>
+<p>Fast-RUA 可以在同一段 Python 中测量、判断和执行。Dhow S1 想验证另一种分工。Sys2 根据任务和当前环境生成可运行的上下文程序，程序维护传感器、缓存与工具结果。Sys1 消费最新证据，遇到信息缺口时发出请求。Sys0 在新的决策到达前持续处理局部轨迹与接触反馈。</p>
+<table><thead><tr><th scope="col">环境中缺什么</th><th scope="col">上下文程序可提供什么</th><th scope="col">留给 Sys1 的决策</th></tr></thead><tbody><tr><td data-col="环境中缺什么">空间关系</td><td data-col="上下文程序可提供什么">带坐标系、时间戳和置信信息的测量，历史动作与图像变化</td><td data-col="留给 Sys1 的决策">选择接近方向、目标点，或请求新视角</td></tr>
+<tr><td data-col="环境中缺什么">本体与执行约束</td><td data-col="上下文程序可提供什么">工具偏移、运动接口、可达性与实际执行误差</td><td data-col="留给 Sys1 的决策">选择可行的位姿或稀疏轨迹</td></tr>
+<tr><td data-col="环境中缺什么">接触状态</td><td data-col="上下文程序可提供什么">近期位姿、力觉、触觉和滑移证据</td><td data-col="留给 Sys1 的决策">决定是否继续、调整、暂停或求助</td></tr>
+<tr><td data-col="环境中缺什么">任务知识</td><td data-col="上下文程序可提供什么">参考图、说明书、上次确认的任务状态</td><td data-col="留给 Sys1 的决策">判断进度、回答子问题、决定下一步</td></tr></tbody></table>
+<p>上下文按任务变化，可包含图像、曲线、符号或历史记录。无须事先为所有任务规定固定阶段。初版需要统一的是时间来源、坐标系和有效性标记，以便区分新观测与过期缓存。</p>
+</section>
+<section id="samples">
+<span class="kicker">13　/　DHOW S1　·　实验建议</span>
+<h2>从一段抓杯代码构造三类监督</h2>
+<p>以下为简化示例，数值和字段仅用于解释数据转换。教师在一轮内先测量杯子，再生成接近目标。</p>
+<pre><code>cup = robot.measure(robot.find("cup"))
+target = cup.center + [0, 0, 0.10]
+robot.goto(target)</code></pre>
+<p>转换时先回放到测量完成的时刻。只把当时可用的物体位置、尺寸、坐标系和机器人状态放入输入，目标偏移仍由策略选择。若新视角要靠移动才能获得，先保留移动决策，禁止把移动后的观测提前给模型。</p>
+<table><thead><tr><th scope="col">监督类型</th><th scope="col">当时可见的证据</th><th scope="col">期望输出示意</th></tr></thead><tbody><tr><td data-col="监督类型">信息充分</td><td data-col="当时可见的证据">基座系杯心为 [0.42, 0.13, 0.05] m，当前可达</td><td data-col="期望输出示意">输出目标 [0.42, 0.13, 0.15] m，保持张开</td></tr>
+<tr><td data-col="监督类型">执行偏差</td><td data-col="当时可见的证据">执行后检测到杯子位移，腕部视角可供核实</td><td data-col="期望输出示意">记录偏移证据，给出局部修正量</td></tr>
+<tr><td data-col="监督类型">信息不足</td><td data-col="当时可见的证据">杯口被遮挡，深度失效，缺少有效历史</td><td data-col="期望输出示意">指出缺少目标深度，请求补充观测</td></tr></tbody></table>
+<pre><code>{"type":"target_pose", "xyz_m":[0.42,0.13,0.15], "grip":"open"}
+{"type":"delta_pose", "dxyz_m":[-0.008,0.003,0.012]}
+{"type":"request_context", "missing":"target_depth"}</code></pre>
+<p><strong>不能从所有调用直接恢复动作。</strong> 当代码含分支、临时变量、多个连续动作时，需要执行日志或仿真回放。静态文本不能证明某一分支实际执行。只有高层目标时，保留为 S1 决策样本，避免把它当成 Sys0 的真实运动轨迹。</p>
+<p>下一轮同时提供上轮指令和实际结果。可缓存的决策记忆只记录后续有用的事实，例如“上一次闭合后夹爪未持物”。若改用并行输出头，另测输出转成下一轮可见状态的时间和缓存成本。</p>
+</section>
+<section id="latency">
+<span class="kicker">14　/　DHOW S1　·　实验建议</span>
+<h2>从相机曝光到命令生效，还要等多久？</h2>
+<p>一次生成耗时 0.8 秒，假设完全串行且没有其他开销，最多约 1.25 次生成每秒。一次生成可以包含多个运动，也可以只查询一次深度。测量 S1 时要另记有效目标更新频率、观测年龄和控制器接收时间。</p>
+<figure class="flow"><figcaption>图 3　移动与抓取共用一条时间轴<button type="button" hidden class="zoom">放大查看</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 3　移动与抓取共用一条时间轴" viewBox="0 0 580 312" width="580" height="312" style="font-size:19px;fill:#193550"><rect x="125" y="40" width="215" height="232" fill="#edf4fa"/><rect x="340" y="40" width="215" height="232" fill="#fff1e7"/><text x="205" y="28">移动</text><text x="423" y="28">抓取</text><g transform="translate(0 56)"><text x="14" y="26">Sys2</text><path stroke="#bccad8" d="M125 16H555"/><path d="M125 0v32" stroke="#bf6235" stroke-width="6"/><path d="M447.5 0v32" stroke="#bf6235" stroke-width="6"/></g><g transform="translate(0 111)"><text x="14" y="26">上下文</text><path stroke="#bccad8" d="M125 16H555"/><path d="M125 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M146.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M168 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M189.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M211 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M232.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M254 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M275.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M297 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M318.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M340 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M361.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M383 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M404.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M426 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M447.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M469 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M490.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M512 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M533.5 0v32" stroke="#7d93ab" stroke-width="3"/><path d="M555 0v32" stroke="#7d93ab" stroke-width="3"/></g><g transform="translate(0 166)"><text x="14" y="26">Sys1</text><path stroke="#bccad8" d="M125 16H555"/><path d="M125 0v32" stroke="#225988" stroke-width="6"/><path d="M178.75 0v32" stroke="#225988" stroke-width="6"/><path d="M232.5 0v32" stroke="#225988" stroke-width="6"/><path d="M286.25 0v32" stroke="#225988" stroke-width="6"/><path d="M340 0v32" stroke="#225988" stroke-width="6"/><path d="M447.5 0v32" stroke="#225988" stroke-width="6"/><path d="M555 0v32" stroke="#225988" stroke-width="6"/></g><g transform="translate(0 221)"><text x="14" y="26">Sys0</text><path stroke="#bccad8" d="M125 16H555"/><path d="M125 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M128.58333333333334 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M132.16666666666666 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M135.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M139.33333333333334 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M142.91666666666666 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M146.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M150.08333333333334 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M153.66666666666666 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M157.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M160.83333333333331 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M164.41666666666666 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M168 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M171.58333333333334 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M175.16666666666666 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M178.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M182.33333333333334 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M185.91666666666666 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M189.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M193.08333333333331 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M196.66666666666666 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M200.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M203.83333333333331 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M207.41666666666669 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M211 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M214.58333333333334 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M218.16666666666669 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M221.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M225.33333333333331 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M228.91666666666669 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M232.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M236.08333333333334 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M239.66666666666669 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M243.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M246.83333333333331 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M250.41666666666669 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M254 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M257.58333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M261.16666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M264.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M268.3333333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M271.91666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M275.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M279.08333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M282.66666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M286.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M289.83333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M293.41666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M297 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M300.58333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M304.1666666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M307.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M311.33333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M314.91666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M318.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M322.0833333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M325.66666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M329.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M332.83333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M336.41666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M340 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M343.5833333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M347.1666666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M350.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M354.33333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M357.91666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M361.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M365.08333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M368.66666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M372.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M375.83333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M379.41666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M383 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M386.5833333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M390.1666666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M393.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M397.3333333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M400.9166666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M404.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M408.0833333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M411.66666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M415.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M418.8333333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M422.4166666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M426 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M429.58333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M433.1666666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M436.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M440.3333333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M443.9166666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M447.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M451.0833333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M454.6666666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M458.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M461.8333333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M465.41666666666663 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M469 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M472.5833333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M476.1666666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M479.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M483.33333333333337 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M486.9166666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M490.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M494.0833333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M497.6666666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M501.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M504.8333333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M508.4166666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M512 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M515.5833333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M519.1666666666666 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M522.75 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M526.3333333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M529.9166666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M533.5 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M537.0833333333334 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M540.6666666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M544.25 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M547.8333333333333 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M551.4166666666667 0v32" stroke="#357b6f" stroke-width="1.6"/><path d="M555 0v32" stroke="#357b6f" stroke-width="1.6"/></g><text text-anchor="middle" x="125" y="300">0 s</text><text text-anchor="middle" x="340" y="300">1 s</text><text text-anchor="middle" x="555" y="300">2 s</text></svg></div><p class="figtext">Dhow S1 设计示意。竖线表示一次更新，Sys1 在移动时每 250 ms 给出新目标，抓取时每 500 ms 更新。Sys0 始终以 60 Hz 运行。图中频率是实验设定。</p></figure>
+<div class="lab"><h3>估算动作生效时的观测年龄</h3><p>固定传感器采集时刻。假设异步方案中测量与其他预处理可并行，解码等待两者结束。两条路径使用同一份观测。</p>
+<label for="prep">图像准备与预处理<span id="prepV">100 ms</span></label><input type="range" id="prep" min="0" max="400" step="10" value="100"><label for="tool">感知工具耗时<span id="toolV">140 ms</span></label><input type="range" id="tool" min="0" max="600" step="10" value="140"><label for="infer">模型推理<span id="inferV">250 ms</span></label><input type="range" id="infer" min="0" max="1200" step="10" value="250"><label for="send">传输与命令生效<span id="sendV">20 ms</span></label><input type="range" id="send" min="0" max="200" step="10" value="20">
+<output id="costs" for="prep tool infer send">串行 510 ms，允许并行 410 ms，节省 100 ms。</output>
+<p class="source">滑块是示例参数。串行耗时取四项之和，并行时前两项取较大值。这里未计入排队、重试或额外模型轮次，也没有假设可以提前知道未来观测。</p></div>
+<p>若要达到单轮 200–400 ms，需要分别测量新图像编码、历史前缀复用、目标解码和控制器下发。优先比较相同观测下的直接动作、短解释加动作、完整程序三种形式，再研究并行决策头。</p>
+</section>
+<section id="experiments">
+<span class="kicker">15　/　DHOW S1　·　实验建议</span>
+<h2>先区分信息收益与接口收益</h2>
+<p>以下均为待验证的实验。固定模型、初始状态种子、控制器、工具权限和最大任务时间。逐项切换要研究的变量，报告成对成功率差异与置信区间，同时保留失败轨迹。</p>
+<table><thead><tr><th scope="col">研究问题</th><th scope="col">对照设计</th><th scope="col">重点记录</th></tr></thead><tbody><tr><td data-col="研究问题">01　环境信息消歧</td><td data-col="对照设计">RGB 与状态起步，依次加入标定、深度、三维目标、运动约束、执行历史，再与动态选择比较。单独扰动相机或工具偏移。</td><td data-col="重点记录">选错方向的比例、位姿误差、任务成功率、上下文长度</td></tr>
+<tr><td data-col="研究问题">02　推理长度</td><td data-col="对照设计">同一批样本构造直接动作、短证据、50 或 100 token 预算、按需说明、隐式动作头。</td><td data-col="重点记录">移动、对齐、接触和纠错分别统计成功率与耗时</td></tr>
+<tr><td data-col="研究问题">03　谁构造上下文</td><td data-col="对照设计">自主调工具、固定程序、Sys2 生成程序、加入求助更新、再开启异步。使用相同工具预算。</td><td data-col="重点记录">端到端 P50 / P95 延迟、整段用时、过期观测率、Sys2 调用次数</td></tr>
+<tr><td data-col="研究问题">04　主动求助</td><td data-col="对照设计">配对保留与遮蔽深度、外参或夹持反馈。加入仍可凭历史解决的样本。</td><td data-col="重点记录">求助召回率、误触发率、错误执行率、补充后的恢复率</td></tr>
+<tr><td data-col="研究问题">05　真机迁移</td><td data-col="对照设计">分别留出物体布局、相机、本体与末端工具、任务族。另设有无人工 Skill 的对照。</td><td data-col="重点记录">按迁移条件报告成功次数与总次数、提示内容、人工介入及失败原因</td></tr></tbody></table>
+<h3>最小可跑实验</h3><p>从 LIBERO 的同一抓放任务开始，固定动作接口和夹爪控制器。为每个初始状态配两种相机外参，比较仅给 RGB、额外给外参、直接给三维测量、按需更新测量四组。先看首次接近方向和目标误差，再看最终成功率。</p>
+<p class="note">若三维测量让接近误差下降，但最终成功率不变，应检查夹持和放置环节。若动态上下文只降低 token 数而增加观测年龄，就要重新安排感知启动时机。两种结果指向不同的改动。</p>
+</section>
+<section id="next">
+<span class="kicker">16　/　DHOW S1　·　实验建议</span>
+<h2>先用公开权重定位瓶颈</h2>
+<p>作者披露 27B SFT 使用 32 张 B200 180 GB，训练两轮约 7.6 小时。视觉编码器冻结，语言模型全量微调。公开配置使用 ZeRO-2、全局 batch 64、学习率 10<sup>−5</sup>、最大长度 139,264。作者没有报告 LoRA 或 QLoRA 的对照效果。</p>
+<table><thead><tr><th scope="col">顺序</th><th scope="col">工作</th><th scope="col">判断依据</th></tr></thead><tbody><tr><td data-col="顺序">P0　统一评测</td><td data-col="工作">先跑通官方 27B-SFT，再用相同输入比较 27B-RL 和 35B-A3B-SFT。</td><td data-col="判断依据">记录权重、提示、工具版本、硬件、推测解码开关和成功率。</td></tr>
+<tr><td data-col="顺序">P0　回放数据</td><td data-col="工作">统计可恢复的测量、动作和异常分支。按 episode 划分训练与验证。</td><td data-col="判断依据">抽查未来信息泄漏、被省略的分支和参考坐标系。</td></tr>
+<tr><td data-col="顺序">P1　训练短决策</td><td data-col="工作">以机器人与 VQA 各半作为基线，优先验证较短历史，再加入执行失败与求助。</td><td data-col="判断依据">同时观察空间问答、操控成功率和长任务中的遗忘。</td></tr>
+<tr><td data-col="顺序">P2　异步闭环</td><td data-col="工作">让上下文程序独立更新，再接入 Sys0，遇到信息缺口时触发 Sys2。</td><td data-col="判断依据">记录新鲜度、任务总时长和过期目标取消比例。</td></tr>
+<tr><td data-col="顺序">P3　在线 RL</td><td data-col="工作">在有足够混合采样组后开始 GRPO，对照相同预算的 SFT。</td><td data-col="判断依据">检查留出任务、回答变长和过度调用工具的问题。</td></tr></tbody></table>
+<details class="fold"><summary>可选的五类训练配比与算力注意事项</summary><p>作为额外消融，可试通用 VQA 30%、空间定位 20%、动作决策 25%、交互纠错 15%、信息不足与求助 10%。按互斥的主要监督目标采样，并明确每类损失权重。这是 S1 的试验起点，尚未得到验证。</p><p>在 80 GB 显卡上，先按真实前缀长度分桶并检查峰值显存。必要时评估 ZeRO-3 与激活卸载。梯度累积有助于保持全局 batch，无法单独解决单个超长样本的显存峰值。</p></details>
+<p class="source"><a href="https://github.com/roboterax/Fast-RUA/issues/5">作者披露训练资源 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA/blob/main/sft/README.md">SFT 配置 ↗</a>　·　<a href="https://github.com/roboterax/Fast-RUA#model-checkpoints">模型清单 ↗</a></p>
+<p><strong>下一步最值得验证的假设</strong>　对同一个局部操作，提前提供恰好足够且仍然有效的证据，能否让模型少等一轮工具反馈，同时保留失败后重新观察和修正的能力？</p>
+</section><nav class="pages"><a href="../papers.html#fast-rua">← 返回 Fast-RUA 概述</a><a href="turborua.html">对读 TurboRUA →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-15">2026.12.15</time></footer></article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+const get=id=>document.getElementById(id);
+function calc(){
+ const p=Number(get('prob').value)/100;
+ get('pval').textContent=get('prob').value+'%';
+ get('signal').textContent='约 '+((1-p**8-(1-p)**8)*100).toFixed(1)+'% 的组可用于相对比较。';
+ const [a,b,c,d]=['prep','tool','infer','send'].map(id=>{const v=Number(get(id).value);get(id+'V').textContent=v+' ms';return v});
+ get('costs').textContent='串行 '+(a+b+c+d)+' ms，允许并行 '+(Math.max(a,b)+c+d)+' ms，节省 '+Math.min(a,b)+' ms。';
+}
+document.querySelectorAll('.lab input').forEach(input=>input.addEventListener('input',calc));calc();
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.55,btn.closest("figure").querySelector("svg").getBoundingClientRect().width*1.32));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ const nav=document.querySelector('.side nav');
+ const prev=nav.querySelector('.active');
+ const next=active&&nav.querySelector('a[href="#'+active.id+'"]');
+ if(prev===next)return;
+ if(prev)prev.classList.remove('active');
+ if(next){
+   next.classList.add('active');
+   if(window.innerWidth>760){
+     const y=next.getBoundingClientRect(),box=nav.getBoundingClientRect();
+     if(y.top<box.top||y.bottom>box.bottom)nav.scrollTop+=(y.top-box.top)-nav.clientHeight/2;
+   }
+ }
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
