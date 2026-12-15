@@ -61,6 +61,7 @@ article .eq{overflow-wrap:anywhere;font-family:Georgia,"Noto Serif CJK SC",serif
 .kicker{overflow-wrap:anywhere}.bench{border-block:1px solid var(--rule);margin:18px 0;padding:12px 0 18px}.bench .controls{margin:4px 0 14px}.bench .bar{display:grid;grid-template-columns:7.2em 1fr 3.5em;align-items:center;gap:10px;margin:10px 0;font-size:.92rem}.bar i{background:#e7edf3;border-radius:3px}.bar em{display:block;background:#286191;height:12px;border-radius:3px}.bar:last-child em{background:#208174}.bar b{text-align:right;font-variant-numeric:tabular-nums}
 article .bench output{display:block;font-size:.95rem;margin-top:16px;line-height:1.7}.bench h3{margin:0 0 12px}article .source{overflow-wrap:anywhere}.take small{display:block}.take a>span{white-space:nowrap;flex-shrink:0}article h1 span{display:inline-block}.flow .drawing{padding:10px 12px 16px}
 @media(max-width:540px){.bench .bar{font-size:.8rem;gap:6px}article .flow .drawing svg{min-width:330px}.flow .drawing{padding:6px 6px 12px}.eq{font-size:1rem}figure{margin-inline:0}}
+#trace .controls{margin:10px 0 14px}#trace .controls button{font-family:var(--mono);letter-spacing:0}#trace pre{margin:12px 0 14px;font-size:.86rem;line-height:1.6}#trace dl{margin:0}#trace dl>div{display:grid;grid-template-columns:8em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}#trace dt{color:#215682;font-weight:600}#trace dd{margin:0;line-height:1.68}#trace dt,#trace dd{font-size:.94rem;overflow-wrap:anywhere}#trace [data-result]{color:#166557}#trace .controls button:focus-visible{outline:2px solid #22619b;outline-offset:2px}#trace small{line-height:1.75}#query,#s1-tools,#decode{scroll-margin-top:24px}#trace .controls[hidden]{display:none}@media(max-width:540px){#trace dl>div{grid-template-columns:1fr;gap:4px}#trace pre{font-size:.78rem}#trace .controls button{padding:6px 9px;font-size:13px}}
 </style></head><body><a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#lento">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
@@ -72,7 +73,7 @@ article .bench output{display:block;font-size:.95rem;margin-top:16px;line-height
 <a class="sub" href="#interface">02　最小完备接口</a>
 <a class="sub" href="#theory">03　接口与学习难度</a>
 <a class="sub" href="#architecture">04　完整系统</a>
-<a class="sub" href="#primitives">05　五个原语</a>
+<a class="sub" href="#primitives">05　谁执行 query？</a>
 <a class="sub" href="#ablation">06　交互对照 · 表 4</a>
 <a class="sub" href="#turns">07　输入与多轮执行</a>
 <a class="sub" href="#receipts">08　执行回执</a>
@@ -96,10 +97,11 @@ article .bench output{display:block;font-size:.95rem;margin-top:16px;line-height
 <p class="intro">夹爪要去中央黑碗的右侧碗沿。模型说出“右侧碗沿”后，定位器能找到像素，标定几何能算出三维点。把最后一步换算交还给模型，它还能把手移对吗？</p>
 <p>Lento 提供了一种检验方法。保留定位工具，只关掉按目标到达的接口。在四相机 VLABench 上，任务成功率从 <strong>65.5% 降至 22.0%</strong>。这 43.5 个百分点值得拆开看。要知道 Sys1 学会了什么，先要知道系统替它算了什么。</p>
 <p class="source">Lento 1.0: Unlocking Real-time Generalist Robot-Use Agents via Minimal-Complete Interfaces<br>Yixian Zhang 等 · 清华大学、Striding AI、无问芯穹、中关村学院<br><a href="https://arxiv.org/html/2612.18627v1">论文 v1</a>　·　<a href="https://lento-1.github.io/">项目演示</a>　·　<a href="https://huggingface.co/RLinf/Lento-1.0">模型权重</a>　·　<a href="https://github.com/RLinf/RPent/tree/dev/rpent-lento">RPent</a>　·　<a href="https://github.com/RLinf/RUAInfer">RUAInfer</a></p>
-<div class="take"><h2>从三个问题读这篇论文</h2>
-<a href="#ablation"><span>01</span><div><strong>把哪一步交给工具最划算？ →</strong><small>切换四套评测，比较直接报点、语义定位与自由编程。</small></div></a>
-<a href="#offline"><span>02</span><div><strong>为什么 1,649 条轨迹能胜过 5,139 条？ →</strong><small>从动作分布、执行失败和条件分支审视闭环数据。</small></div></a>
-<a href="#ambiguity"><span>03</span><div><strong>怎样验证 S1 真能识别信息不足？ →</strong><small>保持图像不变，切换坐标映射，观察答案怎样变化。</small></div></a></div>
+<div class="take"><h2>从四个问题读这篇论文</h2>
+<a href="#query"><span>01</span><div><strong>谁写 query，谁算坐标，谁让机械臂移动？ →</strong><small>切换三种接口，跟踪一次抓杯把的调用过程。</small></div></a>
+<a href="#ablation"><span>02</span><div><strong>把哪一步交给工具最划算？ →</strong><small>切换四套评测，比较直接报点、语义定位与自由编程。</small></div></a>
+<a href="#offline"><span>03</span><div><strong>为什么 1,649 条轨迹能胜过 5,139 条？ →</strong><small>从动作分布、执行失败和条件分支审视闭环数据。</small></div></a>
+<a href="#ambiguity"><span>04</span><div><strong>怎样验证 S1 真能识别信息不足？ →</strong><small>保持图像不变，切换坐标映射，观察答案怎样变化。</small></div></a></div>
 <section id="overview"><span class="kicker">01　/　论文解读</span><h2>仿真训练能把 27B 模型带到哪一步？</h2>
 <small class="source"><a href="https://arxiv.org/html/2612.18627v1#S1">原文 §1 · 表 1、3、8 ↗</a></small>
 <p>作者用 Qwen3.8-27B 作为策略，采集教师模型在仿真中的多轮交互，再用 LoRA 监督微调。策略不输出显式思维链，也没有经历在线强化学习。它学会了选取目标部位、预测相对运动，以及在操作出现偏差后继续尝试。</p>
@@ -415,6 +417,35 @@ article .bench output{display:block;font-size:.95rem;margin-top:16px;line-height
 </section>
 <section id="primitives"><span class="kicker">05　/　论文解读</span><h2>哪些函数已经写好，模型还要决定什么？</h2>
 <small class="source"><a href="https://arxiv.org/html/2612.18627v1#S10">原文 §10 · 表 10、式 5 ↗</a></small>
+<h3 id="query">谁调用 robo.move_pose，为什么要输出 query？</h3>
+<p><strong>27B 策略写出函数调用，RPent 的 Python 执行器运行它。</strong>在论文的语义定位模式下，<code>query</code> 是给定位器读的目标描述。策略从任务和图像中选定物体、部位、相机与偏移，冻结的 MolmoPoint（Molmo2-8B）再从指定图像中找一个像素。深度和标定把该像素还原成世界坐标，运动控制器负责到达。</p>
+<p>例如，桌上有一只红杯，当前目标是先靠近把手。策略选定“红杯把手中部”后，定位器要在这个部位找到可见的实体点。如果只写“红杯”，定位到杯身也可能符合描述，却偏离了这次抓取的意图。</p>
+<div class="bench" id="trace">
+<h3>同一只杯子，换个接口会发生什么？</h3>
+<div class="controls" role="group" aria-label="选择接口或定位结果" hidden>
+<button type="button" data-call="pose" aria-pressed="true">move_pose</button>
+<button type="button" data-call="point" aria-pressed="false">ground</button>
+<button type="button" data-call="delta" aria-pressed="false">move_delta</button>
+<button type="button" data-call="miss" aria-pressed="false">定位失败</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<pre><code id="trace-code">robo.move_pose(target={
+    "query": "middle of the red cup handle",
+    "camera": "agentview",
+    "offset_xyz": [0, 0, 0.05]
+})</code></pre>
+<dl>
+<div><dt>27B 策略</dt><dd id="trace-policy">选择红杯把手中部，在世界坐标 Z 轴正向预留 5 cm。</dd></div>
+<div><dt>MolmoPoint</dt><dd id="trace-pixel">在指定图像中返回把手表面的像素 (342, 216)。</dd></div>
+<div><dt>深度与标定</dt><dd id="trace-geometry">将像素反投影为表面点 (0.46, −0.15, 0.13) m，加上偏移得到目标 (0.46, −0.15, 0.18) m。</dd></div>
+<div><dt>执行结果</dt><dd id="trace-result" data-result>控制器尝试到达目标并返回执行回执。此时尚未闭合夹爪。</dd></div>
+</dl></div>
+<small>按论文表 10 构造的教学示例。像素、坐标和偏移均为示意值，页面只演示信息流，不连接机器人。</small>
+</div>
+<p><a href="https://github.com/RLinf/RPent/blob/2ffeb847beb4f9f55ace11f27e6005efa4e33c8f/components/models/molmo/grounding_agent.py#L53-L64">RPent 定位模块源码，第 53–64 行</a>中，<code>ground(image, query)</code> 把描述和图像一起交给定位器，要求返回原图的列、行坐标。无法识别时返回空值。这个函数只选点。<a href="https://arxiv.org/html/2612.18627v1#S10.SS2">论文附录 10.2</a> 规定，启用语义定位后，运行时拒绝直接传入 <code>move_pose.xyz</code>。要直接给数值位移，策略可使用 <code>move_delta</code>。</p>
+<h3>固定的是哪些能力？</h3>
+<p>五个核心原语的签名和执行逻辑由开发者预先实现。<code>ground</code> 和语义目标到达会用到专门的定位模型，相对运动与夹爪调用则由控制器承接。语义地图由 FastSAM-x 和 SigLIP2 等组件维护，Observer 与策略共享 27B 权重。<strong>五个原语并不对应五个独立模型。</strong></p>
+<p>接口也没有预先封装完整的 <code>pick_cup()</code>。选杯身还是杯把、从哪侧接近、何时闭合、抓空后换哪个视角，仍由策略结合现场证据决定。<a href="#ablation">表 4 的对照</a>显示，语义查询与专用定位器组合后，四套均值由 29.46% 升至 51.00%。这组实验同时更改了表达和定位器，无法单独归因于自然语言。</p>
 <table><thead><tr><th scope="col">接口</th><th scope="col">模型给出</th><th scope="col">运行时完成</th></tr></thead><tbody>
 <tr><td data-col="接口">ground</td><td data-col="模型给出">部位描述、相机</td><td data-col="运行时完成">返回世界坐标，不移动</td></tr>
 <tr><td data-col="接口">move_pose</td><td data-col="模型给出">目标描述、相机、偏移和姿态</td><td data-col="运行时完成">将定位结果转换为末端目标并执行</td></tr>
@@ -1061,7 +1092,7 @@ target:
 </section>
 <section id="cot"><span class="kicker">12　/　论文解读</span><h2>短答案还能留下哪些推理信息？</h2>
 <small class="source"><a href="https://arxiv.org/html/2612.18627v1#S4">原文 §4 · §4.2 与附录 11 ↗</a></small>
-<p>Lento 在数据编码、具身训练和控制部署时关闭显式思维链。条件逻辑仍可写在程序里，环境交互也能提供下一轮证据。通用能力评测重新开启 thinking 模式。论文没有给出固定接口和轨迹后只改变 CoT 的完整对照。</p>
+<p><a href="https://arxiv.org/html/2612.18627v1#S11">附录 11</a> 明确写出 <code>enable_thinking=False</code>。作者清理教师轨迹时删除显式思维链，在数据编码、SFT 和机器人部署阶段都关闭了显式推理输出。<code>query</code> 会被下游定位器直接消费，属于动作参数。条件逻辑仍可写在程序里，环境交互也能提供下一轮证据。通用能力评测重新开启 thinking 模式。论文没有给出固定接口和轨迹后只改变 CoT 的完整对照。</p>
 <table><thead><tr><th scope="col">S1 试验组</th><th scope="col">监督输出</th><th scope="col">需要比较</th></tr></thead><tbody>
 <tr><td data-col="S1 试验组">直接答案</td><td data-col="监督输出">目标位姿、分类或轨迹</td><td data-col="需要比较">动作精度与决策耗时</td></tr>
 <tr><td data-col="S1 试验组">短证据</td><td data-col="监督输出">grasp_missed 加修正动作</td><td data-col="需要比较">反馈利用率与下一轮恢复</td></tr>
@@ -1077,6 +1108,10 @@ target:
 <tr><td data-col="硬件">1 × B300</td><td data-col="策略调用中位数">117.3 ms</td><td data-col="解码 tok/s">1,082 / 1,197</td><td data-col="单次定位">60.5 ms</td><td data-col="双相机地图">14.9 ms</td><td data-col="仿真动作间隔">0.57 s</td></tr>
 </tbody></table>
 <p>前四项是单独测量的组件数据。末列是 LIBERO-10 上一动作结束到下一动作开始的中位间隔，排除运动本身。H100 的两列值对应 BF16 / FP8，B300 解码对应短调用 / 长流。不同测试的中位数不能直接相加。</p>
+<h3 id="decode">没有显式 CoT，为什么还要做推理加速？</h3>
+<p>关闭显式 CoT 缩短了输出，策略仍然要读多视角图像、生成程序、等待定位和执行结果。训练语料中，LIBERO 每轮目标代码的中位长度为 54 Token，全量为 80 Token。一次程序还可以连续调用多个原语，让解释器根据回执执行下一步，减少往返模型的次数。</p>
+<p><strong>用相同的 8 张 A800 看加速幅度。</strong> <a href="https://arxiv.org/html/2612.18627v1#S13">附录表 18</a> 的 TP8 基线和优化版都运行 Lento。优化后，策略调用中位数从 422.7 ms 降到 344.3 ms，单次定位从 303.9 ms 降到 145.6 ms。两者都关闭了显式 CoT，这段差值反映服务系统的优化。</p>
+<p>DFlash2 先并行草拟一小段候选 Token，由主模型验证，按顺序接受符合条件的部分，再继续下一段。按 574.5 tok/s 粗算，生成 80 Token 约需 139 ms，生成 30 Token 约需 52 ms。这个估算只覆盖稳定解码，未计入图像编码、预填充或工具等待。<a href="#cache">复用历史前缀</a>和提前准备观测分别减少了另外两项开销。</p>
 <p>A800 使用 BF16、TP8。单机器人交互用 DFlash2 草稿长度 K=7，论文报告平均每步接受 7.50 个 Token。中等并发用 MTP3，高并发用连续批处理。共享图像缓冲和视觉编码能省去重复传输。</p>
 <p>真机另一项优化是在手臂接近稳定时提前上传预览帧、预热视觉特征，停止后发送最终位姿。等待策略开始的时间从 1,380 ms 降至 97 ms。这个指标只计推理前的等待。</p>
 <div class="study"><p><b>Dhow S1　</b>把 200–400 ms 拆成采样、构造上下文、预填充、解码、校验和动作生效六段。已有 344.3 ms 的数据支持单独策略调用的可行性，完整闭环仍需实测。比较 JEV 与投机解码时保持相同图像数、输入长度和输出精度。</p></div>
@@ -1698,6 +1733,14 @@ target:
 <tr><td data-col="问题">缺失信息</td><td data-col="Lento 1.0">执行失败、查询、重试或 stuck</td><td data-col="Dhow S1 设想">Sys1 说明缺失条件，Sys2 更新取数程序</td></tr>
 <tr><td data-col="问题">执行层</td><td data-col="Lento 1.0">运动原语与控制器</td><td data-col="Dhow S1 设想">Sys0 读取运动引导、状态与力反馈</td></tr>
 </tbody></table>
+<h3 id="s1-tools">Dhow S1 可以保留哪些固定工具？</h3>
+<p>可以预先实现标定、深度反投影、部位定位、力觉读取和坐标转换。Sys2 根据任务生成 Harness，决定什么时候运行这些工具、哪些结果需要更新。Sys1 读取当前问题，选择动作或报告缺失条件。下面用同一只红杯说明两种分工。</p>
+<table><thead><tr><th scope="col">环节</th><th scope="col">Lento 语义到达</th><th scope="col">Dhow S1 待验证设计</th></tr></thead><tbody>
+<tr><td data-col="环节">取得空间证据</td><td data-col="Lento 语义到达">策略先写杯把查询，运行程序时定位。</td><td data-col="Dhow S1 待验证设计">Harness 可提前定位杯身、把手与杯沿，附上时间、坐标系和可信度。</td></tr>
+<tr><td data-col="环节">选择抓取部位</td><td data-col="Lento 语义到达">目标部位由 query 指定。</td><td data-col="Dhow S1 待验证设计">Sys1 根据候选几何、工具和任务选择部位，输出目标位姿或短轨迹。</td></tr>
+<tr><td data-col="环节">证据不足</td><td data-col="Lento 语义到达">收到定位失败回执后，策略可以改写查询或换视角。</td><td data-col="Dhow S1 待验证设计">Sys1 指出缺失的部位或几何关系，Sys2 更新程序，补充观测后再求解。</td></tr>
+</tbody></table>
+<div class="study"><p><b>如何公平比较　</b>固定定位器、相机和调用预算，对照按需查询与异步准备候选。记录候选覆盖率、观测过期率、目标选择准确率和从采样到动作生效的 P95。若 Harness 已经指定抓杯把，就应单独统计上游的选点贡献。提前准备也可能多算无用候选，或在杯子被挪走后沿用旧坐标。</p></div>
 <p>S1 的输入允许参考图、说明书、接触历史或纯数值观测。可以限制每类答案的冗余写法，同时保留多种问题类型。实验要检查上游是否把任务答案写进上下文。</p>
 </section>
 <section id="ambiguity"><span class="kicker">20　/　S1 实验设计</span><h2>同一张图，哪条信息会改变答案？</h2>
@@ -1898,6 +1941,20 @@ target:
 <script src="../../nav.js"></script>
 <script>
 
+const traceBox=document.getElementById('trace');
+const poseText=document.getElementById('trace-code').textContent;
+const callParts=['code','policy','pixel','geometry','result'].map(key=>document.getElementById('trace-'+key));
+const traceCalls={
+ pose:callParts.map(el=>el.textContent),
+ point:['robo.ground(\n    query="middle of the red cup handle",\n    camera="agentview"\n)','只查询红杯把手中部的位置。','在指定图像中返回把手表面的像素 (342, 216)。','反投影得到表面点 (0.46, −0.15, 0.13) m。','返回三维测量值，机械臂保持原位。'],
+ delta:['robo.move_delta(dxyz=[0.02, 0, 0])','策略给出世界坐标系下沿 +X 移动 2 cm 的指令。','本次调用无需定位。策略可以利用之前取得的测量值。','根据当前末端位置计算相对运动目标，无需像素反投影。','控制器尝试执行相对运动并返回回执。是否到达杯把取决于起点和位移估计。'],
+ miss:[poseText,'目标描述与正常到达相同。假设此时把手被遮挡。','未找到可确认的部位，返回空值。','缺少有效像素，不能计算三维目标。','返回 localization_failed，本次调用不移动。策略可在下一轮换视角。']
+};
+traceBox.querySelector('.controls').hidden=false;
+traceBox.querySelectorAll('button[data-call]').forEach(btn=>btn.addEventListener('click',()=>{
+ traceBox.querySelectorAll('button[data-call]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ callParts.forEach((el,i)=>{el.textContent=traceCalls[btn.dataset.call][i]});
+}));
 const dataBench=[[29.46, 37.69, 37.5, 26.67, 16], [24.45, 31.54, 23.75, 20, 22.5], [14.08, 30, 21.3, 2.5, 2.5], [51, 76.8, 76.2, 35, 16]];
 const benchButtons=[...document.querySelectorAll('[data-bench]')];
 benchButtons.forEach((b,i)=>b.onclick=()=>{
