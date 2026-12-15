@@ -53,7 +53,7 @@
 <tr><td data-col="研究问题">抓取是模型算的，还是接口已经做好了？</td><td data-col="建议先读"><a href="#cap-x">CaP-X 概述</a> · <a href="papers/cap-x.html#python">逐层读抓取代码 →</a></td><td data-col="回到 Dhow S1"><a href="papers/cap-x.html#grasp">固定候选，改变任务，看 Sys1 如何选择。</a></td></tr>
 <tr><td data-col="研究问题">每轮决策需要哪些证据？</td><td data-col="建议先读"><a href="#agentic-robotics">Agentic Robotics 概述</a> · <a href="papers/agentic-robotics.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="method.html#context-selection">从信息状态中选择本轮上下文。</a></td></tr>
 <tr><td data-col="研究问题">闭环代码能替代哪些模型决策？</td><td data-col="建议先读"><a href="#x-harness">X-Harness 概述</a> · <a href="papers/x-harness.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="papers/x-harness.html#solver">固定工具权限，比较程序决策与 Sys1 求解。</a></td></tr>
-<tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">Lento 1.0</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
+<tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">Lento 1.0</a> · <a href="papers/lento.html#diagnostics">关闭 move_pose →</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
 <tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">PyRUA-Coder 1.0</a> · <a href="papers/pyrua-coder.html#camera">相机参数源码 →</a></td><td data-col="回到 Dhow S1">分开测<a href="ablation.html#geometry-test">深度与外参</a>，再看<a href="ablation.html#memory-test">抓空后的恢复</a>。</td></tr>
 <tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
 <tr><td data-col="研究问题">缺什么条件会让动作难以确定？</td><td data-col="建议先读"><a href="#grounding-literature">相机外参、视觉伺服与执行偏差</a></td><td data-col="回到 Dhow S1">把换相机、换背景和换控制器分开测。</td></tr>
@@ -65,7 +65,8 @@
 </section>
 <section id="lento">
 <span class="kicker">7.2　/　2026.12.14</span>
-<h2>Lento 1.0 · 模型选对了碗，谁把手移到碗沿？</h2>
+<h2><a href="papers/lento.html">Lento 1.0</a> · 模型选对了碗，谁把手移到碗沿？</h2>
+<p><a href="papers/lento.html"><strong>完整论文解读 →</strong></a>　·　<a href="papers/lento.html#ablation">接口消融对照</a>　·　<a href="papers/lento.html#offline">闭环数据与专家轨迹</a>　·　<a href="papers/lento.html#latency">A800 时延</a>　·　<a href="papers/lento.html#ambiguity">黑碗消歧实验</a>　·　<a href="papers/lento.html#experiments">S1 五组对照</a></p>
 <p>桌上有两只黑碗。模型说“抓中央黑碗的右侧碗沿”，定位工具可以把这句话变成空间坐标。若要求模型自己报出夹爪还要移动多少毫米，同一条指令就多考了一项能力。<a href="https://arxiv.org/html/2612.18627v1">Lento 1.0</a> 把这两种动作放在同一套接口里，因而可以分开测试。</p>
 <p>作者提出最小完备接口（Min ARI）。策略每轮读取新画面、语义地图、本体状态和此前的执行回执，直接生成短 Python 代码。核心操作包括定位、按定位结果到达、相对移动、开合夹爪和结束任务。定位依赖 MolmoPoint 和标定后的深度信息。模型还可以在代码里检查执行结果，再决定是否继续。</p>
 <p><strong>最值得借鉴的对照</strong>　论文 §3.2 保留 <code>ground</code>，关掉 <code>move_pose</code>，让策略自己给相对运动量。此时仍能查询目标位置。这样就能追问，掉分发生在找目标，还是把位置换算成动作？Dhow S1 可以沿用<a href="p0.html#demo">黑碗案例</a>，逐项核对目标选择、相对位移和实际到达误差。</p>
