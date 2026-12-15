@@ -34,6 +34,7 @@
 <a class="sub" href="#waa">7.18　World Action Agent</a>
 <a class="sub" href="#turborua">7.19　TurboRUA</a>
 <a class="sub" href="#pyrua-lean">7.20　PyRUA-Lean</a>
+<a class="sub" href="#embodyagent">7.21　EmbodyAgent</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
 <p class="intro">Dhow S1 关心三件事。给机器人哪些信息，它才知道该怎么动？分步回答是否值得多花时间？换了任务或设备，原来的经验还能用多少？下面分别介绍论文的做法和我们计划做的对照。</p>
@@ -43,6 +44,7 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">学生抓偏后，怎样从自己的失误中学会纠正？</td><td data-col="建议先读"><a href="#embodyagent">EmbodyAgent 概述</a> · <a href="papers/embodyagent.html#rl">在线强化学习 →</a></td><td data-col="回到 Dhow S1"><a href="papers/embodyagent.html#experiments">分开比较教师纠正、闭环训练与补充环境信息。</a></td></tr>
 <tr><td data-col="研究问题">谁决定下一步动作，Python、VLA 还是 Sys1？</td><td data-col="建议先读"><a href="#pyrua-lean">PyRUA-Lean 概述</a> · <a href="papers/pyrua-lean.html#bowl">搬碗的六轮记录 →</a></td><td data-col="回到 Dhow S1"><a href="papers/pyrua-lean.html#experiments">固定几何证据与执行器，分开测上下文和决策能力。</a></td></tr>
 <tr><td data-col="研究问题">压缩推理后，动作更好学，机器人也做得更好吗？</td><td data-col="建议先读"><a href="#turborua">TurboRUA 概述</a> · <a href="papers/turborua.html#cot">附录 G 的对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/turborua.html#experiments">固定动作接口，分开检验补充条件、缩短输出和高频反馈。</a></td></tr>
 <tr><td data-col="研究问题">从教师轨迹里，Sys1 应该学哪一步？</td><td data-col="建议先读"><a href="#waa">WAA 概述</a> · <a href="papers/waa.html#training">9B 如何训练 →</a></td><td data-col="回到 Dhow S1"><a href="papers/waa.html#samples">保留完整轨迹，提取独立求解样本。</a></td></tr>
@@ -245,7 +247,14 @@
 <p><strong>按需取图也可能多花推理轮次。</strong>在 LIBERO-PRO 上，仅让工具改为按需回图，成功率从 83.0% 降到 68.5%。组合执行与选择性反馈一起使用时达到 94.0%。Dhow S1 可把持续测量和失效检查放进 Harness，单独检验 Sys1 能否根据证据求解。</p>
 <p><a href="papers/pyrua-lean.html"><strong>完整解读 →</strong></a>　·　<a href="papers/pyrua-lean.html#vla">哪些实验有 VLA</a>　·　<a href="papers/pyrua-lean.html#feedback">取图消融</a>　·　<a href="papers/pyrua-lean.html#solver">S1 的职责</a>　·　<a href="papers/pyrua-lean.html#experiments">实验设计</a>　·　<a href="https://arxiv.org/html/2610.01939v2">论文 v2</a></p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v17</time></footer></article></div></main>
+<section id="embodyagent">
+<span class="kicker">7.21　/　论文解读</span>
+<h2><a href="papers/embodyagent.html">EmbodyAgent</a> · 学会示范后，机器人怎样从自己的失误中学会纠错？</h2>
+<p>用 Astra Medium 的 100 条成功轨迹训练 Qwen3.5-9B，再让学生自己生成并执行控制程序。LIBERO-Spatial 十项已知任务的 100 个留出起点上，成功数从 14 次提高到 84 次。作者逐轮查看测试成绩，报告其中最佳结果。</p>
+<p><strong>对 Dhow-S1，值得保留的是学生第一次抓偏时看到的证据。</strong>从相同状态比较补充观测、教师纠正与在线强化学习。同时记录重复失误和决策延迟。论文中每任务调用次数中位数从 36 降到 11，成功任务的中位耗时却从 117 秒升到 136 秒。</p>
+<p><a href="papers/embodyagent.html"><strong>完整解读与复用建议 →</strong></a>　·　<a href="papers/embodyagent.html#timing">变频决策</a>　·　<a href="papers/embodyagent.html#errors">错误循环</a>　·　<a href="papers/embodyagent.html#grounding">信息消歧</a>　·　<a href="papers/embodyagent.html#experiments">三组对照实验</a>　·　<a href="https://arxiv.org/html/2611.26196v1">原文 v1</a></p>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v18</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

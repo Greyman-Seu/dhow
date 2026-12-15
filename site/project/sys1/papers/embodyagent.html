@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>EmbodyAgent · 从教师示范到学生自主纠错 · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="拆解 EmbodyAgent 的黑盒教师蒸馏、多轮 SFT、在线强化学习与错误循环，给出 Dhow-S1 的纠错、变频决策与信息消歧实验。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article .flow svg{width:100%;max-height:780px} .flow svg text,dialog svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .canvas{overscroll-behavior:contain} dialog{margin:auto}dialog .canvas{max-height:calc(94dvh - 106px)} @media(min-width:761px){.side nav{max-height:calc(100dvh - 110px);overflow:auto}} article td:first-child{min-width:0} article table{width:100%} .source a{white-space:normal}
+.take{margin:24px 0 15px;border-block:1px solid var(--rule);padding:14px 0 7px}
+article .take h2{margin:0 0 6px;font-size:1.12rem}
+.take a{display:flex;align-items:baseline;gap:16px;text-decoration:none;padding:10px 6px}
+.take a+a{border-top:1px solid var(--rule)}
+.take a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.take a>span{font:14px var(--mono);color:var(--muted)}
+.take small{margin:2px 0 0;font-size:.9rem;line-height:1.55}
+article .figtext{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 16px 15px}
+article .flow svg{max-height:none;width:auto;max-width:100%}
+.flow .drawing{overflow:auto}
+.budget{background:#edf3f9;border-radius:10px;padding:16px 19px;margin:20px 0}
+.budget h3{margin:0}.budget output{display:block;color:#174878;font-weight:600;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+article th{white-space:normal}
+@media(min-width:761px){article th,article td{padding:10px 9px}.side nav{scrollbar-width:thin}}
+@media(max-width:760px){article .flow .drawing svg{max-width:none;width:100%;margin:0 auto}.drawing{overscroll-behavior-x:contain}article .flow .drawing{padding:6px 9px 13px}.budget{padding:14px}.take a{gap:10px}article .figtext{margin-inline:10px}}
+@media print{article .flow .drawing svg{max-width:100%;max-height:220mm}.flow .drawing{overflow:visible}}
+.take a>div{min-width:0}.flow .drawing svg{width:100%;max-width:640px}
+.eq{font:1.13rem/1.8 Georgia,"Noto Serif CJK SC",serif;text-align:center;background:#f3f6fa;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+.eq sub{font-size:.75em}.budget p{font-size:.95rem}.budget label{display:flex;align-items:center;gap:10px}.budget input{accent-color:#215386;width:55%;min-width:0}.budget output{margin-top:12px}
+@media(max-width:520px){article .flow .drawing svg{width:480px;max-width:none}.eq{font-size:1rem}article h1{font-size:1.86rem}}
+</style>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#embodyagent">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　EmbodyAgent</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#embodyagent">← 相关工作总页</a><a href="#main" aria-current="page">EmbodyAgent</a>
+
+<a class="sub" href="#lineage">01　研究位置</a>
+<a class="sub" href="#interface">02　两个环境接口</a>
+<a class="sub" href="#program">03　拆解控制程序</a>
+<a class="sub" href="#solver">04　Sys1 的职责</a>
+<a class="sub" href="#training">05　蒸馏与多轮 SFT</a>
+<a class="sub" href="#shift">06　学生的偏离状态</a>
+<a class="sub" href="#rl">07　组内相对奖励</a>
+<a class="sub" href="#timing">08　调用次数与时延</a>
+<a class="sub" href="#errors">09　错误自我强化</a>
+<a class="sub" href="#grounding">10　欠定与信息消歧</a>
+<a class="sub" href="#cot">11　短解释与并行输出</a>
+<a class="sub" href="#limits">12　如何理解 84%</a>
+<a class="sub" href="#priorities">13　复用优先级</a>
+<a class="sub" href="#experiments">14　三组对照实验</a>
+<a class="sub" href="#conclusion">15　结论与复现顺序</a></nav></details><article>
+<span class="kicker">07　/　RELATED WORK　·　清华大学、西安电子科技大学　·　2026.11.19</span>
+<h1>EmbodyAgent · 学会示范后，机器人怎样从自己的失误中学会纠错？</h1>
+<p class="intro">教师把夹爪对准碗沿，学生却抓偏了一厘米。下一轮，学生看见了教师示范里很少出现的画面。要让它从这里继续做下去，训练数据应该从哪里来？</p>
+<p>研究团队用 Astra Medium 的 100 条成功轨迹训练 Qwen3.5-9B，再让学生在仿真里自己尝试。在 LIBERO-Spatial 的 100 个留出初始状态上，学生从监督微调后的 <strong>14 次成功</strong>提高到在线强化学习后的 <strong>84 次</strong>。这十项任务都参与过训练，作者每轮查看测试成绩，报告其中表现最好的模型。</p>
+<p class="source" lang="en">EmbodyAgent: Post-Training Embodied VLM Agents via Distillation, SFT, and RL<br>Wei Dai, Jinkun Liu, Jiayi Chen, Han Liu, Wenbo Ding, Shaolun Huang</p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1">论文原文 v1</a>　·　<a href="https://arxiv.org/pdf/2611.26196v1">PDF · 11 页</a>　·　<a href="https://arxiv.org/html/2611.26196v1#A1">附录 A · 复现清单</a>　·　<a href="#limits">如何理解 84%</a></p>
+<div class="take"><h2>Dhow-S1 可以先做的四件事</h2>
+<a href="#shift"><span>01</span><div><strong>从学生抓偏的那一帧开始训练 →</strong><small>保存失败前后的真实观测，分别验证教师纠正和在线强化学习。</small></div></a>
+<a href="#timing"><span>02</span><div><strong>把调用次数和决策延迟分开测 →</strong><small>每个任务的调用次数从 36 降至 11，成功任务的中位耗时却增加了 19 秒。</small></div></a>
+<a href="#errors"><span>03</span><div><strong>让错误在成功率下降之前就能被发现 →</strong><small>逐轮记录空抓、振荡、执行偏差与无效求助。</small></div></a>
+<a href="#grounding"><span>04</span><div><strong>用成对样本检验信息是否充分 →</strong><small>保持图像不变，补入或替换标定信息，检查决策能否随证据改变。</small></div></a>
+</div>
+<section id="lineage"><span class="kicker">01　/　研究对照</span><h2>程序、动作与工具调用，模型究竟要学什么？</h2>
+<p>从输出看，EmbodyAgent 与 CaP-X 都让模型生成程序。从训练看，它与 PEAR、Neso 和 TurboRUA 共享一个问题，即怎样让开放权重模型通过实际执行改进策略。不同论文的任务、控制接口与预算不同，这里只比较方法。</p>
+<table><thead><tr><th scope="col">工作</th><th scope="col">模型输出</th><th scope="col">适合对照的问题</th></tr></thead><tbody><tr><td data-col="工作"><a href="../papers.html#pear">PEAR</a></td><td data-col="模型输出">推理与增量动作</td><td data-col="适合对照的问题">如何通过仿真交互学习操作</td></tr><tr><td data-col="工作"><a href="neso.html">Neso</a></td><td data-col="模型输出">推理与增量动作</td><td data-col="适合对照的问题">如何提高在线学习效率，测试迁移</td></tr><tr><td data-col="工作"><a href="turborua.html">TurboRUA</a></td><td data-col="模型输出">推理与增量动作</td><td data-col="适合对照的问题">如何整合专家、教师与学生轨迹</td></tr><tr><td data-col="工作"><a href="cap-x.html">CaP-X</a></td><td data-col="模型输出">使用不同层次接口的程序</td><td data-col="适合对照的问题">操作能力有多少来自预先提供的工具</td></tr><tr><td data-col="工作"><a href="waa.html">WAA</a></td><td data-col="模型输出">工具调用和参数</td><td data-col="适合对照的问题">多视角证据与预演怎样帮助决策</td></tr><tr><td data-col="工作"><strong>EmbodyAgent</strong></td><td data-col="模型输出">简短解释与控制程序</td><td data-col="适合对照的问题">如何同时学习动作组合与再次观察的时机</td></tr><tr><td data-col="工作"><strong>Dhow-S1 设想</strong></td><td data-col="模型输出">位姿、轨迹、空间定位、分类或反馈</td><td data-col="适合对照的问题">给定当前证据，求解需要执行或判断的结果</td></tr></tbody></table>
+<figure class="flow"><figcaption>图 1　两条研究路线如何交汇<button class="zoom" type="button" hidden>放大</button></figcaption>
+<div class="drawing" tabindex="0"><svg role="img" aria-label="两条研究路线如何交汇" viewBox="0 0 600 325" width="600" height="325" xmlns="http://www.w3.org/2000/svg"><path d="M300 56 C300 75 165 74 165 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,84 165,92 169,84" fill="#647e9a"/><path d="M300 56 C300 75 435 74 435 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,84 435,92 439,84" fill="#647e9a"/><path d="M165 139 C165 158 165 157 165 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,167 165,175 169,167" fill="#647e9a"/><path d="M435 139 C435 158 435 157 435 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,167 435,175 439,167" fill="#647e9a"/><path d="M165 222 C165 241 165 240 165 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,250 165,258 169,250" fill="#647e9a"/><path d="M435 222 C435 241 165 240 165 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,250 165,258 169,250" fill="#647e9a"/><path d="M435 222 C435 241 435 240 435 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,250 435,258 439,250" fill="#647e9a"/><path d="M165 305 C165 324 165 323 165 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,333 165,341 169,333" fill="#647e9a"/><path d="M435 305 C435 324 435 323 435 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,333 435,341 439,333" fill="#647e9a"/><rect x="130" y="10" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="39" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">通用多模态模型</text><rect x="44" y="93" width="242" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="165" y="122" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">直接预测动作</text><rect x="314" y="93" width="242" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="435" y="122" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">生成可执行程序</text><rect x="44" y="176" width="242" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="165" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">PEAR、Neso、TurboRUA</text><rect x="314" y="176" width="242" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="435" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">CaP-X、EmbodyAgent</text><rect x="44" y="259" width="242" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="165" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">闭环训练与轨迹复用</text><rect x="314" y="259" width="242" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="435" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">程序组织观测与执行</text><rect x="44" y="342" width="242" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="165" y="371" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">Sys1 学习求解</text><rect x="314" y="342" width="242" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="435" y="371" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">Sys2 生成上下文程序</text></svg></div>
+<p class="figtext">按研究问题归类。连线表示可借鉴的思路，不代表权重继承或每篇论文都使用同一训练方法。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+    A[&quot;通用多模态模型&quot;]
+    B[&quot;直接预测动作&quot;]
+    C[&quot;生成可执行程序&quot;]
+    D[&quot;PEAR、Neso、TurboRUA&quot;]
+    E[&quot;CaP-X、EmbodyAgent&quot;]
+    F[&quot;闭环训练与轨迹复用&quot;]
+    G[&quot;程序组织观测与执行&quot;]
+    H[&quot;Sys1 学习求解&quot;]
+    I[&quot;Sys2 生成上下文程序&quot;]
+    A --&gt; B
+    A --&gt; C
+    B --&gt; D
+    C --&gt; E
+    D --&gt; F
+    E --&gt; F
+    E --&gt; G
+    F --&gt; H
+    G --&gt; I</code></pre></details></figure>
+</section>
+<section id="interface"><span class="kicker">02　/　论文解读</span><h2>机器人何时移动，模型何时再看一眼？</h2>
+<p>模型通过一个持久化的 Python 运行环境与机器人交互。第一轮只给指令，程序必须主动请求图像。定义过的变量和函数跨轮保留。每次运行结束后，系统返回标准输出、错误信息、最后一个表达式的值，以及程序请求的图像。</p>
+<table><thead><tr><th scope="col">环境接口</th><th scope="col">提供的能力</th><th scope="col">边界</th></tr></thead><tbody><tr><td data-col="环境接口"><code>env.observation()</code></td><td data-col="提供的能力">主相机、腕部相机及本体状态</td><td data-col="边界">不提供物体真值位姿、接触标签或仿真器内部状态</td></tr><tr><td data-col="环境接口"><code>env.action(a)</code></td><td data-col="提供的能力">执行一条归一化七维指令，三个平移分量、三个旋转分量、一个夹爪分量</td><td data-col="边界">沿用仿真控制器，模型自行写循环和判断，没有预置抓放技能</td></tr></tbody></table>
+<figure class="flow"><figcaption>图 2　一次模型调用可以覆盖多个控制步<button class="zoom" type="button" hidden>放大</button></figcaption>
+<div class="drawing" tabindex="0"><svg role="img" aria-label="一次模型调用可以覆盖多个控制步" viewBox="0 0 600 491" width="600" height="491" xmlns="http://www.w3.org/2000/svg"><path d="M300 56 C300 75 300 74 300 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,84 300,92 304,84" fill="#647e9a"/><path d="M300 139 C300 158 300 157 300 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,167 300,175 304,167" fill="#647e9a"/><path d="M300 222 C300 241 120 240 120 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="116,250 120,258 124,250" fill="#647e9a"/><path d="M300 222 C300 241 300 240 300 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,250 300,258 304,250" fill="#647e9a"/><path d="M300 222 C300 241 480 240 480 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="476,250 480,258 484,250" fill="#647e9a"/><path d="M120 305 C120 324 300 323 300 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,333 300,341 304,333" fill="#647e9a"/><path d="M300 305 C300 324 300 323 300 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,333 300,341 304,333" fill="#647e9a"/><path d="M480 305 C480 324 300 323 300 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,333 300,341 304,333" fill="#647e9a"/><path d="M300 388 C300 407 165 406 165 419" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,416 165,424 169,416" fill="#647e9a"/><path d="M300 388 C300 407 435 406 435 419" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,416 435,424 439,416" fill="#647e9a"/><path d="M44 448 H12 V33 H124" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="121,29 129,33 121,37" fill="#647e9a"/><rect x="130" y="10" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="39" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">任务指令与交互历史</text><rect x="130" y="93" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="122" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">模型生成解释与 Python 程序</text><rect x="130" y="176" width="340" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="300" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">持久化 Python 运行环境</text><rect x="36" y="259" width="168" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="120" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">请求图像与状态</text><rect x="216" y="259" width="168" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="300" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">执行一至多步动作</text><rect x="396" y="259" width="168" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="480" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">数值计算与判断</text><rect x="130" y="342" width="340" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="300" y="371" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">收集输出、异常和请求过的图像</text><rect x="44" y="425" width="242" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="165" y="454" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">未完成，追加历史</text><rect x="314" y="425" width="242" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="435" y="454" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">成功或预算耗尽，结束</text></svg></div>
+<p class="figtext">程序按代码顺序组合三种操作。一次调用可以包含多种操作，也可以跳过观测。运行异常不会撤销此前已经执行的动作。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+    A[&quot;任务指令与交互历史&quot;]
+    B[&quot;模型生成解释与 Python 程序&quot;]
+    C[&quot;持久化 Python 运行环境&quot;]
+    D[&quot;请求图像与状态&quot;]
+    E[&quot;执行一至多步动作&quot;]
+    F[&quot;数值计算与判断&quot;]
+    G[&quot;收集输出、异常和请求过的图像&quot;]
+    H[&quot;未完成，追加历史&quot;]
+    I[&quot;成功或预算耗尽，结束&quot;]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    C --&gt; E
+    C --&gt; F
+    D --&gt; G
+    E --&gt; G
+    F --&gt; G
+    G --&gt; H
+    G --&gt; I
+    H --&gt; A</code></pre></details></figure>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#S3.SS1">原文 · §3.1 交互接口及附录 A.1 ↗</a></p>
+</section>
+<section id="program"><span class="kicker">03　/　论文解读</span><h2>三行 Python 能表达多长的运动？</h2>
+<p><a href="https://arxiv.org/pdf/2611.26196v1#page=3">PDF 第 3 页图 1</a> 展示了训练后模型搬碗的过程。下面用四轮伪代码说明这种控制方式。变量代表控制器指令，省略具体幅度与坐标约定，便于比较不同输出形式。</p>
+<pre><code># 第 1 轮，观察
+env.observation()
+
+# 第 2 轮，接近
+for _ in range(30):
+    env.action(approach)
+env.observation()
+
+# 第 3 轮，局部修正
+for _ in range(5):
+    env.action(adjust)
+env.observation()
+
+# 第 4 轮，夹持后检查
+for _ in range(10):
+    env.action(close)
+env.observation()</code></pre>
+<table><thead><tr><th scope="col">教师成功轨迹中的统计量</th><th scope="col">论文报告</th></tr></thead><tbody><tr><td data-col="教师成功轨迹中的统计量">每轮解释长度</td><td data-col="论文报告">38 个英文单词</td></tr><tr><td data-col="教师成功轨迹中的统计量">程序行数</td><td data-col="论文报告">中位 3 行，平均 3.8 行，最长 17 行</td></tr><tr><td data-col="教师成功轨迹中的统计量">请求观测的程序占比</td><td data-col="论文报告">99.5%</td></tr><tr><td data-col="教师成功轨迹中的统计量">每任务模型调用次数</td><td data-col="论文报告">平均 14.8 次，范围 6–25 次</td></tr></tbody></table>
+<h3>哪些程序可以改成短输出？</h3>
+<div class="eq">y<sub>t</sub> = (a<sub>t</sub>, n<sub>t</sub>)</div>
+<p>当程序只是把固定指令重复 n 步，再请求一次观测时，动作和步数就能表达这段控制。若程序会根据中途传感器读数改变动作，固定重复次数就会丢失分支逻辑。仅凭代码行数无法估算可转换的比例。</p>
+<pre><code>{&quot;action&quot;: [0.4, -0.3, -0.5, 0, 0, 0, -1], &quot;repeat&quot;: 30}</code></pre>
+<p>转换成目标位姿与时间戳还需明确坐标系、控制器缩放和执行频率。建议从同一仿真快照分别回放原程序与转换结果，测末端轨迹偏差、接触状态和任务成功率。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#S5.SS3">原文 · §5.3 程序长度与观测调度 ↗</a></p>
+</section>
+<section id="solver"><span class="kicker">04　/　论文方法与 Dhow-S1 对照</span><h2>程序由谁生成，当前问题由谁求解？</h2>
+<p>EmbodyAgent 先根据历史 h 生成解释 e，再依据历史和解释生成程序 c。执行反馈 f 进入下一轮历史。</p>
+<div class="eq">π<sub>θ</sub>(eₜ, cₜ | hₜ) = π<sub>θ</sub>(eₜ | hₜ) · π<sub>θ</sub>(cₜ | hₜ, eₜ)</div>
+<div class="eq">fₜ = Execute(cₜ)　　hₜ₊₁ = hₜ ⊕ (eₜ, cₜ, fₜ)</div>
+<p>Dhow-S1 可以把程序生成留给低频运行的 Sys2。它根据任务 L、接口 T 与环境信息 E 生成程序 G。程序持续构造当前问题 C，Sys1 读取证据并给出结果 y，Sys0 在控制时刻 k 使用新鲜的本体状态与力觉执行。</p>
+<div class="eq">G<sub>τ</sub> = Sys2(L, T, E)　　Cₜ = G<sub>τ</sub>(o≤t, s≤t, f≤t, hₜ)</div>
+<div class="eq">yₜ = π<sub>θ</sub>(Cₜ)　　aₖ = Sys0(yₜ, sₖ, fₖ)</div>
+<table><thead><tr><th scope="col">环节</th><th scope="col">EmbodyAgent</th><th scope="col">Dhow-S1 设计</th></tr></thead><tbody><tr><td data-col="环节">生成程序</td><td data-col="EmbodyAgent">每轮由决策模型完成</td><td data-col="Dhow-S1 设计">Sys2 在任务开始或收到反馈时更新</td></tr><tr><td data-col="环节">程序用途</td><td data-col="EmbodyAgent">组织观测，直接控制环境</td><td data-col="Dhow-S1 设计">调用工具和传感器，构造动态问题</td></tr><tr><td data-col="环节">历史管理</td><td data-col="EmbodyAgent">追加程序和反馈</td><td data-col="Dhow-S1 设计">按需要缓存、选择与压缩</td></tr><tr><td data-col="环节">决策输出</td><td data-col="EmbodyAgent">解释和代码</td><td data-col="Dhow-S1 设计">位姿、轨迹、二维点、分类、Meta Action 或求助</td></tr><tr><td data-col="环节">失败反馈</td><td data-col="EmbodyAgent">读取异常或新观测后重试</td><td data-col="Dhow-S1 设计">局部修正，或向 Sys2 报告缺少的条件</td></tr><tr><td data-col="环节">执行</td><td data-col="EmbodyAgent">仿真控制器</td><td data-col="Dhow-S1 设计">Sys0 高频闭环</td></tr></tbody></table>
+<p><strong>训练边界。</strong>保存完整交互以便复现，但给 Sys1 的监督只包含当前问题的解。若教师的代码需要先读取深度再决定动作，必须先将这次深度观测纳入上下文，或把样本拆成两轮。否则训练标签依赖学生看不到的信息。</p>
+</section>
+<section id="training"><span class="kicker">05　/　论文解读</span><h2>100 条成功轨迹怎样变成 1,475 个样本？</h2>
+<figure class="flow"><figcaption>图 3　从黑盒教师到学生在线学习<button class="zoom" type="button" hidden>放大</button></figcaption>
+<div class="drawing" tabindex="0"><svg role="img" aria-label="从黑盒教师到学生在线学习" viewBox="0 0 600 657" width="600" height="657" xmlns="http://www.w3.org/2000/svg"><path d="M300 56 C300 75 300 74 300 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,84 300,92 304,84" fill="#647e9a"/><path d="M300 139 C300 158 165 157 165 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,167 165,175 169,167" fill="#647e9a"/><path d="M300 139 C300 158 435 157 435 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,167 435,175 439,167" fill="#647e9a"/><path d="M435 222 C435 241 300 240 300 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,250 300,258 304,250" fill="#647e9a"/><path d="M300 305 C300 324 300 323 300 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,333 300,341 304,333" fill="#647e9a"/><path d="M300 388 C300 407 300 406 300 419" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,416 300,424 304,416" fill="#647e9a"/><path d="M300 471 C300 490 300 489 300 502" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,499 300,507 304,499" fill="#647e9a"/><path d="M300 554 C300 573 165 572 165 585" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,582 165,590 169,582" fill="#647e9a"/><path d="M300 554 C300 573 435 572 435 585" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,582 435,590 439,582" fill="#647e9a"/><path d="M44 614 H12 V448 H124" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="121,444 129,448 121,452" fill="#647e9a"/><path d="M556 614 H588 V448 H476" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="479,444 471,448 479,452" fill="#647e9a"/><path d="M435 637 C435 656 300 655 300 668" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,665 300,673 304,665" fill="#647e9a"/><rect x="130" y="10" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="39" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">Astra Medium 在训练初始状态上交互</text><rect x="130" y="93" width="340" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="300" y="122" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">检查解释格式与任务成功判据</text><rect x="44" y="176" width="242" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="165" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">不合格，丢弃</text><rect x="314" y="176" width="242" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="435" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">保留 100 条成功轨迹</text><rect x="130" y="259" width="340" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="300" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">拆成 1,475 个逐轮目标</text><rect x="130" y="342" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="371" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">Qwen3.5-9B 多模态微调 10 轮</text><rect x="130" y="425" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="454" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">学生从同一起点采样 8 条轨迹</text><rect x="130" y="508" width="340" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="300" y="537" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">按成败和运行错误打分</text><rect x="44" y="591" width="242" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="165" y="620" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">全成或全败，换组</text><rect x="314" y="591" width="242" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="435" y="620" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">组内有成有败，更新策略</text><rect x="130" y="674" width="340" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="300" y="703" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">第 64 轮留出状态成功 84 / 100</text></svg></div>
+<p class="figtext">三个阶段保持同一输入输出约定。图中从更新返回采样的箭头表示继续训练，测试结果单独记录。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+    A[&quot;Astra Medium 在训练初始状态上交互&quot;]
+    B[&quot;检查解释格式与任务成功判据&quot;]
+    C[&quot;不合格，丢弃&quot;]
+    D[&quot;保留 100 条成功轨迹&quot;]
+    E[&quot;拆成 1,475 个逐轮目标&quot;]
+    F[&quot;Qwen3.5-9B 多模态微调 10 轮&quot;]
+    G[&quot;学生从同一起点采样 8 条轨迹&quot;]
+    H[&quot;按成败和运行错误打分&quot;]
+    I[&quot;全成或全败，换组&quot;]
+    J[&quot;组内有成有败，更新策略&quot;]
+    K[&quot;第 64 轮留出状态成功 84 / 100&quot;]
+    A --&gt; B
+    B --&gt; C
+    B --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G
+    G --&gt; H
+    H --&gt; I
+    H --&gt; J
+    I --&gt; G
+    J --&gt; G
+    J --&gt; K</code></pre></details></figure>
+<h3>第一阶段 · 教师在线交互，学生离线学习</h3>
+<p>Astra Medium 只通过接口参与采集。教师每次必须先解释再写程序，缺少解释会立即终止该次尝试。环境用 BDDL 任务判据确认成功，十个任务各保留十条。整个过程不需要教师的权重、隐藏状态或词元概率。</p>
+<table><thead><tr><th scope="col">数量</th><th scope="col">统计口径</th></tr></thead><tbody><tr><td data-col="数量">1,620 次</td><td data-col="统计口径">教师发起的合成尝试</td></tr><tr><td data-col="数量">32%</td><td data-col="统计口径">作者在有效尝试中按任务平均的接受率</td></tr><tr><td data-col="数量">100 条</td><td data-col="统计口径">最终入选的成功轨迹，每项 10 条</td></tr><tr><td data-col="数量">1,475 个</td><td data-col="统计口径">逐轮解释与程序目标，每条轨迹平均 14.75 个</td></tr></tbody></table>
+<p>100 ÷ 1,620 是最终收录量与尝试量之比。32% 使用另一组分母，与学生在测试集上的成功率也不能直接比较。</p>
+<h3>第二阶段 · 每次只监督当前回答</h3>
+<table><thead><tr><th scope="col">构造第 4 轮样本</th><th scope="col">用于当前预测</th><th scope="col">计入当前损失</th></tr></thead><tbody><tr><td data-col="构造第 4 轮样本">系统指令、任务描述</td><td data-col="用于当前预测">是</td><td data-col="计入当前损失">否</td></tr><tr><td data-col="构造第 4 轮样本">前三轮的观测、回答与执行反馈</td><td data-col="用于当前预测">是</td><td data-col="计入当前损失">否</td></tr><tr><td data-col="构造第 4 轮样本">当前观测与本体状态</td><td data-col="用于当前预测">是</td><td data-col="计入当前损失">否</td></tr><tr><td data-col="构造第 4 轮样本">当前解释、代码与输出格式</td><td data-col="用于当前预测">按自回归顺序使用已生成前缀</td><td data-col="计入当前损失">是</td></tr></tbody></table>
+<div class="eq">ℒ<sub>SFT</sub> = − (1 / N) ∑ᵢ ∑<sub>j∈Yᵢ</sub> log π<sub>θ</sub>(y<sub>i,j</sub> | hᵢ, y<sub>i,&lt;j</sub>)</div>
+<p>Yᵢ 为当前回答的监督位置，N 为这些位置的总数。视觉和语言参数共同微调 10 个 epoch。下一轮可以继续使用上一轮的结果。Dhow-S1 若要复用跨轮 KV 缓存，须保证复用部分的视觉编码、位置与词元前缀一致，缓存收益需另测。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#S3.SS2">原文 · §3.2–3.3 黑盒数据合成与监督训练 ↗</a></p>
+</section>
+<section id="shift"><span class="kicker">06　/　方法分析与 S1 建议</span><h2>为什么示范中的下一步有时不再合适？</h2>
+<p>假设教师接近碗时只偏了 3 mm，学生却偏了 15 mm。教师下一步可以下降，学生继续下降可能只碰到一侧碗沿。若再按教师的动作抬升，碗就可能滑落。这组距离是说明分布偏移的假设值。</p>
+<div class="eq">d<sup>π<sub>教师</sub></sup>(C) ≠ d<sup>π<sub>学生</sub></sup>(C)</div>
+<p>离线模仿主要在教师访问过的状态上优化，部署时模型面对自身动作产生的状态。论文用学生在线交互缩小这个差距。它没有在等预算下比较新增专家示范、DAgger 和在线 RL，三者各自的贡献还需实验。</p>
+<figure class="flow"><figcaption>图 4　从学生偏离的位置提取纠错样本<button class="zoom" type="button" hidden>放大</button></figcaption>
+<div class="drawing" tabindex="0"><svg role="img" aria-label="从学生偏离的位置提取纠错样本" viewBox="0 0 600 491" width="600" height="491" xmlns="http://www.w3.org/2000/svg"><path d="M300 56 C300 75 300 74 300 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,84 300,92 304,84" fill="#647e9a"/><path d="M300 139 C300 158 165 157 165 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,167 165,175 169,167" fill="#647e9a"/><path d="M300 139 C300 158 435 157 435 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,167 435,175 439,167" fill="#647e9a"/><path d="M435 222 C435 241 300 240 300 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,250 300,258 304,250" fill="#647e9a"/><path d="M300 305 C300 324 300 323 300 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,333 300,341 304,333" fill="#647e9a"/><path d="M300 388 C300 407 300 406 300 419" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,416 300,424 304,416" fill="#647e9a"/><path d="M165 222 V238 H35 V405 H300 V419" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,416 300,424 304,416" fill="#647e9a"/><path d="M130 448 H12 V33 H124" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="121,29 129,33 121,37" fill="#647e9a"/><rect x="130" y="10" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="39" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">固定当前 S1 与上下文程序</text><rect x="130" y="93" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="122" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">从同一初始状态自主执行</text><rect x="44" y="176" width="242" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="165" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">任务成功，保留决策</text><rect x="314" y="176" width="242" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="435" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">偏离或失败，保存快照</text><rect x="130" y="259" width="340" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="300" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">回到首次偏离前后，请教师纠正</text><rect x="130" y="342" width="340" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="300" y="371" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">验证重标动作能否恢复</text><rect x="130" y="425" width="340" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="300" y="454" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">监督微调或独立在线学习对照</text></svg></div>
+<p class="figtext">Dhow-S1 实验草案。成功样本直接进入对照组，失败状态经复现、纠正和回放后单独训练。在线 RL 组重新采样当前策略。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+    A[&quot;固定当前 S1 与上下文程序&quot;]
+    B[&quot;从同一初始状态自主执行&quot;]
+    C[&quot;任务成功，保留决策&quot;]
+    D[&quot;偏离或失败，保存快照&quot;]
+    E[&quot;回到首次偏离前后，请教师纠正&quot;]
+    F[&quot;验证重标动作能否恢复&quot;]
+    G[&quot;监督微调或独立在线学习对照&quot;]
+    A --&gt; B
+    B --&gt; C
+    B --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G
+    C --&gt; G
+    G --&gt; A</code></pre></details></figure>
+<h3>一条纠错样本至少保留什么？</h3>
+<p>记录执行前的上下文快照、模型原始输出、控制器实际执行值、执行后观测和时间戳。教师只看到该决策时已获得的证据。未来帧可以用于验证恢复是否成功，不能提前泄露给学生。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#S4">原文 · §4 学生自主采样 ↗</a></p>
+</section>
+<section id="rl"><span class="kicker">07　/　论文解读</span><h2>同一组尝试中，什么样的成功更值得强化？</h2>
+<p>以任务结果为主，每个出现运行错误的代码块扣 0.05 分。令 k 为这类代码块的数量。普通失败的奖励最低为 −1，50 个仿真步以内的快速失败另行处理。</p>
+<table><thead><tr><th scope="col">结果</th><th scope="col">奖励</th><th scope="col">例子</th></tr></thead><tbody><tr><td data-col="结果">任务成功</td><td data-col="奖励">1 − 0.05k</td><td data-col="例子">两次错误后成功得 0.90</td></tr><tr><td data-col="结果">普通失败</td><td data-col="奖励">max(−1, −0.05k)</td><td data-col="例子">两次错误后失败得 −0.10</td></tr><tr><td data-col="结果">快速失败</td><td data-col="奖励">−0.20</td><td data-col="例子">提前退出也会受罚</td></tr></tbody></table>
+<div class="eq">Aᵢ = (Rᵢ − R̄) / (s(R) + ε)</div>
+<p>每组 8 条轨迹。先按任务成败筛组，再以组内奖励均值和样本标准差计算优势。每条轨迹内所有新生成的解释和代码共享这个优势，历史与环境反馈不计入策略损失。</p>
+<div class="budget" id="group-demo" hidden><h3>试一组 8 次采样</h3><p>假设只有成功得 1 分、失败得 0 分。拖动滑块，查看该组是否进入更新，以及成功和失败各自分到的优势。</p>
+<label for="successes">成功次数 <input type="range" id="successes" min="0" max="8" step="1" value="3"><b id="wins">3 / 8</b></label><output id="advantage" for="successes" aria-live="polite"></output><small>演示忽略错误扣分与极小的 ε。即使同一成败类别中扣分不同，论文仍丢弃二元结果完全相同的组。</small></div>
+<p>全成功或全失败都不会进入更新。训练会集中在学生有时能完成、有时会失败的起点。对于一直失败的任务，应单独记录被过滤的比例，以免最困难的样本长期得不到训练。</p>
+<table><thead><tr><th scope="col">参数</th><th scope="col">设置</th></tr></thead><tbody><tr><td data-col="参数">采样与筛选</td><td data-col="设置">温度 1，每组 8 条，每轮目标 32 个有效组，最多尝试 160 组</td></tr><tr><td data-col="参数">策略更新</td><td data-col="设置">组内相对优势，DAPO 式非对称裁剪，下界 0.8、上界 1.28，无 KL 惩罚</td></tr><tr><td data-col="参数">优化器</td><td data-col="设置">AdamW，恒定学习率 2 × 10⁻⁶</td></tr><tr><td data-col="参数">训练与推理</td><td data-col="设置">16 张 PPU、ZeRO-3、vLLM、Flash Linear Attention</td></tr><tr><td data-col="参数">训练进度</td><td data-col="设置">配置 70 轮，v1 报告第 64 轮</td></tr></tbody></table>
+<p>若每轮都收满有效组，64 轮对应 64 × 32 × 8 = <strong>16,384 条有效轨迹</strong>。被过滤、重采样的轨迹另计。论文没有给出可直接换算成 A800 卡时的完整数据。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#S4.SS1">原文 · §4.1 组内优化 ↗</a></p>
+</section>
+<section id="timing"><span class="kicker">08　/　论文结果与 S1 设计</span><h2>每个任务少调用 25 次模型，为什么仍需测时延？</h2>
+<table><thead><tr><th scope="col">指标</th><th scope="col">监督微调</th><th scope="col">在线 RL 第 64 轮</th></tr></thead><tbody><tr><td data-col="指标">留出状态成功数</td><td data-col="监督微调">14 / 100</td><td data-col="在线 RL 第 64 轮">84 / 100</td></tr><tr><td data-col="指标">每任务调用次数中位数</td><td data-col="监督微调">36</td><td data-col="在线 RL 第 64 轮">11</td></tr><tr><td data-col="指标">成功任务耗时中位数，含仿真</td><td data-col="监督微调">117 秒</td><td data-col="在线 RL 第 64 轮">136 秒</td></tr><tr><td data-col="指标">温度 1 训练采样成功率</td><td data-col="监督微调">8.4%</td><td data-col="在线 RL 第 64 轮">87.7%</td></tr></tbody></table>
+<p>作者没有直接惩罚调用次数。在线训练后，模型会把更多控制步放进一次程序里，调用次数中位数降了约 69%。成功任务的中位耗时却多了 19 秒。两组成功的任务集合不同，不能据此推断单次推理变快或变慢。</p>
+<p>训练后的 16 次失败中，有 13 次用完了 150 次模型调用。报告中位数时也要看长尾，特别是反复纠错的回合。教师的远端 API 推理耗时另计，论文给出每个任务 1,887 秒，单次调用中位数 72.8 秒。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#S5.SS3">原文 · §5.3 调用次数与时间 ↗</a></p>
+<h3>Dhow-S1 实验 · 让输出携带建议覆盖时长</h3>
+<div class="eq">(yₜ, Δtₜ, Bₜ) = π<sub>θ</sub>(Cₜ)</div>
+<p>y 表示当前决策，Δt 表示这次决策建议覆盖多久，B 表示哪些情况需要提前重评。下表是待测候选值，按场景举例，Harness 无需预设固定阶段。</p>
+<table><thead><tr><th scope="col">观察到的状态</th><th scope="col">可选输出</th><th scope="col">建议覆盖时间</th></tr></thead><tbody><tr><td data-col="观察到的状态">目标较远</td><td data-col="可选输出">目标位姿</td><td data-col="建议覆盖时间">500 ms</td></tr><tr><td data-col="观察到的状态">接近目标</td><td data-col="可选输出">两个稀疏轨迹点</td><td data-col="建议覆盖时间">300 ms</td></tr><tr><td data-col="观察到的状态">局部对齐</td><td data-col="可选输出">小幅增量位姿</td><td data-col="建议覆盖时间">150 ms</td></tr><tr><td data-col="观察到的状态">发生接触</td><td data-col="可选输出">局部运动引导</td><td data-col="建议覆盖时间">200 ms</td></tr><tr><td data-col="观察到的状态">检查任务状态</td><td data-col="可选输出">分类与反馈</td><td data-col="建议覆盖时间">事件触发</td></tr></tbody></table>
+<pre><code>{
+  &quot;type&quot;: &quot;target_pose&quot;,
+  &quot;frame&quot;: &quot;robot_base&quot;,
+  &quot;xyz_m&quot;: [0.42, -0.16, 0.21],
+  &quot;rpy_rad&quot;: [0, 3.14, 0],
+  &quot;duration_ms&quot;: 500,
+  &quot;reobserve_on&quot;: [&quot;unexpected_contact&quot;, &quot;tracking_error&quot;, &quot;target_reached&quot;]
+}</code></pre>
+<p><strong>覆盖时长与推理周期要分开。</strong>若一次求解需要 200–400 ms，只有 150 ms 的动作片段无法靠串行调用连续接上。实验要分别统计观测到执行的延迟、动作覆盖空档、提前失效比例和过期结果丢弃率。Sys0 持续处理实时反馈，Harness 按事件刷新证据。</p>
+</section>
+<section id="errors"><span class="kicker">09　/　论文解读</span><h2>成功率还在上升，哪些错误已经失控？</h2>
+<p>第 21 轮起，代码运行错误开始集中出现。到第 26 轮，成功率仍在上升。作者检查记录后发现，有些轨迹多次出错又重试，最后仍完成了任务。整条轨迹共享正优势时，引发错误的输出也可能受到强化。</p>
+<figure class="flow"><figcaption>图 5　运行异常怎样进入下一次策略更新<button class="zoom" type="button" hidden>放大</button></figcaption>
+<div class="drawing" tabindex="0"><svg role="img" aria-label="运行异常怎样进入下一次策略更新" viewBox="0 0 600 491" width="600" height="491" xmlns="http://www.w3.org/2000/svg"><path d="M300 56 C300 75 300 74 300 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,84 300,92 304,84" fill="#647e9a"/><path d="M300 139 C300 158 300 157 300 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,167 300,175 304,167" fill="#647e9a"/><path d="M300 222 C300 241 165 240 165 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,250 165,258 169,250" fill="#647e9a"/><path d="M300 222 C300 241 435 240 435 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,250 435,258 439,250" fill="#647e9a"/><path d="M165 305 C165 324 300 323 300 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,333 300,341 304,333" fill="#647e9a"/><path d="M300 388 C300 407 300 406 300 419" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,416 300,424 304,416" fill="#647e9a"/><path d="M130 448 H12 V33 H124" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="121,29 129,33 121,37" fill="#647e9a"/><rect x="130" y="10" width="340" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="300" y="39" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">生成含错误的程序</text><rect x="130" y="93" width="340" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="300" y="122" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">异常信息进入历史</text><rect x="130" y="176" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">模型根据反馈重试</text><rect x="44" y="259" width="242" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="165" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">最终成功且优势为正</text><rect x="314" y="259" width="242" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="435" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">失败或优势较低</text><rect x="130" y="342" width="340" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="300" y="371" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">先前出错的输出也获得正向更新</text><rect x="130" y="425" width="340" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="300" y="454" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">更容易重现同类错误</text></svg></div>
+<p class="figtext">这是作者依据交互日志提出的机制解释。仅看到终局成功，无法判断过程中的每一步都值得模仿。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+    A[&quot;生成含错误的程序&quot;]
+    B[&quot;异常信息进入历史&quot;]
+    C[&quot;模型根据反馈重试&quot;]
+    D[&quot;最终成功且优势为正&quot;]
+    E[&quot;失败或优势较低&quot;]
+    F[&quot;先前出错的输出也获得正向更新&quot;]
+    G[&quot;更容易重现同类错误&quot;]
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    C --&gt; E
+    D --&gt; F
+    F --&gt; G
+    G --&gt; A</code></pre></details></figure>
+<table><thead><tr><th scope="col">训练轮次</th><th scope="col">100 条测试轨迹中出现运行错误的数量</th></tr></thead><tbody><tr><td data-col="训练轮次">11–20</td><td data-col="100 条测试轨迹中出现运行错误的数量">每轮少于 5 条</td></tr><tr><td data-col="训练轮次">24–32</td><td data-col="100 条测试轨迹中出现运行错误的数量">每轮 63–69 条</td></tr><tr><td data-col="训练轮次">64</td><td data-col="100 条测试轨迹中出现运行错误的数量">14 条</td></tr></tbody></table>
+<p>训练从第一轮就启用三项措施。无法解析或编译时最多重采两次，累计四个运行错误代码块后终止，累计上下文超过一百万词元的失败轨迹每组最多替换三次并重算优势。测试关闭这些措施。论文未分别消融三项措施的作用。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#S5.SS4">原文 · §5.4 错误循环与 §4.2 采样规则 ↗</a></p>
+<h3>迁移到 S1 · 将预测与实测分开记录</h3>
+<pre><code>previous_decision:
+  commanded_delta_z_mm: -10
+execution_feedback:
+  measured_delta_z_mm: -2
+observation:
+  contact_detected: true</code></pre>
+<p>如果模型把计划下移 10 mm 当成已经到达，下一轮就从错误的位置继续推算。把指令、实际位移、传感器证据分别存储，才能复原第一次判断出错的时刻。</p>
+<table><thead><tr><th scope="col">潜在问题</th><th scope="col">建议逐轮记录的量</th></tr></thead><tbody><tr><td data-col="潜在问题">重复无效动作</td><td data-col="建议逐轮记录的量">连续发出近似指令且实测无进展的次数</td></tr><tr><td data-col="潜在问题">机械臂振荡</td><td data-col="建议逐轮记录的量">短时间内来回反向，净位移却很小的片段数</td></tr><tr><td data-col="潜在问题">偶然成功</td><td data-col="建议逐轮记录的量">首次抓取成功率、重试次数和恢复成功率</td></tr><tr><td data-col="潜在问题">过度求助</td><td data-col="建议逐轮记录的量">Sys2 请求次数、补充有效信息比例</td></tr><tr><td data-col="潜在问题">上下文增长</td><td data-col="建议逐轮记录的量">历史词元数、缓存复用率、P95 决策延迟</td></tr></tbody></table>
+</section>
+<section id="grounding"><span class="kicker">10　/　Dhow-S1 待验证假设</span><h2>怎样证明模型真的使用了补充条件？</h2>
+<p>同一张图里，目标在夹爪右侧。若相机相对基座的朝向未知，图像右方对应基座坐标的哪个方向可能无法确定。一次已知的机器人运动及前后图像可以约束局部映射，但通常不足以恢复完整六自由度外参。</p>
+<div class="eq">C₀ = (I₀, s₀, L)　→　C₁ = (I₀, s₀, a₀, I₁, s₁, L)</div>
+<p>EmbodyAgent 让过去的运动与新观测同时进入历史。论文没有隔离出模型是否由此学会标定或辨识。Dhow-S1 可以构造几组只相差一项关键证据的问题。</p>
+<table><thead><tr><th scope="col">给定证据</th><th scope="col">适合检验的问题</th></tr></thead><tbody><tr><td data-col="给定证据">仅有 RGB，缺少相机与机器人关系</td><td data-col="适合检验的问题">要求基座系位移时，能否指出方向未知</td></tr><tr><td data-col="给定证据">RGB 与内参</td><td data-col="适合检验的问题">能否返回像素位置或相机射线，并保留深度不确定性</td></tr><tr><td data-col="给定证据">深度、内外参与同帧 RGB</td><td data-col="适合检验的问题">能否恢复目标在基座系中的三维位置</td></tr><tr><td data-col="给定证据">图像与已知运动前后记录</td><td data-col="适合检验的问题">能否利用已辨识的局部方向修正动作</td></tr><tr><td data-col="给定证据">力觉、位姿与夹爪历史</td><td data-col="适合检验的问题">能否区分接触、受阻和空抓</td></tr><tr><td data-col="给定证据">实际执行偏差与新观测</td><td data-col="适合检验的问题">能否纠正原有决策并验证结果</td></tr></tbody></table>
+<div class="eq">C⁻ → 报告缺失条件　　C⁺ = C⁻ ∪ E → 输出可验证的解</div>
+<h3>最小的反事实检验</h3>
+<p>在仿真中固定相机、场景和当前画面，切换控制接口的横轴符号约定。分别提供原映射、镜像映射、缺失映射和等长无关说明。若两种约定的正确指令相反，模型就应随映射翻转输出，缺少映射时应报告无法判定。</p>
+<p>同时测量方向翻转正确率、证据充分时的误求助率，以及证据不足时仍盲目执行的比例。按相机、控制接口和任务族留出测试，避免模型凭背景猜答案。</p>
+</section>
+<section id="cot"><span class="kicker">11　/　Dhow-S1 对照建议</span><h2>哪些中间判断值得花时间生成？</h2>
+<p>教师每轮解释约 38 个英文单词。这是教师数据的统计量，无法说明学生需要多少推理词元。作者没有移除解释的消融。建议固定同一份上下文、训练数据和控制器，再比较五种输出。</p>
+<table><thead><tr><th scope="col">组别</th><th scope="col">监督与部署形式</th><th scope="col">检验目标</th></tr></thead><tbody><tr><td data-col="组别">A</td><td data-col="监督与部署形式">直接输出动作</td><td data-col="检验目标">最短生成基线</td></tr><tr><td data-col="组别">B</td><td data-col="监督与部署形式">物理状态标签与动作</td><td data-col="检验目标">显式接触状态能否改善恢复</td></tr><tr><td data-col="组别">C</td><td data-col="监督与部署形式">20–50 个词元的解释再接动作</td><td data-col="检验目标">收益能否覆盖串行生成时间</td></tr><tr><td data-col="组别">D</td><td data-col="监督与部署形式">训练时混合有解释与直接动作样本，部署用直接动作</td><td data-col="检验目标">辅助解释监督能否迁移</td></tr><tr><td data-col="组别">E</td><td data-col="监督与部署形式">共享特征，并行预测动作和状态</td><td data-col="检验目标">在延迟预算内保留执行判断</td></tr></tbody></table>
+<pre><code>{
+  &quot;state&quot;: &quot;contact_misaligned&quot;,
+  &quot;action&quot;: &quot;delta_pose&quot;,
+  &quot;frame&quot;: &quot;tool&quot;,
+  &quot;delta_m&quot;: [0.001, 0, 0.002]
+}</code></pre>
+<p>这只是输出格式示例，实际方向取决于接触几何。优先比较 A、B、E 三组。并行头可进一步分别预测证据充分性、执行结果和动作有效时长。报告端到端 P50、P95 时延和固定时间内的任务成功率。</p>
+</section>
+<section id="limits"><span class="kicker">12　/　评测与复现</span><h2>同样十项任务，换一批初始状态能成功几次？</h2>
+<table><thead><tr><th scope="col">检查点</th><th scope="col">成功数</th><th scope="col">如何解读</th></tr></thead><tbody><tr><td data-col="检查点">原始 Qwen3.5-9B</td><td data-col="成功数">0 / 100</td><td data-col="如何解读">全部因输出格式无效终止，无法单独评价空间能力</td></tr><tr><td data-col="检查点">多模态 SFT</td><td data-col="成功数">14 / 100</td><td data-col="如何解读">已能遵守接口，仍有大量超时</td></tr><tr><td data-col="检查点">在线 RL 第 64 轮</td><td data-col="成功数">84 / 100</td><td data-col="如何解读">同一任务集上的新起点，采用贪心解码</td></tr></tbody></table>
+<h3>逐任务结果</h3>
+<table><thead><tr><th scope="col">任务编号</th><th scope="col">SFT 成功数</th><th scope="col">RL 成功数</th><th scope="col">变化（每项 10 次）</th></tr></thead><tbody><tr><td data-col="任务编号">0</td><td data-col="SFT 成功数">2 / 10</td><td data-col="RL 成功数">10 / 10</td><td data-col="变化（每项 10 次）">+8</td></tr><tr><td data-col="任务编号">1</td><td data-col="SFT 成功数">2 / 10</td><td data-col="RL 成功数">9 / 10</td><td data-col="变化（每项 10 次）">+7</td></tr><tr><td data-col="任务编号">2</td><td data-col="SFT 成功数">2 / 10</td><td data-col="RL 成功数">9 / 10</td><td data-col="变化（每项 10 次）">+7</td></tr><tr><td data-col="任务编号">3</td><td data-col="SFT 成功数">2 / 10</td><td data-col="RL 成功数">9 / 10</td><td data-col="变化（每项 10 次）">+7</td></tr><tr><td data-col="任务编号">4</td><td data-col="SFT 成功数">0 / 10</td><td data-col="RL 成功数">4 / 10</td><td data-col="变化（每项 10 次）">+4</td></tr><tr><td data-col="任务编号">5</td><td data-col="SFT 成功数">0 / 10</td><td data-col="RL 成功数">9 / 10</td><td data-col="变化（每项 10 次）">+9</td></tr><tr><td data-col="任务编号">6</td><td data-col="SFT 成功数">0 / 10</td><td data-col="RL 成功数">9 / 10</td><td data-col="变化（每项 10 次）">+9</td></tr><tr><td data-col="任务编号">7</td><td data-col="SFT 成功数">1 / 10</td><td data-col="RL 成功数">8 / 10</td><td data-col="变化（每项 10 次）">+7</td></tr><tr><td data-col="任务编号">8</td><td data-col="SFT 成功数">4 / 10</td><td data-col="RL 成功数">8 / 10</td><td data-col="变化（每项 10 次）">+4</td></tr><tr><td data-col="任务编号">9</td><td data-col="SFT 成功数">1 / 10</td><td data-col="RL 成功数">9 / 10</td><td data-col="变化（每项 10 次）">+8</td></tr></tbody></table>
+<p>十项任务都有改善，任务 4 仍只有 4 次成功。每项仅 10 个测试起点，单次成功就能改变该项 10 个百分点。</p>
+<table><thead><tr><th scope="col">复现检查项</th><th scope="col">适用范围与风险</th></tr></thead><tbody><tr><td data-col="复现检查项">初始状态</td><td data-col="适用范围与风险">每项 30 个训练、10 个验证、10 个测试。教师采集使用训练集，RL 可使用训练与验证集</td></tr><tr><td data-col="复现检查项">模型选择</td><td data-col="适用范围与风险">测试起点未用于梯度更新，但附录 A 说明每轮查看相同的 100 个测试状态并报告最佳分数，存在选择偏差</td></tr><tr><td data-col="复现检查项">执行预算</td><td data-col="适用范围与风险">每次最多 2,000 个环境步、150 次模型调用，每个代码块超时 600 秒</td></tr><tr><td data-col="复现检查项">统计稳定性</td><td data-col="适用范围与风险">单次训练，作者给出二项标准误约 3.7 个百分点，不涵盖训练种子或选模偏差</td></tr><tr><td data-col="复现检查项">视觉编码器</td><td data-col="适用范围与风险">正文与附录配置表说 RL 更新视觉参数，A.1 却提到冻结的视觉编码器，复现时需核查实际梯度</td></tr><tr><td data-col="复现检查项">迁移范围</td><td data-col="适用范围与风险">未验证跨任务、跨相机、跨机器人或真机 zero-shot</td></tr></tbody></table>
+<p>因此，84% 可以支持这套训练流程在已知任务的新起点上改善闭环表现。Python 与直接动作、长短解释、自适应与固定决策时长，以及完整与精选历史的独立贡献仍待检验。</p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#S5.SS2">原文 · §5.2 表 1 与图 2–4 ↗</a></p>
+<p class="source"><a href="https://arxiv.org/html/2611.26196v1#A1">原文 · 附录 A 选模规则与实现细节 ↗</a></p>
+</section>
+<section id="priorities"><span class="kicker">13　/　Dhow-S1 研究建议</span><h2>S1 先复用什么，哪些设计留作对照？</h2>
+<table><thead><tr><th scope="col">优先级</th><th scope="col">方法</th><th scope="col">落地方式</th></tr></thead><tbody><tr><td data-col="优先级">P0</td><td data-col="方法">黑盒教师与多轮监督</td><td data-col="落地方式">保留交互快照，只监督当前求解结果</td></tr><tr><td data-col="优先级">P0</td><td data-col="方法">训练和部署的决策语义一致</td><td data-col="落地方式">固定坐标、单位、时间与反馈含义，让输入按任务变化</td></tr><tr><td data-col="优先级">P0</td><td data-col="方法">学生自主执行</td><td data-col="落地方式">保存首次偏离、失败与恢复片段</td></tr><tr><td data-col="优先级">P0</td><td data-col="方法">分类统计</td><td data-col="落地方式">同时看空抓、振荡、无效求助与任务达成</td></tr><tr><td data-col="优先级">P1</td><td data-col="方法">动作有效时长</td><td data-col="落地方式">比较固定时长、预测时长与事件提前重评</td></tr><tr><td data-col="优先级">P1</td><td data-col="方法">组内相对奖励</td><td data-col="落地方式">记录有效组比例，跟踪始终失败的问题</td></tr><tr><td data-col="优先级">P1</td><td data-col="方法">短解释与并行辅助头</td><td data-col="落地方式">用相同延迟预算比较闭环收益</td></tr><tr><td data-col="优先级">P2</td><td data-col="方法">全历史与 Python 控制</td><td data-col="落地方式">作为对照，量化结构化输出和历史压缩的代价</td></tr></tbody></table>
+</section>
+<section id="experiments"><span class="kicker">14　/　Dhow-S1 实验设计</span><h2>怎样把动作表达、训练方法和上下文贡献拆开？</h2>
+<figure class="flow"><figcaption>图 6　从异构问题训练到闭环验证<button class="zoom" type="button" hidden>放大</button></figcaption>
+<div class="drawing" tabindex="0"><svg role="img" aria-label="从异构问题训练到闭环验证" viewBox="0 0 600 574" width="600" height="574" xmlns="http://www.w3.org/2000/svg"><path d="M120 56 C120 75 300 74 300 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,84 300,92 304,84" fill="#647e9a"/><path d="M300 56 C300 75 300 74 300 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,84 300,92 304,84" fill="#647e9a"/><path d="M480 56 C480 75 300 74 300 87" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,84 300,92 304,84" fill="#647e9a"/><path d="M300 139 C300 158 300 157 300 170" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,167 300,175 304,167" fill="#647e9a"/><path d="M300 222 C300 241 300 240 300 253" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,250 300,258 304,250" fill="#647e9a"/><path d="M300 305 C300 324 300 323 300 336" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,333 300,341 304,333" fill="#647e9a"/><path d="M470 365 H588 V199 H476" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="479,195 471,199 479,203" fill="#647e9a"/><path d="M300 388 C300 407 165 406 165 419" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="161,416 165,424 169,416" fill="#647e9a"/><path d="M300 388 C300 407 435 406 435 419" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="431,416 435,424 439,416" fill="#647e9a"/><path d="M165 471 C165 490 300 489 300 502" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,499 300,507 304,499" fill="#647e9a"/><path d="M435 471 C435 490 300 489 300 502" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="296,499 300,507 304,499" fill="#647e9a"/><path d="M130 531 H12 V116 H124" fill="none" stroke="#647e9a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="121,112 129,116 121,120" fill="#647e9a"/><rect x="36" y="10" width="168" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="120" y="39" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">UMI、EGO 与真机</text><rect x="216" y="10" width="168" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="300" y="39" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">仿真专家轨迹</text><rect x="396" y="10" width="168" height="46" rx="9" fill="#f4f6f9" stroke="#bfcbda"/><text x="480" y="39" text-anchor="middle" font-size="16" font-weight="550" fill="#34485e">教师与空间问答</text><rect x="130" y="93" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="122" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">通用求解样本与多轮监督训练</text><rect x="130" y="176" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="205" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">Sys2 生成程序，持续构造问题</text><rect x="130" y="259" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="288" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">Sys1 根据当前证据求解</text><rect x="130" y="342" width="340" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="300" y="371" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">Sys0 执行并返回实测反馈</text><rect x="44" y="425" width="242" height="46" rx="9" fill="#e8f5ef" stroke="#89bdaa"/><text x="165" y="454" text-anchor="middle" font-size="16" font-weight="550" fill="#165849">成功，验证有效决策</text><rect x="314" y="425" width="242" height="46" rx="9" fill="#fdf0e5" stroke="#d8a585"/><text x="435" y="454" text-anchor="middle" font-size="16" font-weight="550" fill="#934523">失败，定位偏离并纠正</text><rect x="130" y="508" width="340" height="46" rx="9" fill="#edf4fd" stroke="#99b6d9"/><text x="300" y="537" text-anchor="middle" font-size="16" font-weight="550" fill="#163f68">比较 DAgger、在线 RL 与组合训练</text></svg></div>
+<p class="figtext">实测反馈先返回上下文程序。收集到的偏离状态可用于教师纠正，在线强化学习则在当前策略下重新采样。图中回到训练的路径是实验迭代，不要求执行期间修改权重。</p><details class="fold"><summary>查看 Mermaid 源码</summary><pre><code>flowchart TD
+    A[&quot;UMI、EGO 与真机&quot;]
+    B[&quot;仿真专家轨迹&quot;]
+    C[&quot;教师与空间问答&quot;]
+    D[&quot;通用求解样本与多轮监督训练&quot;]
+    E[&quot;Sys2 生成程序，持续构造问题&quot;]
+    F[&quot;Sys1 根据当前证据求解&quot;]
+    G[&quot;Sys0 执行并返回实测反馈&quot;]
+    H[&quot;成功，验证有效决策&quot;]
+    I[&quot;失败，定位偏离并纠正&quot;]
+    J[&quot;比较 DAgger、在线 RL 与组合训练&quot;]
+    A --&gt; D
+    B --&gt; D
+    C --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G
+    G --&gt; E
+    G --&gt; H
+    G --&gt; I
+    H --&gt; J
+    I --&gt; J
+    J --&gt; D</code></pre></details></figure>
+<h3>实验一 · 同一控制目标换六种表达</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">输出形式</th><th scope="col">关键比较</th></tr></thead><tbody><tr><td data-col="组别">A</td><td data-col="输出形式">可执行 Python</td><td data-col="关键比较">保留程序分支的能力上限参考</td></tr><tr><td data-col="组别">B</td><td data-col="输出形式">JSON 增量动作</td><td data-col="关键比较">最简单的固定步长基线</td></tr><tr><td data-col="组别">C</td><td data-col="输出形式">增量动作与持续时间</td><td data-col="关键比较">相对 B 测可变时长</td></tr><tr><td data-col="组别">D</td><td data-col="输出形式">目标位姿与时间戳</td><td data-col="关键比较">从相同状态回放，检查坐标与时序</td></tr><tr><td data-col="组别">E</td><td data-col="输出形式">稀疏轨迹</td><td data-col="关键比较">测局部路径形状是否关键</td></tr><tr><td data-col="组别">F</td><td data-col="输出形式">并行回归头</td><td data-col="关键比较">与相同动作语义的文本输出比较时延</td></tr></tbody></table>
+<h3>实验二 · 用相同交互预算比较恢复能力</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">训练数据与优化方法</th><th scope="col">要回答的问题</th></tr></thead><tbody><tr><td data-col="组别">A</td><td data-col="训练数据与优化方法">专家 SFT</td><td data-col="要回答的问题">初始闭环能力多强</td></tr><tr><td data-col="组别">B</td><td data-col="训练数据与优化方法">A 加学生成功轨迹</td><td data-col="要回答的问题">筛选成功经验能改善多少</td></tr><tr><td data-col="组别">C</td><td data-col="训练数据与优化方法">A 加 DAgger</td><td data-col="要回答的问题">学生偏离状态上的教师纠正有多大用</td></tr><tr><td data-col="组别">D</td><td data-col="训练数据与优化方法">A 加在线 RL</td><td data-col="要回答的问题">只靠终局反馈能否学会恢复</td></tr><tr><td data-col="组别">E</td><td data-col="训练数据与优化方法">A 加 DAgger 再做在线 RL</td><td data-col="要回答的问题">纠正与探索是否互补</td></tr></tbody></table>
+<p>固定初始检查点、采样起点和总环境步数上限。分开报告教师标注次数、训练卡时与仿真步数。专家 SFT 作为不增加交互的基线。</p>
+<h3>实验三 · 信息充分性与跨环境迁移</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">可见条件</th><th scope="col">隔离的变量</th></tr></thead><tbody><tr><td data-col="组别">A</td><td data-col="可见条件">固定 RGB 与本体状态</td><td data-col="隔离的变量">基础输入</td></tr><tr><td data-col="组别">B</td><td data-col="可见条件">A 加历史</td><td data-col="隔离的变量">过去的运动证据</td></tr><tr><td data-col="组别">C</td><td data-col="可见条件">B 加标定、控制映射等环境信息</td><td data-col="隔离的变量">补充关键条件</td></tr><tr><td data-col="组别">D</td><td data-col="可见条件">Sys2 生成程序，在同一证据池内组织上下文</td><td data-col="隔离的变量">证据选择与呈现</td></tr><tr><td data-col="组别">E</td><td data-col="可见条件">D 加信息不足反馈</td><td data-col="隔离的变量">缺失条件识别</td></tr><tr><td data-col="组别">F</td><td data-col="可见条件">E 加多轮补充与验证</td><td data-col="隔离的变量">消歧后是否恢复执行</td></tr></tbody></table>
+<p>先用相同起点做配对比较，再独立留出任务、相机与机械臂。对 D–F 组记录额外传感器读取、Sys2 调用、视觉词元与耗时。用验证集选模型，最终测试集只在方案确定后评测。</p>
+</section>
+<section id="conclusion"><span class="kicker">15　/　Dhow-S1 结论</span><h2>先复现一次抓偏，再决定要不要扩大训练</h2>
+<p>第一步，从同一批 LIBERO 起点运行原有 S1，保留成功与失败的完整执行记录。第二步，回到首次偏离处，比较只加历史、补充环境信息和教师纠正。第三步，在固定交互预算下评估在线强化学习能否继续提高恢复率。</p>
+<div class="eq">(yₜ, Δtₜ, bₜ) = π<sub>θ</sub>(Cₜ)</div>
+<p>这个候选输出把当前解、建议覆盖时长和有效性反馈放在一起。定位或分类问题可以省略时长。Sys2 负责构造问题，Sys1 判断证据并求解，Sys0 持续执行。最终要验证的是，换一台机器人、换一个相机或出现一次意外接触后，补充必要证据能否让同一个求解器恢复工作。</p>
+</section>
+<nav class="pages"><a href="../papers.html#embodyagent">← 返回 EmbodyAgent 概述</a><a href="turborua.html">对读 TurboRUA →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-15">2026.12.15</time></footer></article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+const slider=document.querySelector('#successes');
+function showGroup(){
+ const n=Number(slider.value), p=n/8, sd=Math.sqrt(8*p*(1-p)/7);
+ document.querySelector('#wins').textContent=n+' / 8';
+ document.querySelector('#advantage').textContent=sd===0?'丢弃该组，所有尝试的结果相同。':'保留该组。成功轨迹优势 +'+((1-p)/sd).toFixed(2)+'，失败轨迹优势 '+(-p/sd).toFixed(2)+'。';
+}
+slider.addEventListener('input',showGroup);
+showGroup();
+document.querySelector('#group-demo').hidden=false;
+function fitMath(){
+  document.querySelectorAll('.equation math').forEach(math=>{
+    math.style.fontSize='';
+    const width=math.getBoundingClientRect().width;
+    const limit=math.parentElement.clientWidth-4;
+    if(width>limit && limit>0) math.style.fontSize=Math.max(.72,limit/width)+'em';
+  });
+}
+fitMath();
+window.addEventListener('resize',fitMath);
+document.fonts.ready.then(fitMath);
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.55,btn.closest("figure").querySelector("svg").getBoundingClientRect().width*1.32));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ const nav=document.querySelector('.side nav');
+ const prev=nav.querySelector('.active');
+ const next=active&&nav.querySelector('a[href="#'+active.id+'"]');
+ if(prev===next)return;
+ if(prev)prev.classList.remove('active');
+ if(next){
+   next.classList.add('active');
+   if(window.innerWidth>760){
+     const y=next.getBoundingClientRect(),box=nav.getBoundingClientRect();
+     if(y.top<box.top||y.bottom>box.bottom)nav.scrollTop+=(y.top-box.top)-nav.clientHeight/2;
+   }
+ }
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
