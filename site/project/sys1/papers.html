@@ -56,12 +56,13 @@
 <tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">Lento 1.0</a> · <a href="papers/lento.html#diagnostics">关闭 move_pose →</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
 <tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">PyRUA-Coder 1.0</a> · <a href="papers/pyrua-coder.html#camera">相机参数源码 →</a></td><td data-col="回到 Dhow S1">分开测<a href="ablation.html#geometry-test">深度与外参</a>，再看<a href="ablation.html#memory-test">抓空后的恢复</a>。</td></tr>
 <tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
+<tr><td data-col="研究问题">同一画面，换臂后为什么方向反了？</td><td data-col="建议先读"><a href="#show-harness">Show-Harness 概述</a> · <a href="papers/show-harness.html#grounding">图 10 动作映射 →</a></td><td data-col="回到 Dhow S1"><a href="papers/show-harness.html#experiments">固定图像，反转控制轴，检查首步是否跟着改变。</a></td></tr>
 <tr><td data-col="研究问题">缺什么条件会让动作难以确定？</td><td data-col="建议先读"><a href="#grounding-literature">相机外参、视觉伺服与执行偏差</a></td><td data-col="回到 Dhow S1">把换相机、换背景和换控制器分开测。</td></tr>
 <tr><td data-col="研究问题">复杂操作适合怎样拆解？</td><td data-col="建议先读"><a href="#pear">PEAR</a>、<a href="#evipilot">EviPilot</a>、<a href="#fast-rua">Fast-RUA</a>、<a href="#embo-harness">Embo-Harness</a></td><td data-col="回到 Dhow S1">固定证据、时间预算和动作接口，再改变提问方式。</td></tr>
 <tr><td data-col="研究问题">哪些经验能够迁移？</td><td data-col="建议先读"><a href="#zap">ZAP</a>、<a href="#show-harness">Show-Harness</a>、<a href="#wicl">WICL</a></td><td data-col="回到 Dhow S1">分别统计任务示范、环境探测和换臂适配成本。</td></tr>
 </tbody>
 </table>
-<small>2026.12.14 更新　·　本页引用的实验数字来自作者报告，Dhow S1 尚未复现。各自的仿真与真机结果分开列出。</small>
+<small>2026.12.15 更新　·　本页引用的实验数字来自作者报告，Dhow S1 尚未复现。各自的仿真与真机结果分开列出。</small>
 </section>
 <section id="lento">
 <span class="kicker">7.2　/　2026.12.14</span>
@@ -166,8 +167,11 @@
 <p><a href="papers/embo-harness.html"><strong>阅读全文　从空间目标到闭环纠错 →</strong></a>　·　<a href="papers/embo-harness.html#solver">与 Dhow-S1 的差异</a></p>
 </section>
 <section id="show-harness">
-<span class="kicker">7.10</span>
-<h2>Show-Harness · 换臂后，适配工作交给了谁？</h2>
+<span class="kicker">7.10　/　论文解读</span>
+<h2><a href="papers/show-harness.html">Show-Harness</a> · 换臂后，适配工作交给了谁？</h2>
+<p><a href="papers/show-harness.html"><strong>完整论文解读 →</strong></a>　·　<a href="papers/show-harness.html#grounding">图 10 动作映射</a>　·　<a href="papers/show-harness.html#probe">试一试方向反转</a>　·　<a href="papers/show-harness.html#prompts">提示词里的策略</a>　·　<a href="papers/show-harness.html#experiments">四组 S1 实验</a></p>
+<p>把六个方向键改成字母，写清每个键的物理效果，Gemini 3.1 Pro 在方块和香蕉放盘任务中成功 19/20。拿掉说明，让模型自行试探，成功 1/20。<a href="https://arxiv.org/pdf/2609.10522v1#page=16">论文图 10</a> 给出了一个可以复现的欠定问题。</p>
+<p>只用仿真演示训练的 Qwen3.5-2B 在真实 Franka 上成功 13/20。另一个跨本体实验的微调模型同时见过两台设备的演示。<a href="papers/show-harness.html#results">表 2 的三组测试分别说明什么？</a></p>
 <p><a href="https://arxiv.org/abs/2609.10522">Show-Harness</a> 让模型输出离散的语义动作，再由每台设备的程序翻译成本机命令。统一的动作词汇便于复用，但要检查转换程序里是否写进了任务特例。</p>
 <p><strong>我们的对照</strong>　两台机器人接收相同的问题，分别预测相对位姿和语义动作。记录标定、运动学、控制接口所需的工作量，以及有没有为某个物体或任务新增程序分支。</p>
 </section>

@@ -1,0 +1,1573 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Show-Harness · 换一台机械臂，向前是哪边？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="从 Show-Harness 图 10 的动作映射到真机迁移。拆解训练样本、提示词与解释器，设计 Dhow S1 的环境辨识实验。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article .flow svg{width:100%;max-height:780px} .flow svg text,dialog svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .canvas{overscroll-behavior:contain} dialog{margin:auto}dialog .canvas{max-height:calc(94dvh - 106px)} @media(min-width:761px){.side nav{max-height:calc(100dvh - 110px);overflow:auto}} article td:first-child{min-width:0} article table{width:100%} .source a{white-space:normal}
+.take{margin:24px 0 15px;border-block:1px solid var(--rule);padding:14px 0 7px}
+article .take h2{margin:0 0 6px;font-size:1.12rem}
+.take a{display:flex;align-items:baseline;gap:16px;text-decoration:none;padding:10px 6px}
+.take a+a{border-top:1px solid var(--rule)}
+.take a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.take a>span{font:14px var(--mono);color:var(--muted)}
+.take small{margin:2px 0 0;font-size:.9rem;line-height:1.55}
+article .figtext{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 16px 15px}
+article .flow svg{max-height:none;width:auto;max-width:100%}
+.flow .drawing{overflow:auto}
+
+[hidden]{display:none!important}
+article .flow svg{width:100%;max-width:675px;max-height:660px}
+article .flow svg text,dialog svg text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif}
+article .flow .drawing{overflow:auto}
+article .formula{font:1.08rem/1.75 Georgia,serif;text-align:center;overflow:auto}
+article .formula sub{font-size:.75em}
+article th{white-space:normal}
+article h1 span{display:inline-block}
+article .controls{margin:10px 0 15px}
+.mapping{padding:16px 20px;border:1px solid var(--rule);border-radius:10px;background:white;margin:16px 0}
+.mapping h3{margin:2px 0 8px}
+.mapping p{font-size:.94rem;line-height:1.65;margin:6px 0}
+.mapping output{display:block;color:#1e526e;font-weight:600}
+.mapping button:focus-visible,.zoom:focus-visible{outline:3px solid #277bba}
+.rates{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+.rate{background:#eaf1f7;border-radius:9px;padding:13px 16px;font-variant-numeric:tabular-nums}
+.rate b,.rate span{display:block}
+.rate b{font:600 1.6rem/1.4 var(--serif)}
+.rate span{font-size:.9rem}
+.rate i{display:block;height:5px;background:var(--bar,#306689);border-radius:5px;margin-top:9px;width:var(--value)}
+.rate:last-child{background:#fbefe6;--bar:#b75125}
+@media(min-width:761px){article th,article td{padding:10px 9px}.side nav{scrollbar-width:thin}}
+@media(max-width:760px){.take a{gap:10px}.rate{padding:12px}.rate span{font-size:.82rem}.mapping{padding:12px} .flow .drawing svg{min-width:min(420px,100%)}}
+.take a>div{min-width:0} .flow .drawing{overscroll-behavior-x:contain}
+@media print{.mapping .controls{display:none}.flow .drawing{overflow:visible}}
+
+@media(max-width:420px){article h1 span{font-size:clamp(1rem,6.5vw,1.65rem)}}
+</style></head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#show-harness">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Show-Harness</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#show-harness">← 相关工作总页</a><a href="#main" aria-current="page">Show-Harness</a>
+
+<a class="sub" href="#overview">01　两种控制模式</a>
+<a class="sub" href="#architecture">02　系统与闭环</a>
+<a class="sub" href="#solver">03　与 Dhow S1 对照</a>
+<a class="sub" href="#interface">04　动作与解释器</a>
+<a class="sub" href="#grounding">05　图 10 · 动作语义</a>
+<a class="sub" href="#camera">06　换臂与方向反转</a>
+<a class="sub" href="#plugins">07　图 9 · 九个插件</a>
+<a class="sub" href="#feedback">08　反馈与信息不足</a>
+<a class="sub" href="#prompts">09　附录 · 人工策略</a>
+<a class="sub" href="#training">10　GUMI 与离线微调</a>
+<a class="sub" href="#samples">11　样本与短输出</a>
+<a class="sub" href="#timing">12　分块与异步执行</a>
+<a class="sub" href="#results">13　表 2 · 真机结果</a>
+<a class="sub" href="#transfer">14　精度与参考演示</a>
+<a class="sub" href="#experiments">15　四组 P0 实验</a>
+<a class="sub" href="#resources">16　复用资源与边界</a>
+</nav></details><article>
+<span class="kicker">7.10　/　RELATED WORK　·　2026.09.09　/　v1</span>
+<h1>Show-Harness<br><span>换一台机械臂，</span><span>向前是哪边？</span></h1>
+<p class="intro">画面里，夹爪和香蕉只差一步。如果控制器上只有 A 到 F 六个键，哪个键会让手靠近香蕉？新加坡国立大学 Show Lab 把这个问题搬到了真实机械臂上。</p>
+<p>用任意字母表示平移方向时，写清每个键的物理效果，Gemini 3.1 Pro 在 20 次里完成了 <strong>19 次</strong>。拿掉说明，让模型自己试，只有 <strong>1 次</strong>成功。对 Dhow S1，值得追问的是怎样把这些条件交给求解器，同时把“下一步怎么做”留给模型判断。</p>
+<p class="source">Yanzhe Chen、Zechen Bai、Zhijun Cao 等 · Show-Harness: Just a VLM Agent Can Play Robots<br><a href="https://arxiv.org/html/2609.10522v1">原文</a>　·　<a href="https://arxiv.org/pdf/2609.10522v1#page=16">图 10</a>　·　<a href="https://showlab.github.io/Show-Harness/">真机演示</a>　·　<a href="#resources">开源代码、数据与权重</a></p>
+<div class="take"><h2>从三个问题读起</h2>
+<a href="#grounding"><span>01</span><div><strong>动作名称和方向约定，哪一个更重要？</strong><small>比较四组实验，试着反转同一张图的动作映射。</small></div></a>
+<a href="#prompts"><span>02</span><div><strong>附录里的提示词替模型做了多少判断？</strong><small>分开看物理规则、执行证据和人工策略。</small></div></a>
+<a href="#experiments"><span>03</span><div><strong>如何验证 S1 在新设备上的求解能力？</strong><small>从同图换轴开始，安排四组对照。</small></div></a></div>
+<section id="overview"><span class="kicker">01　/　两种控制模式</span><h2>一次抓放里，模型究竟负责什么？</h2>
+<p>机器人要把香蕉放到盘子里。Show-Harness 让视觉语言模型逐次选择移动、闭合、抬升和释放。选择 GRASP 只会让夹爪合上。抓哪一段、从哪边接近、是否已经对齐，都得在闭合前决定。</p>
+<pre><code>示意动作序列，实际执行时会反复观察并修正
+MV_RIGHT → MV_FWD → MV_DOWN → GRASP → MV_UP
+→ MV_LEFT → MV_DOWN → RELEASE → MV_UP → DONE</code></pre>
+<table><thead><tr><th scope="col">维度</th><th scope="col">零样本 ZS</th><th scope="col">微调 FT</th></tr></thead><tbody>
+<tr><td data-col="维度">模型</td><td data-col="零样本 ZS">Gemini 3.1 Pro，默认中等推理预算</td><td data-col="微调 FT">Qwen3.5-2B</td></tr>
+<tr><td data-col="维度">任务组织</td><td data-col="零样本 ZS">同一个 VLM 分别承担规划和控制</td><td data-col="微调 FT">默认直接做控制，专项实验可另加规划</td></tr>
+<tr><td data-col="维度">主要输入</td><td data-col="零样本 ZS">多视角、计划、状态、历史与插件提示</td><td data-col="微调 FT">任务、双视角、近期动作和简短约定</td></tr>
+<tr><td data-col="维度">输出</td><td data-col="零样本 ZS">默认给动作和一句视觉依据，可选择性分块</td><td data-col="微调 FT">一个语义动作，不要求解释</td></tr>
+<tr><td data-col="维度">学习方式</td><td data-col="零样本 ZS">冻结模型，配置提示和解释器</td><td data-col="微调 FT">离线示范，LoRA 监督微调</td></tr>
+</tbody></table>
+<p>两者共用动作接口，能看到的证据和策略提示却不同。比较成功率时，模型、训练方式和上下文都在变化。<a href="https://arxiv.org/html/2609.10522v1#S3.SS4">原文 §3.4</a></p>
+</section>
+<section id="architecture"><span class="kicker">02　/　系统与闭环</span><h2>从图像到动作，再从执行结果回到问题</h2>
+<p>规划器按任务列出子目标和可从画面判断的完成条件。控制器每轮读取当前目标和最新观测，自己判断是否已经达到条件。识别到抓空时，恢复插件可以让流程退回抓取环节。</p>
+<figure class="flow"><figcaption><span>图 1　零样本控制器如何闭环</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="零样本控制器如何闭环" viewBox="0.00 0.00 680.96 609.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 603.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M110.5,-597C110.5,-597 49.5,-597 49.5,-597 43.5,-597 37.5,-591 37.5,-585 37.5,-585 37.5,-573 37.5,-573 37.5,-567 43.5,-561 49.5,-561 49.5,-561 110.5,-561 110.5,-561 116.5,-561 122.5,-567 122.5,-573 122.5,-573 122.5,-585 122.5,-585 122.5,-591 116.5,-597 110.5,-597"/>
+<text text-anchor="middle" x="80" y="-575.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">任务指令</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M148,-536C148,-536 12,-536 12,-536 6,-536 0,-530 0,-524 0,-524 0,-512 0,-512 0,-506 6,-500 12,-500 12,-500 148,-500 148,-500 154,-500 160,-506 160,-512 160,-512 160,-524 160,-524 160,-530 154,-536 148,-536"/>
+<text text-anchor="middle" x="80" y="-514.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">任务规划与完成条件</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M80,-560.93C80,-555.36 80,-549.05 80,-543.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="82.38,-543.03 80,-536.23 77.62,-543.03 82.38,-543.03"/>
+</g>
+<g class="node">
+<path fill="#fff1e6" stroke="#d59068" d="M312,-475C312,-475 236,-475 236,-475 230,-475 224,-469 224,-463 224,-463 224,-451 224,-451 224,-445 230,-439 236,-439 236,-439 312,-439 312,-439 318,-439 324,-445 324,-451 324,-451 324,-463 324,-463 324,-469 318,-475 312,-475"/>
+<text text-anchor="middle" x="274" y="-453.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#8e3f1e">本轮上下文</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M136.11,-499.93C161.59,-492.19 191.67,-483.04 217.23,-475.27"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="218.15,-477.47 223.96,-473.22 216.76,-472.92 218.15,-477.47"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M338.5,-97C338.5,-97 277.5,-97 277.5,-97 271.5,-97 265.5,-91 265.5,-85 265.5,-85 265.5,-73 265.5,-73 265.5,-67 271.5,-61 277.5,-61 277.5,-61 338.5,-61 338.5,-61 344.5,-61 350.5,-67 350.5,-73 350.5,-73 350.5,-85 350.5,-85 350.5,-91 344.5,-97 338.5,-97"/>
+<text text-anchor="middle" x="308" y="-75.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">全局相机</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M447,-36C447,-36 371,-36 371,-36 365,-36 359,-30 359,-24 359,-24 359,-12 359,-12 359,-6 365,0 371,0 371,0 447,0 447,0 453,0 459,-6 459,-12 459,-12 459,-24 459,-24 459,-30 453,-36 447,-36"/>
+<text text-anchor="middle" x="409" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">多视角指导</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M337.21,-60.93C348.62,-54.27 361.81,-46.57 373.74,-39.6"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="375.18,-41.51 379.85,-36.03 372.78,-37.4 375.18,-41.51"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M439.5,-97C439.5,-97 378.5,-97 378.5,-97 372.5,-97 366.5,-91 366.5,-85 366.5,-85 366.5,-73 366.5,-73 366.5,-67 372.5,-61 378.5,-61 378.5,-61 439.5,-61 439.5,-61 445.5,-61 451.5,-67 451.5,-73 451.5,-73 451.5,-85 451.5,-85 451.5,-91 445.5,-97 439.5,-97"/>
+<text text-anchor="middle" x="409" y="-75.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">腕部相机</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M409,-60.93C409,-55.36 409,-49.05 409,-43.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="411.38,-43.03 409,-36.23 406.62,-43.03 411.38,-43.03"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M630.5,-97C630.5,-97 479.5,-97 479.5,-97 473.5,-97 467.5,-91 467.5,-85 467.5,-85 467.5,-73 467.5,-73 467.5,-67 473.5,-61 479.5,-61 479.5,-61 630.5,-61 630.5,-61 636.5,-61 642.5,-67 642.5,-73 642.5,-73 642.5,-85 642.5,-85 642.5,-91 636.5,-97 630.5,-97"/>
+<text text-anchor="middle" x="555" y="-75.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">高度、接触和夹爪状态</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M523.43,-97.05C509.4,-107.1 496,-121.33 496,-139 496,-397 496,-397 496,-397 496,-431.1 396.93,-445.97 331.15,-452.09"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="330.66,-449.74 324.1,-452.72 331.08,-454.48 330.66,-449.74"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M459.24,-20.32C534.56,-23.69 668,-35.63 668,-78 668,-397 668,-397 668,-397 668,-430.63 440.61,-447.21 331.32,-453.24"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="330.96,-450.88 324.3,-453.62 331.22,-455.63 330.96,-450.88"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M315,-536C315,-536 209,-536 209,-536 203,-536 197,-530 197,-524 197,-524 197,-512 197,-512 197,-506 203,-500 209,-500 209,-500 315,-500 315,-500 321,-500 327,-506 327,-512 327,-512 327,-524 327,-524 327,-530 321,-536 315,-536"/>
+<text text-anchor="middle" x="262" y="-514.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">步长与动作约定</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M265.47,-499.93C266.61,-494.36 267.89,-488.05 269.11,-482.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="271.47,-482.37 270.5,-475.23 266.81,-481.42 271.47,-482.37"/>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M358.5,-414C358.5,-414 235.5,-414 235.5,-414 229.5,-414 223.5,-408 223.5,-402 223.5,-402 223.5,-390 223.5,-390 223.5,-384 229.5,-378 235.5,-378 235.5,-378 358.5,-378 358.5,-378 364.5,-378 370.5,-384 370.5,-390 370.5,-390 370.5,-402 370.5,-402 370.5,-408 364.5,-414 358.5,-414"/>
+<text text-anchor="middle" x="297" y="-392.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">VLM 选择语义动作</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M280.65,-438.93C282.87,-433.24 285.39,-426.78 287.77,-420.67"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="290.03,-421.43 290.28,-414.23 285.6,-419.7 290.03,-421.43"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M237,-97C237,-97 131,-97 131,-97 125,-97 119,-91 119,-85 119,-85 119,-73 119,-73 119,-67 125,-61 131,-61 131,-61 237,-61 237,-61 243,-61 249,-67 249,-73 249,-73 249,-85 249,-85 249,-91 243,-97 237,-97"/>
+<text text-anchor="middle" x="184" y="-75.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">历史与失败反馈</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M184,-97.04C184,-108.82 184,-124.86 184,-139 184,-397 184,-397 184,-397 184,-416.89 199.57,-430.44 217.75,-439.49"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="216.83,-441.68 224,-442.38 218.83,-437.36 216.83,-441.68"/>
+</g>
+<g class="node">
+<polygon fill="#fff5e8" stroke="#daab80" points="94,-36 24.21,-18 94,0 163.79,-18 94,-36"/>
+<text text-anchor="middle" x="94" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">更新任务吗</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M157.97,-60.93C145.57,-52.8 130.81,-43.13 118.6,-35.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="119.82,-33.08 112.83,-31.34 117.21,-37.06 119.82,-33.08"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M401.5,-353C401.5,-353 220.5,-353 220.5,-353 214.5,-353 208.5,-347 208.5,-341 208.5,-341 208.5,-329 208.5,-329 208.5,-323 214.5,-317 220.5,-317 220.5,-317 401.5,-317 401.5,-317 407.5,-317 413.5,-323 413.5,-329 413.5,-329 413.5,-341 413.5,-341 413.5,-347 407.5,-353 401.5,-353"/>
+<text text-anchor="middle" x="311" y="-331.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">本体解释器映射方向和尺度</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M301.05,-377.93C302.37,-372.36 303.87,-366.05 305.29,-360.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="307.66,-360.4 306.91,-353.23 303.03,-359.3 307.66,-360.4"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M356.5,-292C356.5,-292 265.5,-292 265.5,-292 259.5,-292 253.5,-286 253.5,-280 253.5,-280 253.5,-268 253.5,-268 253.5,-262 259.5,-256 265.5,-256 265.5,-256 356.5,-256 356.5,-256 362.5,-256 368.5,-262 368.5,-268 368.5,-268 368.5,-280 368.5,-280 368.5,-286 362.5,-292 356.5,-292"/>
+<text text-anchor="middle" x="311" y="-270.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">检查运动约束</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M311,-316.93C311,-311.36 311,-305.05 311,-299.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="313.38,-299.03 311,-292.23 308.62,-299.03 313.38,-299.03"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M386.5,-219C386.5,-219 235.5,-219 235.5,-219 229.5,-219 223.5,-213 223.5,-207 223.5,-207 223.5,-195 223.5,-195 223.5,-189 229.5,-183 235.5,-183 235.5,-183 386.5,-183 386.5,-183 392.5,-183 398.5,-189 398.5,-195 398.5,-195 398.5,-207 398.5,-207 398.5,-213 392.5,-219 386.5,-219"/>
+<text text-anchor="middle" x="311" y="-197.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">笛卡尔控制或逆运动学</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M311,-255.81C311,-246.83 311,-235.69 311,-225.89"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="313.38,-225.83 311,-219.03 308.62,-225.83 313.38,-225.83"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M349,-158C349,-158 273,-158 273,-158 267,-158 261,-152 261,-146 261,-146 261,-134 261,-134 261,-128 267,-122 273,-122 273,-122 349,-122 349,-122 355,-122 361,-128 361,-134 361,-134 361,-146 361,-146 361,-152 355,-158 349,-158"/>
+<text text-anchor="middle" x="311" y="-136.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">机器人执行</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M311,-182.93C311,-177.36 311,-171.05 311,-165.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="313.38,-165.03 311,-158.23 308.62,-165.03 313.38,-165.03"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M310.13,-121.93C309.85,-116.36 309.53,-110.05 309.22,-104.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="311.6,-103.9 308.88,-97.23 306.84,-104.14 311.6,-103.9"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M339.35,-121.93C350.42,-115.27 363.21,-107.57 374.79,-100.6"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="376.12,-102.57 380.72,-97.03 373.66,-98.5 376.12,-102.57"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M361.26,-126.85C394.75,-118.75 439.43,-107.95 477.44,-98.75"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="478.4,-100.97 484.45,-97.06 477.28,-96.34 478.4,-100.97"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M274.27,-121.93C259.52,-115.09 242.42,-107.14 227.1,-100.02"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="227.82,-97.73 220.65,-97.03 225.82,-102.05 227.82,-97.73"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M72.51,-30.48C56.72,-40.65 38,-57.1 38,-78 38,-458 38,-458 38,-458 38,-471.7 45.61,-484.44 54.36,-494.54"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="52.64,-496.18 59,-499.57 56.14,-492.96 52.64,-496.18"/>
+<text text-anchor="middle" x="53.5" y="-270.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 需要 </text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M94,-36.04C94,-47.82 94,-63.86 94,-78 94,-397 94,-397 94,-397 94,-423.28 164.16,-439.74 216.87,-448.4"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="216.77,-450.8 223.86,-449.52 217.52,-446.1 216.77,-450.8"/>
+<text text-anchor="middle" x="109.5" y="-234.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 继续 </text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M446.5,-536C446.5,-536 355.5,-536 355.5,-536 349.5,-536 343.5,-530 343.5,-524 343.5,-524 343.5,-512 343.5,-512 343.5,-506 349.5,-500 355.5,-500 355.5,-500 446.5,-500 446.5,-500 452.5,-500 458.5,-506 458.5,-512 458.5,-512 458.5,-524 458.5,-524 458.5,-530 452.5,-536 446.5,-536"/>
+<text text-anchor="middle" x="401" y="-514.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">视觉目标提示</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M364.27,-499.93C349.52,-493.09 332.42,-485.14 317.1,-478.02"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="317.82,-475.73 310.65,-475.03 315.82,-480.05 317.82,-475.73"/>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["任务指令"]
+  n1["任务规划与完成条件"]
+  n2["全局相机"]
+  n3["腕部相机"]
+  n4["高度、接触和夹爪状态"]
+  n5["多视角指导"]
+  n6["步长与动作约定"]
+  n7["本轮上下文"]
+  n8["历史与失败反馈"]
+  n9["VLM 选择语义动作"]
+  n10["本体解释器映射方向和尺度"]
+  n11["检查运动约束"]
+  n12["笛卡尔控制或逆运动学"]
+  n13["机器人执行"]
+  n14{"更新任务吗"}
+  n15["视觉目标提示"]
+  n0 --&gt; n1
+  n1 --&gt; n7
+  n2 --&gt; n5
+  n3 --&gt; n5
+  n4 --&gt; n7
+  n5 --&gt; n7
+  n6 --&gt; n7
+  n15 --&gt; n7
+  n8 --&gt; n7
+  n7 --&gt; n9
+  n9 --&gt; n10
+  n10 --&gt; n11
+  n11 --&gt; n12
+  n12 --&gt; n13
+  n13 --&gt; n2
+  n13 --&gt; n3
+  n13 --&gt; n4
+  n13 --&gt; n8
+  n8 --&gt; n14
+  n14 --&gt; |"需要"| n1
+  n14 --&gt; |"继续"| n7
+</pre></details></figure>
+<p>图中展示零样本模式的可选路径。视觉目标标记与按现场证据重规划只在专门场景启用。微调模式默认省去独立规划器。下文流程图均根据论文或标明的 Dhow S1 方案重绘，可放大并查看源码。</p>
+</section>
+<section id="solver"><span class="kicker">03　/　与 Dhow S1 对照</span><h2>谁负责准备问题，谁负责作答？</h2>
+<p>论文式（1）到（3）把每轮决策拆成三步。ℓ 是指令，o 是本轮多视角与本体观测，h 是交互历史，P 指启用的插件集合。</p>
+<div class="formula">c<sub>t</sub> = Φ<sub>P</sub>(ℓ, o<sub>t</sub>, h<sub>t</sub>)　　a<sub>t</sub> = π(c<sub>t</sub>) ∈ 𝒜　　u<sub>t</sub> = g<sub>E</sub>(a<sub>t</sub> , s<sub>t</sub>)</div>
+<p>Φ 组织信息，π 选出语义动作，g 则根据本体 E 与内部目标状态 s 算出执行命令。Dhow S1 希望把构造问题的过程也交给模型按需设计。</p>
+<div class="formula">G<sub>τ</sub> = Sys2(L, 𝒯, ℰ)　　C<sub>t</sub> = G<sub>τ</sub>(o<sub>≤t</sub>, h<sub>t</sub>, 𝒯)</div>
+<div class="formula">y<sub>t</sub> = π<sub>θ</sub>(C<sub>t</sub>)　　u<sub>t</sub> = Sys0(y<sub>t</sub>, s<sub>t</sub>, f<sub>t</sub>)</div>
+<p>τ 是创建或修订程序的时刻。程序 G 可以持续运行许多轮。Sys2 根据任务 L、工具 𝒯 和环境信息 ℰ 编写程序。Sys1 读取它给出的当前问题。只有运动类答案才交给 Sys0，测量、分类与求助走反馈路径。</p>
+<table><thead><tr><th scope="col">环节</th><th scope="col">Show-Harness</th><th scope="col">Dhow S1 研究设想</th></tr></thead><tbody>
+<tr><td data-col="环节">构造上下文</td><td data-col="Show-Harness">预设插件按条件注入提示</td><td data-col="Dhow S1 研究设想">Sys2 按任务生成可运行的取数与组织程序</td></tr>
+<tr><td data-col="环节">补充环境规则</td><td data-col="Show-Harness">人工配置方向、步长和设备解释器</td><td data-col="Dhow S1 研究设想">利用接口、标定、探测等获取规则，记录来源</td></tr>
+<tr><td data-col="环节">求解形式</td><td data-col="Show-Harness">共享的小型动作词表</td><td data-col="Dhow S1 研究设想">动作、目标位姿、轨迹、空间问答、缺失条件</td></tr>
+<tr><td data-col="环节">交互反馈</td><td data-col="Show-Harness">短历史、抓空检测、局部重规划</td><td data-col="Dhow S1 研究设想">按当前问题选择位姿、力触觉、视觉和历史</td></tr>
+<tr><td data-col="环节">运动执行</td><td data-col="Show-Harness">确定性解释器与设备控制器</td><td data-col="Dhow S1 研究设想">异步目标更新与 Sys0 高频反馈</td></tr>
+</tbody></table>
+<p class="note">需要验证的差异在于，换了环境和提问程序以后，同一个 Sys1 能否继续利用新证据。仅凭三层架构相似，无法判断泛化效果。</p>
+</section>
+<section id="interface"><span class="kicker">04　/　动作与解释器</span><h2>一条 MV_RIGHT 如何变成电机运动？</h2>
+<table><thead><tr><th scope="col">动作</th><th scope="col">本轮含义</th><th scope="col">由谁补足参数</th></tr></thead><tbody>
+<tr><td data-col="动作">MV_FWD / MV_BACK</td><td data-col="本轮含义">沿参考方向前进或后退</td><td data-col="由谁补足参数">解释器映射方向和尺度</td></tr>
+<tr><td data-col="动作">MV_LEFT / MV_RIGHT</td><td data-col="本轮含义">左右平移一步</td><td data-col="由谁补足参数">参考视角决定左右含义</td></tr>
+<tr><td data-col="动作">MV_UP / MV_DOWN</td><td data-col="本轮含义">上下平移一步</td><td data-col="由谁补足参数">解释器检查高度与工作空间</td></tr>
+<tr><td data-col="动作">GRASP / RELEASE</td><td data-col="本轮含义">闭合或打开夹爪</td><td data-col="由谁补足参数">设备接口执行开合</td></tr>
+<tr><td data-col="动作">DONE</td><td data-col="本轮含义">报告完成</td><td data-col="由谁补足参数">由外层当前目标解释</td></tr>
+<tr><td data-col="动作">ROTATE_CW / ROTATE_CCW</td><td data-col="本轮含义">绕指定轴旋转一步</td><td data-col="由谁补足参数">按任务启用，解释器提供角度</td></tr>
+<tr><td data-col="动作">STILL</td><td data-col="本轮含义">该臂保持静止</td><td data-col="由谁补足参数">双臂联合预测使用</td></tr>
+</tbody></table>
+<p>默认单臂抓放是六个平移方向、开合与完成，共九类。论文式（4）的平移部分可以简写为</p>
+<div class="formula">x<sub>t+1</sub> = Π<sub>E</sub>(x<sub>t</sub> + σ<sub>t</sub> R<sub>E</sub> d<sub>a</sub>)</div>
+<p>d 是所选方向，R 把它转入运动参考系，σ 决定步长，Π 实施本体约束。这里更新的是目标位姿。机器人碰到障碍时，实际位移可能更小。旋转动作则把旋转轴转入同一参考系，以增量旋转更新姿态。</p>
+<table><thead><tr><th scope="col">执行平台</th><th scope="col">落地方式</th></tr></thead><tbody>
+<tr><td data-col="执行平台">Franka 7 自由度</td><td data-col="落地方式">笛卡尔空间阻抗控制跟踪目标</td></tr>
+<tr><td data-col="执行平台">AgileX 6 自由度</td><td data-col="落地方式">逆运动学求解并连续发送关节目标</td></tr>
+<tr><td data-col="执行平台">仿真</td><td data-col="落地方式">由操作空间控制器执行相应运动</td></tr>
+</tbody></table>
+<h3>对 S1，可把九类动作作为一种答案格式</h3>
+<table><thead><tr><th scope="col">答案</th><th scope="col">例子</th><th scope="col">适用问题</th></tr></thead><tbody>
+<tr><td data-col="答案">语义动作</td><td data-col="例子">MV_LEFT</td><td data-col="适用问题">方向已明确，距离尚粗略</td></tr>
+<tr><td data-col="答案">参数化动作</td><td data-col="例子">沿局部轴平移 10 mm</td><td data-col="适用问题">局部误差可测</td></tr>
+<tr><td data-col="答案">目标位姿</td><td data-col="例子">6DoF + 时间戳</td><td data-col="适用问题">目标和参考系已知</td></tr>
+<tr><td data-col="答案">稀疏轨迹</td><td data-col="例子">2–3 个带时间戳的位姿</td><td data-col="适用问题">途经点与避障约束明确</td></tr>
+<tr><td data-col="答案">空间或状态回答</td><td data-col="例子">点、框、接触、滑移</td><td data-col="适用问题">当前只需要测量或判断</td></tr>
+<tr><td data-col="答案">求助</td><td data-col="例子">缺少相机与运动方向的对应关系</td><td data-col="适用问题">证据不足以决定下一步</td></tr>
+</tbody></table>
+</section>
+<section id="grounding"><span class="kicker">05　/　图 10 · 动作语义</span><h2>给六个键换名字，会丢掉多少能力？</h2>
+<p><a href="https://arxiv.org/pdf/2609.10522v1#page=16">图 10 与 §5.4.4</a> 固定 Gemini 3.1 Pro 和其余 Harness，只改变六个平移方向的命名和说明。方块或香蕉放入盘子，两项任务每组共 20 次。色条表示成功比例，下方列出平均交互步数。</p>
+<div class="rates"><div class="rate"><span>A　语义名称＋方向约定</span><b>100%</b><span>成功 20/20　·　平均 25 步</span><i style="--value:100%"></i></div><div class="rate"><span>B　仅语义名称</span><b>90%</b><span>成功 18/20　·　平均 34 步</span><i style="--value:90%"></i></div><div class="rate"><span>C　字母＋方向约定</span><b>95%</b><span>成功 19/20　·　平均 27 步</span><i style="--value:95%"></i></div><div class="rate"><span>D　仅字母，自行试探</span><b>5%</b><span>成功 1/20　·　平均 49 步</span><i style="--value:5%"></i></div></div>
+<p>随机符号组从 1/20 变为 19/20，对应补充明确的动作含义。语义名称组从 18/20 变为 20/20，平均少用 9 步。动作名称本身也带有先验。每组只做了 20 次，前三组相差一两次，不宜据此给它们排出稳定名次。</p>
+<p>D 组允许机器人主动试探并记录推断出的映射。作者报告映射正确率为 23.3%，六选一的机会水平为 16.7%。左右镜像是典型错误。<a href="https://showlab.github.io/Show-Harness/">项目页</a>注明有 19 个回合超时。</p>
+<h3>为什么这是一类欠定问题？</h3>
+<p>假设画面 X 固定，目标在右侧，命令与方向的映射 z 未知。交换两个按键的含义不会改变当前图像，却会改变正确的首步。对这两个世界，仅靠当前图像无法区分。</p>
+<div class="formula">p(a ∣ X) = ∑<sub>z</sub> p(a ∣ X, z) p(z ∣ X)</div>
+<figure class="flow"><figcaption><span>图 2　补充条件如何缩小候选范围</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="补充条件如何缩小候选范围" viewBox="0.00 0.00 300.46 499.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 493.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M275.5,-487C275.5,-487 94.5,-487 94.5,-487 88.5,-487 82.5,-481 82.5,-475 82.5,-475 82.5,-463 82.5,-463 82.5,-457 88.5,-451 94.5,-451 94.5,-451 275.5,-451 275.5,-451 281.5,-451 287.5,-457 287.5,-463 287.5,-463 287.5,-475 287.5,-475 287.5,-481 281.5,-487 275.5,-487"/>
+<text text-anchor="middle" x="185" y="-465.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">同一张图和同一条任务指令</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M184,-426C184,-426 78,-426 78,-426 72,-426 66,-420 66,-414 66,-414 66,-402 66,-402 66,-396 72,-390 78,-390 78,-390 184,-390 184,-390 190,-390 196,-396 196,-402 196,-402 196,-414 196,-414 196,-420 190,-426 184,-426"/>
+<text text-anchor="middle" x="131" y="-404.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">未知的动作映射</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M169.38,-450.93C163.83,-444.87 157.5,-437.95 151.6,-431.51"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="153.12,-429.64 146.77,-426.23 149.61,-432.85 153.12,-429.64"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M223,-109C223,-109 87,-109 87,-109 81,-109 75,-103 75,-97 75,-97 75,-85 75,-85 75,-79 81,-73 87,-73 87,-73 223,-73 223,-73 229,-73 235,-79 235,-85 235,-85 235,-97 235,-97 235,-103 229,-109 223,-109"/>
+<text text-anchor="middle" x="155" y="-87.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">结合证据判断下一步</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M207.5,-450.87C218.75,-440.24 230,-425.49 230,-409 230,-409 230,-409 230,-151 230,-134.62 218.81,-122.09 205.08,-112.88"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="206.09,-110.71 199.06,-109.14 203.58,-114.75 206.09,-110.71"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M193.5,-365C193.5,-365 12.5,-365 12.5,-365 6.5,-365 0.5,-359 0.5,-353 0.5,-353 0.5,-341 0.5,-341 0.5,-335 6.5,-329 12.5,-329 12.5,-329 193.5,-329 193.5,-329 199.5,-329 205.5,-335 205.5,-341 205.5,-341 205.5,-353 205.5,-353 205.5,-359 199.5,-365 193.5,-365"/>
+<text text-anchor="middle" x="103" y="-343.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">多个映射都能解释当前画面</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M122.9,-389.93C120.2,-384.24 117.13,-377.78 114.23,-371.67"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="116.24,-370.35 111.18,-365.23 111.94,-372.4 116.24,-370.35"/>
+</g>
+<g class="node">
+<path fill="#fff1e6" stroke="#d59068" d="M163.5,-304C163.5,-304 42.5,-304 42.5,-304 36.5,-304 30.5,-298 30.5,-292 30.5,-292 30.5,-280 30.5,-280 30.5,-274 36.5,-268 42.5,-268 42.5,-268 163.5,-268 163.5,-268 169.5,-268 175.5,-274 175.5,-280 175.5,-280 175.5,-292 175.5,-292 175.5,-298 169.5,-304 163.5,-304"/>
+<text text-anchor="middle" x="103" y="-282.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#8e3f1e">首步方向无法确定</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M103,-328.93C103,-323.36 103,-317.05 103,-311.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="105.38,-311.03 103,-304.23 100.62,-311.03 105.38,-311.03"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M193.5,-231C193.5,-231 12.5,-231 12.5,-231 6.5,-231 0.5,-225 0.5,-219 0.5,-219 0.5,-207 0.5,-207 0.5,-201 6.5,-195 12.5,-195 12.5,-195 193.5,-195 193.5,-195 199.5,-195 205.5,-201 205.5,-207 205.5,-207 205.5,-219 205.5,-219 205.5,-225 199.5,-231 193.5,-231"/>
+<text text-anchor="middle" x="103" y="-209.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">标定、接口说明或探测记录</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M103,-267.81C103,-258.83 103,-247.69 103,-237.89"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="105.38,-237.83 103,-231.03 100.62,-237.83 105.38,-237.83"/>
+<text text-anchor="middle" x="130.5" y="-246.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 请求证据 </text>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M193,-170C193,-170 87,-170 87,-170 81,-170 75,-164 75,-158 75,-158 75,-146 75,-146 75,-140 81,-134 87,-134 87,-134 193,-134 193,-134 199,-134 205,-140 205,-146 205,-146 205,-158 205,-158 205,-164 199,-170 193,-170"/>
+<text text-anchor="middle" x="140" y="-148.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">已知的动作效果</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M113.7,-194.93C117.35,-189.12 121.5,-182.51 125.4,-176.28"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="127.6,-177.26 129.19,-170.23 123.56,-174.73 127.6,-177.26"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M144.34,-133.93C145.76,-128.36 147.36,-122.05 148.88,-116.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="151.25,-116.41 150.62,-109.23 146.64,-115.24 151.25,-116.41"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M118,-36C118,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 118,0 118,0 124,0 130,-6 130,-12 130,-12 130,-24 130,-24 130,-30 124,-36 118,-36"/>
+<text text-anchor="middle" x="65" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">仍缺条件时反馈</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M133.21,-72.81C120.83,-63.05 105.22,-50.73 92.06,-40.35"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="93.4,-38.37 86.59,-36.03 90.45,-42.11 93.4,-38.37"/>
+<text text-anchor="middle" x="146.5" y="-51.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 仍有歧义 </text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M61.5,-36.46C56.53,-65.34 49.78,-124.38 67,-170 69.65,-177.02 74.03,-183.66 78.84,-189.51"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="77.07,-191.1 83.35,-194.64 80.65,-187.96 77.07,-191.1"/>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["同一张图和同一条任务指令"]
+  n1["未知的动作映射"]
+  n2["多个映射都能解释当前画面"]
+  n3["首步方向无法确定"]
+  n4["标定、接口说明或探测记录"]
+  n5["已知的动作效果"]
+  n6["结合证据判断下一步"]
+  n7["仍缺条件时反馈"]
+  n0 --&gt; n1
+  n1 --&gt; n2
+  n2 --&gt; n3
+  n3 --&gt; |"请求证据"| n4
+  n4 --&gt; n5
+  n0 --&gt; n6
+  n5 --&gt; n6
+  n6 --&gt; |"仍有歧义"| n7
+  n7 --&gt; n4
+</pre></details></figure>
+<p class="note">图 10 检验了动作符号与物理效果的对应关系。它没有直接证明单次运动可以恢复相机外参，也没有测出所有具身任务中欠定问题的占比。能否从历史推断规则，需要单独测试。</p>
+</section>
+<section id="camera"><span class="kicker">06　/　换臂与方向反转</span><h2>为什么换了相机，前后指令要对调？</h2>
+<p><a href="https://huggingface.co/datasets/showlab/Show-Harness-Data">公开数据卡</a>专门提醒，训练标签统一沿用 Franka 俯视约定。作者的 AgileX 机位采用第一人称视角，前后轴相反，部署时要交换 MV_FWD 和 MV_BACK。这个约定与具体机位有关，不能推广到所有同型号机械臂。</p>
+<figure class="flow"><figcaption><span>图 3　相同语义在两台设备上怎样落地</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="相同语义在两台设备上怎样落地" viewBox="0.00 0.00 324.46 284.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 278.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M212,-272C212,-272 87,-272 87,-272 81,-272 75,-266 75,-260 75,-260 75,-248 75,-248 75,-242 81,-236 87,-236 87,-236 212,-236 212,-236 218,-236 224,-242 224,-248 224,-248 224,-260 224,-260 224,-266 218,-272 212,-272"/>
+<text text-anchor="middle" x="149.5" y="-250.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">语义输出 MV_FWD</text>
+</g>
+<g class="node">
+<polygon fill="#fff5e8" stroke="#daab80" points="149.5,-213 92.83,-195 149.5,-177 206.17,-195 149.5,-213"/>
+<text text-anchor="middle" x="149.5" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">执行平台</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M149.5,-235.9C149.5,-230.94 149.5,-225.43 149.5,-220.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="151.88,-219.89 149.5,-213.09 147.12,-219.89 151.88,-219.89"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M123,-154C123,-154 12,-154 12,-154 6,-154 0,-148 0,-142 0,-142 0,-130 0,-130 0,-124 6,-118 12,-118 12,-118 123,-118 123,-118 129,-118 135,-124 135,-130 135,-130 135,-142 135,-142 135,-148 129,-154 123,-154"/>
+<text text-anchor="middle" x="67.5" y="-132.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Franka 俯视约定</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M132.51,-182.19C122.51,-175.24 109.57,-166.25 97.87,-158.11"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="99.19,-156.13 92.25,-154.2 96.47,-160.04 99.19,-156.13"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M299.5,-154C299.5,-154 163.5,-154 163.5,-154 157.5,-154 151.5,-148 151.5,-142 151.5,-142 151.5,-130 151.5,-130 151.5,-124 157.5,-118 163.5,-118 163.5,-118 299.5,-118 299.5,-118 305.5,-118 311.5,-124 311.5,-130 311.5,-130 311.5,-142 311.5,-142 311.5,-148 305.5,-154 299.5,-154"/>
+<text text-anchor="middle" x="231.5" y="-132.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">AgileX 第一人称视角</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M166.49,-182.19C176.49,-175.24 189.43,-166.25 201.13,-158.11"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="202.53,-160.04 206.75,-154.2 199.81,-156.13 202.53,-160.04"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M129,-95C129,-95 38,-95 38,-95 32,-95 26,-89 26,-83 26,-83 26,-71 26,-71 26,-65 32,-59 38,-59 38,-59 129,-59 129,-59 135,-59 141,-65 141,-71 141,-71 141,-83 141,-83 141,-89 135,-95 129,-95"/>
+<text text-anchor="middle" x="83.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">沿用前后方向</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M72.3,-117.9C73.72,-112.83 75.31,-107.18 76.83,-101.76"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="79.16,-102.28 78.7,-95.09 74.57,-100.99 79.16,-102.28"/>
+</g>
+<g class="node">
+<path fill="#fff1e6" stroke="#d59068" d="M268,-95C268,-95 177,-95 177,-95 171,-95 165,-89 165,-83 165,-83 165,-71 165,-71 165,-65 171,-59 177,-59 177,-59 268,-59 268,-59 274,-59 280,-65 280,-71 280,-71 280,-83 280,-83 280,-89 274,-95 268,-95"/>
+<text text-anchor="middle" x="222.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#8e3f1e">交换前后映射</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M228.8,-117.9C228.02,-112.94 227.15,-107.43 226.31,-102.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="228.61,-101.44 225.2,-95.09 223.91,-102.18 228.61,-101.44"/>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M201.5,-36C201.5,-36 95.5,-36 95.5,-36 89.5,-36 83.5,-30 83.5,-24 83.5,-24 83.5,-12 83.5,-12 83.5,-6 89.5,0 95.5,0 95.5,0 201.5,0 201.5,0 207.5,0 213.5,-6 213.5,-12 213.5,-12 213.5,-24 213.5,-24 213.5,-30 207.5,-36 201.5,-36"/>
+<text text-anchor="middle" x="148.5" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">按统一约定运动</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M103,-58.9C109.56,-53.15 116.96,-46.66 123.86,-40.61"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="125.47,-42.36 129.01,-36.09 122.33,-38.78 125.47,-42.36"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M200.3,-58.9C192.69,-53.04 184.08,-46.4 176.09,-40.25"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="177.53,-38.35 170.69,-36.09 174.62,-42.12 177.53,-38.35"/>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["语义输出 MV_FWD"]
+  n1{"执行平台"}
+  n2["Franka 俯视约定"]
+  n3["AgileX 第一人称视角"]
+  n4["沿用前后方向"]
+  n5["交换前后映射"]
+  n6["按统一约定运动"]
+  n0 --&gt; n1
+  n1 --&gt; n2
+  n1 --&gt; n3
+  n2 --&gt; n4
+  n3 --&gt; n5
+  n4 --&gt; n6
+  n5 --&gt; n6
+</pre></details></figure>
+<div class="mapping" id="probe"><h3>试一试 · 同一画面，切换控制轴</h3>
+<p>教学示例，固定俯视相机和目标。假设只有前后两个按键，运动在局部线性范围内，目标比夹爪靠近画面下方 40 px。</p>
+<svg viewBox="0 0 460 178" role="img" aria-label="目标在夹爪下方 40 像素。改变规则不会改变图像。" style="width:100%;display:block;max-width:530px;margin:auto">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d9e3ed"/></pattern></defs>
+<rect width="460" height="178" rx="10" fill="#f2f6fa"/><rect width="460" height="178" rx="10" fill="url(#grid)"/>
+<path d="M172 63V27H228V63 M200 27V0" stroke="#204568" stroke-width="10" fill="none"/>
+<path d="M200 50V130M240 50H275M240 130H275" stroke="#56788e" stroke-dasharray="4 4"/><circle cx="200" cy="50" r="4" fill="#1e4d76"/>
+<circle cx="200" cy="130" r="18" fill="#c45629"/><path d="M270 50V130m-4 -6 4 6 4 -6" stroke="#204568" fill="none" stroke-width="2"/>
+<g font-size="16" fill="#19354d"><text x="98" y="54">夹爪</text><text x="98" y="136">目标</text><text x="282" y="96">+40 px</text></g></svg>
+<div class="controls" role="group" aria-label="改变已知运动记录"><button type="button" data-axis="0" aria-pressed="true">隐藏记录</button><button type="button" data-axis="1" aria-pressed="false">正向映射</button><button type="button" data-axis="-1" aria-pressed="false">反向映射</button></div><output aria-live="polite" id="answer">按键方向未知。两种映射都符合当前画面，需要补充一次该轴的运动记录。</output><p class="source">仅演示一个轴的符号和局部比例。单次平移不足以恢复完整 6DoF 外参。</p></div>
+<h3>哪些条件可以补，谁来算？</h3>
+<table><thead><tr><th scope="col">缺失条件</th><th scope="col">容易出现的错误</th><th scope="col">可用证据</th></tr></thead><tbody>
+<tr><td data-col="缺失条件">相机外参、运动参考系</td><td data-col="容易出现的错误">目标在右却向左移</td><td data-col="可用证据">标定、已知运动的前后图像</td></tr>
+<tr><td data-col="缺失条件">控制尺度、单位</td><td data-col="容易出现的错误">方向对但过冲</td><td data-col="可用证据">动作接口与实测位移</td></tr>
+<tr><td data-col="缺失条件">TCP 偏移、夹爪结构</td><td data-col="容易出现的错误">中心对齐，指尖仍偏</td><td data-col="可用证据">工具几何、URDF、参考图</td></tr>
+<tr><td data-col="缺失条件">物性与接触状态</td><td data-col="容易出现的错误">受阻后重复下压</td><td data-col="可用证据">近期位姿、力与触觉</td></tr>
+<tr><td data-col="缺失条件">目标顺序与操作约束</td><td data-col="容易出现的错误">完成了另一种合理顺序</td><td data-col="可用证据">说明书、参考视频或任务约束</td></tr>
+</tbody></table>
+<p>建议比较两种实现。第一组把标定结果和约定放入上下文，由 Sys1 计算。第二组让 Sys2 生成程序，在统一坐标系内转换测量，再由 Sys1 决定动作。两组共享原始观测、标定来源和执行边界，都不向模型透露目标动作。</p>
+</section>
+<section id="plugins"><span class="kicker">07　/　图 9 · 九个插件</span><h2>哪些上下文真的改变了操作结果？</h2>
+<p><a href="https://arxiv.org/pdf/2609.10522v1#page=15">图 9</a> 用真机 Franka 和零样本 Gemini 做消融。默认配置在五个放盘任务上成功率为 96%。其中七项以默认配置为参照，两项按需启用的插件在专门任务上比较。</p>
+<table><thead><tr><th scope="col">插件</th><th scope="col">提供什么</th><th scope="col">作者报告</th></tr></thead><tbody>
+<tr><td data-col="插件">多视角指导</td><td data-col="提供什么">全局定位与腕部对齐</td><td data-col="作者报告">仅全局视图 58%，完整配置 96%</td></tr>
+<tr><td data-col="插件">本体感知</td><td data-col="提供什么">高度、步长、夹爪与接触反馈</td><td data-col="作者报告">移除后 68%</td></tr>
+<tr><td data-col="插件">子任务规划</td><td data-col="提供什么">目标与可观察的完成条件</td><td data-col="作者报告">移除后 60%</td></tr>
+<tr><td data-col="插件">动作分块</td><td data-col="提供什么">远距离连续走几步</td><td data-col="作者报告">强制分块 74%，动态分块 96%</td></tr>
+<tr><td data-col="插件">自适应步长</td><td data-col="提供什么">腕部可见性决定粗细</td><td data-col="作者报告">固定细步 82%，粗步 70%，动态 96%</td></tr>
+<tr><td data-col="插件">动作历史</td><td data-col="提供什么">最近五步与振荡提示</td><td data-col="作者报告">移除后 76%，平均步数从 30 增至 39</td></tr>
+<tr><td data-col="插件">失败恢复</td><td data-col="提供什么">抓空检测与回退</td><td data-col="作者报告">移除后 72%</td></tr>
+<tr><td data-col="插件">视觉提示</td><td data-col="提供什么">在图上标出语言所指的交互部位</td><td data-col="作者报告">杯把抓取 40% → 85%</td></tr>
+<tr><td data-col="插件">现场重规划</td><td data-col="提供什么">保留当前看不见的分支</td><td data-col="作者报告">遮挡搜索 35% → 85%</td></tr>
+</tbody></table>
+<p>仅全局视图与完整配置之间同时改变了可见信息和使用方式。要分离腕部图像与文字指导的贡献，还需保留双视角、只移除使用提示。各行降幅也不能直接相加。</p>
+<h3>杯把实验里，标一个点够不够？</h3>
+<p>抓杯把时，单有指针的结果为 35%，默认配置为 40%，把指令与标记位置明确对应才达到 85%。常规放盘任务反而从 96% 到 94%。这支持按需要补充局部证据。对 S1，可用同一批图像依次比较原图、局部裁剪、标点和附带语义说明的标点。</p>
+</section>
+<section id="feedback"><span class="kicker">08　/　反馈与信息不足</span><h2>什么时候应该暂停判断，等下一次观测？</h2>
+<p>三个倒扣的杯子中只有一个藏着积木。看不到杯下时，可以先决定检查哪个杯子。积木在哪里，要等新画面出现后再回答。</p>
+<figure class="flow"><figcaption><span>图 4　找到积木之前，先保留未知分支</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="找到积木之前，先保留未知分支" viewBox="0.00 0.00 314.96 499.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 493.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M267.5,-487C267.5,-487 176.5,-487 176.5,-487 170.5,-487 164.5,-481 164.5,-475 164.5,-475 164.5,-463 164.5,-463 164.5,-457 170.5,-451 176.5,-451 176.5,-451 267.5,-451 267.5,-451 273.5,-451 279.5,-457 279.5,-463 279.5,-463 279.5,-475 279.5,-475 279.5,-481 273.5,-487 267.5,-487"/>
+<text text-anchor="middle" x="222" y="-465.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">寻找杯下积木</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M252.5,-426C252.5,-426 191.5,-426 191.5,-426 185.5,-426 179.5,-420 179.5,-414 179.5,-414 179.5,-402 179.5,-402 179.5,-396 185.5,-390 191.5,-390 191.5,-390 252.5,-390 252.5,-390 258.5,-390 264.5,-396 264.5,-402 264.5,-402 264.5,-414 264.5,-414 264.5,-420 258.5,-426 252.5,-426"/>
+<text text-anchor="middle" x="222" y="-404.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">位置未知</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M222,-450.93C222,-445.36 222,-439.05 222,-433.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="224.38,-433.03 222,-426.23 219.62,-433.03 224.38,-433.03"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M290,-365C290,-365 154,-365 154,-365 148,-365 142,-359 142,-353 142,-353 142,-341 142,-341 142,-335 148,-329 154,-329 154,-329 290,-329 290,-329 296,-329 302,-335 302,-341 302,-341 302,-353 302,-353 302,-359 296,-365 290,-365"/>
+<text text-anchor="middle" x="222" y="-343.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">选择尚未检查的杯子</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M222,-389.93C222,-384.36 222,-378.05 222,-372.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="224.38,-372.03 222,-365.23 219.62,-372.03 224.38,-372.03"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M233.5,-304C233.5,-304 112.5,-304 112.5,-304 106.5,-304 100.5,-298 100.5,-292 100.5,-292 100.5,-280 100.5,-280 100.5,-274 106.5,-268 112.5,-268 112.5,-268 233.5,-268 233.5,-268 239.5,-268 245.5,-274 245.5,-280 245.5,-280 245.5,-292 245.5,-292 245.5,-298 239.5,-304 233.5,-304"/>
+<text text-anchor="middle" x="173" y="-282.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">观察新暴露的区域</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M207.83,-328.93C202.79,-322.87 197.05,-315.95 191.69,-309.51"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="193.49,-307.94 187.31,-304.23 189.82,-310.98 193.49,-307.94"/>
+</g>
+<g class="node">
+<polygon fill="#fff5e8" stroke="#daab80" points="173,-243 116.33,-225 173,-207 229.67,-225 173,-243"/>
+<text text-anchor="middle" x="173" y="-221.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">看到了吗</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M173,-267.93C173,-262.36 173,-256.05 173,-250.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="175.38,-250.03 173,-243.23 170.62,-250.03 175.38,-250.03"/>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M88,-170C88,-170 12,-170 12,-170 6,-170 0,-164 0,-158 0,-158 0,-146 0,-146 0,-140 6,-134 12,-134 12,-134 88,-134 88,-134 94,-134 100,-140 100,-146 100,-146 100,-158 100,-158 100,-164 94,-170 88,-170"/>
+<text text-anchor="middle" x="50" y="-148.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">定位并抓取</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M153.78,-212.91C135.62,-202.43 107.94,-186.44 85.73,-173.62"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="86.7,-171.43 79.62,-170.1 84.32,-175.56 86.7,-171.43"/>
+<text text-anchor="middle" x="132.5" y="-185.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 是 </text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M234,-170C234,-170 128,-170 128,-170 122,-170 116,-164 116,-158 116,-158 116,-146 116,-146 116,-140 122,-134 128,-134 128,-134 234,-134 234,-134 240,-134 246,-140 246,-146 246,-146 246,-158 246,-158 246,-164 240,-170 234,-170"/>
+<text text-anchor="middle" x="181" y="-148.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">更新已检查范围</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M174.86,-207.53C175.87,-198.57 177.14,-187.3 178.26,-177.34"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="180.65,-177.39 179.04,-170.37 175.92,-176.86 180.65,-177.39"/>
+<text text-anchor="middle" x="187.5" y="-185.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 否 </text>
+</g>
+<g class="node">
+<polygon fill="#fff5e8" stroke="#daab80" points="226,-109 156.21,-91 226,-73 295.79,-91 226,-109"/>
+<text text-anchor="middle" x="226" y="-87.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">还有候选吗</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M194.02,-133.93C199.21,-127.13 205.22,-119.24 210.63,-112.15"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="212.76,-113.28 214.99,-106.43 208.98,-110.4 212.76,-113.28"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M243.53,-104.68C256.16,-115.42 271,-132.06 271,-151 271,-287 271,-287 271,-287 271,-301.42 262.23,-314.19 252.12,-324.14"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="250.46,-322.43 247.07,-328.79 253.69,-325.93 250.46,-322.43"/>
+<text text-anchor="middle" x="280.5" y="-221.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 有 </text>
+</g>
+<g class="node">
+<path fill="#fff1e6" stroke="#d59068" d="M264,-36C264,-36 188,-36 188,-36 182,-36 176,-30 176,-24 176,-24 176,-12 176,-12 176,-6 182,0 188,0 188,0 264,0 264,0 270,0 276,-6 276,-12 276,-12 276,-24 276,-24 276,-30 270,-36 264,-36"/>
+<text text-anchor="middle" x="226" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#8e3f1e">报告未找到</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M226,-72.81C226,-63.83 226,-52.69 226,-42.89"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="228.38,-42.83 226,-36.03 223.62,-42.83 228.38,-42.83"/>
+<text text-anchor="middle" x="235.5" y="-51.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 无 </text>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["寻找杯下积木"]
+  n1["位置未知"]
+  n2["选择尚未检查的杯子"]
+  n3["观察新暴露的区域"]
+  n4{"看到了吗"}
+  n5["定位并抓取"]
+  n6["更新已检查范围"]
+  n7{"还有候选吗"}
+  n8["报告未找到"]
+  n0 --&gt; n1
+  n1 --&gt; n2
+  n2 --&gt; n3
+  n3 --&gt; n4
+  n4 --&gt; |"是"| n5
+  n4 --&gt; |"否"| n6
+  n6 --&gt; n7
+  n7 --&gt; |"有"| n2
+  n7 --&gt; |"无"| n8
+</pre></details></figure>
+<p>上图是对任务逻辑的示意。论文的 Situated Planning 将不确定分支留到证据出现再处理。Dhow S1 可以把这种做法扩展成反馈接口。Sys1 说明缺失的条件，Sys2 决定如何得到证据。正常轮次继续复用已经生成的程序。</p>
+<figure class="flow"><figcaption><span>图 5　Dhow S1 设想中的求助与补充观测</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="Dhow S1 设想中的求助与补充观测" viewBox="0.00 0.00 393.96 450.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 444.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M348,-438C348,-438 208,-438 208,-438 202,-438 196,-432 196,-426 196,-426 196,-414 196,-414 196,-408 202,-402 208,-402 208,-402 348,-402 348,-402 354,-402 360,-408 360,-414 360,-414 360,-426 360,-426 360,-432 354,-438 348,-438"/>
+<text text-anchor="middle" x="278" y="-416.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Sys2 编写上下文程序</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M353,-377C353,-377 203,-377 203,-377 197,-377 191,-371 191,-365 191,-365 191,-353 191,-353 191,-347 197,-341 203,-341 203,-341 353,-341 353,-341 359,-341 365,-347 365,-353 365,-353 365,-365 365,-365 365,-371 359,-377 353,-377"/>
+<text text-anchor="middle" x="278" y="-355.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Harness 收集本轮证据</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M278,-401.93C278,-396.36 278,-390.05 278,-384.06"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="280.38,-384.03 278,-377.23 275.62,-384.03 280.38,-384.03"/>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M215.5,-316C215.5,-316 150.5,-316 150.5,-316 144.5,-316 138.5,-310 138.5,-304 138.5,-304 138.5,-292 138.5,-292 138.5,-286 144.5,-280 150.5,-280 150.5,-280 215.5,-280 215.5,-280 221.5,-280 227.5,-286 227.5,-292 227.5,-292 227.5,-304 227.5,-304 227.5,-310 221.5,-316 215.5,-316"/>
+<text text-anchor="middle" x="183" y="-294.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">Sys1 求解</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M250.52,-340.93C239.89,-334.33 227.61,-326.71 216.47,-319.79"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="217.45,-317.59 210.42,-316.03 214.94,-321.64 217.45,-317.59"/>
+</g>
+<g class="node">
+<polygon fill="#fff5e8" stroke="#daab80" points="174,-243 117.33,-225 174,-207 230.67,-225 174,-243"/>
+<text text-anchor="middle" x="174" y="-221.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">信息够吗</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M180.82,-279.81C179.67,-270.7 178.23,-259.37 176.97,-249.45"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="179.31,-248.99 176.1,-242.54 174.59,-249.59 179.31,-248.99"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M264,-170C264,-170 158,-170 158,-170 152,-170 146,-164 146,-158 146,-158 146,-146 146,-146 146,-140 152,-134 158,-134 158,-134 264,-134 264,-134 270,-134 276,-140 276,-146 276,-146 276,-158 276,-158 276,-164 270,-170 264,-170"/>
+<text text-anchor="middle" x="211" y="-148.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">动作或状态答案</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M181.67,-209.29C186.62,-199.78 193.18,-187.2 198.83,-176.35"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="201.01,-177.32 202.04,-170.19 196.79,-175.12 201.01,-177.32"/>
+<text text-anchor="middle" x="211.5" y="-185.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 充分 </text>
+</g>
+<g class="node">
+<path fill="#fff1e6" stroke="#d59068" d="M118,-170C118,-170 12,-170 12,-170 6,-170 0,-164 0,-158 0,-158 0,-146 0,-146 0,-140 6,-134 12,-134 12,-134 118,-134 118,-134 124,-134 130,-140 130,-146 130,-146 130,-158 130,-158 130,-164 124,-170 118,-170"/>
+<text text-anchor="middle" x="65" y="-148.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#8e3f1e">反馈缺失的条件</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M156,-212.28C140,-201.85 116.23,-186.37 97,-173.84"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="98.18,-171.77 91.19,-170.06 95.59,-175.76 98.18,-171.77"/>
+<text text-anchor="middle" x="145.5" y="-185.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 不足 </text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M224.13,-170.28C226.63,-174.02 229.06,-178.05 231,-182 237.75,-195.74 261.18,-289.39 272.19,-334.2"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="269.92,-334.92 273.85,-340.96 274.54,-333.79 269.92,-334.92"/>
+<text text-anchor="middle" x="271.5" y="-258.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 状态 </text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M306.5,-97C306.5,-97 211.5,-97 211.5,-97 205.5,-97 199.5,-91 199.5,-85 199.5,-85 199.5,-73 199.5,-73 199.5,-67 205.5,-61 211.5,-61 211.5,-61 306.5,-61 306.5,-61 312.5,-61 318.5,-67 318.5,-73 318.5,-73 318.5,-85 318.5,-85 318.5,-91 312.5,-97 306.5,-97"/>
+<text text-anchor="middle" x="259" y="-75.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Sys0 执行运动</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M222.62,-133.81C228.93,-124.48 236.81,-112.83 243.62,-102.75"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="245.65,-104 247.49,-97.03 241.71,-101.33 245.65,-104"/>
+<text text-anchor="middle" x="255.5" y="-112.4" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 运动 </text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M276.08,-97.04C287.71,-110.49 301,-130.38 301,-151 301,-299 301,-299 301,-299 301,-311.29 296.61,-324.1 291.67,-334.63"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="289.47,-333.72 288.56,-340.86 293.72,-335.84 289.47,-333.72"/>
+<text text-anchor="middle" x="328.5" y="-221.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#4c637a"> 执行反馈 </text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M157.5,-97C157.5,-97 62.5,-97 62.5,-97 56.5,-97 50.5,-91 50.5,-85 50.5,-85 50.5,-73 50.5,-73 50.5,-67 56.5,-61 62.5,-61 62.5,-61 157.5,-61 157.5,-61 163.5,-61 169.5,-67 169.5,-73 169.5,-73 169.5,-85 169.5,-85 169.5,-91 163.5,-97 157.5,-97"/>
+<text text-anchor="middle" x="110" y="-75.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Sys2 更新程序</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M75.89,-133.81C81.75,-124.57 89.06,-113.04 95.4,-103.03"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="97.58,-104.05 99.21,-97.03 93.56,-101.5 97.58,-104.05"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M319.5,-36C319.5,-36 168.5,-36 168.5,-36 162.5,-36 156.5,-30 156.5,-24 156.5,-24 156.5,-12 156.5,-12 156.5,-6 162.5,0 168.5,0 168.5,0 319.5,0 319.5,0 325.5,0 331.5,-6 331.5,-12 331.5,-12 331.5,-24 331.5,-24 331.5,-30 325.5,-36 319.5,-36"/>
+<text text-anchor="middle" x="244" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">补充视角、历史或标定</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M148.76,-60.93C164.45,-54.02 182.68,-46 198.96,-38.83"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="200.06,-40.95 205.33,-36.03 198.15,-36.59 200.06,-40.95"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M331.54,-28.22C358.39,-36.28 381,-51.07 381,-78 381,-299 381,-299 381,-299 381,-316.56 369.59,-328.96 354.37,-337.7"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="353.03,-335.71 348.13,-340.99 355.25,-339.93 353.03,-335.71"/>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["Sys2 编写上下文程序"]
+  n1["Harness 收集本轮证据"]
+  n2["Sys1 求解"]
+  n3{"信息够吗"}
+  n4["动作或状态答案"]
+  n5["Sys0 执行运动"]
+  n6["反馈缺失的条件"]
+  n7["Sys2 更新程序"]
+  n8["补充视角、历史或标定"]
+  n0 --&gt; n1
+  n1 --&gt; n2
+  n2 --&gt; n3
+  n3 --&gt; |"充分"| n4
+  n4 --&gt; |"运动"| n5
+  n5 --&gt; |"执行反馈"| n1
+  n4 --&gt; |"状态"| n1
+  n3 --&gt; |"不足"| n6
+  n6 --&gt; n7
+  n7 --&gt; n8
+  n8 --&gt; n1
+</pre></details></figure>
+<h3>一次下压，能够推断出什么？</h3>
+<p>下面的数值用于说明 S1 如何结合 D0 的历史信号。接触方向、坐标系和传感器零点需要随记录保留。</p>
+<table><thead><tr><th scope="col">时刻</th><th scope="col">指令 Δz</th><th scope="col">实测 Δz</th><th scope="col">轴向力</th></tr></thead><tbody>
+<tr><td data-col="时刻">t − 3</td><td data-col="指令 Δz">−5.0 mm</td><td data-col="实测 Δz">−4.9 mm</td><td data-col="轴向力">1.2 N</td></tr>
+<tr><td data-col="时刻">t − 2</td><td data-col="指令 Δz">−5.0 mm</td><td data-col="实测 Δz">−2.1 mm</td><td data-col="轴向力">4.8 N</td></tr>
+<tr><td data-col="时刻">t − 1</td><td data-col="指令 Δz">−3.0 mm</td><td data-col="实测 Δz">−0.2 mm</td><td data-col="轴向力">12.5 N</td></tr>
+</tbody></table>
+<p>最后一轮指令与实测的差值幅度为 2.8 mm，且受力上升。这支持“运动受阻”的判断。究竟是横向偏移、触底还是其他约束，还需要局部几何或新的观测。</p>
+<pre><code>{
+  "state": "blocked",
+  "alignment": "uncertain",
+  "missing": "local_contact_geometry"
+}</code></pre>
+<p>把每次观测、命令、执行起止时间、实测轨迹与受力变化一起保存。训练时只展示决策当时已经可用的信息，后续结果用来核对标签。上述力觉案例属于 Dhow S1 设想。Show-Harness 主要评测平行夹爪，论文把更丰富的力触觉列为后续方向。</p>
+</section>
+<section id="prompts"><span class="kicker">09　/　附录 · 人工策略</span><h2>把提示词里的物理规则与操作策略分开</h2>
+<p><a href="https://arxiv.org/pdf/2609.10522v1#page=27">附录 §7.4，第 27–30 页</a> 给出了运行时提示词。控制器拿到当前目标、交互部位、完成条件、夹爪状态和近期历史。模板还提供了大量关于如何做的建议。下面按功能重新整理。</p>
+<table><thead><tr><th scope="col">类型</th><th scope="col">提示或程序提供的内容</th><th scope="col">Dhow S1 对照</th></tr></thead><tbody>
+<tr><td data-col="类型">运动约定</td><td data-col="提示或程序提供的内容">哪个方向对应哪个键、一步多远</td><td data-col="Dhow S1 对照">向所有需要该信息的组提供</td></tr>
+<tr><td data-col="类型">当前观测</td><td data-col="提示或程序提供的内容">高度、实测位移、夹爪开度</td><td data-col="Dhow S1 对照">保留数值、时间与来源</td></tr>
+<tr><td data-col="类型">状态推断</td><td data-col="提示或程序提供的内容">下降量短于预期时提示已接触</td><td data-col="Dhow S1 对照">区分原始测量和外部推断</td></tr>
+<tr><td data-col="类型">控制策略</td><td data-col="提示或程序提供的内容">用最大偏差决定方向，居中再下降</td><td data-col="Dhow S1 对照">单独开关，检查谁在选动作</td></tr>
+<tr><td data-col="类型">失败恢复</td><td data-col="提示或程序提供的内容">抓空后重新对齐，抑制相反动作反复切换</td><td data-col="Dhow S1 对照">比较只给失败证据与直接提示恢复策略</td></tr>
+<tr><td data-col="类型">任务结构</td><td data-col="提示或程序提供的内容">接近至闭合并入抓取阶段，提起独立，释放后撤离</td><td data-col="Dhow S1 对照">记录阶段约束对结果的贡献</td></tr>
+</tbody></table>
+<h3>同一轮可以给出两份不同的上下文</h3>
+<pre><code>只给观测和规则
+腕部画面可见目标。最近一次下降指令为 20 mm，实测下降 3 mm。
+
+增加人工策略的对照组
+在上述证据之外，给出“视为接触，停止继续下降”的提示。</code></pre>
+<p>如果第二组明显更好，要进一步分开“是否接触”的判断和“下一步做什么”的决定。第一组保留相同的底层运动约束。对两组都记录执行器拒绝、截断或改写动作的次数。</p>
+<p class="note">在 Dhow S1 里，Sys2 可以确定要检查什么、从哪里取证、怎样表达约束。若程序已经根据目标偏差写出了方向选择分支，应把它计为策略基线，单独报告。</p>
+</section>
+<section id="training"><span class="kicker">10　/　GUMI 与离线微调</span><h2>从一次键盘操作到一个训练样本</h2>
+<p>人类通过键盘控制 GUMI，界面 Agent 可操作同一套控件，VLM 也能直接选动作。系统把执行前的视图与选择配对，同时保留末端位姿、夹爪状态和动作日志。人可以接管失败回合。</p>
+<figure class="flow"><figcaption><span>图 6　GUMI 采集与训练样本</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="GUMI 采集与训练样本" viewBox="0.00 0.00 433.46 402.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 396.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M146,-390C146,-390 85,-390 85,-390 79,-390 73,-384 73,-378 73,-378 73,-366 73,-366 73,-360 79,-354 85,-354 85,-354 146,-354 146,-354 152,-354 158,-360 158,-366 158,-366 158,-378 158,-378 158,-384 152,-390 146,-390"/>
+<text text-anchor="middle" x="115.5" y="-368.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">键盘操作</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M274,-331C274,-331 173,-331 173,-331 167,-331 161,-325 161,-319 161,-319 161,-307 161,-307 161,-301 167,-295 173,-295 173,-295 274,-295 274,-295 280,-295 286,-301 286,-307 286,-307 286,-319 286,-319 286,-325 280,-331 274,-331"/>
+<text text-anchor="middle" x="223.5" y="-309.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">GUMI 统一接口</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M147.9,-353.9C159.54,-347.75 172.79,-340.77 184.9,-334.37"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="186.22,-336.37 191.12,-331.09 183.99,-332.16 186.22,-336.37"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M260.5,-390C260.5,-390 186.5,-390 186.5,-390 180.5,-390 174.5,-384 174.5,-378 174.5,-378 174.5,-366 174.5,-366 174.5,-360 180.5,-354 186.5,-354 186.5,-354 260.5,-354 260.5,-354 266.5,-354 272.5,-360 272.5,-366 272.5,-366 272.5,-378 272.5,-378 272.5,-384 266.5,-390 260.5,-390"/>
+<text text-anchor="middle" x="223.5" y="-368.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">界面 Agent</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M223.5,-353.9C223.5,-348.94 223.5,-343.43 223.5,-338.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="225.88,-337.89 223.5,-331.09 221.12,-337.89 225.88,-337.89"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M408.5,-390C408.5,-390 300.5,-390 300.5,-390 294.5,-390 288.5,-384 288.5,-378 288.5,-378 288.5,-366 288.5,-366 288.5,-360 294.5,-354 300.5,-354 300.5,-354 408.5,-354 408.5,-354 414.5,-354 420.5,-360 420.5,-366 420.5,-366 420.5,-378 420.5,-378 420.5,-384 414.5,-390 408.5,-390"/>
+<text text-anchor="middle" x="354.5" y="-368.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">VLM 直接选动作</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M315.2,-353.9C300.69,-347.59 284.13,-340.38 269.11,-333.84"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="269.96,-331.62 262.78,-331.09 268.06,-335.99 269.96,-331.62"/>
+</g>
+<g class="node">
+<path fill="#fff1e6" stroke="#d59068" d="M254,-272C254,-272 193,-272 193,-272 187,-272 181,-266 181,-260 181,-260 181,-248 181,-248 181,-242 187,-236 193,-236 193,-236 254,-236 254,-236 260,-236 266,-242 266,-248 266,-248 266,-260 266,-260 266,-266 260,-272 254,-272"/>
+<text text-anchor="middle" x="223.5" y="-250.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#8e3f1e">语义动作</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M223.5,-294.9C223.5,-289.94 223.5,-284.43 223.5,-279.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="225.88,-278.89 223.5,-272.09 221.12,-278.89 225.88,-278.89"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M276.5,-213C276.5,-213 170.5,-213 170.5,-213 164.5,-213 158.5,-207 158.5,-201 158.5,-201 158.5,-189 158.5,-189 158.5,-183 164.5,-177 170.5,-177 170.5,-177 276.5,-177 276.5,-177 282.5,-177 288.5,-183 288.5,-189 288.5,-189 288.5,-201 288.5,-201 288.5,-207 282.5,-213 276.5,-213"/>
+<text text-anchor="middle" x="223.5" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">解释器与机器人</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M223.5,-235.9C223.5,-230.94 223.5,-225.43 223.5,-220.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="225.88,-219.89 223.5,-213.09 221.12,-219.89 225.88,-219.89"/>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M254,-154C254,-154 193,-154 193,-154 187,-154 181,-148 181,-142 181,-142 181,-130 181,-130 181,-124 187,-118 193,-118 193,-118 254,-118 254,-118 260,-118 266,-124 266,-130 266,-130 266,-142 266,-142 266,-148 260,-154 254,-154"/>
+<text text-anchor="middle" x="223.5" y="-132.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">本轮记录</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M223.5,-176.9C223.5,-171.94 223.5,-166.43 223.5,-161.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="225.88,-160.89 223.5,-154.09 221.12,-160.89 225.88,-160.89"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M103,-95C103,-95 12,-95 12,-95 6,-95 0,-89 0,-83 0,-83 0,-71 0,-71 0,-65 6,-59 12,-59 12,-59 103,-59 103,-59 109,-59 115,-65 115,-71 115,-71 115,-83 115,-83 115,-89 109,-95 103,-95"/>
+<text text-anchor="middle" x="57.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">动作前的图像</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M180.75,-120.32C160.38,-113.33 135.74,-104.87 113.86,-97.35"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="114.37,-95.01 107.17,-95.05 112.83,-99.51 114.37,-95.01"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M204,-95C204,-95 143,-95 143,-95 137,-95 131,-89 131,-83 131,-83 131,-71 131,-71 131,-65 137,-59 143,-59 143,-59 204,-59 204,-59 210,-59 216,-65 216,-71 216,-71 216,-83 216,-83 216,-89 210,-95 204,-95"/>
+<text text-anchor="middle" x="173.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">动作标签</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M208.5,-117.9C203.65,-112.37 198.21,-106.17 193.08,-100.32"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="194.76,-98.63 188.49,-95.09 191.19,-101.77 194.76,-98.63"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M305,-95C305,-95 244,-95 244,-95 238,-95 232,-89 232,-83 232,-83 232,-71 232,-71 232,-65 238,-59 244,-59 244,-59 305,-59 305,-59 311,-59 317,-65 317,-71 317,-71 317,-83 317,-83 317,-89 311,-95 305,-95"/>
+<text text-anchor="middle" x="274.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">末端位姿</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M238.8,-117.9C243.74,-112.37 249.3,-106.17 254.53,-100.32"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="256.45,-101.74 259.21,-95.09 252.9,-98.57 256.45,-101.74"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M406,-95C406,-95 345,-95 345,-95 339,-95 333,-89 333,-83 333,-83 333,-71 333,-71 333,-65 339,-59 345,-59 345,-59 406,-59 406,-59 412,-59 418,-65 418,-71 418,-71 418,-83 418,-83 418,-89 412,-95 406,-95"/>
+<text text-anchor="middle" x="375.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">夹爪状态</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M266.24,-118.97C284.94,-111.96 306.98,-103.69 326.35,-96.43"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="327.28,-98.62 332.81,-94.01 325.61,-94.17 327.28,-98.62"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M179,-36C179,-36 88,-36 88,-36 82,-36 76,-30 76,-24 76,-24 76,-12 76,-12 76,-6 82,0 88,0 88,0 179,0 179,0 185,0 191,-6 191,-12 191,-12 191,-24 191,-24 191,-30 185,-36 179,-36"/>
+<text text-anchor="middle" x="133.5" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">语义决策样本</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M80.3,-58.9C88.12,-53.04 96.96,-46.4 105.16,-40.25"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="106.7,-42.07 110.71,-36.09 103.85,-38.27 106.7,-42.07"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M161.5,-58.9C157.7,-53.49 153.44,-47.42 149.42,-41.68"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="151.35,-40.29 145.49,-36.09 147.45,-43.02 151.35,-40.29"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M375,-36C375,-36 254,-36 254,-36 248,-36 242,-30 242,-24 242,-24 242,-12 242,-12 242,-6 248,0 254,0 254,0 375,0 375,0 381,0 387,-6 387,-12 387,-12 387,-24 387,-24 387,-30 381,-36 375,-36"/>
+<text text-anchor="middle" x="314.5" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">连续动作候选标签</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M286.5,-58.9C290.3,-53.49 294.56,-47.42 298.58,-41.68"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="300.55,-43.02 302.51,-36.09 296.65,-40.29 300.55,-43.02"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M357.2,-58.9C351.17,-53.26 344.37,-46.91 338.01,-40.97"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="339.38,-38.99 332.79,-36.09 336.13,-42.47 339.38,-38.99"/>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["键盘操作"]
+  n1["界面 Agent"]
+  n2["VLM 直接选动作"]
+  n3["GUMI 统一接口"]
+  n4["语义动作"]
+  n5["解释器与机器人"]
+  n6["本轮记录"]
+  n7["动作前的图像"]
+  n8["动作标签"]
+  n9["末端位姿"]
+  n10["夹爪状态"]
+  n11["语义决策样本"]
+  n12["连续动作候选标签"]
+  n0 --&gt; n3
+  n1 --&gt; n3
+  n2 --&gt; n3
+  n3 --&gt; n4
+  n4 --&gt; n5
+  n5 --&gt; n6
+  n6 --&gt; n7
+  n6 --&gt; n8
+  n6 --&gt; n9
+  n6 --&gt; n10
+  n7 --&gt; n11
+  n8 --&gt; n11
+  n9 --&gt; n12
+  n10 --&gt; n12
+</pre></details></figure>
+<table><thead><tr><th scope="col">来源</th><th scope="col">回合</th><th scope="col">动作步数</th></tr></thead><tbody>
+<tr><td data-col="来源">Franka</td><td data-col="回合">101</td><td data-col="动作步数">4,969</td></tr>
+<tr><td data-col="来源">AgileX 单臂</td><td data-col="回合">63</td><td data-col="动作步数">2,805</td></tr>
+<tr><td data-col="来源">真机合计</td><td data-col="回合">164</td><td data-col="动作步数">7,774</td></tr>
+<tr><td data-col="来源">ManiSkill</td><td data-col="回合">100</td><td data-col="动作步数">5,840</td></tr>
+<tr><td data-col="来源">RoboLab</td><td data-col="回合">130</td><td data-col="动作步数">7,683</td></tr>
+<tr><td data-col="来源">仿真合计</td><td data-col="回合">230</td><td data-col="动作步数">13,523</td></tr>
+</tbody></table>
+<p><a href="https://arxiv.org/pdf/2609.10522v1#page=25">附录表 3</a> 统计动作步。作者额外保留终止答案，公开数据卡按训练样本计数，真机 7,933 条、仿真 13,753 条。复现时应直接读取发布文件。Franka 的 19 个恢复回合共 594 步，专门保留抓偏、抓空后的纠正片段。</p>
+<h3>训练配置</h3>
+<table><thead><tr><th scope="col">项目</th><th scope="col">真机微调设置</th></tr></thead><tbody>
+<tr><td data-col="项目">主干</td><td data-col="真机微调设置">Qwen3.5-2B，冻结视觉编码器和多模态投影</td></tr>
+<tr><td data-col="项目">参数更新</td><td data-col="真机微调设置">语言模块线性层使用 rank 64 的 LoRA，约 3% 参数参与更新</td></tr>
+<tr><td data-col="项目">批次与图像</td><td data-col="真机微调设置">有效批量 32，BF16，单视角 256 × 256</td></tr>
+<tr><td data-col="项目">优化</td><td data-col="真机微调设置">40 轮，初始学习率 10⁻⁴，余弦调度，预热比例 0.1</td></tr>
+<tr><td data-col="项目">作者计时</td><td data-col="真机微调设置">单张 H200 少于 2 小时，仅指该 2B 微调配置</td></tr>
+</tbody></table>
+<div class="formula">ℒ(θ) = − ∑<sub>(ℓ,o,h,a) ∈ 𝒟</sub> log π<sub>θ</sub>(a ∣ Φ<sub>min</sub>(ℓ,o,h))</div>
+<p>训练对目标动作文本计算交叉熵，沿用原生词表。一个语义动作可能被分词器切成多个 token。示范来自人和前沿模型，学生通过离线监督训练，不需要在线强化学习。</p>
+</section>
+<section id="samples"><span class="kicker">11　/　样本与短输出</span><h2>S1 应该从一条交互轨迹学到什么？</h2>
+<p>数据集的 rollouts.json 是训练样本，episodes.jsonl 提供任务与设备索引，actions.jsonl 含采集记录。下面缩写真实格式，保留全局图在前、腕部图在后的顺序。</p>
+<pre><code>{
+  "instruction": "&lt;image&gt;&lt;image&gt;将香蕉放入盘子。根据双视角和近期动作回答下一步。",
+  "input": "",
+  "images": ["agentview/0000.png", "wrist/0000.png"],
+  "output": "MV_DOWN"
+}</code></pre>
+<figure class="flow"><figcaption><span>图 7　从一轮交互中提取求解样本</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="从一轮交互中提取求解样本" viewBox="0.00 0.00 348.96 343.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 337.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M221,-331C221,-331 115,-331 115,-331 109,-331 103,-325 103,-319 103,-319 103,-307 103,-307 103,-301 109,-295 115,-295 115,-295 221,-295 221,-295 227,-295 233,-301 233,-307 233,-307 233,-319 233,-319 233,-325 227,-331 221,-331"/>
+<text text-anchor="middle" x="168" y="-309.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">人类或策略演示</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M213.5,-272C213.5,-272 122.5,-272 122.5,-272 116.5,-272 110.5,-266 110.5,-260 110.5,-260 110.5,-248 110.5,-248 110.5,-242 116.5,-236 122.5,-236 122.5,-236 213.5,-236 213.5,-236 219.5,-236 225.5,-242 225.5,-248 225.5,-248 225.5,-260 225.5,-260 225.5,-266 219.5,-272 213.5,-272"/>
+<text text-anchor="middle" x="168" y="-250.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">多轮交互记录</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M168,-294.9C168,-289.94 168,-284.43 168,-279.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="170.38,-278.89 168,-272.09 165.62,-278.89 170.38,-278.89"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M148,-213C148,-213 12,-213 12,-213 6,-213 0,-207 0,-201 0,-201 0,-189 0,-189 0,-183 6,-177 12,-177 12,-177 148,-177 148,-177 154,-177 160,-183 160,-189 160,-189 160,-201 160,-201 160,-207 154,-213 148,-213"/>
+<text text-anchor="middle" x="80" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">截取动作前可见信息</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M141.6,-235.9C132.37,-229.92 121.91,-223.15 112.27,-216.9"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="113.39,-214.79 106.38,-213.09 110.8,-218.78 113.39,-214.79"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M324,-213C324,-213 188,-213 188,-213 182,-213 176,-207 176,-201 176,-201 176,-189 176,-189 176,-183 182,-177 188,-177 188,-177 324,-177 324,-177 330,-177 336,-183 336,-189 336,-189 336,-201 336,-201 336,-207 330,-213 324,-213"/>
+<text text-anchor="middle" x="256" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">核对动作与后续结果</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M194.4,-235.9C203.63,-229.92 214.09,-223.15 223.73,-216.9"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="225.2,-218.78 229.62,-213.09 222.61,-214.79 225.2,-218.78"/>
+</g>
+<g class="node">
+<path fill="#fff1e6" stroke="#d59068" d="M136.5,-154C136.5,-154 75.5,-154 75.5,-154 69.5,-154 63.5,-148 63.5,-142 63.5,-142 63.5,-130 63.5,-130 63.5,-124 69.5,-118 75.5,-118 75.5,-118 136.5,-118 136.5,-118 142.5,-118 148.5,-124 148.5,-130 148.5,-130 148.5,-142 148.5,-142 148.5,-148 142.5,-154 136.5,-154"/>
+<text text-anchor="middle" x="106" y="-132.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#8e3f1e">本轮问题</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M87.8,-176.9C90.17,-171.71 92.81,-165.92 95.33,-160.4"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="97.55,-161.26 98.2,-154.09 93.22,-159.29 97.55,-161.26"/>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M296,-154C296,-154 190,-154 190,-154 184,-154 178,-148 178,-142 178,-142 178,-130 178,-130 178,-124 184,-118 190,-118 190,-118 296,-118 296,-118 302,-118 308,-124 308,-130 308,-130 308,-142 308,-142 308,-148 302,-154 296,-154"/>
+<text text-anchor="middle" x="243" y="-132.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">通过验证的答案</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M252.1,-176.9C250.94,-171.83 249.65,-166.18 248.42,-160.76"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="250.73,-160.19 246.9,-154.09 246.09,-161.25 250.73,-160.19"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M206,-95C206,-95 130,-95 130,-95 124,-95 118,-89 118,-83 118,-83 118,-71 118,-71 118,-65 124,-59 130,-59 130,-59 206,-59 206,-59 212,-59 218,-65 218,-71 218,-71 218,-83 218,-83 218,-89 212,-95 206,-95"/>
+<text text-anchor="middle" x="168" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">只监督答案</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M124.6,-117.9C130.73,-112.26 137.64,-105.91 144.11,-99.97"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="146.02,-101.44 149.41,-95.09 142.79,-97.94 146.02,-101.44"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M220.5,-117.9C212.78,-112.04 204.06,-105.4 195.97,-99.25"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="197.34,-97.31 190.49,-95.09 194.46,-101.1 197.34,-97.31"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M206,-36C206,-36 130,-36 130,-36 124,-36 118,-30 118,-24 118,-24 118,-12 118,-12 118,-6 124,0 130,0 130,0 206,0 206,0 212,0 218,-6 218,-12 218,-12 218,-24 218,-24 218,-30 212,-36 206,-36"/>
+<text text-anchor="middle" x="168" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">共享求解器</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M168,-58.9C168,-53.94 168,-48.43 168,-43.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="170.38,-42.89 168,-36.09 165.62,-42.89 170.38,-42.89"/>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["人类或策略演示"]
+  n1["多轮交互记录"]
+  n2["截取动作前可见信息"]
+  n3["核对动作与后续结果"]
+  n4["本轮问题"]
+  n5["通过验证的答案"]
+  n6["只监督答案"]
+  n7["共享求解器"]
+  n0 --&gt; n1
+  n1 --&gt; n2
+  n1 --&gt; n3
+  n2 --&gt; n4
+  n3 --&gt; n5
+  n4 --&gt; n6
+  n5 --&gt; n6
+  n6 --&gt; n7
+</pre></details></figure>
+<h3>一条轨迹，多种问题</h3>
+<figure class="flow"><figcaption><span>图 8　同一轨迹可以提供哪些监督</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="同一轨迹可以提供哪些监督" viewBox="0.00 0.00 501.96 284.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 278.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M275,-272C275,-272 214,-272 214,-272 208,-272 202,-266 202,-260 202,-260 202,-248 202,-248 202,-242 208,-236 214,-236 214,-236 275,-236 275,-236 281,-236 287,-242 287,-248 287,-248 287,-260 287,-260 287,-266 281,-272 275,-272"/>
+<text text-anchor="middle" x="244.5" y="-250.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">公开轨迹</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M124,-213C124,-213 93,-213 93,-213 87,-213 81,-207 81,-201 81,-201 81,-189 81,-189 81,-183 87,-177 93,-177 93,-177 124,-177 124,-177 130,-177 136,-183 136,-189 136,-189 136,-201 136,-201 136,-207 130,-213 124,-213"/>
+<text text-anchor="middle" x="108.5" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">图像</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M201.95,-236.96C183.81,-229.92 162.49,-221.36 143.5,-213 143.21,-212.87 142.91,-212.74 142.62,-212.61"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="143.48,-210.39 136.3,-209.74 141.51,-214.72 143.48,-210.39"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M225,-213C225,-213 164,-213 164,-213 158,-213 152,-207 152,-201 152,-201 152,-189 152,-189 152,-183 158,-177 164,-177 164,-177 225,-177 225,-177 231,-177 237,-183 237,-189 237,-189 237,-201 237,-201 237,-207 231,-213 225,-213"/>
+<text text-anchor="middle" x="194.5" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">动作记录</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M229.5,-235.9C224.65,-230.37 219.21,-224.17 214.08,-218.32"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="215.76,-216.63 209.49,-213.09 212.19,-219.77 215.76,-216.63"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M326,-213C326,-213 265,-213 265,-213 259,-213 253,-207 253,-201 253,-201 253,-189 253,-189 253,-183 259,-177 265,-177 265,-177 326,-177 326,-177 332,-177 338,-183 338,-189 338,-189 338,-201 338,-201 338,-207 332,-213 326,-213"/>
+<text text-anchor="middle" x="295.5" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">末端位姿</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M259.8,-235.9C264.74,-230.37 270.3,-224.17 275.53,-218.32"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="277.45,-219.74 280.21,-213.09 273.9,-216.57 277.45,-219.74"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M427,-213C427,-213 366,-213 366,-213 360,-213 354,-207 354,-201 354,-201 354,-189 354,-189 354,-183 360,-177 366,-177 366,-177 427,-177 427,-177 433,-177 439,-183 439,-189 439,-189 439,-201 439,-201 439,-207 433,-213 427,-213"/>
+<text text-anchor="middle" x="396.5" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">夹爪状态</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M287.24,-236.97C305.94,-229.96 327.98,-221.69 347.35,-214.43"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="348.28,-216.62 353.81,-212.01 346.61,-212.17 348.28,-216.62"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M312.5,-154C312.5,-154 176.5,-154 176.5,-154 170.5,-154 164.5,-148 164.5,-142 164.5,-142 164.5,-130 164.5,-130 164.5,-124 170.5,-118 176.5,-118 176.5,-118 312.5,-118 312.5,-118 318.5,-118 324.5,-124 324.5,-130 324.5,-130 324.5,-142 324.5,-142 324.5,-148 318.5,-154 312.5,-154"/>
+<text text-anchor="middle" x="244.5" y="-132.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">时间对齐与坐标核验</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M136.3,-180.26C138.73,-179.14 141.15,-178.03 143.5,-177 159.36,-170.02 176.84,-162.9 192.74,-156.63"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="193.99,-158.7 199.45,-154.01 192.25,-154.27 193.99,-158.7"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M209.5,-176.9C214.35,-171.37 219.79,-165.17 224.92,-159.32"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="226.81,-160.77 229.51,-154.09 223.24,-157.63 226.81,-160.77"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M280.2,-176.9C275.26,-171.37 269.7,-165.17 264.47,-159.32"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="266.1,-157.57 259.79,-154.09 262.55,-160.74 266.1,-157.57"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M353.76,-177.97C336,-171.31 315.23,-163.53 296.6,-156.54"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="297.04,-154.16 289.84,-154 295.37,-158.62 297.04,-154.16"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M73,-95C73,-95 12,-95 12,-95 6,-95 0,-89 0,-83 0,-83 0,-71 0,-71 0,-65 6,-59 12,-59 12,-59 73,-59 73,-59 79,-59 85,-65 85,-71 85,-71 85,-83 85,-83 85,-89 79,-95 73,-95"/>
+<text text-anchor="middle" x="42.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">语义动作</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M175.74,-118C149.56,-111.24 119.54,-103.14 92.5,-95 92.35,-94.96 92.2,-94.91 92.05,-94.87"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="92.46,-92.5 85.26,-92.76 91.05,-97.05 92.46,-92.5"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M174,-95C174,-95 113,-95 113,-95 107,-95 101,-89 101,-83 101,-83 101,-71 101,-71 101,-65 107,-59 113,-59 113,-59 174,-59 174,-59 180,-59 186,-65 186,-71 186,-71 186,-83 186,-83 186,-89 180,-95 174,-95"/>
+<text text-anchor="middle" x="143.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">位姿增量</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M214.2,-117.9C203.41,-111.81 191.15,-104.89 179.91,-98.55"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="180.87,-96.36 173.78,-95.09 178.53,-100.5 180.87,-96.36"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M275,-95C275,-95 214,-95 214,-95 208,-95 202,-89 202,-83 202,-83 202,-71 202,-71 202,-65 208,-59 214,-59 214,-59 275,-59 275,-59 281,-59 287,-65 287,-71 287,-71 287,-83 287,-83 287,-89 281,-95 275,-95"/>
+<text text-anchor="middle" x="244.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">目标位姿</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M244.5,-117.9C244.5,-112.94 244.5,-107.43 244.5,-102.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="246.88,-101.89 244.5,-95.09 242.12,-101.89 246.88,-101.89"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M376,-95C376,-95 315,-95 315,-95 309,-95 303,-89 303,-83 303,-83 303,-71 303,-71 303,-65 309,-59 315,-59 315,-59 376,-59 376,-59 382,-59 388,-65 388,-71 388,-71 388,-83 388,-83 388,-89 382,-95 376,-95"/>
+<text text-anchor="middle" x="345.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">局部轨迹</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M274.8,-117.9C285.59,-111.81 297.85,-104.89 309.09,-98.55"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="310.47,-100.5 315.22,-95.09 308.13,-96.36 310.47,-100.5"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M477,-95C477,-95 416,-95 416,-95 410,-95 404,-89 404,-83 404,-83 404,-71 404,-71 404,-65 410,-59 416,-59 416,-59 477,-59 477,-59 483,-59 489,-65 489,-71 489,-71 489,-83 489,-83 489,-89 483,-95 477,-95"/>
+<text text-anchor="middle" x="446.5" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">恢复状态</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M313.26,-118C339.44,-111.24 369.46,-103.14 396.5,-95 396.65,-94.96 396.8,-94.91 396.95,-94.87"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="397.95,-97.05 403.74,-92.76 396.54,-92.5 397.95,-97.05"/>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M285,-36C285,-36 204,-36 204,-36 198,-36 192,-30 192,-24 192,-24 192,-12 192,-12 192,-6 198,0 204,0 204,0 285,0 285,0 291,0 297,-6 297,-12 297,-12 297,-24 297,-24 297,-30 291,-36 285,-36"/>
+<text text-anchor="middle" x="244.5" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">S1 混合监督</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M85.26,-61.24C87.7,-60.47 90.13,-59.71 92.5,-59 122.86,-49.86 156.97,-40.77 185.17,-33.58"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="185.83,-35.87 191.84,-31.89 184.66,-31.25 185.83,-35.87"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M173.8,-58.9C184.59,-52.81 196.85,-45.89 208.09,-39.55"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="209.47,-41.5 214.22,-36.09 207.13,-37.36 209.47,-41.5"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M244.5,-58.9C244.5,-53.94 244.5,-48.43 244.5,-43.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="246.88,-42.89 244.5,-36.09 242.12,-42.89 246.88,-42.89"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M315.2,-58.9C304.41,-52.81 292.15,-45.89 280.91,-39.55"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="281.87,-37.36 274.78,-36.09 279.53,-41.5 281.87,-37.36"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M403.74,-61.24C401.3,-60.47 398.87,-59.71 396.5,-59 366.14,-49.86 332.03,-40.77 303.83,-33.58"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="304.34,-31.25 297.16,-31.89 303.17,-35.87 304.34,-31.25"/>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["公开轨迹"]
+  n1["图像"]
+  n2["动作记录"]
+  n3["末端位姿"]
+  n4["夹爪状态"]
+  n5["时间对齐与坐标核验"]
+  n6["语义动作"]
+  n7["位姿增量"]
+  n8["目标位姿"]
+  n9["局部轨迹"]
+  n10["恢复状态"]
+  n11["S1 混合监督"]
+  n0 --&gt; n1
+  n0 --&gt; n2
+  n0 --&gt; n3
+  n0 --&gt; n4
+  n1 --&gt; n5
+  n2 --&gt; n5
+  n3 --&gt; n5
+  n4 --&gt; n5
+  n5 --&gt; n6
+  n5 --&gt; n7
+  n5 --&gt; n8
+  n5 --&gt; n9
+  n5 --&gt; n10
+  n6 --&gt; n11
+  n7 --&gt; n11
+  n8 --&gt; n11
+  n9 --&gt; n11
+  n10 --&gt; n11
+</pre></details></figure>
+<p>实际采集记录可以派生新的标签，但相邻测量位姿之差可能包含控制误差。把指令与测量分列，核对参考系、图像曝光时刻、执行起止、抓取是否稳定。先按完整回合、任务和本体划分训练测试，再切片，避免相邻帧跨集合。</p>
+<h3>需要多长的推理输出？</h3>
+<p>零样本控制器默认给一句视觉理由。微调版本直接输出动作。图 7 中，提高前沿模型推理预算主要减少冗余步数，成功率收益有限。GPT-5.6-sol 的例子中，墙钟耗时可达原来的 3.4 倍。不能据此断言短输出适用于任意 6DoF 或接触任务。</p>
+<table><thead><tr><th scope="col">S1 训练对照</th><th scope="col">监督内容</th><th scope="col">评测重点</th></tr></thead><tbody>
+<tr><td data-col="S1 训练对照">A 直接作答</td><td data-col="监督内容">仅给当前动作</td><td data-col="评测重点">闭环成功与延迟</td></tr>
+<tr><td data-col="S1 训练对照">B 状态加动作</td><td data-col="监督内容">短状态判断，随后给动作</td><td data-col="评测重点">错误来自状态识别还是动作选择</td></tr>
+<tr><td data-col="S1 训练对照">C 解释加动作</td><td data-col="监督内容">附带更完整、可由观测核验的依据</td><td data-col="评测重点">额外时延能否换来更好的纠错</td></tr>
+</tbody></table>
+<p>三组使用相同的观测和动作标签，比较每轮输出长度、端到端延迟、纠错率和整回合耗时。保存采集程序和工具日志用于重放，监督范围只覆盖分配给 Sys1 的答案。参见 <a href="turborua.html#cot">TurboRUA 的推理压缩</a>与 <a href="waa.html#samples">WAA 的决策样本</a>。</p>
+</section>
+<section id="timing"><span class="kicker">12　/　分块与异步执行</span><h2>少调用几次模型，代价是什么？</h2>
+<p>动作分块控制“两次看图之间走几步”。步长控制“每步走多远”。在默认零样本设置里，腕部视野还看不到目标时可用 4 cm 粗步，目标可见后切回 2 cm 细步。<a href="https://arxiv.org/pdf/2609.10522v1#page=15">图 9 的两个消融</a>应分开读。</p>
+<table><thead><tr><th scope="col">分块策略</th><th scope="col">成功率</th><th scope="col">模型调用次数</th></tr></thead><tbody>
+<tr><td data-col="分块策略">每轮只走一步</td><td data-col="成功率">96%</td><td data-col="模型调用次数">32</td></tr>
+<tr><td data-col="分块策略">按需分块</td><td data-col="成功率">96%</td><td data-col="模型调用次数">26</td></tr>
+<tr><td data-col="分块策略">全程分块</td><td data-col="成功率">74%</td><td data-col="模型调用次数">20</td></tr>
+</tbody></table>
+<p>在另一个对照中，作者改变每一步的位移。</p>
+<table><thead><tr><th scope="col">步长策略</th><th scope="col">成功率</th><th scope="col">平均执行步数</th></tr></thead><tbody>
+<tr><td data-col="步长策略">固定细步</td><td data-col="成功率">82%</td><td data-col="平均执行步数">38</td></tr>
+<tr><td data-col="步长策略">固定粗步</td><td data-col="成功率">70%</td><td data-col="平均执行步数">22</td></tr>
+<tr><td data-col="步长策略">自适应</td><td data-col="成功率">96%</td><td data-col="平均执行步数">30</td></tr>
+</tbody></table>
+<p>按需分块省去 6 次调用。强制分块又省 6 次，成功率下降 22 个百分点。对 S1，先固定控制器，单独改变允许多久不看新反馈。测试中应允许 Sys0 在状态突变时中断未完成的运动。</p>
+<h3>把决策频率、轨迹时长和控制频率分别记录</h3>
+<table><thead><tr><th scope="col">Dhow S1 待测场景</th><th scope="col">S1 候选更新频率</th><th scope="col">输出形式</th><th scope="col">Sys0</th></tr></thead><tbody>
+<tr><td data-col="Dhow S1 待测场景">自由空间运动</td><td data-col="S1 候选更新频率">5–10 Hz</td><td data-col="输出形式">稀疏轨迹</td><td data-col="Sys0">60 Hz</td></tr>
+<tr><td data-col="Dhow S1 待测场景">接近</td><td data-col="S1 候选更新频率">3–5 Hz</td><td data-col="输出形式">局部目标位姿</td><td data-col="Sys0">60 Hz</td></tr>
+<tr><td data-col="Dhow S1 待测场景">精细对齐</td><td data-col="S1 候选更新频率">2–5 Hz</td><td data-col="输出形式">小范围目标</td><td data-col="Sys0">60 Hz</td></tr>
+<tr><td data-col="Dhow S1 待测场景">接触</td><td data-col="S1 候选更新频率">2–3 Hz</td><td data-col="输出形式">接触目标与约束</td><td data-col="Sys0">60 Hz</td></tr>
+<tr><td data-col="Dhow S1 待测场景">执行异常</td><td data-col="S1 候选更新频率">事件触发</td><td data-col="输出形式">恢复或求助</td><td data-col="Sys0">60 Hz</td></tr>
+</tbody></table>
+<p>以上是候选调度，程序可以随当前条件调整，无需指定固定任务阶段。若决策串行耗时为 200–400 ms，理论吞吐约为 2.5–5 Hz。要尝试 10 Hz，需缩短延迟或并发流水，并测量目标到达时距观测已过去多久。参见<a href="../libero.html#timing">闭环计时方法</a>。</p>
+</section>
+<section id="results"><span class="kicker">13　/　表 2 · 真机结果</span><h2>三种测试回答了三个不同的问题</h2>
+<p><a href="https://arxiv.org/pdf/2609.10522v1#page=11">原文表 2</a> 分开评测任务、环境和本体。下表保留成功次数和分母。所有数字来自作者，Dhow S1 尚未复现。主实验每项随机摆放 10 次，默认每回合最多 50 步，超时算失败。</p>
+<h3>① 五种物体，分别放入盘和碗</h3>
+<table><thead><tr><th scope="col">任务</th><th scope="col">ZS · 盘</th><th scope="col">FT · 盘</th><th scope="col">ZS · 碗</th><th scope="col">FT · 碗</th></tr></thead><tbody>
+<tr><td data-col="任务">方块</td><td data-col="ZS · 盘">10/10</td><td data-col="FT · 盘">10/10</td><td data-col="ZS · 碗">10/10</td><td data-col="FT · 碗">10/10</td></tr>
+<tr><td data-col="任务">香蕉</td><td data-col="ZS · 盘">10/10</td><td data-col="FT · 盘">8/10</td><td data-col="ZS · 碗">6/10</td><td data-col="FT · 碗">7/10</td></tr>
+<tr><td data-col="任务">网球</td><td data-col="ZS · 盘">8/10</td><td data-col="FT · 盘">8/10</td><td data-col="ZS · 碗">7/10</td><td data-col="FT · 碗">8/10</td></tr>
+<tr><td data-col="任务">泰迪熊（FT 未见）</td><td data-col="ZS · 盘">10/10</td><td data-col="FT · 盘">8/10</td><td data-col="ZS · 碗">8/10</td><td data-col="FT · 碗">7/10</td></tr>
+<tr><td data-col="任务">棋子（FT 未见）</td><td data-col="ZS · 盘">10/10</td><td data-col="FT · 盘">9/10</td><td data-col="ZS · 碗">10/10</td><td data-col="FT · 碗">9/10</td></tr>
+<tr><td data-col="任务">合计</td><td data-col="ZS · 盘">48/50</td><td data-col="FT · 盘">43/50</td><td data-col="ZS · 碗">41/50</td><td data-col="FT · 碗">43/50</td></tr>
+</tbody></table>
+<p>根据表 2 的同一批任务，可以横向查看八个系统的总成绩。</p>
+<table><thead><tr><th scope="col">同一组十项任务</th><th scope="col">成功次数 / 100</th></tr></thead><tbody>
+<tr><td data-col="同一组十项任务">π0.5</td><td data-col="成功次数 / 100">39</td></tr>
+<tr><td data-col="同一组十项任务">GR00T</td><td data-col="成功次数 / 100">35</td></tr>
+<tr><td data-col="同一组十项任务">Harness VLA</td><td data-col="成功次数 / 100">50</td></tr>
+<tr><td data-col="同一组十项任务">Goal-VLA</td><td data-col="成功次数 / 100">13</td></tr>
+<tr><td data-col="同一组十项任务">CaP-X</td><td data-col="成功次数 / 100">44</td></tr>
+<tr><td data-col="同一组十项任务">RATS</td><td data-col="成功次数 / 100">57</td></tr>
+<tr><td data-col="同一组十项任务">Show-Harness ZS</td><td data-col="成功次数 / 100"><strong>89</strong></td></tr>
+<tr><td data-col="同一组十项任务">Show-Harness FT</td><td data-col="成功次数 / 100"><strong>86</strong></td></tr>
+</tbody></table>
+<p>按 FT 的物体划分，前三种两组均为 51/60，后两种 ZS 为 38/40，FT 为 33/40。π0.5 与 GR00T 使用同一批演示转换出的连续轨迹。演示采集时采用离散动作，比较结果也受采集方式、执行器与提示差异影响。</p>
+<h3>② 改变环境与仿真到真机</h3>
+<table><thead><tr><th scope="col">条件</th><th scope="col">π0.5</th><th scope="col">GR00T</th><th scope="col">ZS</th><th scope="col">FT</th></tr></thead><tbody>
+<tr><td data-col="条件">背景</td><td data-col="π0.5">11/20</td><td data-col="GR00T">10/20</td><td data-col="ZS">20/20</td><td data-col="FT">18/20</td></tr>
+<tr><td data-col="条件">光照</td><td data-col="π0.5">9/20</td><td data-col="GR00T">9/20</td><td data-col="ZS">20/20</td><td data-col="FT">19/20</td></tr>
+<tr><td data-col="条件">视角</td><td data-col="π0.5">10/20</td><td data-col="GR00T">7/20</td><td data-col="ZS">20/20</td><td data-col="FT">19/20</td></tr>
+<tr><td data-col="条件">干扰物</td><td data-col="π0.5">10/20</td><td data-col="GR00T">8/20</td><td data-col="ZS">20/20</td><td data-col="FT">19/20</td></tr>
+<tr><td data-col="条件">仅仿真训练 → 真机</td><td data-col="π0.5">0/20</td><td data-col="GR00T">0/20</td><td data-col="ZS">未列</td><td data-col="FT">13/20</td></tr>
+</tbody></table>
+<p>环境变化测的是方块和香蕉放盘。最后一行使用独立的仿真训练配置，230 条仿真演示训练的 FT 在真机 Franka 上完成 13 次。20 次测试支持进一步复现，仍不足以预测复杂装配和灵巧手的表现。</p>
+<h3>③ 同一接口跨两台机械臂</h3>
+<table><thead><tr><th scope="col">五个放盘任务</th><th scope="col">ZS</th><th scope="col">FT</th></tr></thead><tbody>
+<tr><td data-col="五个放盘任务">Franka</td><td data-col="ZS">48/50</td><td data-col="FT">45/50</td></tr>
+<tr><td data-col="五个放盘任务">AgileX</td><td data-col="ZS">45/50</td><td data-col="FT">42/50</td></tr>
+</tbody></table>
+<p>这里是另一组独立评测。FT 在两台设备的演示上联合训练。测试“完全未见机械臂”必须从训练、调参和示范中整体留出目标本体，同时披露接入时用过的标定和探测记录。</p>
+</section>
+<section id="transfer"><span class="kicker">14　/　精度与参考演示</span><h2>补充不同条件，各解决了什么？</h2>
+<p><a href="https://arxiv.org/pdf/2609.10522v1#page=12">图 6 与 §5.3</a> 的专项场景分别改变执行精度、任务描述或可见证据。它们不共用一个测试集。</p>
+<table><thead><tr><th scope="col">问题</th><th scope="col">干预</th><th scope="col">作者报告</th></tr></thead><tbody>
+<tr><td data-col="问题">堆叠与插销</td><td data-col="干预">解释器步长由 2 cm 减到 1 cm，不重训</td><td data-col="作者报告">ZS 60% → 82%，FT 40% → 65%</td></tr>
+<tr><td data-col="问题">胡萝卜的朝向</td><td data-col="干预">每次转 15°，训练见过 0°、45°</td><td data-col="作者报告">未见 90° 时 FT 70%，π0.5 为 20%</td></tr>
+<tr><td data-col="问题">找隐藏积木与拼字</td><td data-col="干预">Gemini 提供子任务指令</td><td data-col="作者报告">FT 10% → 70%，π0.5 为 0% → 5%，带现场重规划的 ZS 为 85%</td></tr>
+<tr><td data-col="问题">按演示顺序收拾物体</td><td data-col="干预">提供人或机器人的演示</td><td data-col="作者报告">ZS 无参考 20%，两种视频来源各 20/20，FT 读提取的提纲为 95%</td></tr>
+</tbody></table>
+<p>参考视频补的是任务偏好。只说“收拾桌面”，多种顺序都符合字面要求。作者先让上游模型把视频转为有顺序的文字提纲，再让后续模块利用。不能把 FT 的 95% 解读为小模型直接从原始视频学会了新技能。</p>
+<p>作者还测试了正交平移合成、扩大工作区域和双臂协同。双臂联合预测让模型同时看到两条手臂的选择，可以为暂时空闲的一侧给出 STILL。对 S1，可用交接任务比较同一时刻联合输出和两臂独立输出，单列相互干扰次数。</p>
+</section>
+<section id="experiments"><span class="kicker">15　/　四组 P0 实验</span><h2>怎样验证 Sys1 真在使用环境规则？</h2>
+<p>以下是 Dhow S1 的实验建议。最先做同图换轴。固定夹爪、目标、画面、模型权重和随机种子，在仿真中只反转控制接口的一个轴。正确答案必须改变，画面本身不变。先测首步，再测闭环。</p>
+<h3>实验一 · 环境信息能消除多少歧义？</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">额外条件</th><th scope="col">检验问题</th></tr></thead><tbody>
+<tr><td data-col="组别">A</td><td data-col="额外条件">图像、本体状态与指令</td><td data-col="检验问题">缺少映射时是否盲猜</td></tr>
+<tr><td data-col="组别">B</td><td data-col="额外条件">文字接口说明</td><td data-col="检验问题">能否读懂轴、符号和单位</td></tr>
+<tr><td data-col="组别">C</td><td data-col="额外条件">标定与完整控制约定</td><td data-col="检验问题">能否利用明确的几何关系</td></tr>
+<tr><td data-col="组别">D</td><td data-col="额外条件">一次运动的指令与前后观测</td><td data-col="检验问题">能否识别被探测的轴</td></tr>
+<tr><td data-col="组别">E</td><td data-col="额外条件">多个独立方向的探测</td><td data-col="检验问题">信息增加后，何时足够</td></tr>
+<tr><td data-col="组别">F</td><td data-col="额外条件">Sys2 根据可用接口生成上下文程序</td><td data-col="检验问题">能否自动找出并补齐条件</td></tr>
+<tr><td data-col="组别">G</td><td data-col="额外条件">人工给出必要的真实环境规则</td><td data-col="检验问题">提供已知映射的参考</td></tr>
+</tbody></table>
+<p>把控制轴翻转、相机旋转、动作尺度和 TCP 偏移先逐项改变，再做组合测试。G 组仅给环境参数，目标答案和评分状态对所有模型隐藏。每个初态比较原轴与反轴两次是否都答对。信息不足组单列合理求助率，有充分信息组单列误拒率。</p>
+<h3>实验二 · 把人工操作策略的贡献分出来</h3>
+<table><thead><tr><th scope="col">对照</th><th scope="col">环境规则</th><th scope="col">执行证据</th><th scope="col">人工策略</th></tr></thead><tbody>
+<tr><td data-col="对照">A 基础输入</td><td data-col="环境规则">无额外说明</td><td data-col="执行证据">仅当前观测</td><td data-col="人工策略">无</td></tr>
+<tr><td data-col="对照">B 加规则</td><td data-col="环境规则">给定</td><td data-col="执行证据">仅当前观测</td><td data-col="人工策略">无</td></tr>
+<tr><td data-col="对照">C 加历史</td><td data-col="环境规则">给定</td><td data-col="执行证据">命令和实测</td><td data-col="人工策略">无</td></tr>
+<tr><td data-col="对照">D 加策略提示</td><td data-col="环境规则">同 C</td><td data-col="执行证据">同 C</td><td data-col="人工策略">抓取、抬升与恢复提示</td></tr>
+<tr><td data-col="对照">E 动态构造</td><td data-col="环境规则">Sys2 获取</td><td data-col="执行证据">按需补充</td><td data-col="人工策略">不预写动作分支</td></tr>
+</tbody></table>
+<p>C 与 D 检查策略提示的作用。比较 C 与 E 时给定相同的传感器权限、工具调用上限与时间预算，记录程序生成耗时、探测次数和重复使用次数。</p>
+<h3>实验三 · 同轨迹，不同输出形式</h3>
+<p>从同一批可回放轨迹派生连续增量、绝对目标位姿、九类语义动作、参数化动作、稀疏轨迹和混合输出六组标签。先检查转换后能否回放到相近终态。统一执行器能力与总时间，分别报告转移误差、调用次数、任务成功率和总耗时。</p>
+<h3>实验四 · 多大模型能读懂新规则？</h3>
+<p>在相同划分下比较 Qwen3.5 的 2B、4B、9B 和 27B 候选。第一套用固定视角、固定动作词表。第二套留出动作映射、坐标约定和证据组合。每组同时记录训练预算、端到端 p50 / p95 时延和成功率。九类选择题的成绩不足以决定连续位姿与接触推理的模型规模。</p>
+<p class="note">建议先做最小可判定实验。给两张像素相同、控制方向相反的题，分别附上正确映射。若模型两次都向同一轴方向发命令，应先排查历史泄漏、执行适配和上下文利用，再扩大训练规模。</p>
+</section>
+<section id="resources"><span class="kicker">16　/　复用资源与边界</span><h2>从哪个文件开始复现？</h2>
+<table><thead><tr><th scope="col">作者资源</th><th scope="col">可直接检查的内容</th></tr></thead><tbody>
+<tr><td data-col="作者资源"><a href="https://github.com/showlab/Show-Harness">Show-Harness 仓库</a></td><td data-col="可直接检查的内容">执行解释器、平台适配、部署说明</td></tr>
+<tr><td data-col="作者资源"><a href="https://huggingface.co/datasets/showlab/Show-Harness-Data">数据集</a></td><td data-col="可直接检查的内容">训练样本、设备索引、采集日志、方向约定</td></tr>
+<tr><td data-col="作者资源"><a href="https://huggingface.co/showlab/Show-Harness-VLMs">LoRA 权重</a></td><td data-col="可直接检查的内容">五个真机适配器和一个仿真适配器</td></tr>
+<tr><td data-col="作者资源"><a href="https://github.com/showlab/Show-Harness/tree/main/train">训练脚本</a></td><td data-col="可直接检查的内容">示范转换、多模态训练与配置</td></tr>
+<tr><td data-col="作者资源"><a href="https://github.com/showlab/Show-Harness/tree/main/plugins">插件</a></td><td data-col="可直接检查的内容">历史、步长、目标提示与恢复逻辑</td></tr>
+<tr><td data-col="作者资源"><a href="https://github.com/showlab/Show-Harness/tree/main/gumi">GUMI</a></td><td data-col="可直接检查的内容">人机共用的操作和接管接口</td></tr>
+</tbody></table>
+<figure class="flow"><figcaption><span>图 9　从固定接口到动态构造问题</span><button type="button" class="zoom" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="从固定接口到动态构造问题" viewBox="0.00 0.00 504.08 520.96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(6.48 514.48)">
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M116.12,-508C116.12,-508 55.12,-508 55.12,-508 49.12,-508 43.12,-502 43.12,-496 43.12,-496 43.12,-484 43.12,-484 43.12,-478 49.12,-472 55.12,-472 55.12,-472 116.12,-472 116.12,-472 122.12,-472 128.12,-478 128.12,-484 128.12,-484 128.12,-496 128.12,-496 128.12,-502 122.12,-508 116.12,-508"/>
+<text text-anchor="middle" x="85.62" y="-486.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">语义动作</text>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M334.12,-449C334.12,-449 185.12,-449 185.12,-449 179.12,-449 173.12,-443 173.12,-437 173.12,-437 173.12,-425 173.12,-425 173.12,-419 179.12,-413 185.12,-413 185.12,-413 334.12,-413 334.12,-413 340.12,-413 346.12,-419 346.12,-425 346.12,-425 346.12,-437 346.12,-437 346.12,-443 340.12,-449 334.12,-449"/>
+<text text-anchor="middle" x="259.62" y="-427.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Show&#45;Harness 控制器</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M128.15,-474.49C130.68,-473.64 133.18,-472.81 135.62,-472 156.44,-465.1 179.29,-457.69 199.64,-451.14"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="200.4,-453.39 206.15,-449.04 198.95,-448.86 200.4,-453.39"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M247.12,-508C247.12,-508 156.12,-508 156.12,-508 150.12,-508 144.12,-502 144.12,-496 144.12,-496 144.12,-484 144.12,-484 144.12,-478 150.12,-472 156.12,-472 156.12,-472 247.12,-472 247.12,-472 253.12,-472 259.12,-478 259.12,-484 259.12,-484 259.12,-496 259.12,-496 259.12,-502 253.12,-508 247.12,-508"/>
+<text text-anchor="middle" x="201.62" y="-486.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">已知方向约定</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M219.02,-471.9C224.75,-466.26 231.21,-459.91 237.26,-453.97"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="239.04,-455.55 242.23,-449.09 235.71,-452.16 239.04,-455.55"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M348.12,-508C348.12,-508 287.12,-508 287.12,-508 281.12,-508 275.12,-502 275.12,-496 275.12,-496 275.12,-484 275.12,-484 275.12,-478 281.12,-472 287.12,-472 287.12,-472 348.12,-472 348.12,-472 354.12,-472 360.12,-478 360.12,-484 360.12,-484 360.12,-496 360.12,-496 360.12,-502 354.12,-508 348.12,-508"/>
+<text text-anchor="middle" x="317.62" y="-486.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">预设插件</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M300.21,-471.9C294.48,-466.26 288.02,-459.91 281.97,-453.97"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="283.52,-452.16 277,-449.09 280.19,-455.55 283.52,-452.16"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M479.12,-508C479.12,-508 388.12,-508 388.12,-508 382.12,-508 376.12,-502 376.12,-496 376.12,-496 376.12,-484 376.12,-484 376.12,-478 382.12,-472 388.12,-472 388.12,-472 479.12,-472 479.12,-472 485.12,-472 491.12,-478 491.12,-484 491.12,-484 491.12,-496 491.12,-496 491.12,-502 485.12,-508 479.12,-508"/>
+<text text-anchor="middle" x="433.62" y="-486.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">人工策略提示</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M381.41,-471.9C361.54,-465.39 338.77,-457.93 318.33,-451.23"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="318.99,-448.95 311.78,-449.09 317.51,-453.47 318.99,-448.95"/>
+</g>
+<g class="node">
+<path fill="#fff1e6" stroke="#d59068" d="M305.12,-390C305.12,-390 214.12,-390 214.12,-390 208.12,-390 202.12,-384 202.12,-378 202.12,-378 202.12,-366 202.12,-366 202.12,-360 208.12,-354 214.12,-354 214.12,-354 305.12,-354 305.12,-354 311.12,-354 317.12,-360 317.12,-366 317.12,-366 317.12,-378 317.12,-378 317.12,-384 311.12,-390 305.12,-390"/>
+<text text-anchor="middle" x="259.62" y="-368.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#8e3f1e">待验证的改变</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M259.62,-412.9C259.62,-407.94 259.62,-402.43 259.62,-397.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="262,-396.89 259.62,-390.09 257.24,-396.89 262,-396.89"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M322.12,-331C322.12,-331 197.12,-331 197.12,-331 191.12,-331 185.12,-325 185.12,-319 185.12,-319 185.12,-307 185.12,-307 185.12,-301 191.12,-295 197.12,-295 197.12,-295 322.12,-295 322.12,-295 328.12,-295 334.12,-301 334.12,-307 334.12,-307 334.12,-319 334.12,-319 334.12,-325 328.12,-331 322.12,-331"/>
+<text text-anchor="middle" x="259.62" y="-309.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Sys2 分析缺失条件</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M259.62,-353.9C259.62,-348.94 259.62,-343.43 259.62,-338.12"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="262,-337.89 259.62,-331.09 257.24,-337.89 262,-337.89"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M267.62,-272C267.62,-272 161.62,-272 161.62,-272 155.62,-272 149.62,-266 149.62,-260 149.62,-260 149.62,-248 149.62,-248 149.62,-242 155.62,-236 161.62,-236 161.62,-236 267.62,-236 267.62,-236 273.62,-236 279.62,-242 279.62,-248 279.62,-248 279.62,-260 279.62,-260 279.62,-266 273.62,-272 267.62,-272"/>
+<text text-anchor="middle" x="214.62" y="-250.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">生成上下文程序</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M246.11,-294.9C241.84,-289.49 237.05,-283.42 232.52,-277.68"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="234.19,-275.95 228.11,-272.09 230.45,-278.9 234.19,-275.95"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M256.12,-213C256.12,-213 91.12,-213 91.12,-213 85.12,-213 79.12,-207 79.12,-201 79.12,-201 79.12,-189 79.12,-189 79.12,-183 85.12,-177 91.12,-177 91.12,-177 256.12,-177 256.12,-177 262.12,-177 268.12,-183 268.12,-189 268.12,-189 268.12,-201 268.12,-201 268.12,-207 262.12,-213 256.12,-213"/>
+<text text-anchor="middle" x="173.62" y="-191.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Harness 构造多模态问题</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M202.31,-235.9C198.42,-230.49 194.06,-224.42 189.93,-218.68"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="191.81,-217.22 185.91,-213.09 187.95,-220 191.81,-217.22"/>
+</g>
+<g class="node">
+<path fill="#ecf7f1" stroke="#7ca99c" d="M282.12,-154C282.12,-154 217.12,-154 217.12,-154 211.12,-154 205.12,-148 205.12,-142 205.12,-142 205.12,-130 205.12,-130 205.12,-124 211.12,-118 217.12,-118 217.12,-118 282.12,-118 282.12,-118 288.12,-118 294.12,-124 294.12,-130 294.12,-130 294.12,-142 294.12,-142 294.12,-148 288.12,-154 282.12,-154"/>
+<text text-anchor="middle" x="249.62" y="-132.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#174f44">Sys1 求解</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M196.42,-176.9C204.23,-171.04 213.08,-164.4 221.28,-158.25"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="222.82,-160.07 226.83,-154.09 219.96,-156.27 222.82,-160.07"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M354.12,-95C354.12,-95 203.12,-95 203.12,-95 197.12,-95 191.12,-89 191.12,-83 191.12,-83 191.12,-71 191.12,-71 191.12,-65 197.12,-59 203.12,-59 203.12,-59 354.12,-59 354.12,-59 360.12,-59 366.12,-65 366.12,-71 366.12,-71 366.12,-83 366.12,-83 366.12,-89 360.12,-95 354.12,-95"/>
+<text text-anchor="middle" x="278.62" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">位姿、轨迹、语义动作</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M258.32,-117.9C260.95,-112.71 263.9,-106.92 266.71,-101.4"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="268.96,-102.23 269.92,-95.09 264.72,-100.07 268.96,-102.23"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M162.62,-95C162.62,-95 26.62,-95 26.62,-95 20.62,-95 14.62,-89 14.62,-83 14.62,-83 14.62,-71 14.62,-71 14.62,-65 20.62,-59 26.62,-59 26.62,-59 162.62,-59 162.62,-59 168.62,-59 174.62,-65 174.62,-71 174.62,-71 174.62,-83 174.62,-83 174.62,-89 168.62,-95 162.62,-95"/>
+<text text-anchor="middle" x="94.62" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">空间回答与状态判断</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M204.78,-118.51C186.95,-111.95 166.28,-104.36 147.7,-97.52"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="148.17,-95.16 140.96,-95.04 146.52,-99.62 148.17,-95.16"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M455.12,-95C455.12,-95 394.12,-95 394.12,-95 388.12,-95 382.12,-89 382.12,-83 382.12,-83 382.12,-71 382.12,-71 382.12,-65 388.12,-59 394.12,-59 394.12,-59 455.12,-59 455.12,-59 461.12,-59 467.12,-65 467.12,-71 467.12,-71 467.12,-83 467.12,-83 467.12,-89 461.12,-95 455.12,-95"/>
+<text text-anchor="middle" x="424.62" y="-73.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">信息不足</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M294.22,-120.94C318.1,-113.36 348,-103.78 374.62,-95 374.92,-94.9 375.23,-94.8 375.53,-94.7"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="376.38,-96.92 382.08,-92.52 374.88,-92.41 376.38,-96.92"/>
+</g>
+<g class="node">
+<path fill="#eff5fa" stroke="#b0c5d8" d="M181.12,-36C181.12,-36 86.12,-36 86.12,-36 80.12,-36 74.12,-30 74.12,-24 74.12,-24 74.12,-12 74.12,-12 74.12,-6 80.12,0 86.12,0 86.12,0 181.12,0 181.12,0 187.12,0 193.12,-6 193.12,-12 193.12,-12 193.12,-24 193.12,-24 193.12,-30 187.12,-36 181.12,-36"/>
+<text text-anchor="middle" x="133.62" y="-14.5" font-family="Noto Sans CJK SC" font-size="15.00" fill="#193550">Sys0 高频执行</text>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M235.11,-58.9C218.91,-52.53 200.39,-45.25 183.65,-38.67"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="184.29,-36.36 177.09,-36.09 182.55,-40.79 184.29,-36.36"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M106.32,-95.19C120.05,-115.35 142.87,-148.86 158.08,-171.18"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="156.16,-172.6 161.96,-176.88 160.1,-169.92 156.16,-172.6"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M412.46,-95.23C383.18,-136.76 308.71,-242.37 275.74,-289.13"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="273.72,-287.86 271.75,-294.79 277.61,-290.61 273.72,-287.86"/>
+</g>
+<g class="edge">
+<path fill="none" stroke="#6b8197" d="M73.8,-22.72C48.85,-27.58 22.13,-37.84 6.62,-59 -2.85,-71.9 -1.3,-81.1 6.62,-95 28.77,-133.9 72.89,-159.08 110.22,-174.31"/>
+<polygon fill="#6b8197" stroke="#6b8197" points="109.42,-176.56 116.62,-176.85 111.18,-172.13 109.42,-176.56"/>
+</g>
+</g>
+</svg>
+</div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+  n0["语义动作"]
+  n1["已知方向约定"]
+  n2["预设插件"]
+  n3["人工策略提示"]
+  n4["Show-Harness 控制器"]
+  n5["待验证的改变"]
+  n6["Sys2 分析缺失条件"]
+  n7["生成上下文程序"]
+  n8["Harness 构造多模态问题"]
+  n9["Sys1 求解"]
+  n10["位姿、轨迹、语义动作"]
+  n11["空间回答与状态判断"]
+  n12["信息不足"]
+  n13["Sys0 高频执行"]
+  n0 --&gt; n4
+  n1 --&gt; n4
+  n2 --&gt; n4
+  n3 --&gt; n4
+  n4 --&gt; n5
+  n5 --&gt; n6
+  n6 --&gt; n7
+  n7 --&gt; n8
+  n8 --&gt; n9
+  n9 --&gt; n10
+  n9 --&gt; n11
+  n9 --&gt; n12
+  n12 --&gt; n6
+  n10 --&gt; n13
+  n13 --&gt; n8
+  n11 --&gt; n8
+</pre></details></figure>
+<p>最值得保留的做法是让动作约定可以单独替换、执行结果可以复核。对 Dhow S1，关键检验是在新设备上只补充必要规则与现场证据，依旧能由共享模型选出合适的下一步。换臂时分别记下标定、运动学和控制接口的适配工作量，另记每个任务新增的策略分支。</p>
+<p><a href="../papers.html#show-harness">← 返回相关工作 7.10</a>　·　<a href="pyrua-coder.html#camera">相机标定</a>　·　<a href="lento.html#diagnostics">谁在做坐标换算？</a>　·　<a href="cap-x.html#skills">哪些技能已经写好？</a></p>
+</section></article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+
+const axes=[...document.querySelectorAll('[data-axis]')], answer=document.querySelector('#answer'), unknown=answer.textContent;
+axes.forEach(b=>b.addEventListener('click',()=>{
+ axes.forEach(k=>k.setAttribute('aria-pressed',String(k===b)));
+ const sign=Number(b.dataset.axis);
+ answer.textContent=sign===0?unknown:'发出前进 10 mm 后，夹爪在画面中'+(sign>0?'向下':'向上')+'移动 20 px。要向下 40 px，应选择'+(sign>0?'前进':'后退')+' 20 mm。';
+}));
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.55,btn.closest("figure").querySelector("svg").getBoundingClientRect().width*1.32));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ const nav=document.querySelector('.side nav');
+ const prev=nav.querySelector('.active');
+ const next=active&&nav.querySelector('a[href="#'+active.id+'"]');
+ if(prev===next)return;
+ if(prev)prev.classList.remove('active');
+ if(next){
+   next.classList.add('active');
+   if(window.innerWidth>760){
+     const y=next.getBoundingClientRect(),box=nav.getBoundingClientRect();
+     if(y.top<box.top||y.bottom>box.bottom)nav.scrollTop+=(y.top-box.top)-nav.clientHeight/2;
+   }
+ }
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
