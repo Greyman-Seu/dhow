@@ -36,6 +36,7 @@
 <a class="sub" href="#pyrua-lean">7.20　PyRUA-Lean</a>
 <a class="sub" href="#embodyagent">7.21　EmbodyAgent</a>
 <a class="sub" href="#nanoastra">7.22　nanoAstra</a>
+<a class="sub" href="#tinyastral">7.23　TinyAstral</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>前人的工作能回答哪些问题？</h1>
@@ -46,6 +47,7 @@
 <table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
+<tr><td data-col="研究问题">抓取失败和证据不足，应该怎样区分？</td><td data-col="建议先读"><a href="#tinyastral">TinyAstral 概述</a> · <a href="papers/tinyastral.html#feedback">切换腕部观测 →</a></td><td data-col="回到 Dhow S1"><a href="papers/tinyastral.html#experiments">固定权重，分别验证补充信息、增加技能和训练恢复分支。</a></td></tr>
 <tr><td data-col="研究问题">如何从真机演示中提取决策样本？哪些子任务标签能下载？</td><td data-col="建议先读"><a href="#nanoastra">nanoAstra 概述</a> · <a href="papers/nanoastra.html#data">标注清单 →</a></td><td data-col="回到 Dhow S1"><a href="papers/nanoastra.html#experiments">换相机和工具，检验模型是否读懂了坐标提示。</a></td></tr>
 <tr><td data-col="研究问题">学生抓偏后，怎样从自己的失误中学会纠正？</td><td data-col="建议先读"><a href="#embodyagent">EmbodyAgent 概述</a> · <a href="papers/embodyagent.html#rl">在线强化学习 →</a></td><td data-col="回到 Dhow S1"><a href="papers/embodyagent.html#experiments">分开比较教师纠正、闭环训练与补充环境信息。</a></td></tr>
 <tr><td data-col="研究问题">谁决定下一步动作，Python、VLA 还是 Sys1？</td><td data-col="建议先读"><a href="#pyrua-lean">PyRUA-Lean 概述</a> · <a href="papers/pyrua-lean.html#bowl">搬碗的六轮记录 →</a></td><td data-col="回到 Dhow S1"><a href="papers/pyrua-lean.html#experiments">固定几何证据与执行器，分开测上下文和决策能力。</a></td></tr>
@@ -158,7 +160,7 @@
 <p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 把部分三维计算交给工具，并用简短的专家推理示范和仿真强化学习训练模型。在留出的 RoboLab-120 上，接入工具的基座成功率为 20.0%，监督微调后为 42.1%，在 LIBERO 做强化学习后为 50.8%。</p>
 <p><strong>能迁移到什么程度？</strong>　<a href="https://arxiv.org/pdf/2612.06021v3">论文 v3 §4.4</a> 的五项真机任务各测十次。同一套工具下，基座完成 9/50，训练后完成 35/50。作者没有用真机轨迹训练策略，<a href="papers/fast-rua.html#real">真机版权重</a>另外使用了 RoboLab 和 11 类定制 FR3 仿真任务，其中包括插笔和汉诺塔。这个结果支持仿真训练迁移到真机，跨未见本体还要另测。</p>
 <p><strong>借用工具，保留决策。</strong>　仿真与真机都提供带时间戳的观测、局部三维测量、坐标变换与可达性检查。Dhow S1 让 Sys2 编写上下文程序，Sys1 选择抓取位置并输出位姿，Sys0 执行。Fast-RUA 的一次调用可以包含多个动作，不能据其亚秒延迟推算我们的位姿更新频率。</p>
-<p><a href="https://tenstep.top/wiki/synthesis/rua-training-and-evaluation">TenStep 的 RUA 横向调研</a>还给出另一条线索。<a href="https://arxiv.org/abs/2610.41216">TinyAstral</a> 在 RoboTwin 上保持教师模型不变，仅更换演化后的 Harness，成功率从 33.4% 升到 63.6%。因此<a href="real.html#first-run">真机实验</a>先固定权重比较两种上下文，再固定动态程序的生成机制比较训练前后。测试期间禁止跨题积累工具。</p>
+<p><a href="https://tenstep.top/wiki/synthesis/rua-training-and-evaluation">TenStep 的 RUA 横向调研</a>还给出另一条线索。<a href="papers/tinyastral.html#results">TinyAstral</a> 在 RoboTwin 上保持教师模型不变，仅更换演化后的 Harness，成功率从 33.4% 升到 63.6%。因此<a href="real.html#first-run">真机实验</a>先固定权重比较两种上下文，再固定动态程序的生成机制比较训练前后。测试期间禁止跨题积累工具。</p>
 <p><strong>我们的对照</strong>　固定工具和调用次数，先比较只给答案与附一句依据，再比较一次和多次调用。分别计时图像编码、模型生成、工具等待和命令下发。一次工具调用的耗时无法代表整轮决策的耗时。</p>
 <p><a href="papers/fast-rua.html"><strong>完整解读 →</strong></a>　·　<a href="papers/fast-rua.html#data">公开数据</a>　·　<a href="papers/fast-rua.html#cot">精简推理</a>　·　<a href="papers/fast-rua.html#samples">S1 样本转换</a>　·　<a href="papers/fast-rua.html#latency">异步时序</a>　·　<a href="papers/fast-rua.html#experiments">五组对照</a>　·　<a href="https://arxiv.org/html/2612.06021v3">论文 v3 ↗</a></p>
 </section>
@@ -273,7 +275,14 @@
 <p><strong>作者尚未发布加工后的训练标注。</strong>公开的 500 条评测记录可用于分析错误。训练可先从 ABC-130K 的 42,980 条带子任务标注的轨迹入手。对 Dhow S1，优先测试改变相机方向后，坐标标尺能否帮助模型给出物理上等价的动作。</p>
 <p><a href="papers/nanoastra.html"><strong>完整解读 →</strong></a>　·　<a href="papers/nanoastra.html#data">数据与标注</a>　·　<a href="papers/nanoastra.html#abc">ABC-130K</a>　·　<a href="papers/nanoastra.html#grounding">坐标消歧</a>　·　<a href="papers/nanoastra.html#streaming">异步执行</a>　·　<a href="papers/nanoastra.html#experiments">四组对照</a>　·　<a href="https://arxiv.org/html/2611.29338v1">论文 v1</a></p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v20</time></footer></article></div></main>
+<section id="tinyastral">
+<span class="kicker">7.23　/　论文解读</span>
+<h2><a href="papers/tinyastral.html">TinyAstral</a> · 4B 学会了哪些决策，哪些工作留给了工具？</h2>
+<p>在相同的 500 个 RoboTwin 回合中，冻结 180B 教师，改进工具、反馈与记忆后，严格成功率从 33.4% 升到 63.6%。复用同一套工具，4B 学生蒸馏后达到 62.8%。抓取几何和运动规划仍由程序完成。</p>
+<p><strong>对 Dhow S1，先区分动作失败和观测不足。</strong>仿真中有 7,807 条扰动后的恢复决策。可以从相同状态分叉，分别改变物体位置和可用证据，检验模型何时应该修正动作，何时应该请求新观测。</p>
+<p><a href="papers/tinyastral.html"><strong>完整解读 →</strong></a>　·　<a href="papers/tinyastral.html#evolution">Harness 演化</a>　·　<a href="papers/tinyastral.html#recovery">失败恢复</a>　·　<a href="papers/tinyastral.html#cot">CoT 消融</a>　·　<a href="papers/tinyastral.html#real">真机验证</a>　·　<a href="papers/tinyastral.html#experiments">四组对照</a>　·　<a href="https://arxiv.org/html/2610.41216v2">论文 v2</a></p>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v21</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

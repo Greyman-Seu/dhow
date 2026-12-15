@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>TinyAstral · 4B 学会了哪些决策？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="拆解 TinyAstral 的 Harness 演化、教师蒸馏、失败恢复、真机评测与 Dhow S1 主动消歧实验。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article .flow svg{width:100%;max-height:780px} .flow svg text,dialog svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .canvas{overscroll-behavior:contain} dialog{margin:auto}dialog .canvas{max-height:calc(94dvh - 106px)} @media(min-width:761px){.side nav{max-height:calc(100dvh - 110px);overflow:auto}} article td:first-child{min-width:0} article table{width:100%} .source a{white-space:normal}
+.take{margin:24px 0 15px;border-block:1px solid var(--rule);padding:14px 0 7px}
+article .take h2{margin:0 0 6px;font-size:1.12rem}
+.take a{display:flex;align-items:baseline;gap:16px;text-decoration:none;padding:10px 6px}
+.take a+a{border-top:1px solid var(--rule)}
+.take a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.take a>span{font:14px var(--mono);color:var(--muted)}
+.take small{margin:2px 0 0;font-size:.9rem;line-height:1.55}
+article .figtext{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 16px 15px}
+article .flow svg{max-height:none;width:auto;max-width:100%}
+.flow .drawing{overflow:auto}
+.budget{background:#edf3f9;border-radius:10px;padding:16px 19px;margin:20px 0}
+.budget h3{margin:0}.budget output{display:block;color:#174878;font-weight:600;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+article th{white-space:normal}
+@media(min-width:761px){article th,article td{padding:10px 9px}.side nav{scrollbar-width:thin}}
+@media(max-width:760px){article .flow .drawing svg{max-width:none;width:100%;margin:0 auto}.drawing{overscroll-behavior-x:contain}article .flow .drawing{padding:6px 9px 13px}.budget{padding:14px}.take a{gap:10px}article .figtext{margin-inline:10px}}
+@media print{article .flow .drawing svg{max-width:100%;max-height:220mm}.flow .drawing{overflow:visible}}
+.take small{display:block;color:var(--muted)}.lab{margin:18px 0;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px}.lab svg{max-width:100%;height:auto;margin:auto;display:block}.lab output{display:block;color:#174878;font-weight:600;margin-top:10px;font-variant-numeric:tabular-nums}.lab input{width:100%;accent-color:#21527c}.lab label{font-size:.92rem}.lab button{margin-left:8px;font-size:.85rem}.lab p{margin:5px 0}.lab-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.lab text{font-family:system-ui,sans-serif;letter-spacing:0}article section h3{font-size:1.08rem;margin-top:1.5em}article .flow .drawing svg{width:100%;max-width:632px}article pre{white-space:pre-wrap;overflow-wrap:anywhere}.lab button{border:1px solid #c1cee0;border-radius:6px;padding:4px 10px;background:#f1f5fa;color:#21456b;cursor:pointer}article .source{overflow-wrap:anywhere}.take a>span{flex:none;white-space:nowrap}.take a>div{min-width:0}.lab output{word-break:normal}article section:first-of-type{margin-top:28px}.lab button[aria-pressed=true]{color:white;background:#1b446b}.lab h3{margin-top:7px}.lab button{margin:0}.lab pre{margin:10px 0}.lab .controls{margin:10px 0}.flow .drawing svg{font-family:system-ui,sans-serif}article th,article td{overflow-wrap:anywhere}article .source{overflow-wrap:anywhere}article .take strong{color:var(--ink)} </style>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#tinyastral">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　TinyAstral</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#tinyastral">← 相关工作总页</a><a href="#main" aria-current="page">TinyAstral</a>
+<a class="sub" href="#results">01　核心结果</a>
+<a class="sub" href="#method">02　两阶段方法</a>
+<a class="sub" href="#interface">03　每轮输入与输出</a>
+<a class="sub" href="#evolution">04　Harness 如何进化</a>
+<a class="sub" href="#recovery">05　失败恢复分支</a>
+<a class="sub" href="#data">06　83,753 条训练样本</a>
+<a class="sub" href="#labels">07　真机动作重标注</a>
+<a class="sub" href="#sft">08　多轮上下文与监督</a>
+<a class="sub" href="#cot">09　CoT 消融</a>
+<a class="sub" href="#feedback">10　反馈与主动消歧</a>
+<a class="sub" href="#bench">11　仿真与终止判据</a>
+<a class="sub" href="#real">12　真机与跨本体</a>
+<a class="sub" href="#latency">13　串行闭环与耗时</a>
+<a class="sub" href="#solver">14　与 S1 的分工</a>
+<a class="sub" href="#grounding">15　欠定与可解性</a>
+<a class="sub" href="#experiments">16　四组对照实验</a>
+<a class="sub" href="#next">17　复现与原始资料</a></nav></details><article><span class="kicker">7.23　/　RELATED WORK　·　华为、华为诺亚研究院等　·　2026.11.12</span>
+<h1>TinyAstral · 4B 学会了哪些决策，哪些工作留给了工具？</h1>
+<p class="intro">提篮把手连续滑脱，换成抓篮沿，是模型做的决定。把篮沿定位到三维空间、算出抓取姿态，再检查是否抓牢，靠的是周围的程序。分清这两部分，才能读懂 4B 学生为什么能在 RoboTwin 上追到距离 180B 教师仅 0.8 个百分点。</p>
+<p class="source" lang="en">TinyAstral: Transferring Self-Evolving Harnesses to Tiny Generalist Manipulation Agents<br>Kehong Gong et al. · arXiv 2610.41216v2</p><p class="source"><a href="https://arxiv.org/html/2610.41216v2">论文 v2</a>　·　<a href="https://garfield-kh.github.io/TinyAstral/">项目与视频</a>　·　<a href="https://github.com/Garfield-kh/TinyAstral">代码</a>　·　<a href="https://huggingface.co/datasets/kehong/TinyAstral-SFT">训练数据</a>　·　<a href="../datasets.html#tiny">数据集汇总</a></p>
+<div class="take"><h2>对 Dhow S1 最有用的三个问题</h2><a href="#recovery"><span>01</span><div><strong>成功轨迹里怎样教出纠错能力？</strong><small>复用扰动前的历史，只监督恢复过程。</small></div></a><a href="#feedback"><span>02</span><div><strong>何时应该停下来补充观测？</strong><small>切换同一次抓取的腕部证据，比较三种决策。</small></div></a><a href="#experiments"><span>03</span><div><strong>怎样测出补充信息本身的收益？</strong><small>固定模型与控制器，分开验证信息、技能和训练。</small></div></a></div>
+<section id="results">
+<span class="kicker">01　/　核心结果</span><h2>同一组 500 次测试，换掉 Harness 有多大影响？</h2>
+<p>在 RoboTwin 2.0 的 50 个任务上，每个任务固定 10 个测试种子。作者把教师、另一款大模型和未经具身微调的 4B 放入四个版本的 Harness。前三种模型都冻结权重。第四组在每个版本上重新采集示范、独立训练一名学生。</p>
+<figure class="flow"><figcaption>图 1　RoboTwin 严格成功率（%）<button type="button" hidden class="zoom">放大查看</button></figcaption><div class="drawing"><svg viewBox="0 0 600 365" role="img" aria-label="图 1　RoboTwin 严格成功率（%）"><line x1="60" x2="60" y1="26" y2="277" stroke="#dbe3eb" /><text x="60" y="305" text-anchor="middle" font-size="17" fill="#1e3858">H₁</text><line x1="214" x2="214" y1="26" y2="277" stroke="#dbe3eb" /><text x="214" y="305" text-anchor="middle" font-size="17" fill="#1e3858">H₇</text><line x1="368" x2="368" y1="26" y2="277" stroke="#dbe3eb" /><text x="368" y="305" text-anchor="middle" font-size="17" fill="#1e3858">H₁₆</text><line x1="522" x2="522" y1="26" y2="277" stroke="#dbe3eb" /><text x="522" y="305" text-anchor="middle" font-size="17" fill="#1e3858">H*</text><polyline points="60,181.70000000000002 214,109.70000000000002 368,60.19999999999999 522,45.80000000000001" fill="none" stroke="#1a507e" stroke-width="3" /><circle cx="60" cy="181.70000000000002" r="4.5" fill="#1a507e"/><text x="60" y="207.70000000000002" text-anchor="middle" font-size="18" fill="#1a507e">33.4</text><circle cx="214" cy="109.70000000000002" r="4.5" fill="#1a507e"/><text x="214" y="135.70000000000002" text-anchor="middle" font-size="18" fill="#1a507e">49.4</text><circle cx="368" cy="60.19999999999999" r="4.5" fill="#1a507e"/><text x="368" y="47.19999999999999" text-anchor="middle" font-size="18" fill="#1a507e">60.4</text><circle cx="522" cy="45.80000000000001" r="4.5" fill="#1a507e"/><text x="522" y="32.80000000000001" text-anchor="middle" font-size="18" fill="#1a507e">63.6</text><text x="93" y="346" text-anchor="middle" font-size="18" fill="#1a507e">● 教师 180B</text><polyline points="60,266.3 214,203.29999999999998 368,179.9 522,146.6" fill="none" stroke="#b55b24" stroke-width="3" /><circle cx="60" cy="266.3" r="4.5" fill="#b55b24"/><text x="60" y="289.3" text-anchor="middle" font-size="18" fill="#b55b24">14.6</text><circle cx="214" cy="203.29999999999998" r="4.5" fill="#b55b24"/><text x="214" y="226.29999999999998" text-anchor="middle" font-size="18" fill="#b55b24">28.6</text><circle cx="368" cy="179.9" r="4.5" fill="#b55b24"/><text x="368" y="202.9" text-anchor="middle" font-size="18" fill="#b55b24">33.8</text><circle cx="522" cy="146.6" r="4.5" fill="#b55b24"/><text x="522" y="169.6" text-anchor="middle" font-size="18" fill="#b55b24">41.2</text><text x="285" y="346" text-anchor="middle" font-size="18" fill="#b55b24">● 原始 4B</text><polyline points="60,169.1 214,107.9 368,62 522,49.400000000000034" fill="none" stroke="#267862" stroke-width="3" stroke-dasharray="7 5"/><circle cx="60" cy="169.1" r="4.5" fill="#267862"/><text x="60" y="155.1" text-anchor="middle" font-size="18" fill="#267862">36.2</text><circle cx="214" cy="107.9" r="4.5" fill="#267862"/><text x="214" y="93.9" text-anchor="middle" font-size="18" fill="#267862">49.8</text><circle cx="368" cy="62" r="4.5" fill="#267862"/><text x="368" y="88" text-anchor="middle" font-size="18" fill="#267862">60.0</text><circle cx="522" cy="49.400000000000034" r="4.5" fill="#267862"/><text x="522" y="75.40000000000003" text-anchor="middle" font-size="18" fill="#267862">62.8</text><text x="486" y="346" text-anchor="middle" font-size="18" fill="#267862">▪ 各版本蒸馏 4B</text></svg></div><p class="figtext">蓝线和绿线在最终版本相差 0.8 个百分点。绿线串联四次独立训练，不能当作同一模型的学习曲线。</p></figure>
+<table><thead><tr><th scope="col">决策模型</th><th scope="col">H₁</th><th scope="col">H₇</th><th scope="col">H₁₆</th><th scope="col">H*</th><th scope="col">增幅（百分点）</th></tr></thead><tbody><tr><td data-col="决策模型">Qwen 教师 180B</td><td data-col="H₁">33.4</td><td data-col="H₇">49.4</td><td data-col="H₁₆">60.4</td><td data-col="H*">63.6</td><td data-col="增幅（百分点）">+30.2</td></tr>
+<tr><td data-col="决策模型">DeepSeek 552B</td><td data-col="H₁">32.8</td><td data-col="H₇">45.0</td><td data-col="H₁₆">57.6</td><td data-col="H*">63.4</td><td data-col="增幅（百分点）">+30.6</td></tr>
+<tr><td data-col="决策模型">原始 Qwen 4B</td><td data-col="H₁">14.6</td><td data-col="H₇">28.6</td><td data-col="H₁₆">33.8</td><td data-col="H*">41.2</td><td data-col="增幅（百分点）">+26.6</td></tr>
+<tr><td data-col="决策模型">分别蒸馏的 4B</td><td data-col="H₁">36.2</td><td data-col="H₇">49.8</td><td data-col="H₁₆">60.0</td><td data-col="H*">62.8</td><td data-col="增幅（百分点）">+26.6</td></tr></tbody></table>
+<p><strong>固定 H* 再看训练收益。</strong>同一个 Qwen3.5-4B 起点，蒸馏后从 41.2% 升到 62.8%。32 次结果不确定的原始 4B 测试按失败处理，即使全算成功也只有 47.6%。两种比较分别测量更换系统和训练学生的收益，不能把它们直接相加。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S4.SS2">表 1 · 四个版本</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A1">附录 A · 不确定结果</a></p>
+</section>
+<section id="method">
+<span class="kicker">02　/　两阶段方法</span><h2>谁改代码，谁在机器人上做决定？</h2>
+<p>作者把模型周围的感知、工具、记忆、执行和验证程序统称为 Harness。离线开发时，Master 读取失败轨迹并改代码。机器人任务由冻结的 Qwen3.8-Flash-Next 教师执行。定稿后，学生从这一系统的轨迹里学习，部署时直接接替教师。</p>
+<figure class="flow"><figcaption>图 2　从离线改代码到部署学生<button type="button" hidden class="zoom">放大查看</button></figcaption><div class="drawing"><svg viewBox="0 0 600 400" role="img" aria-label="图 2　从离线改代码到部署学生"><rect x="10" y="4" width="280" height="76" rx="9" fill="#eaf2fa"/><text x="150" y="34" text-anchor="middle" font-size="20" fill="#193958">Master 分析失败</text><text x="150" y="60" text-anchor="middle" font-size="16" fill="#465e74">提议修改工具、反馈与记忆</text><rect x="310" y="4" width="280" height="76" rx="9" fill="#eaf2fa"/><text x="450" y="34" text-anchor="middle" font-size="20" fill="#193958">冻结的 180B 教师</text><text x="450" y="60" text-anchor="middle" font-size="16" fill="#465e74">用相同种子测试两个版本</text><path d="M150 81v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><path d="M450 81v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><rect x="10" y="108" width="580" height="76" rx="9" fill="#fff2e5"/><text x="300" y="138" text-anchor="middle" font-size="20" fill="#8c4113">通过配对检验后保留改动</text><text x="300" y="164" text-anchor="middle" font-size="16" fill="#465e74">重复多轮，最后冻结 H*</text><path d="M300 184v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><rect x="10" y="211" width="580" height="76" rx="9" fill="#eaf2fa"/><text x="300" y="241" text-anchor="middle" font-size="20" fill="#193958">教师示范、恢复分支和离线真机样本</text><text x="300" y="267" text-anchor="middle" font-size="16" fill="#465e74">每个训练样本监督一次决策</text><path d="M300 287v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><rect x="10" y="314" width="580" height="76" rx="9" fill="#fff2e5"/><text x="300" y="344" text-anchor="middle" font-size="20" fill="#8c4113">部署 0.8B、2B 或 4B 学生</text><text x="300" y="370" text-anchor="middle" font-size="16" fill="#465e74">复用同一套 H* 工具和反馈接口</text></svg></div><p class="figtext">Master 不参与部署时的控制。论文采用监督微调训练学生，未安排学生在线强化学习。</p></figure>
+<p>这也限定了蒸馏结论的范围。学生学会了在对应工具中做选择。若要证明能力能随权重迁移，还要把同一学生放到接口兼容的新 Harness 中测试。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S3">方法与图 2</a>　·　<a href="https://github.com/Garfield-kh/TinyAstral">作者仓库</a></p>
+</section>
+<section id="interface">
+<span class="kicker">03　/　每轮输入与输出</span><h2>一句“抓住杯沿”，有多少工作由模型完成？</h2>
+<p>在 RoboTwin 中，模型读取任务、场景物体名称、头部和双腕图像、两臂夹爪实测状态、历史调用、上次结果与已用调用次数。它给出本轮判断依据和一次工具调用。目标、部位、空间关系、手臂和执行顺序由模型选择。</p>
+<table><thead><tr><th scope="col">决策环节</th><th scope="col">模型可以选择</th><th scope="col">程序负责</th></tr></thead><tbody><tr><td data-col="决策环节">定位</td><td data-col="模型可以选择">locate，描述物体或区分同类实例</td><td data-col="程序负责">SAM3 分割、深度投影和目标几何</td></tr>
+<tr><td data-col="决策环节">操作</td><td data-col="模型可以选择">grasp、place、carry、lift、move、release、home</td><td data-col="程序负责">生成抓取与放置目标，规划运动，执行并复测</td></tr>
+<tr><td data-col="决策环节">交互与协作</td><td data-col="模型可以选择">push、press、pour、articulate、handover、bimanual</td><td data-col="程序负责">执行相应原语，部分支持两臂并行</td></tr>
+<tr><td data-col="决策环节">检查与终止</td><td data-col="模型可以选择">verify、done、give_up</td><td data-col="程序负责">根据可观测量验证终态并返回结果</td></tr></tbody></table>
+<p>以论文附录中的提篮为例，抓把手时两只手都试过，仍发生滑脱。学生换成抓篮沿。这个例子展示了改变抓取部位的能力。要评估六自由度抓取姿态的生成能力，还需要把几何计算单独拿出来测试。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S3.SS1">交互协议</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A4">附录 D · 恢复案例</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A7">附录 G · 工具</a></p>
+</section>
+<section id="evolution">
+<span class="kicker">04　/　Harness 如何进化</span><h2>一段修复代码，怎样证明它没有伤害其他任务？</h2>
+<p>Master 从放偏、误报完成、缺少工具、记忆错误、混淆实例等十类失败中选择目标。新增代码需要有明确触发条件和独立日志标记，不能按任务名写分支。未触发时，审计要求行为与上一版逐步一致。</p>
+<table><thead><tr><th scope="col">环节</th><th scope="col">论文做法</th><th scope="col">Dhow S1 可沿用的检查</th></tr></thead><tbody><tr><td data-col="环节">初筛</td><td data-col="论文做法">用小批种子估计增益。目标任务增益的 95% 上界低于 2 个百分点时放弃</td><td data-col="Dhow S1 可沿用的检查">先筛掉成本高且没有改善迹象的观测</td></tr>
+<tr><td data-col="环节">配对验证</td><td data-col="论文做法">约 1,150 个相同任务与种子组合交错运行两版程序</td><td data-col="Dhow S1 可沿用的检查">记录每个样本由失败变成功，还是由成功变失败</td></tr>
+<tr><td data-col="环节">接受条件</td><td data-col="论文做法">在目标或触发集合中，按任务分层自助法估计的单侧 97.5% 增益下界大于零，且目标集净胜为正</td><td data-col="Dhow S1 可沿用的检查">分别观察主动补信息的有效性与误触发率</td></tr>
+<tr><td data-col="环节">回归检查</td><td data-col="论文做法">未触发集下降至少 2 个百分点且双侧 95% 上界小于零时否决</td><td data-col="Dhow S1 可沿用的检查">保留原有简单任务，避免改动拖慢正常决策</td></tr></tbody></table>
+<p>全程提出 296 项候选能力，最终版本保留 101 项。另有修订、替换和未合并的分支。RoboTwin 还允许每个任务读取一条终态要求，例如物体需要抬高多少。其余五个基准没有使用这类记忆。</p><p><strong>解释边界。</strong>改进同时涉及新技能、感知、反馈、终态记忆和纠错。若只想知道补充外参是否有用，必须固定其余部分。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S3.SS2">第 3.2 节</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A5">附录 E · 筛选与统计检验</a></p>
+</section>
+<section id="recovery">
+<span class="kicker">05　/　失败恢复分支</span><h2>在成功轨迹中制造一次意外，只学习之后的决策</h2>
+<p>先在相同种子下重放成功示范的前 k 次调用，重放期间无需再次请求教师。让物体在夹起后滑落，或在下一次抓取前横移 6–10 厘米。Guava 和 LIBERO 还会出现空抓、推得不够远、放下后物体被移走等情况。教师接管时看到扰动后的观测。</p>
+<figure class="flow"><figcaption>图 3　同一段历史可以有不同的下一步<button type="button" hidden class="zoom">放大查看</button></figcaption><div class="drawing"><svg viewBox="0 0 600 335" role="img" aria-label="图 3　同一段历史可以有不同的下一步"><rect x="100" y="3" width="400" height="76" rx="9" fill="#eaf2fa"/><text x="300" y="33" text-anchor="middle" font-size="20" fill="#193958">重放成功轨迹的前 k 步</text><text x="300" y="59" text-anchor="middle" font-size="16" fill="#465e74">核对每次工具的返回码</text><path d="M300 79v18H150m150 0h150" fill="none" stroke="#8498ac" stroke-width="2"/><path d="M150 97v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><path d="M450 97v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><rect x="9" y="124" width="282" height="76" rx="9" fill="#eaf2fa"/><text x="150" y="154" text-anchor="middle" font-size="20" fill="#193958">保留正常示范</text><text x="150" y="180" text-anchor="middle" font-size="16" fill="#465e74">物体还在夹爪中</text><rect x="309" y="124" width="282" height="76" rx="9" fill="#fff2e5"/><text x="450" y="154" text-anchor="middle" font-size="20" fill="#8c4113">注入有效扰动</text><text x="450" y="180" text-anchor="middle" font-size="16" fill="#465e74">物体滑回桌面</text><path d="M150 200v42m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><path d="M450 200v42m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><rect x="9" y="243" width="282" height="76" rx="9" fill="#eaf2fa"/><text x="150" y="273" text-anchor="middle" font-size="20" fill="#193958">继续搬运</text><text x="150" y="299" text-anchor="middle" font-size="16" fill="#465e74">已有正常样本</text><rect x="309" y="243" width="282" height="76" rx="9" fill="#fff2e5"/><text x="450" y="273" text-anchor="middle" font-size="20" fill="#8c4113">重新定位并抓取</text><text x="450" y="299" text-anchor="middle" font-size="16" fill="#465e74">只采集扰动后的恢复决策</text></svg></div><p class="figtext">示意分支。扰动必须生效，重放必须一致，教师最终还要自主结束且满足任务条件。</p></figure>
+<p>三套仿真共 7,807 个恢复决策，占仿真样本约 18.6%。这组数据只包含恢复成功的后续行为。若要训练何时求助，还应保留部分无法恢复的状态，单独标注缺失条件和允许的下一步。论文未独立消融恢复分支的收益。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S3.SS3">第 3.3 节 · 分支采集</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A6">附录 F · 分支数量</a></p>
+</section>
+<section id="data">
+<span class="kicker">06　/　83,753 条训练样本</span><h2>真机样本中，判断状态的数量接近选动作的三倍</h2>
+<p>训练集按决策计数，仿真 41,877 条，离线真机 41,876 条。验证集另有 4,443 条。公开数据约 4.83 GB，含 123,836 张图片。仿真中教师使用温度 0，失败后至多以 0.7 重试两次，主轨迹也只保留严格成功的回合。</p>
+<table><thead><tr><th scope="col">仿真来源</th><th scope="col">常规决策</th><th scope="col">恢复决策</th><th scope="col">恢复占比</th></tr></thead><tbody><tr><td data-col="仿真来源">RoboTwin · 50 项任务</td><td data-col="常规决策">13,857</td><td data-col="恢复决策">3,471</td><td data-col="恢复占比">20.0%</td></tr>
+<tr><td data-col="仿真来源">Guava · 7 项已见任务</td><td data-col="常规决策">9,054</td><td data-col="恢复决策">2,048</td><td data-col="恢复占比">18.4%</td></tr>
+<tr><td data-col="仿真来源">LIBERO-90</td><td data-col="常规决策">11,159</td><td data-col="恢复决策">2,288</td><td data-col="恢复占比">17.0%</td></tr>
+<tr><td data-col="仿真来源">合计</td><td data-col="常规决策">34,070</td><td data-col="恢复决策">7,807</td><td data-col="恢复占比">18.6%</td></tr></tbody></table>
+<table><thead><tr><th scope="col">离线真机监督</th><th scope="col">样本数</th><th scope="col">对 S1 的用途</th></tr></thead><tbody><tr><td data-col="离线真机监督">状态与失败判断</td><td data-col="样本数">27,918</td><td data-col="对 S1 的用途">判断是否持有、动作是否成功、证据是否充分</td></tr>
+<tr><td data-col="离线真机监督">下一次调用</td><td data-col="样本数">9,771</td><td data-col="对 S1 的用途">结合历史和反馈选择下一步，可迁移决策格式</td></tr>
+<tr><td data-col="离线真机监督">子目标规划</td><td data-col="样本数">4,187</td><td data-col="对 S1 的用途">辅助理解意图与依赖关系，保留与 Sys2 的职责边界</td></tr></tbody></table>
+<p>原始来源包括 AgiBot World、RH20T、DROID、Fractal、Bridge V2 和 Berkeley UR5。合并集标注为 CC BY-NC-SA 4.0。工具调用标签缺少直接训练连续位姿所需的完整运动信息，位姿监督应回到原轨迹并校验坐标与时间。</p><p class="source">依据　<a href="https://huggingface.co/datasets/kehong/TinyAstral-SFT">数据卡与样本预览</a>　·　<a href="../datasets.html#tiny">Dhow 数据集汇总</a>　·　<a href="nanoastra.html#data">对读 nanoAstra 的真机标注</a></p>
+</section>
+<section id="labels">
+<span class="kicker">07　/　真机动作重标注</span><h2>给定参考动作后补写的解释，能当作决策证据吗？</h2>
+<p>夹爪事件和轨迹边界决定动作发生的时刻，原始标注提供物体与空间关系。教师先只看当时可用的输入预测下一次调用。若预测与参考调用一致，保留解释。若不一致，再给出参考调用，要求教师解释，并过滤提及参考答案、宣称未测到的成功或漏掉对象与参照物的样本。</p>
+<table><thead><tr><th scope="col">筛选步骤</th><th scope="col">数量</th><th scope="col">含义</th></tr></thead><tbody><tr><td data-col="筛选步骤">候选步骤</td><td data-col="数量">23,070</td><td data-col="含义">来自已有真机轨迹</td></tr>
+<tr><td data-col="筛选步骤">独立预测匹配</td><td data-col="数量">4,509</td><td data-col="含义">教师未见参考动作</td></tr>
+<tr><td data-col="筛选步骤">参考动作条件下补写并通过检查</td><td data-col="数量">15,089</td><td data-col="含义">约占合格池的 77%</td></tr>
+<tr><td data-col="筛选步骤">合格样本池</td><td data-col="数量">19,598</td><td data-col="含义">前两类合并</td></tr>
+<tr><td data-col="筛选步骤">实际进入下一步训练</td><td data-col="数量">9,771</td><td data-col="含义">从合格池抽样</td></tr></tbody></table>
+<p><strong>S1 的数据检查。</strong>保存解释来源，按独立预测和事后补写分别验证。对两类样本都隐藏未来帧，检查解释中的位置、接触和物体状态能否由当前观测支持。77% 描述合格池，论文未给出最终子集的精确比例。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#A6">附录 F · 参考动作与筛选</a>　·　<a href="https://huggingface.co/datasets/kehong/TinyAstral-SFT">数据集中的 blind / forced 标记</a></p>
+</section>
+<section id="sft">
+<span class="kicker">08　/　多轮上下文与监督</span><h2>保留过去做过什么，只监督这一轮怎么选</h2>
+<p>一条完整轨迹可以产生多条训练样本。每条样本都带有交互历史，只有最后一次 Assistant 回复计算损失。RoboTwin 保存最近两轮的头部与双腕图像，Guava 和 LIBERO-PRO 保留最近三张单视角图像。更早的文本反馈继续保留，过去的模型回复只保留工具调用。</p>
+<pre aria-label="多轮训练样本示意">系统    机器人接口、观测含义与工具说明
+用户    任务和初始观测
+助手    抓取篮子把手                  历史，屏蔽损失
+用户    滑落，返回新的夹爪状态与图像
+助手    更换手臂尝试抓取把手          历史，屏蔽损失
+用户    再次滑落，返回最新观测
+助手    把手两次滑脱，改抓篮沿        本轮，计算损失
+        grasp(basket, part=rim)         本轮，计算损失</pre>
+<small>按论文案例改写，展示训练掩码。实际数据使用 messages、images 与工具调用标签。</small>
+<p class="formula">ℒₜ = −log pθ(zₜ, aₜ | Cₜ)</p><p>Cₜ 是本轮可见的上下文，zₜ 是决策依据，aₜ 是一次调用。历史长度可以变化。若每轮都删除旧图像、改写早先消息，前缀缓存可能失效。S1 可将稳定规则与易更新观测分开，单独测量缓存命中率和预填充时间。</p>
+<table><thead><tr><th scope="col">配置</th><th scope="col">论文设置</th></tr></thead><tbody><tr><td data-col="配置">学生</td><td data-col="论文设置">Qwen3.5 系列 4B、2B、0.8B</td></tr>
+<tr><td data-col="配置">参数更新</td><td data-col="论文设置">冻结视觉编码器和投影层，语言模型全参数训练</td></tr>
+<tr><td data-col="配置">训练规模</td><td data-col="论文设置">2 轮，全局批量 32，最长 12,288 tokens</td></tr>
+<tr><td data-col="配置">学习率</td><td data-col="论文设置">峰值 10⁻⁵，5% 预热，余弦衰减</td></tr></tbody></table><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S3.SS4">学生训练</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A6">训练参数</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A7">历史管理</a></p>
+</section>
+<section id="cot">
+<span class="kicker">09　/　CoT 消融</span><h2>去掉推理监督，哪些任务最容易陷入重复？</h2>
+<p>作者清空教师推理文本，其他样本内容保持一致。在 LIBERO-PRO 的 300 个回合里，完整训练有 7 次耗尽工具调用预算，移除推理监督后有 49 次。论文还展示了一个未蒸馏模型找不到茄子却重复抓取 22 次的例子。蒸馏后的学生改用外观描述，7 次调用完成任务。后一个例子比较的是整体蒸馏效果。</p>
+<table><thead><tr><th scope="col">评测</th><th scope="col">完整训练</th><th scope="col">移除推理</th><th scope="col">下降（百分点）</th></tr></thead><tbody><tr><td data-col="评测">RoboTwin</td><td data-col="完整训练">62.8%</td><td data-col="移除推理">62.4%</td><td data-col="下降（百分点）">0.4</td></tr>
+<tr><td data-col="评测">Guava</td><td data-col="完整训练">93.6%</td><td data-col="移除推理">88.9%</td><td data-col="下降（百分点）">4.7</td></tr>
+<tr><td data-col="评测">其中未见任务</td><td data-col="完整训练">91.7%</td><td data-col="移除推理">82.9%</td><td data-col="下降（百分点）">8.8</td></tr>
+<tr><td data-col="评测">LIBERO-PRO</td><td data-col="完整训练">78.3%</td><td data-col="移除推理">59.0%</td><td data-col="下降（百分点）"><strong>19.3</strong></td></tr>
+<tr><td data-col="评测">SimplerEnv Google</td><td data-col="完整训练">66.6%</td><td data-col="移除推理">55.5%</td><td data-col="下降（百分点）">11.2</td></tr>
+<tr><td data-col="评测">SimplerEnv WidowX</td><td data-col="完整训练">88.5%</td><td data-col="移除推理">87.5%</td><td data-col="下降（百分点）">1.0</td></tr>
+<tr><td data-col="评测">VLABench</td><td data-col="完整训练">41.2%</td><td data-col="移除推理">31.2%</td><td data-col="下降（百分点）">10.0</td></tr>
+<tr><td data-col="评测">EB-Manipulation</td><td data-col="完整训练">27.6%</td><td data-col="移除推理">23.2%</td><td data-col="下降（百分点）">4.4</td></tr></tbody></table>
+<small>下降值采用论文表 3 的配对差值。分别四舍五入后，个别列直接相减会相差 0.1 个百分点。</small>
+<p><strong>训练时的解释有价值，部署时需要多少字仍待验证。</strong>这项消融没有比较长解释、20–40 token 的短依据和并行动作头。S1 可以先保留可检查的状态、误差与约束标签，再看哪些内容需要在执行前显式生成。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S4.SS4">表 3 · 推理消融</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A4">图 5 · 重复调用</a>　·　<a href="turborua.html#cot">对读 TurboRUA 的压缩实验</a></p>
+</section>
+<section id="feedback">
+<span class="kicker">10　/　反馈与主动消歧</span><h2>夹爪闭合了，物体就一定在手里吗？</h2>
+<p>放置完成后，TinyAstral 的工具会重新测量物体。位置有误时返回 <code>OFF_TARGET</code> 和偏差，无法可靠判断时返回 <code>ok=null</code>。在 Piper 上，夹爪卡滞也会产生类似夹住物体的开度，程序会检查故障。模型需要知道这一次到底测到了什么。</p>
+<div class="lab"><span class="kicker">DHOW S1　/　交互示例</span><h3>固定夹爪开度 18 mm，切换腕部观测</h3>
+<div class="controls" id="choices"><button type="button" aria-pressed="true">目标被遮挡</button><button type="button" aria-pressed="false">目标随夹爪抬升</button><button type="button" aria-pressed="false">目标留在桌面</button></div>
+<pre id="evidence">gripper_width_mm = 18
+wrist_observation = occluded
+object_held = null</pre><output id="decision" aria-live="polite">信息不足。请求补充侧视图或接触记录，暂缓搬运。</output>
+<small>手工构造的三种观测，用于说明决策边界。这里没有调用模型。</small></div>
+<p>把同一动作的期望位姿、实测位姿、接触时间、力觉与传感器有效性一起返回。若目标被遮挡但力触证据已经充分，S1 应能继续执行。这类对照可以发现模型是否只学会了“看不见就求助”。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#A7">附录 G · 实测反馈</a>　·　<a href="https://github.com/Garfield-kh/TinyAstral/tree/main/embodiments/piper">Piper 的夹爪与验证逻辑</a></p>
+</section>
+<section id="bench">
+<span class="kicker">11　/　仿真与终止判据</span><h2>曾经完成过，与知道何时停下，相差多少？</h2>
+<p>训练域采用严格成功率。模型必须主动调用 <code>done</code>，且最终状态满足评测条件。模型看不到仿真器成功标志。工具可以核验模型提出的条件，若连续两次被拒绝，下一次结束请求会直接终止。三个未见基准按各自官方规则评分。</p>
+<table><thead><tr><th scope="col">基准（%）</th><th scope="col">教师 180B</th><th scope="col">DeepSeek 552B</th><th scope="col">0.8B</th><th scope="col">2B</th><th scope="col">4B</th></tr></thead><tbody><tr><td data-col="基准（%）">RoboTwin 500 回合</td><td data-col="教师 180B">63.6</td><td data-col="DeepSeek 552B">63.4</td><td data-col="0.8B">61.8</td><td data-col="2B">59.8</td><td data-col="4B">62.8</td></tr>
+<tr><td data-col="基准（%）">Guava 450 回合</td><td data-col="教师 180B">94.7</td><td data-col="DeepSeek 552B">—</td><td data-col="0.8B">93.8</td><td data-col="2B">88.0</td><td data-col="4B">93.6</td></tr>
+<tr><td data-col="基准（%）">LIBERO-PRO 300 回合</td><td data-col="教师 180B">80.0</td><td data-col="DeepSeek 552B">70.3*</td><td data-col="0.8B">54.7</td><td data-col="2B">69.0</td><td data-col="4B">78.3</td></tr>
+<tr><td data-col="基准（%）">未见 · SimplerEnv Google</td><td data-col="教师 180B">69.2</td><td data-col="DeepSeek 552B">68.0</td><td data-col="0.8B">64.0</td><td data-col="2B">65.4</td><td data-col="4B">66.6</td></tr>
+<tr><td data-col="基准（%）">未见 · SimplerEnv WidowX</td><td data-col="教师 180B">92.7</td><td data-col="DeepSeek 552B">86.5</td><td data-col="0.8B">87.5</td><td data-col="2B">88.5</td><td data-col="4B">88.5</td></tr>
+<tr><td data-col="基准（%）">未见 · VLABench</td><td data-col="教师 180B">46.2</td><td data-col="DeepSeek 552B">38.8</td><td data-col="0.8B">40.4</td><td data-col="2B">42.0</td><td data-col="4B">41.2</td></tr>
+<tr><td data-col="基准（%）">未见 · EB-Manipulation</td><td data-col="教师 180B">32.0</td><td data-col="DeepSeek 552B">29.8</td><td data-col="0.8B">24.6</td><td data-col="2B">25.0</td><td data-col="4B">27.6</td></tr></tbody></table>
+<small>全部使用 H*。前三行所属任务域参与过训练，Guava 含 8 项未见任务，LIBERO 只用 LIBERO-90 训练。* DeepSeek 在 LIBERO-PRO 上有 31 次结果不确定，按失败计。横线表示未报告。</small>
+<p>对 Guava 原始 4B 而言，89.6% 的回合至少曾经成功，但严格成功率只有 75.1%。蒸馏后两项分别为 94.0% 和 93.6%。这个差距同时涵盖误判、继续操作破坏结果和未正常结束。S1 应分开记录首次达成、主动结束与终态保持。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S4.SS1">评测条件</a>　·　<a href="https://arxiv.org/html/2610.41216v2#S4.SS3">表 2 · 六套基准</a>　·　<a href="https://arxiv.org/html/2610.41216v2#A1">表 5 · 曾经成功与严格成功</a></p>
+</section>
+<section id="real">
+<span class="kicker">12　/　真机与跨本体</span><h2>从 92.3% 离线预测到 81.3% 闭环成功，两者测了什么？</h2>
+<p><strong>论文 v2 的离线评测。</strong>加入真机数据后，留出真机轨迹的下一次调用准确率从 23.5% 升到 92.3%。作者还展示了 SO-ARM101 闭环操作。单次调用预测正确，并不保证整条任务成功。</p>
+<h3>项目页补充的 SO-ARM101 测试</h3><p>每个系统在抓放和推动两类任务上共做 80 次，包含 40 次分布内和 40 次分布外测试。变化包括位置、高度、目标物体和任务组合。人工评定每次结果。</p>
+<table><thead><tr><th scope="col">系统</th><th scope="col">目标任务示范</th><th scope="col">总成功率</th></tr></thead><tbody><tr><td data-col="系统">DM0.5</td><td data-col="目标任务示范">每个任务 100 条</td><td data-col="总成功率">28.8%</td></tr>
+<tr><td data-col="系统">π0.5</td><td data-col="目标任务示范">每个任务 100 条</td><td data-col="总成功率">46.3%</td></tr>
+<tr><td data-col="系统">PyRUA-Lean + GPT-6 Astra</td><td data-col="目标任务示范">0</td><td data-col="总成功率">77.5%</td></tr>
+<tr><td data-col="系统">TinyAstral-4B</td><td data-col="目标任务示范">0</td><td data-col="总成功率">81.3%</td></tr></tbody></table>
+<p>后两者相差约 3 次成功，工具实现也不同。这里的零示范只针对被测任务。TinyAstral 已经使用其他公开真机数据训练。</p>
+<h3>Piper 双臂如何复用相同权重</h3><p>作者保留双臂系统提示和 4B 权重，在机器人侧完成三台 RGB-D 相机标定、SAM3 定位、腕部纠偏和共享桌面区交接。抓取限于自上而下，未适配的操作明确返回 <code>NOT_IMPLEMENTED</code>。公开的四段运行记录可以逐步回放，其中一段因连接中断后恢复。它们展示迁移过程，无法估算总体成功率。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S4.SS4">论文表 3</a>　·　<a href="https://garfield-kh.github.io/TinyAstral/">真机评测与视频</a>　·　<a href="https://garfield-kh.github.io/TinyAstral/assets/real_robot_results.jpg">项目页结果图</a>　·　<a href="https://github.com/Garfield-kh/TinyAstral/tree/main/embodiments/piper">Piper 代码与四段记录</a></p>
+</section>
+<section id="latency">
+<span class="kicker">13　/　串行闭环与耗时</span><h2>节省近五倍加速卡时间，单轮能到 400 ms 吗？</h2>
+<p>主循环依次获取快照、调用模型、执行一次工具、读回结果，再发起下一轮决策。工具内部可以双臂并行。作者没有给出运动过程中持续刷新目标轨迹的异步策略测试。</p>
+<table><thead><tr><th scope="col">部署方式</th><th scope="col">卡数</th><th scope="col">整回合中位耗时</th><th scope="col">加速卡秒</th></tr></thead><tbody><tr><td data-col="部署方式">4B · BF16</td><td data-col="卡数">1</td><td data-col="整回合中位耗时">25.3 s</td><td data-col="加速卡秒">25.3</td></tr>
+<tr><td data-col="部署方式">180B · FP8、投机解码</td><td data-col="卡数">4</td><td data-col="整回合中位耗时">31.0 s</td><td data-col="加速卡秒">123.8</td></tr>
+<tr><td data-col="部署方式">552B · 投机解码</td><td data-col="卡数">8</td><td data-col="整回合中位耗时">31.2 s</td><td data-col="加速卡秒">249.6</td></tr></tbody></table>
+<p>在相同 20 个 SimplerEnv 回合中，教师和学生的墙钟时间相差 5.7 秒，计入感知和仿真。论文的 4.9 倍来自卡数乘以整回合时间。不能用整回合中位数去推算单轮模型延迟。</p>
+<p><strong>Dhow S1 的测法。</strong>分别给传感器采样、上下文就绪、模型输出和 Sys0 接收打时间戳。测量从观测到新目标生效的 P50、P95，以及动作被旧观测拖延的比例。200–400 ms 是 S1 的待验证预算。</p><p class="source">依据　<a href="https://arxiv.org/html/2610.41216v2#S4.SS5">表 4 · 部署成本</a>　·　<a href="https://github.com/Garfield-kh/TinyAstral/tree/main/embodiments/piper">真机主循环</a>　·　<a href="nanoastra.html#streaming">对读异步执行</a></p>
+</section>
+<section id="solver">
+<span class="kicker">14　/　与 S1 的分工</span><h2>保留测量能力，把哪一步交给通用求解器？</h2>
+<p>以抓杯为例，TinyAstral 可以指定部位，再由工具把深度与掩码变成抓取姿态。Dhow S1 的一个可检验版本是把几何观测、相机标定和工具约束交给 Sys1，让模型直接给出目标位姿或稀疏轨迹。两种方案复用同一套底层执行器。</p>
+<table><thead><tr><th scope="col">环节</th><th scope="col">TinyAstral</th><th scope="col">Dhow S1 设计</th></tr></thead><tbody><tr><td data-col="环节">上层程序</td><td data-col="TinyAstral">Master 在离线迭代中改进工具，部署冻结</td><td data-col="Dhow S1 设计">Sys2 根据任务生成 Python，证据不足时按需更新</td></tr>
+<tr><td data-col="环节">输入</td><td data-col="TinyAstral">相机、夹爪、历史工具结果和终态说明</td><td data-col="Dhow S1 设计">开放多模态上下文，可包括标定、说明书、力触记录和主动观测</td></tr>
+<tr><td data-col="环节">输出</td><td data-col="TinyAstral">每轮一次工具调用</td><td data-col="Dhow S1 设计">依问题输出位姿、时序轨迹、点框、分类、参数化动作或求助</td></tr>
+<tr><td data-col="环节">闭环</td><td data-col="TinyAstral">工具执行后复测</td><td data-col="Dhow S1 设计">Sys1 变频求解，Sys0 定频执行和局部调整</td></tr>
+<tr><td data-col="环节">迁移成本</td><td data-col="TinyAstral">为新机器人适配技能并标定</td><td data-col="Dhow S1 设计">记录新增标定、本体接口和人工策略代码的成本</td></tr></tbody></table>
+<figure class="flow"><figcaption>图 4　Dhow S1 的在线分工设想<button type="button" hidden class="zoom">放大查看</button></figcaption><div class="drawing"><svg viewBox="0 0 600 398" role="img" aria-label="图 4　Dhow S1 的在线分工设想"><rect x="20" y="5" width="475" height="76" rx="9" fill="#eaf2fa"/><text x="257.5" y="35" text-anchor="middle" font-size="20" fill="#193958">Sys2 按任务生成 Python</text><text x="257.5" y="61" text-anchor="middle" font-size="16" fill="#465e74">需要新能力时修改程序</text><path d="M257 81v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><rect x="20" y="108" width="475" height="76" rx="9" fill="#eaf2fa"/><text x="257.5" y="138" text-anchor="middle" font-size="20" fill="#193958">Harness 运行并更新上下文</text><text x="257.5" y="164" text-anchor="middle" font-size="16" fill="#465e74">对齐观测、时间、运动参照和物理约束</text><path d="M257 184v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><rect x="20" y="211" width="475" height="76" rx="9" fill="#fff2e5"/><text x="257.5" y="241" text-anchor="middle" font-size="20" fill="#8c4113">Sys1 根据当前证据求解</text><text x="257.5" y="267" text-anchor="middle" font-size="16" fill="#465e74">输出目标、轨迹、判断或请求补充证据</text><path d="M257 287v26m-6 -7 6 7 6 -7" fill="none" stroke="#8498ac" stroke-width="2"/><rect x="20" y="314" width="475" height="76" rx="9" fill="#eaf2fa"/><text x="257.5" y="344" text-anchor="middle" font-size="20" fill="#193958">Sys0 高频执行</text><text x="257.5" y="370" text-anchor="middle" font-size="16" fill="#465e74">持续返回实测位姿、力觉和跟踪误差</text><path d="M495 249H574V43H496l8 -6m-8 6 8 6M495 352H526V146H496l8 -6m-8 6 8 6" stroke="#5a7e96" fill="none" stroke-width="2"/><text x="536" y="30" text-anchor="middle" font-size="15" fill="#91501e">求助</text><text x="539" y="378" text-anchor="middle" font-size="15" fill="#2a695c">实测反馈</text></svg></div><p class="figtext">图中箭头表示信息依赖。Sys2 按需调用，Sys0 持续运行，图中没有预设抓取阶段。</p></figure>
+<p class="formula">Cₜ = H<sub>Sys2</sub>(E, O≤t, A&lt;t, F≤t)<br>Yₜ = π<sub>Sys1</sub>(Cₜ)<br>aτ = π<sub>Sys0</sub>(Yₜ, sτ, fτ)</p><p>E 描述环境与本体规则。H 是 Sys2 生成并持续运行的程序。Yₜ 是当前问题的答案。对于需要执行的目标，Sys0 在更密的时间点 τ 结合本体和力觉更新动作。</p>
+</section>
+<section id="grounding">
+<span class="kicker">15　/　欠定与可解性</span><h2>同样的画面，动作方向能否完全相反？</h2>
+<p>构造两个仿真世界，保持相机画面和局部状态相同，改变相机到机器人基座的平面旋转关系。设相机已去畸变，桌面使用正交投影，每像素对应 1 mm，在图像平面目标位于夹爪右侧 30 px。隐藏其他能泄露坐标关系的线索。</p>
+<table><thead><tr><th scope="col">提供给 S1 的观测</th><th scope="col">环境 A</th><th scope="col">环境 B</th></tr></thead><tbody><tr><td data-col="提供给 S1 的观测">只给当前图像</td><td data-col="环境 A">目标在右侧 30 px</td><td data-col="环境 B">目标在右侧 30 px</td></tr>
+<tr><td data-col="提供给 S1 的观测">给出一次已知平移的历史</td><td data-col="环境 A">基座 +X 10 mm 对应向右 10 px</td><td data-col="环境 B">基座 +X 10 mm 对应向左 10 px</td></tr>
+<tr><td data-col="提供给 S1 的观测">正确的基座平移</td><td data-col="环境 A">+X 30 mm</td><td data-col="环境 B">−X 30 mm</td></tr></tbody></table>
+<p>缺少参照时，给定输入容许两个相反的动作。得到一次已知运动后，这个受限的一维歧义就可以消除。完整六自由度外参通常需要更多独立运动或标定数据。</p>
+<p>在训练中给同一场景配对生成缺信息、有效信息和无关信息三种上下文。有效信息到达时，动作应随物理映射改变。无关历史到达时，模型仍应请求关键证据。评价时同时惩罚盲猜和过度求助。</p>
+</section>
+<section id="experiments">
+<span class="kicker">16　/　四组对照实验</span><h2>优先把信息、工具和训练的贡献分开</h2>
+<p>以下是面向 Dhow S1 的建议。先在 LIBERO 固定模型、执行器、随机种子和决策预算。开发、版本选择和最终评测各用独立种子，报告同一批任务的配对结果和置信区间。</p>
+<table><thead><tr><th scope="col">实验</th><th scope="col">改变什么</th><th scope="col">主要记录</th></tr></thead><tbody><tr><td data-col="实验">A · 环境信息</td><td data-col="改变什么">从 RGB、本体和任务开始，依次补充标定、运动参照、本体约束、执行误差，再测试动态选择</td><td data-col="主要记录">方向错误率、位姿误差、补充证据后恢复率、额外耗时</td></tr>
+<tr><td data-col="实验">B · 求解职责</td><td data-col="改变什么">固定感知与控制，分别提供原始测量、三维几何和完整对象技能。另做相同输出接口下的对照</td><td data-col="主要记录">成功率、跨本体适配工时、人工技能代码和工具调用次数</td></tr>
+<tr><td data-col="实验">C · 推理预算</td><td data-col="改变什么">动作直出、完整解释、20–40 token 短依据、结构化误差、辅助监督并行动作头、按需解释</td><td data-col="主要记录">未见任务成功率、重复失败、生成长度、P50 / P95 延迟</td></tr>
+<tr><td data-col="实验">D · 失败恢复</td><td data-col="改变什么">固定样本总数，分别混入物理扰动和缺信息分支</td><td data-col="主要记录">扰动后成功率、求助精确率与召回率、无效重复操作</td></tr></tbody></table>
+<h3>恢复数据的四种起始配比</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">常规决策</th><th scope="col">物理扰动</th><th scope="col">信息不足</th></tr></thead><tbody><tr><td data-col="组别">基线</td><td data-col="常规决策">100%</td><td data-col="物理扰动">0%</td><td data-col="信息不足">0%</td></tr>
+<tr><td data-col="组别">仅物理恢复</td><td data-col="常规决策">80%</td><td data-col="物理扰动">20%</td><td data-col="信息不足">0%</td></tr>
+<tr><td data-col="组别">仅主动消歧</td><td data-col="常规决策">80%</td><td data-col="物理扰动">0%</td><td data-col="信息不足">20%</td></tr>
+<tr><td data-col="组别">联合训练</td><td data-col="常规决策">60%</td><td data-col="物理扰动">20%</td><td data-col="信息不足">20%</td></tr></tbody></table>
+<p>这些比例用于初筛。要区分两类扰动是否互补，增加 80% / 10% / 10% 组，让联合训练与单类恢复具有相同的扰动总量。再用学生真实失败回放检查人工扰动能否覆盖部署错误。</p>
+</section>
+<section id="next">
+<span class="kicker">17　/　复现与原始资料</span><h2>先做一次能推翻假设的实验</h2>
+<p>先用相同权重跑<a href="#grounding">方向相反的成对场景</a>，固定动作接口，只替换运动参照。若补充正确参照后仍无法改变输出，先检查坐标表达、同步和模型对历史的利用。若无关历史也同样有效，检查场景是否泄露答案。</p><p>再对比 4B 与 27B 在相同信息下的差距，并给两个模型加入同一套完整工具作为对照。若只在工具齐全时接近，就应把结论限定到技能选择。若在未见相机、未见工具和直接位姿输出下也接近，再考虑缩小 S1。</p>
+<h3>原文、数据与部署</h3><p><a href="https://arxiv.org/html/2610.41216v2">arXiv v2</a>　·　<a href="https://garfield-kh.github.io/TinyAstral/">项目页与真机视频</a>　·　<a href="https://github.com/Garfield-kh/TinyAstral">GitHub</a>　·　<a href="https://huggingface.co/datasets/kehong/TinyAstral-SFT">TinyAstral-SFT</a>　·　<a href="https://huggingface.co/kehong/TinyAstral-weights">模型权重</a>　·　<a href="https://github.com/Garfield-kh/TinyAstral/tree/main/embodiments/piper">Piper 标定与回放</a></p>
+<p class="source">本文按 2026 年 11 月 12 日的论文 v2 解读。SO-ARM101 批量测试来自项目页，Piper 适配来自作者仓库。第 14–17 节为 Dhow S1 的研究设计与待验证假设。</p>
+</section>
+<nav class="pages"><a href="../papers.html#tinyastral">← 返回 TinyAstral 概述</a><a href="turborua.html">对读 TurboRUA →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-15">2026.12.15</time></footer></article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+const choices = document.querySelectorAll('#choices button');
+const cases = [
+ ['occluded','null','信息不足。请求补充侧视图或接触记录，暂缓搬运。'],
+ ['object_moves_with_gripper','true','持有证据充分。更新物体与夹爪的相对位置，继续搬运并监测滑移。'],
+ ['object_still_on_table','false','抓取失败。丢弃旧抓取点，依据当前图像重新定位并调整抓取。']
+];
+choices.forEach((button,i)=>button.addEventListener('click',()=>{
+ choices.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)));
+ const [obs,held,decision]=cases[i];
+ document.getElementById('evidence').textContent='gripper_width_mm = 18\nwrist_observation = '+obs+'\nobject_held = '+held;
+ document.getElementById('decision').textContent=decision;
+}));
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.55,btn.closest("figure").querySelector("svg").getBoundingClientRect().width*1.32));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ const nav=document.querySelector('.side nav');
+ const prev=nav.querySelector('.active');
+ const next=active&&nav.querySelector('a[href="#'+active.id+'"]');
+ if(prev===next)return;
+ if(prev)prev.classList.remove('active');
+ if(next){
+   next.classList.add('active');
+   if(window.innerWidth>760){
+     const y=next.getBoundingClientRect(),box=nav.getBoundingClientRect();
+     if(y.top<box.top||y.bottom>box.bottom)nav.scrollTop+=(y.top-box.top)-nav.clientHeight/2;
+   }
+ }
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
