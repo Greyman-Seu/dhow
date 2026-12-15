@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>PyRUA-Coder 1.0 · Qwen 怎样利用相机标定？ · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="从 PyRUA-Coder 的感知消融、开源接口和 1,755 条评测记录，分析相机标定、跨轮记忆与 Dhow-S1 的求解能力。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article .flow svg{width:100%;max-height:780px} .flow svg text,dialog svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .canvas{overscroll-behavior:contain} dialog{margin:auto}dialog .canvas{max-height:calc(94dvh - 106px)} @media(min-width:761px){.side nav{max-height:calc(100dvh - 110px);overflow:auto}} article td:first-child{min-width:0} article table{width:100%} .source a{white-space:normal}
+.take{margin:24px 0 15px;border-block:1px solid var(--rule);padding:14px 0 7px}
+article .take h2{margin:0 0 6px;font-size:1.12rem}
+.take a{display:flex;align-items:baseline;gap:16px;text-decoration:none;padding:10px 6px}
+.take a+a{border-top:1px solid var(--rule)}
+.take a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.take a>span{font:14px var(--mono);color:var(--muted)}
+.take small{margin:2px 0 0;font-size:.9rem;line-height:1.55}
+article .figtext{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 16px 15px}
+article .flow svg{max-height:none;width:auto;max-width:100%}
+.flow .drawing{overflow:auto}
+.budget{background:#edf3f9;border-radius:10px;padding:16px 19px;margin:20px 0}
+.budget h3{margin:0}.budget output{display:block;color:#174878;font-weight:600;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+article th{white-space:normal}
+@media(min-width:761px){article th,article td{padding:10px 9px}.side nav{scrollbar-width:thin}}
+@media(max-width:760px){article .flow .drawing svg{max-width:none;width:100%;margin:0 auto}.drawing{overscroll-behavior-x:contain}article .flow .drawing{padding:6px 9px 13px}.budget{padding:14px}.take a{gap:10px}article .figtext{margin-inline:10px}}
+@media print{article .flow .drawing svg{max-width:100%;max-height:220mm}.flow .drawing{overflow:visible}}
+.take a>div{min-width:0}.flow .drawing svg{width:100%;max-width:640px}
+.eq{font:1.13rem/1.8 Georgia,"Noto Serif CJK SC",serif;text-align:center;background:#f3f6fa;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+.eq sub{font-size:.75em}.budget p{font-size:.95rem}.budget label{display:flex;align-items:center;gap:10px}.budget input{accent-color:#215386;width:55%;min-width:0}.budget output{margin-top:12px}
+@media(max-width:520px){article .flow .drawing svg{width:480px;max-width:none}.eq{font-size:1rem}article h1{font-size:1.86rem}}
+.geo{margin:20px 0;padding:18px;border:1px solid #bfd3e4;background:#f6fafd;border-radius:12px}.geo svg{width:100%;max-width:520px;display:block;margin:auto}.geo label{display:flex;align-items:center;gap:12px;font-size:.95rem}.geo input{flex:1;min-width:48px;accent-color:#22619b}.geo output{display:block;color:#174878;font-weight:600;font-variant-numeric:tabular-nums;margin-top:10px}.geo button{margin:6px 8px 6px 0;padding:4px 11px;border:1px solid #aebfce;border-radius:6px;background:white;color:#174878;cursor:pointer}.geo text{font:14px system-ui,sans-serif;fill:#243d52}.geo .ax{font-weight:bold;fill:#185791}.geo .goal{fill:#ad5013}article .eq{font-family:Georgia,serif;font-variant-numeric:tabular-nums}article .flow .drawing svg{max-width:560px;width:100%}article .source{overflow-wrap:anywhere}@media(max-width:510px){article .flow .drawing svg{min-width:400px}.geo{padding:10px}.geo label{flex-wrap:wrap}.geo input{width:100%}article .take a small{display:block}}</style>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#pyrua">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　PyRUA-Coder</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#pyrua">← 相关工作总页</a><a href="#main" aria-current="page">PyRUA-Coder</a>
+
+<a class="sub" href="#results">01　五个仿真基准</a>
+<a class="sub" href="#lineage">02　与 PEAR、Lean 的关系</a>
+<a class="sub" href="#interface">03　统一接口与控制程序</a>
+<a class="sub" href="#granularity">04　每轮运动次数</a>
+<a class="sub" href="#perception">05　感知消融</a>
+<a class="sub" href="#camera">06　Qwen 怎样读内外参</a>
+<a class="sub" href="#rotate">07　旋转坐标轴实验</a>
+<a class="sub" href="#jacobian">08　从像素到位移</a>
+<a class="sub" href="#representations">09　六种几何表达</a>
+<a class="sub" href="#rcr">10　短注释与失败恢复</a>
+<a class="sub" href="#training">11　蒸馏与在线强化学习</a>
+<a class="sub" href="#finish">12　重新统计 1,755 条记录</a>
+<a class="sub" href="#serving">13　推理延迟与 MTP</a>
+<a class="sub" href="#real">14　真机 zero-shot</a>
+<a class="sub" href="#solver">15　S1 的职责与记忆</a>
+<a class="sub" href="#experiments">16　四组对照实验</a>
+<a class="sub" href="#sources">17　复现边界与资料</a>
+</nav></details><article>
+<span class="kicker">7.3　/　RELATED WORK　·　2026.12.10　/　v1</span>
+<h1>PyRUA-Coder 1.0 · Qwen 怎样利用相机标定？</h1>
+<p class="intro">同一张图里，目标在夹爪右边。换个机器人坐标系，正确动作就可能从向 +X 移动变成向 −Y 移动。把一张 4 × 4 的外参矩阵交给 27B 模型，它能分辨出这种变化吗？</p>
+<p>PyRUA-Coder 给出了一条实用路径。程序先把部分标定信息翻译成空间描述，再提供精确的几何计算接口。模型选择测哪里、怎样移动、何时复查。<strong>论文验证了这套系统能跨本体工作。模型单独读矩阵能做到哪一步，仍需专门测试。</strong></p>
+<p class="source">PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent<br>Ruiyang Si 等 · 北京大学 DAGroup、NVIDIA、Magenta Labs<br><a href="https://arxiv.org/html/2612.17172v1">论文 v1</a>　·　<a href="https://arxiv.org/pdf/2612.17172v1">PDF</a>　·　<a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">真机演示</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Coder">官方 Coder 分支</a></p>
+<div class="take"><h2>从三个问题读这篇论文</h2>
+<a href="#camera"><span>01</span><div><strong>模型看到矩阵，还是看到计算结果？ →</strong><small>拆解源码里的相机描述、反投影与三维定位。</small></div></a>
+<a href="#rotate"><span>02</span><div><strong>图像不动，坐标轴旋转 90° 会怎样？ →</strong><small>拖动坐标轴，验证同一物理位移的不同数值表达。</small></div></a>
+<a href="#finish"><span>03</span><div><strong>57.1% 的任务成功，有多少次能自己正确结束？ →</strong><small>按两套判据重新统计作者公开的 1,755 条仿真记录。</small></div></a></div>
+<section id="results"><span class="kicker">01　/　论文解读</span><h2>一套 27B 策略，换机器人后还能完成多少任务？</h2>
+<p>作者把 Qwen3.8-27B 训练成能在持续运行的 Python 会话里控制机器人的策略。后训练只使用 LIBERO 和 RoboDojo。下表按训练阶段拆开，最后两行的环境均未进入监督微调或在线强化学习。</p>
+<table><thead><tr><th scope="col">仿真环境</th><th scope="col">基座</th><th scope="col">SFT</th><th scope="col">再做 RL</th><th scope="col">评测范围</th></tr></thead><tbody><tr><td data-col="仿真环境">LIBERO</td><td data-col="基座">3.0%</td><td data-col="SFT">75.5%</td><td data-col="再做 RL">88.5%</td><td data-col="评测范围">40 任务，200 回合</td></tr>
+<tr><td data-col="仿真环境">LIBERO-PRO</td><td data-col="基座">未列</td><td data-col="SFT">66.1%</td><td data-col="再做 RL">80.6%</td><td data-col="评测范围">160 项，同域扰动，800 回合</td></tr>
+<tr><td data-col="仿真环境">RoboDojo</td><td data-col="基座">2.6%</td><td data-col="SFT">19.6%</td><td data-col="再做 RL">34.1%</td><td data-col="评测范围">54 任务，270 回合</td></tr>
+<tr><td data-col="仿真环境">RoboTwin 2.0</td><td data-col="基座">23.3%</td><td data-col="SFT">48.6%</td><td data-col="再做 RL"><strong>57.1%</strong></td><td data-col="评测范围">新本体、新引擎，245 回合</td></tr>
+<tr><td data-col="仿真环境">RoboLab-120</td><td data-col="基座">20.0%</td><td data-col="SFT">52.5%</td><td data-col="再做 RL"><strong>61.2%</strong></td><td data-col="评测范围">新夹爪、新视角，240 回合</td></tr>
+</tbody></table>
+<p>RoboTwin 使用 SAPIEN 3 与双臂 Aloha-AgileX。250 个种子中有 5 个未通过专家可行性检查。RoboLab 在 Isaac Sim 中使用带 Robotiq 2F-85 的 Panda 和倾斜肩部视角。两个未见基准上，RL 分别在 SFT 基础上增加 8.5 和 8.7 个百分点。</p>
+<p>论文在 RoboTwin 上重跑 PEAR 得到 12.2%。表 5 引用的 Dream-1 为 15.0%，来自另一套每任务 50 回合的评测。样本、感知权限与执行接口都会影响比较，不能把全部差距归给动作表示。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1#S4">原文 §4，表 3–5、图 5–7</a>　·　<a href="#finish">查看两种成功判据</a></p>
+</section>
+<section id="lineage"><span class="kicker">02　/　论文解读</span><h2>一次推理究竟应该交付什么？</h2>
+<table><thead><tr><th scope="col">工作</th><th scope="col">一次调用主要交付</th><th scope="col">对 Dhow-S1 的启发</th></tr></thead><tbody><tr><td data-col="工作">PEAR</td><td data-col="一次调用主要交付">推理文本和一个末端目标</td><td data-col="对 Dhow-S1 的启发">测量直接动作的能力上限与生成成本</td></tr>
+<tr><td data-col="工作">Neso、<a href="turborua.html">TurboRUA</a></td><td data-col="一次调用主要交付">多轮动作策略，侧重高效训练或小模型迁移</td><td data-col="对 Dhow-S1 的启发">把教师数据、学生探索和动作监督分别验证</td></tr>
+<tr><td data-col="工作"><a href="cap-x.html">CaP-X</a></td><td data-col="一次调用主要交付">组合已有 API 的程序</td><td data-col="对 Dhow-S1 的启发">检查哪些能力已由接口预先提供</td></tr>
+<tr><td data-col="工作"><a href="pyrua-lean.html">PyRUA-Lean</a></td><td data-col="一次调用主要交付">可复用变量、读取反馈的 Python 代码</td><td data-col="对 Dhow-S1 的启发">让几何计算和多步检查可以执行</td></tr>
+<tr><td data-col="工作">PyRUA-Coder</td><td data-col="一次调用主要交付">带短语义注释的可执行代码</td><td data-col="对 Dhow-S1 的启发">训练本地 27B 在不同平台选择动作粒度</td></tr>
+<tr><td data-col="工作">Dhow-S1 设想</td><td data-col="一次调用主要交付">位姿、稀疏轨迹、语义判断或求助</td><td data-col="对 Dhow-S1 的启发">上游生成取证程序，求解器专注当前决策</td></tr>
+</tbody></table>
+<figure class="flow" id="fig1"><figcaption>图 1　三种动作表达与执行路径<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="三种动作表达与执行路径" viewBox="0 0 560 356" width="560" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="36" text-anchor="middle" fill="#153953" font-size="16">当前目标、视觉观测与历史</text><rect x="6" y="82" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="93.33333333333333" y="110" text-anchor="middle" fill="#153953" font-size="16">PEAR</text><rect x="192.66666666666669" y="82" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="280" y="110" text-anchor="middle" fill="#153953" font-size="16">PyRUA-Lean</text><rect x="379.3333333333333" y="82" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="466.66666666666663" y="110" text-anchor="middle" fill="#153953" font-size="16">PyRUA-Coder</text><path d="M280 52 V65 H93.33333333333333 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 52 V65 H280 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 52 V65 H466.66666666666663 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="93.33333333333333" y="184" text-anchor="middle" fill="#153953" font-size="16">推理与单个目标</text><rect x="192.66666666666669" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="280" y="184" text-anchor="middle" fill="#153953" font-size="16">推理与程序</text><rect x="379.3333333333333" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="466.66666666666663" y="184" text-anchor="middle" fill="#153953" font-size="16">程序与短注释</text><path d="M93.33333333333333 126 V139 H93.33333333333333 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M466.66666666666663 126 V139 H466.66666666666663 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="230" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="93.33333333333333" y="258" text-anchor="middle" fill="#153953" font-size="16">执行一个末端目标</text><rect x="192.66666666666669" y="230" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="280" y="258" text-anchor="middle" fill="#153953" font-size="16">代码按条件执行</text><rect x="379.3333333333333" y="230" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="466.66666666666663" y="258" text-anchor="middle" fill="#153953" font-size="16">代码按条件执行</text><path d="M93.33333333333333 200 V213 H93.33333333333333 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M466.66666666666663 200 V213 H466.66666666666663 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="304" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="332" text-anchor="middle" fill="#153953" font-size="16">读取执行反馈，开始下一轮</text><path d="M93.33333333333333 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M466.66666666666663 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N1["当前目标、视觉观测与历史"]
+    N2["PEAR"]
+    N3["PyRUA-Lean"]
+    N4["PyRUA-Coder"]
+    N1 --&gt; N2
+    N1 --&gt; N3
+    N1 --&gt; N4
+    N5["推理与单个目标"]
+    N6["推理与程序"]
+    N7["程序与短注释"]
+    N2 --&gt; N5
+    N3 --&gt; N6
+    N4 --&gt; N7
+    N8["执行一个末端目标"]
+    N9["代码按条件执行"]
+    N10["代码按条件执行"]
+    N5 --&gt; N8
+    N6 --&gt; N9
+    N7 --&gt; N10
+    N11["读取执行反馈，开始下一轮"]
+    N8 --&gt; N11
+    N9 --&gt; N11
+    N10 --&gt; N11
+</pre></details></figure><p class="source">图示比较调用方式。PyRUA-Coder 直接建立在 PyRUA-Lean 上，其他论文用于对读。<a href="https://arxiv.org/html/2612.17172v1#S1">原文图 2</a></p>
+</section>
+<section id="interface"><span class="kicker">03　/　论文解读</span><h2>哪些能力已经写好了？</h2>
+<p>四套仿真平台和一套双臂 Franka 真机共用一份提示词模板。设备卡描述臂名、基座位姿、夹爪开合范围、相机与工作空间，接口把末端目标统一到桌面坐标系。换设备还需相应的驱动、坐标映射、感知和控制器支持。</p>
+<table><thead><tr><th scope="col">用途</th><th scope="col">12 个接口</th><th scope="col">程序能获得什么</th></tr></thead><tbody><tr><td data-col="用途">观测</td><td data-col="12 个接口">task、state、image、show、camera_meta</td><td data-col="程序能获得什么">任务、状态、图像及相机参数</td></tr>
+<tr><td data-col="用途">感知</td><td data-col="12 个接口">locate、segment、back_project</td><td data-col="程序能获得什么">目标三维测量、分割、像素反投影</td></tr>
+<tr><td data-col="用途">执行与结束</td><td data-col="12 个接口">move_to、set_gripper、home、finish</td><td data-col="程序能获得什么">末端运动、夹爪、回位和主动结束</td></tr>
+</tbody></table>
+<p>没有预设的 pick、place 或冻结 VLA。SAM3、深度、标定、底层运动控制和夹持反馈已经承担了部分工作。每轮生成的程序可以复用之前的变量和函数，按实测结果决定是否继续。</p>
+<figure class="flow" id="fig2"><figcaption>图 2　从输入到下一轮反馈<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="从输入到下一轮反馈" viewBox="0 0 560 430" width="560" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="36" text-anchor="middle" fill="#153953" font-size="16">任务描述或参考图、设备卡与历史</text><rect x="6" y="82" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="110" text-anchor="middle" fill="#153953" font-size="16">Qwen3.8-27B 生成带短注释的 Python</text><path d="M280 52 V65 H280 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="156" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="184" text-anchor="middle" fill="#153953" font-size="16">持久化 Python 会话</text><path d="M280 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="230" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="93.33333333333333" y="258" text-anchor="middle" fill="#153953" font-size="16">分割与反投影</text><rect x="192.66666666666669" y="230" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="280" y="258" text-anchor="middle" fill="#153953" font-size="16">几何计算</text><rect x="379.3333333333333" y="230" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="466.66666666666663" y="258" text-anchor="middle" fill="#153953" font-size="16">末端与夹爪执行</text><path d="M280 200 V213 H93.33333333333333 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 200 V213 H466.66666666666663 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="304" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="332" text-anchor="middle" fill="#153953" font-size="16">图像、测量值、到位与夹持结果</text><path d="M93.33333333333333 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M466.66666666666663 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="378" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="406" text-anchor="middle" fill="#153953" font-size="16">继续下一轮或主动结束</text><path d="M280 348 V361 H280 V374 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N1["任务描述或参考图、设备卡与历史"]
+    N2["Qwen3.8-27B 生成带短注释的 Python"]
+    N1 --&gt; N2
+    N3["持久化 Python 会话"]
+    N2 --&gt; N3
+    N4["分割与反投影"]
+    N5["几何计算"]
+    N6["末端与夹爪执行"]
+    N3 --&gt; N4
+    N3 --&gt; N5
+    N3 --&gt; N6
+    N7["图像、测量值、到位与夹持结果"]
+    N4 --&gt; N7
+    N5 --&gt; N7
+    N6 --&gt; N7
+    N8["继续下一轮或主动结束"]
+    N7 --&gt; N8
+</pre></details></figure><h3>同一次调用里的条件分支</h3>
+<pre><code># 逻辑示意，省略姿态与机械臂参数
+above = center + np.array([0, 0, 0.08])
+if robo.move_to(above).reached:
+    if robo.move_to(center).reached:
+        grasp = robo.set_gripper(0)
+        if grasp.holding:
+            robo.move_to(above)
+# 持有信号尚不能确认物体身份，下一轮需要核对图像</code></pre>
+<p>单行 move_to 可以表达一个末端目标。多个目标加上条件分支，则可把接近、下降、闭合和试提放到一次调用里。代码运行中能读反馈，模型本身未必在每个动作后都重新推理。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1#S2">原文 §2.1–2.2</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/src/pyrualean/prompt.py">接口文档生成</a></p>
+</section>
+<section id="granularity"><span class="kicker">04　/　论文解读</span><h2>每五次调用中，约一次只观察或验证</h2>
+<table><thead><tr><th scope="col">基准</th><th scope="col">零次</th><th scope="col">一次</th><th scope="col">多次</th><th scope="col">平均命令数</th></tr></thead><tbody><tr><td data-col="基准">LIBERO</td><td data-col="零次">19.8%</td><td data-col="一次">52.6%</td><td data-col="多次">27.6%</td><td data-col="平均命令数">1.14</td></tr>
+<tr><td data-col="基准">LIBERO-PRO</td><td data-col="零次">20.6%</td><td data-col="一次">52.9%</td><td data-col="多次">26.5%</td><td data-col="平均命令数">1.12</td></tr>
+<tr><td data-col="基准">RoboDojo</td><td data-col="零次">18.7%</td><td data-col="一次">36.6%</td><td data-col="多次">44.7%</td><td data-col="平均命令数">2.56</td></tr>
+<tr><td data-col="基准">RoboTwin</td><td data-col="零次">20.6%</td><td data-col="一次">56.3%</td><td data-col="多次">23.0%</td><td data-col="平均命令数">1.14</td></tr>
+<tr><td data-col="基准">RoboLab</td><td data-col="零次">22.5%</td><td data-col="一次">47.9%</td><td data-col="多次">29.6%</td><td data-col="平均命令数">1.20</td></tr>
+<tr><td data-col="基准">五项均值</td><td data-col="零次">20.4%</td><td data-col="一次">49.3%</td><td data-col="多次">30.3%</td><td data-col="平均命令数">1.43</td></tr>
+</tbody></table>
+<p>RoboDojo 的部分循环会重复发命令，等待传送带、对手或示范者。平均 2.56 条命令不能直接理解为每轮推进了 2.56 个任务步骤。Dhow-S1 可以允许零动作、单目标和短轨迹三种输出，再单独测试变频调度与异步执行。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1#S2.SS2">原文表 1</a></p>
+</section>
+<section id="perception"><span class="kicker">05　/　论文解读</span><h2>Qwen 从 28.8% 降到零，损失发生在哪一步？</h2>
+<p>每一列都继承前一列已经撤掉的模块。先撤 SAM3，再撤度量深度反投影但保留相机矩阵，最后撤标定。Qwen 是开启 xhigh 的原始基座，其他三种模型使用 high。这里没有测最终 RL 模型直接读矩阵的准确率。</p>
+<h3>LIBERO-PRO · 单臂</h3>
+<table><thead><tr><th scope="col">模型</th><th scope="col">完整</th><th scope="col">去分割</th><th scope="col">再去深度</th><th scope="col">再去标定</th></tr></thead><tbody><tr><td data-col="模型">Qwen3.8-27B</td><td data-col="完整">28.8%</td><td data-col="去分割">22.5%</td><td data-col="再去深度">12.5%</td><td data-col="再去标定">0.0%</td></tr>
+<tr><td data-col="模型">GPT-6 Astra</td><td data-col="完整">69.3%</td><td data-col="去分割">66.0%</td><td data-col="再去深度">67.1%</td><td data-col="再去标定">36.9%</td></tr>
+<tr><td data-col="模型">GPT-6.1 Sol</td><td data-col="完整">70.0%</td><td data-col="去分割">69.9%</td><td data-col="再去深度">65.4%</td><td data-col="再去标定">22.4%</td></tr>
+<tr><td data-col="模型">GPT-6.2 Astra</td><td data-col="完整">81.8%</td><td data-col="去分割">85.8%</td><td data-col="再去深度">81.4%</td><td data-col="再去标定">77.6%</td></tr>
+</tbody></table>
+<h3>RoboDojo · 双臂</h3>
+<table><thead><tr><th scope="col">模型</th><th scope="col">完整</th><th scope="col">去分割</th><th scope="col">再去深度</th><th scope="col">再去标定</th></tr></thead><tbody><tr><td data-col="模型">Qwen3.8-27B</td><td data-col="完整">8.5%</td><td data-col="去分割">6.3%</td><td data-col="再去深度">2.2%</td><td data-col="再去标定">0.4%</td></tr>
+<tr><td data-col="模型">GPT-6 Astra</td><td data-col="完整">46.7%</td><td data-col="去分割">44.1%</td><td data-col="再去深度">38.9%</td><td data-col="再去标定">22.6%</td></tr>
+<tr><td data-col="模型">GPT-6.1 Sol</td><td data-col="完整">44.1%</td><td data-col="去分割">37.0%</td><td data-col="再去深度">38.1%</td><td data-col="再去标定">22.6%</td></tr>
+<tr><td data-col="模型">GPT-6.2 Astra</td><td data-col="完整">60.7%</td><td data-col="去分割">57.8%</td><td data-col="再去深度">52.6%</td><td data-col="再去标定">44.8%</td></tr>
+</tbody></table>
+<strong>对 Qwen，最后一次移除标定对应 12.5 个百分点。</strong>28.8 个百分点是三次移除的总变化。若保留深度、只撤掉相机到机器人基座的外参，结果仍需补测。
+<p>GPT-6.2 Astra 在 LIBERO-PRO 仅用 RGB 仍达 77.6%。外观先验、历史运动和场景规律都可能提供几何线索。单凭这张表，无法区分模型是在估计相机、利用任务规律，还是通过交互反复修正。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1#S2.SS3">原文 §2.3，表 2</a>　·　<a href="../ablation.html#geometry-test">深度与外参的独立对照</a></p>
+</section>
+<section id="camera"><span class="kicker">06　/　源码核对</span><h2>一堆数字怎样变成空间判断？</h2>
+<p>给模型一张 RGB 图、一组内参 K 和一个相机到基座的变换矩阵，它需要把像素、视线、深度与动作方向关联起来。能够解释焦距的含义，只验证了这条链路的第一步。</p>
+<pre><code>K = [[615.3,   0.0, 320.1],
+     [  0.0, 615.8, 240.2],
+     [  0.0,   0.0,   1.0]]
+T_base_from_camera = [
+  [0.866,  0.250, -0.433,  0.52],
+  [0.500, -0.433,  0.750, -0.31],
+  [0.000, -0.866, -0.500,  0.85],
+  [0.000,  0.000,  0.000,  1.00]]</code></pre>
+<p class="source">矩阵为说明用的数值例子。平移单位为米，旋转元素取近似值。实际输入需同时说明坐标轴约定、变换方向、图像裁剪与时间戳。</p>
+<table><thead><tr><th scope="col">能力</th><th scope="col">独立测试方法</th></tr></thead><tbody><tr><td data-col="能力">读懂定义</td><td data-col="独立测试方法">指出焦距、主点、平移所在位置与单位</td></tr>
+<tr><td data-col="能力">判断方向</td><td data-col="独立测试方法">给定旋转矩阵，判断基座 +X 投向画面的哪一侧</td></tr>
+<tr><td data-col="能力">调用计算</td><td data-col="独立测试方法">生成代码并验证投影或反投影误差</td></tr>
+<tr><td data-col="能力">直接求解</td><td data-col="独立测试方法">禁用工具，在未见视角下从图像与矩阵直接输出基座位移</td></tr>
+</tbody></table>
+<h3>源码里发生了两次转换</h3>
+<p>第一，<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/src/pyrualean/harness.py">harness.py</a> 的 left_on_left 从相机到世界的旋转矩阵取 R₀₀，判断图像右向轴在世界 X 轴上的分量。绝对值小于 0.5 时方向不够明确，返回未知。否则用符号判断左右是否一致。</p>
+<pre><code># 按公开实现简写
+right_x = float(T_world_from_camera[0][0])
+left_on_left = None if abs(right_x) &lt; 0.5 else right_x &gt; 0</code></pre>
+<p>Camera.phrase 在固定相机左右相反时明确提示，机器人左侧对应画面右侧。field_of_view 还从图像尺寸与焦距计算视场角。这些描述只覆盖部分几何关系，无法替代完整外参。</p>
+<p>第二，<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/src/pyrualean/robodojo.py">robodojo.py</a> 把原始参数与测量结果分开提供。策略可以按需读取矩阵，也可以让程序直接返回三维点。</p>
+<table><thead><tr><th scope="col">接口</th><th scope="col">模型或生成的程序得到什么</th></tr></thead><tbody><tr><td data-col="接口">camera_meta</td><td data-col="模型或生成的程序得到什么">图像形状、3 × 3 内参、4 × 4 相机到世界外参、深度可用性。腕部相机外参随手臂变化</td></tr>
+<tr><td data-col="接口">back_project(row, col)</td><td data-col="模型或生成的程序得到什么">像素射线遇到的第一个可见表面点及深度。物体边缘可能落在背景</td></tr>
+<tr><td data-col="接口">locate(text_prompt)</td><td data-col="模型或生成的程序得到什么">按文本定位并测量目标的三维信息。目标测量仍需结合接触位置与夹爪几何</td></tr>
+</tbody></table>
+<figure class="flow" id="fig3"><figcaption>图 3　同一标定可走三条不同路径<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="同一标定可走三条不同路径" viewBox="0 0 560 282" width="560" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="36" text-anchor="middle" fill="#153953" font-size="16">相机内外参、图像与当前状态</text><rect x="6" y="82" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="93.33333333333333" y="110" text-anchor="middle" fill="#153953" font-size="16">原始矩阵</text><rect x="192.66666666666669" y="82" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="280" y="110" text-anchor="middle" fill="#153953" font-size="16">空间语言提示</text><rect x="379.3333333333333" y="82" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="466.66666666666663" y="110" text-anchor="middle" fill="#153953" font-size="16">程序计算</text><path d="M280 52 V65 H93.33333333333333 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 52 V65 H280 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 52 V65 H466.66666666666663 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="93.33333333333333" y="184" text-anchor="middle" fill="#153953" font-size="16">模型读数值</text><rect x="192.66666666666669" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="280" y="184" text-anchor="middle" fill="#153953" font-size="16">模型判断方向</text><rect x="379.3333333333333" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="466.66666666666663" y="184" text-anchor="middle" fill="#153953" font-size="16">反投影得到三维点</text><path d="M93.33333333333333 126 V139 H93.33333333333333 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M466.66666666666663 126 V139 H466.66666666666663 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="230" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="258" text-anchor="middle" fill="#153953" font-size="16">比较相同目标下的基座位移与误差</text><path d="M93.33333333333333 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M466.66666666666663 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N1["相机内外参、图像与当前状态"]
+    N2["原始矩阵"]
+    N3["空间语言提示"]
+    N4["程序计算"]
+    N1 --&gt; N2
+    N1 --&gt; N3
+    N1 --&gt; N4
+    N5["模型读数值"]
+    N6["模型判断方向"]
+    N7["反投影得到三维点"]
+    N2 --&gt; N5
+    N3 --&gt; N6
+    N4 --&gt; N7
+    N8["比较相同目标下的基座位移与误差"]
+    N5 --&gt; N8
+    N6 --&gt; N8
+    N7 --&gt; N8
+</pre></details></figure><strong>坐标约定容易造成符号错误。</strong>公开的 RoboDojo 接口将相机前方定义为 −Z、上方为 +Y。下文的针孔推导使用前方 +Z、下方 +Y。采用相同 X 轴时，两种相机坐标之间需将 Y、Z 同时取反。接口接收行、列，常见像素记法 (u,v) 则按列、行排列。
+</section>
+<section id="rotate"><span class="kicker">07　/　交互推导 · 非模型实测</span><h2>图像不变，基坐标轴旋转 90°</h2>
+<p>设相机正对工作平面，画面右方与上方为初始 +X、+Y，目标在夹爪正右方 50 mm。只重新定义动作输出坐标系，夹爪、相机和物体都不动。蓝色轴表示新的基坐标系，橙色箭头表示同一段物理位移。</p>
+<div class="geo"><svg viewBox="0 0 360 255" role="img" aria-label="夹爪与目标保持不动，蓝色基坐标轴随角度转动。橙色箭头始终朝向右方。">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse" x="0" y="8"><path d="M0 20V0H20" stroke="#d9e5ef" stroke-width="1" fill="none"/></pattern></defs>
+<rect width="360" height="255" fill="url(#grid)"/><g id="basis" fill="#1e629b" stroke="#1e629b" stroke-width="2.4"><path d="M160 128h80m-7 -5 7 5-7 5 M160 128V48m-5 7 5-7 5 7" fill="none"/></g>
+<text id="axisX" class="ax" text-anchor="middle" x="256" y="133">+X</text><text id="axisY" class="ax" text-anchor="middle" x="160" y="37">+Y</text>
+<path d="M160 128H310l-9 -5m9 5-9 5" fill="none" stroke="#ce651a" stroke-width="2.8" stroke-dasharray="5 3"/><circle cx="160" cy="128" r="5" fill="#173348"/><circle cx="310" cy="128" r="6" fill="#ce651a"/><text x="291" y="110" class="goal">目标</text><text x="105" y="153">夹爪</text>
+</svg><label for="theta">基坐标轴逆时针旋转 <b id="angle">0°</b><input type="range" id="theta" min="-180" max="180" step="1" value="0"></label><div><button type="button" data-angle="0">0°</button><button type="button" data-angle="45">45°</button><button type="button" data-angle="90">90°</button><button type="button" data-angle="180">180°</button></div><output for="theta" id="motion" aria-live="polite">ΔX = +50.0 mm　ΔY = 0.0 mm</output></div><div class="eq">Δp′ = R(−θ) Δp = (50 cos θ, −50 sin θ) mm</div>
+<p>当坐标轴逆时针旋转 90°，原来的 +X 位移写成 −Y。转到 180° 则变成 −X。如果模型始终输出 +X，说明它的答案没有跟随坐标定义变化。</p>
+<strong>成对测试时要同步变换所有基座相关字段。</strong>包括外参、当前位姿、历史动作和工作空间边界。固定原图及物理任务，将预测变回同一世界系后比较误差。只改外参、其余坐标保持原值，会额外引入输入冲突，适合作为另一项鲁棒性试验。
+</section>
+<section id="jacobian"><span class="kicker">08　/　几何推导</span><h2>知道像素偏差，还缺哪些条件？</h2>
+<p>理想针孔相机下，先去畸变。假设目标和夹爪处于相同的光轴深度 Z，且位移与成像平面平行。此时主点在差分中抵消。</p>
+<div class="eq">ΔX<sub>cam</sub> = Z Δu / f<sub>x</sub> = 0.6 × 50 / 600 = 0.05 m</div>
+<p>只要深度换成 1.2 m，同样的 50 px 就对应 10 cm。单幅图像加标定可以确定一条视线，额外的深度、已知平面或多视角对应关系才能确定沿射线的位置。</p>
+<h3>把当前局部运动规律交给求解器</h3>
+<p>固定相机观察移动的末端点。令 (X,Y,Z) 为该点的相机坐标，R 为基座到相机的旋转。局部图像雅可比给出三维平移与像素变化的一阶关系。</p>
+<div class="eq">Δ(u,v)ᵀ ≈ J Δp<sub>base</sub></div>
+<pre><code>J = [[fx/Z,    0, -fx·X/Z²],
+     [   0, fy/Z, -fy·Y/Z²]] @ R_cam_from_base</code></pre>
+<p>这是 2 × 3 矩阵，通常存在不可观测的方向。固定高度把变量减少到两个，还需要剩余两列线性独立。若是腕部相机观察静止目标，应改用相机运动对应的交互矩阵，并计入旋转与手眼变换。</p>
+<table><thead><tr><th scope="col">基座平移示例</th><th scope="col">横向像素变化</th><th scope="col">纵向像素变化</th></tr></thead><tbody><tr><td data-col="基座平移示例">+X 1 cm</td><td data-col="横向像素变化">−9.2</td><td data-col="纵向像素变化">+0.8</td></tr>
+<tr><td data-col="基座平移示例">+Y 1 cm</td><td data-col="横向像素变化">+1.3</td><td data-col="纵向像素变化">−6.5</td></tr>
+<tr><td data-col="基座平移示例">+Z 1 cm</td><td data-col="横向像素变化">+0.2</td><td data-col="纵向像素变化">−7.1</td></tr>
+</tbody></table>
+<p>若夹爪从 (320, 240) 对准 (274, 244)，需要的像素变化为 (−46, +4)。在高度固定的线性近似下，第一行乘 5 刚好匹配，得到 +X 5 cm。实际应小步复测，避免把局部近似外推太远。</p>
+<p class="source">表中为独立构造的线性算例，与上面的矩阵、交互图分开使用。实际图像缩放或裁剪后，必须同步更新内参和像素坐标。</p>
+</section>
+<section id="representations"><span class="kicker">09　/　Dhow-S1 研究设想</span><h2>什么信息值得交给 Sys1？</h2>
+<table><thead><tr><th scope="col">表达</th><th scope="col">能帮助回答什么</th><th scope="col">主要限制</th></tr></thead><tbody><tr><td data-col="表达">内外参矩阵</td><td data-col="能帮助回答什么">任意点如何跨坐标系变换</td><td data-col="主要限制">需要正确约定、精确运算与深度约束</td></tr>
+<tr><td data-col="表达">空间语义</td><td data-col="能帮助回答什么">机器人左侧在图像哪边</td><td data-col="主要限制">精确距离与斜向耦合会丢失</td></tr>
+<tr><td data-col="表达">局部运动映射</td><td data-col="能帮助回答什么">移动 1 cm，像素如何变化</td><td data-col="主要限制">只在当前构型和深度附近有效</td></tr>
+<tr><td data-col="表达">投影坐标轴</td><td data-col="能帮助回答什么">夹爪附近各方向与实际尺度</td><td data-col="主要限制">遮挡、透视和投影重叠会误导</td></tr>
+<tr><td data-col="表达">运动前后观测</td><td data-col="能帮助回答什么">实际运动与视觉变化怎样关联</td><td data-col="主要限制">一次平移只能约束部分方向</td></tr>
+<tr><td data-col="表达">三维测量</td><td data-col="能帮助回答什么">目标表面点与 TCP 的相对位置</td><td data-col="主要限制">深度误差、边缘与接触点选取</td></tr>
+</tbody></table>
+<p>例如记录末端从 (0.35, 0.12, 0.30) m 到 (0.40, 0.12, 0.30) m 的两帧图像。若跟踪点一致、场景静止，可以估计一次 +X 5 cm 对应的局部像素变化。要区分控制偏差和成像关系，应保存实测位移，并补充其他独立方向的观测。</p>
+<figure class="flow" id="fig4"><figcaption>图 4　按当前问题选择几何证据<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="按当前问题选择几何证据" viewBox="0 0 560 356" width="560" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="36" text-anchor="middle" fill="#153953" font-size="16">标定、设备约定与近期观测</text><rect x="6" y="82" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="110" text-anchor="middle" fill="#153953" font-size="16">Sys2 生成持续运行的上下文程序</text><path d="M280 52 V65 H280 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="93.33333333333333" y="184" text-anchor="middle" fill="#153953" font-size="16">投影坐标轴</text><rect x="192.66666666666669" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="280" y="184" text-anchor="middle" fill="#153953" font-size="16">局部运动映射</text><rect x="379.3333333333333" y="156" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="466.66666666666663" y="184" text-anchor="middle" fill="#153953" font-size="16">三维测量与历史</text><path d="M280 126 V139 H93.33333333333333 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 126 V139 H466.66666666666663 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="230" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="258" text-anchor="middle" fill="#153953" font-size="16">Sys1 判断目标、约束与证据是否一致</text><path d="M93.33333333333333 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M466.66666666666663 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="304" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="332" text-anchor="middle" fill="#153953" font-size="16">输出可验证的解或明确缺少的条件</text><path d="M280 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N1["标定、设备约定与近期观测"]
+    N2["Sys2 生成持续运行的上下文程序"]
+    N1 --&gt; N2
+    N3["投影坐标轴"]
+    N4["局部运动映射"]
+    N5["三维测量与历史"]
+    N2 --&gt; N3
+    N2 --&gt; N4
+    N2 --&gt; N5
+    N6["Sys1 判断目标、约束与证据是否一致"]
+    N3 --&gt; N6
+    N4 --&gt; N6
+    N5 --&gt; N6
+    N7["输出可验证的解或明确缺少的条件"]
+    N6 --&gt; N7
+</pre></details></figure><strong>信息充分性</strong>问的是具有相同观测的两种物理情形是否要求互相冲突的动作。<strong>表示可用性</strong>问的是，在必要条件已经给定时，有限计算预算内的模型能否用好它们。前者需要补证据，后者可以先改变表达。
+</section>
+<section id="rcr"><span class="kicker">10　/　论文解读</span><h2>夹爪闭合了，为什么下一轮还需要一句话？</h2>
+<p>Residual Contextual Reasoning（RCR）把程序尚未表达的任务信息写在代码旁。坐标计算、先后顺序与条件检查已经由程序记录。注释可以留下之前的失败、待核实的目标和当前不确定性。后续轮次能同时读取代码和这些注释。</p>
+<pre><code># 动作日志只记录闭合与试提
+# 补充观察示意：试提后碗仍在桌面，先前的夹持判断存疑</code></pre>
+<p>作者在同一批 2,048 条成功轨迹上训练两个 SFT 模型，一组删掉注释，另一组保留。可执行语句相同。</p>
+<table><thead><tr><th scope="col">环境</th><th scope="col">仅代码</th><th scope="col">代码 + RCR</th><th scope="col">变化（百分点）</th></tr></thead><tbody><tr><td data-col="环境">LIBERO</td><td data-col="仅代码">76.5%</td><td data-col="代码 + RCR">75.5%</td><td data-col="变化（百分点）">−1.0</td></tr>
+<tr><td data-col="环境">LIBERO-PRO</td><td data-col="仅代码">65.1%</td><td data-col="代码 + RCR">66.1%</td><td data-col="变化（百分点）">+1.0</td></tr>
+<tr><td data-col="环境">RoboDojo</td><td data-col="仅代码">18.9%</td><td data-col="代码 + RCR">19.6%</td><td data-col="变化（百分点）">+0.7</td></tr>
+<tr><td data-col="环境">RoboTwin</td><td data-col="仅代码">42.0%</td><td data-col="代码 + RCR">48.6%</td><td data-col="变化（百分点）">+6.6</td></tr>
+<tr><td data-col="环境">RoboLab</td><td data-col="仅代码">40.4%</td><td data-col="代码 + RCR">52.5%</td><td data-col="变化（百分点）">+12.1</td></tr>
+</tbody></table>
+<table><thead><tr><th scope="col">未见基准</th><th scope="col">重复代码回合占比</th><th scope="col">宣布成功时确实成功的比例</th></tr></thead><tbody><tr><td data-col="未见基准">RoboTwin</td><td data-col="重复代码回合占比">12.7% → 0.4%</td><td data-col="宣布成功时确实成功的比例">43.0% → 56.1%</td></tr>
+<tr><td data-col="未见基准">RoboLab</td><td data-col="重复代码回合占比">35.8% → 3.3%</td><td data-col="宣布成功时确实成功的比例">54.6% → 69.9%</td></tr>
+</tbody></table>
+<p>双方都能完成的未见任务中，RCR 版本少调用 10%–25%，每轮回复却长了 52%–85%，整条任务多生成 13%–66% 的 token。与 PEAR 的长推理相比节约 token，与纯代码相比则有额外成本。</p>
+<p>这组消融同时改变了训练监督和历史输入。要解释收益来自哪里，可以固定当前图像与动作历史，分别开关「本轮写出判断」和「下轮读到判断」，再加入同长度但无关的文字作为对照。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1#S4.SS2">原文 §4.2，表 4</a>　·　<a href="../ablation.html#memory-test">抓空后的同帧回放</a>　·　<a href="turborua.html#cot">对读 TurboRUA 的 CoT 压缩</a></p>
+</section>
+<section id="training"><span class="kicker">11　/　论文解读</span><h2>先教会写短程序，再让学生学会自己结束</h2>
+<figure class="flow" id="fig5"><figcaption>图 5　两阶段后训练与留出测试<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="两阶段后训练与留出测试" viewBox="0 0 560 504" width="560" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="36" text-anchor="middle" fill="#153953" font-size="16">GPT-6 Astra 依据教师专用指导生成代码和短注释</text><rect x="6" y="82" width="268" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="140" y="110" text-anchor="middle" fill="#153953" font-size="16">LIBERO 1,024 条成功轨迹</text><rect x="286" y="82" width="268" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="420" y="110" text-anchor="middle" fill="#153953" font-size="16">RoboDojo 1,024 条成功轨迹</text><path d="M280 52 V65 H140 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 52 V65 H420 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="156" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="184" text-anchor="middle" fill="#153953" font-size="16">移除教师专用指导，用带注释的程序监督 Qwen-27B</text><path d="M140 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M420 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="230" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="258" text-anchor="middle" fill="#153953" font-size="16">关闭扩展思考，进行多仿真环境在线采样</text><path d="M280 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="304" width="268" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="140" y="332" text-anchor="middle" fill="#153953" font-size="16">LIBERO 全部 40 项</text><rect x="286" y="304" width="268" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="420" y="332" text-anchor="middle" fill="#153953" font-size="16">RoboDojo 选取 21 项</text><path d="M280 274 V287 H140 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 274 V287 H420 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="378" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="406" text-anchor="middle" fill="#153953" font-size="16">GRPO 与 Score Centering，共 390 次优化</text><path d="M140 348 V361 H280 V374 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M420 348 V361 H280 V374 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="452" width="268" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="140" y="480" text-anchor="middle" fill="#153953" font-size="16">未见仿真环境</text><rect x="286" y="452" width="268" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="420" y="480" text-anchor="middle" fill="#153953" font-size="16">双臂 Franka 真机</text><path d="M280 422 V435 H140 V448 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 422 V435 H420 V448 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N1["GPT-6 Astra 依据教师专用指导生成代码和短注释"]
+    N2["LIBERO 1,024 条成功轨迹"]
+    N3["RoboDojo 1,024 条成功轨迹"]
+    N1 --&gt; N2
+    N1 --&gt; N3
+    N4["移除教师专用指导，用带注释的程序监督 Qwen-27B"]
+    N2 --&gt; N4
+    N3 --&gt; N4
+    N5["关闭扩展思考，进行多仿真环境在线采样"]
+    N4 --&gt; N5
+    N6["LIBERO 全部 40 项"]
+    N7["RoboDojo 选取 21 项"]
+    N5 --&gt; N6
+    N5 --&gt; N7
+    N8["GRPO 与 Score Centering，共 390 次优化"]
+    N6 --&gt; N8
+    N7 --&gt; N8
+    N9["未见仿真环境"]
+    N10["双臂 Franka 真机"]
+    N8 --&gt; N9
+    N8 --&gt; N10
+</pre></details></figure><h3>第一阶段 · Residual Context Distillation</h3>
+<p>教师生成程序时有额外指导。学生看不到这段教师专用提示，只从任务、观测和历史中学习生成代码与短注释。训练数据单位是成功轨迹，一条轨迹里可以有多轮决策。两个训练阶段都冻结视觉编码器。</p>
+<h3>第二阶段 · 多环境强化学习</h3>
+<p>RoboDojo 只选 SFT 成功率介于 5%–85% 的任务，降低稀疏奖励下组内全败或全胜的概率。仿真器隐藏成功检查，达成目标时不自动通知模型。策略需主动宣布完成。</p>
+<div class="eq">R = 𝟙[调用 finish("success") 且判据成立]</div>
+<p>GRPO 不使用学习型价值网络，也没有 KL 惩罚。每批采样用于两次优化，Score Centering 用来修正采样和训练分布不一致引起的梯度偏差。平均训练奖励由 0.53 提高至 0.75。五项基准上，宣布成功时确实成功的平均比例由 66.2% 提高到 74.0%。</p>
+<p>项目页报告 RL 使用四台八卡 B300 节点，整个后训练约 12,000 H100 等效 GPU 小时。Dhow-S1 可先用 SFT 验证跨本体的方向判断和失败恢复，再决定哪些任务值得投入在线采样。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1#S3">论文 §3</a>　·　<a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">项目页 §3.3</a></p>
+</section>
+<section id="finish"><span class="kicker">12　/　公开记录复算</span><h2>机器人曾经做对，能否在正确时机停下？</h2>
+<p>主表按预算内任一时刻满足判据计分。作者还公开了主动宣布成功并满足结束协议的记录。下面两列分母都是全部评测回合，和上节按「宣布成功次数」计算的正确率不同。</p>
+<table><thead><tr><th scope="col">仿真基准</th><th scope="col">预算内曾成功</th><th scope="col">主动正确结束</th><th scope="col">相差回合</th></tr></thead><tbody><tr><td data-col="仿真基准">LIBERO</td><td data-col="预算内曾成功">177/200 · 88.5%</td><td data-col="主动正确结束">175/200 · 87.5%</td><td data-col="相差回合">2</td></tr>
+<tr><td data-col="仿真基准">LIBERO-PRO</td><td data-col="预算内曾成功">645/800 · 80.6%</td><td data-col="主动正确结束">627/800 · 78.4%</td><td data-col="相差回合">18</td></tr>
+<tr><td data-col="仿真基准">RoboDojo</td><td data-col="预算内曾成功">92/270 · 34.1%</td><td data-col="主动正确结束">92/270 · 34.1%</td><td data-col="相差回合">0</td></tr>
+<tr><td data-col="仿真基准">RoboTwin</td><td data-col="预算内曾成功">140/245 · 57.1%</td><td data-col="主动正确结束">121/245 · 49.4%</td><td data-col="相差回合">19</td></tr>
+<tr><td data-col="仿真基准">RoboLab</td><td data-col="预算内曾成功">147/240 · 61.2%</td><td data-col="主动正确结束">130/240 · 54.2%</td><td data-col="相差回合">17</td></tr>
+</tbody></table>
+<p>两项未见测试中共 36 个回合曾满足判据，但未按结束协议成功。可能涉及未及时结束、后续动作破坏结果或执行中断，单靠这两个布尔字段无法归因。RoboTwin 部分事件型任务允许保留曾经达成的事件，不能统一解释为末帧仍满足所有条件。</p>
+<details class="fold"><summary>复算方法与原始记录</summary>
+<p>在官方 Coder 分支根目录运行以下代码。表格沿用作者显示的主表舍入方式。</p>
+<pre><code>from pathlib import Path
+import json
+for name in ["libero", "libero_pro", "robodojo", "robotwin", "robolab"]:
+    path = Path("eval/reference") / (name + ".jsonl")
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    hits = sum(r["solved_within_budget"] for r in rows)
+    ends = sum(r["finish_success"] for r in rows)
+    print(name, len(rows), hits, ends)</code></pre>
+<p class="source"><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Coder/eval/reference">原始 JSONL</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/eval/run.py">字段写入</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/eval/summarize.py">统计公式</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/src/pyrualean/episode_end.py">结束判定</a></p>
+</details>
+<h3>任务提示里还有哪些额外信息？</h3>
+<p>公开代码的 finish 协议会为部分任务补充达标条件。例如开笔记本时指定评测哪只手，双臂提锅时说明高度、手柄距离和倾斜限制。这些约束不直接给出物体真值位姿或整段技能，但会减少任务歧义。对比不同策略时应记录同一份任务条件，并分开报告自然指令与补充判据的成绩。</p>
+<p class="source"><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/src/pyrualean/robotwin_judging.py">RoboTwin 逐任务规则</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/src/pyrualean/harness.py">judging_lines 与 render_card</a></p>
+</section>
+<section id="serving"><span class="kicker">13　/　论文解读</span><h2>27B 的 150 ms 在什么条件下成立？</h2>
+<p>LIBERO 中，PyRUA-Coder 每轮平均生成 154 个 token，PEAR 为 2,850 个。统计整条任务，五项基准上的生成量相差约 18–45 倍。结构化 Python 有大量重复的语法和 API 名称，为投机解码提供了有利条件。</p>
+<figure class="flow" id="fig6"><figcaption>图 6　机器人代码上的多 Token 预测<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="机器人代码上的多 Token 预测" viewBox="0 0 560 356" width="560" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="36" text-anchor="middle" fill="#153953" font-size="16">用机器人程序轨迹蒸馏原生 MTP 草稿头</text><rect x="6" y="82" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="110" text-anchor="middle" fill="#153953" font-size="16">预测多个候选 token</text><path d="M280 52 V65 H280 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="156" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="184" text-anchor="middle" fill="#153953" font-size="16">主模型进行块验证</text><path d="M280 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="230" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="258" text-anchor="middle" fill="#153953" font-size="16">接受通过验证的前缀</text><path d="M280 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="304" width="268" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="140" y="332" text-anchor="middle" fill="#153953" font-size="16">继续生成并验证</text><rect x="286" y="304" width="268" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="420" y="332" text-anchor="middle" fill="#153953" font-size="16">本轮程序完成</text><path d="M280 274 V287 H140 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 274 V287 H420 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N1["用机器人程序轨迹蒸馏原生 MTP 草稿头"]
+    N2["预测多个候选 token"]
+    N1 --&gt; N2
+    N3["主模型进行块验证"]
+    N2 --&gt; N3
+    N4["接受通过验证的前缀"]
+    N3 --&gt; N4
+    N5["继续生成并验证"]
+    N6["本轮程序完成"]
+    N4 --&gt; N5
+    N4 --&gt; N6
+</pre></details></figure><table><thead><tr><th scope="col">设置</th><th scope="col">结果</th><th scope="col">怎样理解</th></tr></thead><tbody><tr><td data-col="设置">原生 MTP</td><td data-col="结果">3.75 token/步</td><td data-col="怎样理解">留出集标准验证均值</td></tr>
+<tr><td data-col="设置">机器人代码蒸馏后</td><td data-col="结果">5.75 token/步</td><td data-col="怎样理解">同设置，均值提高约 53%</td></tr>
+<tr><td data-col="设置">Block Verification</td><td data-col="结果">最高 7.90 token/步</td><td data-col="怎样理解">真机峰值，不能当作平均吞吐</td></tr>
+<tr><td data-col="设置">本地 48 GB RTX 4090</td><td data-col="结果">0.91 s/轮</td><td data-col="怎样理解">FP8 主干、BF16 KV、L2 常驻草稿头，与感知共享 GPU</td></tr>
+<tr><td data-col="设置">云端双 B300</td><td data-col="结果">0.15 s/轮</td><td data-col="怎样理解">NVFP4、DFlash2 和双卡解码内核</td></tr>
+</tbody></table>
+<p>论文对照 PEAR 的 5090 为 12.9 s、GB300 为 3.8 s。硬件与推理系统不同。代码的接受率也不能直接外推到连续坐标。对于目标为 200–400 ms 的 Sys1，应分别测视觉编码、增量预填充、生成、传输和动作生效的 P50/P95。</p>
+<table><thead><tr><th scope="col">S1 候选路径</th><th scope="col">要测的关键变量</th></tr></thead><tbody><tr><td data-col="S1 候选路径">短自回归输出</td><td data-col="要测的关键变量">固定历史与图像量，测不同输出长度的延迟</td></tr>
+<tr><td data-col="S1 候选路径">MTP 与投机解码</td><td data-col="要测的关键变量">分别统计语法、坐标数字和语义反馈的接受率</td></tr>
+<tr><td data-col="S1 候选路径">固定长度并行解码</td><td data-col="要测的关键变量">比较多轮缓存重用成本和提前结束的浪费</td></tr>
+<tr><td data-col="S1 候选路径">JEV 类并行预测头</td><td data-col="要测的关键变量">检查位姿精度与多类型求解能力是否同时保留</td></tr>
+</tbody></table>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1#S5.SS1">原文 §5.1，图 8</a></p>
+</section>
+<section id="real"><span class="kicker">14　/　论文解读</span><h2>七类演示中，两类有连续十次试验</h2>
+<p>未使用真机示范进行后训练。部署平台为双臂 Franka Research 3、两个 Robotiq 2F-85、顶部 ZED-M 和两个腕部 RealSense D405。作者展示了不同输入形式下的完整操作过程。</p>
+<table><thead><tr><th scope="col">任务</th><th scope="col">输入与关键行为</th><th scope="col">表 6 平均耗时</th></tr></thead><tbody><tr><td data-col="任务">白板绘画</td><td data-col="输入与关键行为">参考图，提取笔画并校准笔尖接触</td><td data-col="表 6 平均耗时">280.6 s</td></tr>
+<tr><td data-col="任务">玩具分类</td><td data-col="输入与关键行为">语言，区分软硬玩具并分篮</td><td data-col="表 6 平均耗时">368.3 s</td></tr>
+<tr><td data-col="任务">遮挡搜索</td><td data-col="输入与关键行为">目标照片，移开遮挡物</td><td data-col="表 6 平均耗时">206.4 s</td></tr>
+<tr><td data-col="任务">实验室操作</td><td data-col="输入与关键行为">语言，操作玻璃器皿和滴管</td><td data-col="表 6 平均耗时">57.0 s</td></tr>
+<tr><td data-col="任务">积木排列</td><td data-col="输入与关键行为">目标图，发现倾斜后重新抓取</td><td data-col="表 6 平均耗时">81.6 s</td></tr>
+<tr><td data-col="任务">叠毛巾</td><td data-col="输入与关键行为">语言，双臂配合折叠</td><td data-col="表 6 平均耗时">89.0 s</td></tr>
+<tr><td data-col="任务">桌面整理</td><td data-col="输入与关键行为">语言，连续执行多个整理要求</td><td data-col="表 6 平均耗时">110.3 s</td></tr>
+</tbody></table>
+<table><thead><tr><th scope="col">表 7 重复试验</th><th scope="col">成功率</th><th scope="col">仅成功回合均值</th><th scope="col">失败观察</th></tr></thead><tbody><tr><td data-col="表 7 重复试验">参考图堆叠</td><td data-col="成功率">7/10</td><td data-col="仅成功回合均值">99.6 s，12.1 次调用</td><td data-col="失败观察">两次人工停止，一次服务连接中断</td></tr>
+<tr><td data-col="表 7 重复试验">杂乱场景搜索</td><td data-col="成功率">8/10</td><td data-col="仅成功回合均值">108.8 s，17.4 次调用</td><td data-col="失败观察">一次错认目标，一次控制器停止</td></tr>
+</tbody></table>
+<p>每项连续十次，人工重建场景，根据视频终态判定。小样本能显示具体失败方式，尚不足以推断七类任务的总体可靠性。单轮约一秒与高频力触反馈的时间尺度仍有明显距离。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1#S5">论文 §5，表 6–7</a>　·　<a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">查看作者演示与连续试验</a></p>
+</section>
+<section id="solver"><span class="kicker">15　/　Dhow-S1 研究设想</span><h2>哪些判断由模型留下，哪些事实由程序记录？</h2>
+<p>PyRUA-Coder 每轮生成执行程序 Pₜ 及注释 rₜ。Dhow-S1 可以把可复用的几何计算放在 Sys2 按任务生成的程序中，持续更新上下文。Sys1 读取当前条件，输出求解结果 yₜ，必要时附一句影响下一轮的判断 rₜ。</p>
+<div class="eq">H<sub>τ</sub> = Sys2(L, T, G)　　C<sub>t</sub> = H<sub>τ</sub>(o<sub>≤t</sub>, h<sub>t</sub>, G)</div>
+<div class="eq">(y<sub>t</sub>, r<sub>t</sub>) = π<sub>θ</sub>(C<sub>t</sub>)　　a = Sys0(y<sub>t</sub>, s, f)</div>
+<p>其中 L 为任务，T 为可用接口，G 为已知规则，h 包含此前的输出与执行结果。只有可执行的动作进入 Sys0。信息不足时，反馈交给 Sys2，后者按需更新程序。τ 表示程序更新时刻，无需每个决策周期都调用上层。</p>
+<figure class="flow" id="fig7"><figcaption>图 7　三层系统中的信息去向<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="三层系统中的信息去向" viewBox="0 0 560 430" width="560" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="36" text-anchor="middle" fill="#153953" font-size="16">Sys2 按任务生成或修订上下文程序</text><rect x="6" y="82" width="268" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="140" y="110" text-anchor="middle" fill="#153953" font-size="16">环境规则与参考资料</text><rect x="286" y="82" width="268" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="420" y="110" text-anchor="middle" fill="#153953" font-size="16">近期观测与执行反馈</text><path d="M280 52 V65 H140 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 52 V65 H420 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="156" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="184" text-anchor="middle" fill="#153953" font-size="16">Harness 构造当前多模态问题</text><path d="M140 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M420 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="230" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="258" text-anchor="middle" fill="#153953" font-size="16">Sys1 输出求解结果与可选的短判断</text><path d="M280 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="304" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="93.33333333333333" y="332" text-anchor="middle" fill="#153953" font-size="16">位姿或稀疏轨迹</text><rect x="192.66666666666669" y="304" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="280" y="332" text-anchor="middle" fill="#153953" font-size="16">分类或定位</text><rect x="379.3333333333333" y="304" width="174.66666666666666" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="466.66666666666663" y="332" text-anchor="middle" fill="#153953" font-size="16">缺少必要信息</text><path d="M280 274 V287 H93.33333333333333 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 274 V287 H466.66666666666663 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="378" width="174.66666666666666" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="93.33333333333333" y="406" text-anchor="middle" fill="#153953" font-size="16">Sys0 高频执行</text><rect x="192.66666666666669" y="378" width="174.66666666666666" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="406" text-anchor="middle" fill="#153953" font-size="16">转入下轮上下文</text><rect x="379.3333333333333" y="378" width="174.66666666666666" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="466.66666666666663" y="406" text-anchor="middle" fill="#153953" font-size="16">请求 Sys2 补充</text><path d="M93.33333333333333 348 V361 H93.33333333333333 V374 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 348 V361 H280 V374 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M466.66666666666663 348 V361 H466.66666666666663 V374 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N1["Sys2 按任务生成或修订上下文程序"]
+    N2["环境规则与参考资料"]
+    N3["近期观测与执行反馈"]
+    N1 --&gt; N2
+    N1 --&gt; N3
+    N4["Harness 构造当前多模态问题"]
+    N2 --&gt; N4
+    N3 --&gt; N4
+    N5["Sys1 输出求解结果与可选的短判断"]
+    N4 --&gt; N5
+    N6["位姿或稀疏轨迹"]
+    N7["分类或定位"]
+    N8["缺少必要信息"]
+    N5 --&gt; N6
+    N5 --&gt; N7
+    N5 --&gt; N8
+    N9["Sys0 高频执行"]
+    N10["转入下轮上下文"]
+    N11["请求 Sys2 补充"]
+    N6 --&gt; N9
+    N7 --&gt; N10
+    N8 --&gt; N11
+</pre></details></figure><table><thead><tr><th scope="col">信息来源</th><th scope="col">适合保留的内容</th></tr></thead><tbody><tr><td data-col="信息来源">环境规则</td><td data-col="适合保留的内容">坐标、观察方式、工具偏移、执行约定、接触和物性条件</td></tr>
+<tr><td data-col="信息来源">任务约束</td><td data-col="适合保留的内容">完成状态、允许误差、禁止接触区域，不提前给出操作顺序</td></tr>
+<tr><td data-col="信息来源">当前证据</td><td data-col="适合保留的内容">最新图像、视角、运动与力觉历史、上轮结果及可信度</td></tr>
+</tbody></table>
+<h3>以插入受阻为例</h3>
+<pre><code>任务：将零件插入目标孔
+输入：腕部图像、接触区域、装配参考图
+近期指令：沿 Z 下压 3.0 mm
+实际位移：下移 0.2 mm
+测量值：Fz = 12.5 N
+历史：视觉上已对齐，尚未确认插入</code></pre>
+<pre><code>示意输出
+{"result":"request_observation",
+ "context":"下压受阻，现有证据无法区分孔口偏移与触底"}</code></pre>
+<p>这些数值用于说明输入形式。缺少受力方向约定、接触几何和目标深度，不能据此确定修正方向。程序可以计算位移差、力峰值与重试次数。Sys1 判断证据是否冲突，Sys2 决定如何补充观测。短判断应带时间范围，新证据到达后可以推翻。</p>
+<h3>从教师轨迹提取求解样本</h3>
+<figure class="flow" id="fig8"><figcaption>图 8　从完整日志到独立求解监督<button class="zoom" type="button" hidden>放大</button></figcaption><div class="drawing"><svg role="img" aria-label="从完整日志到独立求解监督" viewBox="0 0 560 356" width="560" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="36" text-anchor="middle" fill="#153953" font-size="16">记录教师程序、工具结果、动作和执行反馈</text><rect x="6" y="82" width="268" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="140" y="110" text-anchor="middle" fill="#153953" font-size="16">保留决策前可见证据</text><rect x="286" y="82" width="268" height="44" rx="7" fill="#fff2dd" stroke="#bccada"/><text x="420" y="110" text-anchor="middle" fill="#153953" font-size="16">用后续观测核验动作结果</text><path d="M280 52 V65 H140 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M280 52 V65 H420 V78 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="156" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="184" text-anchor="middle" fill="#153953" font-size="16">配对当前上下文、可验证的解和必要反馈</text><path d="M140 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><path d="M420 126 V139 H280 V152 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="230" width="548" height="44" rx="7" fill="#f2f6fa" stroke="#bccada"/><text x="280" y="258" text-anchor="middle" fill="#153953" font-size="16">移除教师专用指导与未来观测</text><path d="M280 200 V213 H280 V226 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/><rect x="6" y="304" width="548" height="44" rx="7" fill="#e0edf9" stroke="#bccada"/><text x="280" y="332" text-anchor="middle" fill="#153953" font-size="16">训练 Sys1，评测未见本体与失败恢复</text><path d="M280 274 V287 H280 V300 m-4 -5 l4 6 4 -6" fill="none" stroke="#57718a" stroke-width="1.55"/></svg></div><details class="fold"><summary>查看 Mermaid 源码</summary><pre>flowchart TD
+    N1["记录教师程序、工具结果、动作和执行反馈"]
+    N2["保留决策前可见证据"]
+    N3["用后续观测核验动作结果"]
+    N1 --&gt; N2
+    N1 --&gt; N3
+    N4["配对当前上下文、可验证的解和必要反馈"]
+    N2 --&gt; N4
+    N3 --&gt; N4
+    N5["移除教师专用指导与未来观测"]
+    N4 --&gt; N5
+    N6["训练 Sys1，评测未见本体与失败恢复"]
+    N5 --&gt; N6
+</pre></details></figure><p>在同一帧上可以构造两道题。缺少关键外参时，标签允许指出缺失的条件。补入一次有效运动观测后，只监督已能确定的方向，其余分量仍标为未知。工具编排保留在复现日志中，避免把 Sys2 的工作也变成 Sys1 的学习目标。</p>
+</section>
+<section id="experiments"><span class="kicker">16　/　Dhow-S1 待验证</span><h2>从无需训练的几何测试开始</h2>
+<h3 id="geometry">A · 信息不足，还是表达难用？</h3>
+<p>先在固定目标平面上，用相同图像、初始状态和任务种子测试冻结的 27B。随机化相机焦距、位姿、基座方向和目标。第一轮显式提供共同的像素对应点，第二轮交给模型自己定位。分开记录纯几何误差与视觉定位误差。</p>
+<table><thead><tr><th scope="col">组别</th><th scope="col">给模型的条件</th><th scope="col">主要检验</th></tr></thead><tbody><tr><td data-col="组别">A0</td><td data-col="给模型的条件">RGB、状态和任务</td><td data-col="主要检验">基座先验</td></tr>
+<tr><td data-col="组别">A1</td><td data-col="给模型的条件">增加带坐标定义的 K、T</td><td data-col="主要检验">直接读矩阵，禁用计算工具</td></tr>
+<tr><td data-col="组别">A2</td><td data-col="给模型的条件">从标定导出方向语义</td><td data-col="主要检验">符号判断</td></tr>
+<tr><td data-col="组别">A3</td><td data-col="给模型的条件">把 5 cm 坐标轴投影到图像</td><td data-col="主要检验">尺度与方向</td></tr>
+<tr><td data-col="组别">A4</td><td data-col="给模型的条件">当前局部运动映射</td><td data-col="主要检验">局部耦合和求逆</td></tr>
+<tr><td data-col="组别">A5</td><td data-col="给模型的条件">已知运动前后的图片和实测位姿</td><td data-col="主要检验">主动观测能恢复哪些方向</td></tr>
+<tr><td data-col="组别">A6</td><td data-col="给模型的条件">三维表面点和 TCP</td><td data-col="主要检验">测量充分时的决策上限参考</td></tr>
+<tr><td data-col="组别">A7</td><td data-col="给模型的条件">Sys2 按任务选择上述证据</td><td data-col="主要检验">给定时间与输入预算下的动态选择</td></tr>
+</tbody></table>
+<p>保留一个允许执行 Python 的 A1 对照，并记录工具耗时。A5、A6 可能新增信息，不能和其余组一起解释为纯表示变化。另设错误标定、过期标定与独立方向探测组。报告方向准确率、三维误差、坐标变换一致性、信息不足时的求助率与延迟。</p>
+<h3>B · 短推理的作用来自哪里？</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">监督与历史</th></tr></thead><tbody><tr><td data-col="组别">B0 / B1</td><td data-col="监督与历史">仅动作 / 长推理加动作</td></tr>
+<tr><td data-col="组别">B2 / B3</td><td data-col="监督与历史">等长度的通用摘要 / 保留失败原因和未决条件的短反馈</td></tr>
+<tr><td data-col="组别">B4 / B5</td><td data-col="监督与历史">程序维护客观历史 / 再允许模型按需留下判断</td></tr>
+</tbody></table>
+<p>固定轨迹与动作标签，交叉消融当前写出和历史读回。统计未见环境成功率、重复失败率、错误宣布成功率、恢复耗时、每轮与整条任务 token。</p>
+<h3>C · 谁生成代码，谁输出动作？</h3>
+<table><thead><tr><th scope="col">组别</th><th scope="col">上下文与输出</th></tr></thead><tbody><tr><td data-col="组别">C0</td><td data-col="上下文与输出">固定 RGB 与状态，直接输出末端动作</td></tr>
+<tr><td data-col="组别">C1 / C2</td><td data-col="上下文与输出">固定 Harness，分别输出 Python 或目标位姿</td></tr>
+<tr><td data-col="组别">C3 / C4</td><td data-col="上下文与输出">动态 Harness，分别输出位姿或多种求解结果</td></tr>
+<tr><td data-col="组别">C5</td><td data-col="上下文与输出">在 C4 基础上增加高频反馈细化</td></tr>
+</tbody></table>
+<p>C2 与 C3 单独检验动态上下文。C3 与 C4 检验输出空间。C4 与 C5 检验 Sys0。保持工具、观测、训练数据和执行预算可比，另报 Sys2 调用成本、失败率、决策频率与实际动作更新频率。</p>
+<h3>D · 仿真训练与盲测</h3>
+<p>按 2K、5K、10K 成功轨迹逐步扩展 LIBERO 与 RoboDojo，另报决策条数及监督 token。用 LIBERO-PRO 测扰动，封存 RoboTwin 和 RoboLab 作为跨平台测试。真机第一轮保留未见组合，记录每次重试和人工干预。接触任务单列高频反馈能力。以上规模是实验设想，未产生 Dhow-S1 实测成绩。</p>
+<p class="source"><a href="../libero.html#experiment0">接入新设备的实验 0</a>　·　<a href="../real.html#first-run">真机首次盲测</a>　·　<a href="#rotate">坐标反事实示例</a></p>
+</section>
+<section id="sources"><span class="kicker">17　/　来源与限制</span><h2>现有代码能复核到哪一步？</h2>
+<p>作者的 <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/README.md">Coder 分支说明</a>列出了公开范围。Harness、机器人 API、仿真适配、评测脚本和逐回合记录均可检查。托管 API 可用于匹配该 Harness 的请求。该分支未附 27B 权重、训练代码和数据、真机工作站或一秒推理所用的 FP8 服务栈。</p>
+<p>原文也指出，复杂双臂任务、含糊指令、遮挡、反光和标定漂移仍需更多验证。本文复算使用公开结果文件，未重新运行策略。文中的坐标交互、插入例子和四组实验均为 Dhow-S1 分析与建议。</p>
+<p><strong>复现优先级</strong>　先用成对的坐标变换检查求解器，再在失败回放上检验短记忆。只有同一求解器能稳定利用新证据，动态生成上下文的系统收益才容易解释。</p>
+<p class="source"><a href="https://arxiv.org/html/2612.17172v1">论文全文</a>　·　<a href="https://arxiv.org/html/2612.17172v1#S7">局限与后续工作</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/src/pyrualean/harness.py">设备卡</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/src/pyrualean/robodojo.py">相机与感知接口</a>　·　<a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Coder/eval/summarize.py">评测汇总</a></p>
+</section><nav class="pages"><a href="../papers.html#pyrua">← 返回 PyRUA-Coder 概述</a><a href="pyrua-lean.html">对读 PyRUA-Lean →</a></nav><footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-15">2026.12.15</time></footer></article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+const el=id=>document.getElementById(id), slider=el('theta');
+function updateAngle(){
+ const d=Number(slider.value),t=d*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+ el('basis').setAttribute('transform','rotate('+(-d)+' 160 128)');
+ for(const [key,x,y] of [['axisX',c,-s],['axisY',-s,-c]]){
+ el(key).setAttribute('x',160+97*x);el(key).setAttribute('y',133+97*y)}
+ const fmt=v=>Math.abs(v)<.05?'0.0':(v>0?'+':'')+v.toFixed(1);
+ el('motion').textContent='ΔX = '+fmt(50*c)+' mm　ΔY = '+fmt(-50*s)+' mm';
+ el('angle').textContent=d+'°';
+}
+slider.addEventListener('input',updateAngle);document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{slider.value=b.dataset.angle;updateAngle()});updateAngle();
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.55,btn.closest("figure").querySelector("svg").getBoundingClientRect().width*1.32));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ const nav=document.querySelector('.side nav');
+ const prev=nav.querySelector('.active');
+ const next=active&&nav.querySelector('a[href="#'+active.id+'"]');
+ if(prev===next)return;
+ if(prev)prev.classList.remove('active');
+ if(next){
+   next.classList.add('active');
+   if(window.innerWidth>760){
+     const y=next.getBoundingClientRect(),box=nav.getBoundingClientRect();
+     if(y.top<box.top||y.bottom>box.bottom)nav.scrollTop+=(y.top-box.top)-nav.clientHeight/2;
+   }
+ }
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>

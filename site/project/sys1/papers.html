@@ -54,7 +54,7 @@
 <tr><td data-col="研究问题">每轮决策需要哪些证据？</td><td data-col="建议先读"><a href="#agentic-robotics">Agentic Robotics 概述</a> · <a href="papers/agentic-robotics.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="method.html#context-selection">从信息状态中选择本轮上下文。</a></td></tr>
 <tr><td data-col="研究问题">闭环代码能替代哪些模型决策？</td><td data-col="建议先读"><a href="#x-harness">X-Harness 概述</a> · <a href="papers/x-harness.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="papers/x-harness.html#solver">固定工具权限，比较程序决策与 Sys1 求解。</a></td></tr>
 <tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">Lento 1.0</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
-<tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">PyRUA-Coder 1.0</a></td><td data-col="回到 Dhow S1">分开测<a href="ablation.html#geometry-test">深度与外参</a>，再看<a href="ablation.html#memory-test">抓空后的恢复</a>。</td></tr>
+<tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">PyRUA-Coder 1.0</a> · <a href="papers/pyrua-coder.html#camera">相机参数源码 →</a></td><td data-col="回到 Dhow S1">分开测<a href="ablation.html#geometry-test">深度与外参</a>，再看<a href="ablation.html#memory-test">抓空后的恢复</a>。</td></tr>
 <tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
 <tr><td data-col="研究问题">缺什么条件会让动作难以确定？</td><td data-col="建议先读"><a href="#grounding-literature">相机外参、视觉伺服与执行偏差</a></td><td data-col="回到 Dhow S1">把换相机、换背景和换控制器分开测。</td></tr>
 <tr><td data-col="研究问题">复杂操作适合怎样拆解？</td><td data-col="建议先读"><a href="#pear">PEAR</a>、<a href="#evipilot">EviPilot</a>、<a href="#fast-rua">Fast-RUA</a>、<a href="#embo-harness">Embo-Harness</a></td><td data-col="回到 Dhow S1">固定证据、时间预算和动作接口，再改变提问方式。</td></tr>
@@ -87,7 +87,8 @@
 </section>
 <section id="pyrua">
 <span class="kicker">7.3　/　2026.12.14</span>
-<h2>PyRUA-Coder 1.0 · 换了相机，哪些信息要重新取得？</h2>
+<h2><a href="papers/pyrua-coder.html">PyRUA-Coder 1.0</a> · 换了相机，哪些信息要重新取得？</h2>
+<p><a href="papers/pyrua-coder.html"><strong>完整论文解读 →</strong></a>　·　<a href="papers/pyrua-coder.html#camera">Qwen 怎样读内外参</a>　·　<a href="papers/pyrua-coder.html#rotate">旋转坐标轴实验</a>　·　<a href="papers/pyrua-coder.html#finish">1,755 条评测复算</a>　·　<a href="papers/pyrua-coder.html#experiments">S1 四组对照</a></p>
 <p><a href="papers/pyrua-lean.html#training">前作 PyRUA-Lean 如何训练 4B 写代码？ →</a></p>
 <p><a href="https://arxiv.org/html/2612.17172v1">PyRUA-Coder 1.0</a> 用统一提示词和 12 个机器人函数连接多个平台。机器人名称、基座位姿、夹爪范围、相机参数和步数预算写在随设备更换的 Embodiment Card 中。策略可以在持续运行的 Python 会话里测量、执行动作并读取反馈。</p>
 <p>设备卡回答了“已知的几何关系放在哪里”。<a href="libero.html#experiment0">实验 0</a> 追问的是另一件事。接入一台没有外参的新设备，能否在看到测试指令之前，用少量运动估出可复用的局部关系？相机移动后，哪一次观测足以说明旧关系已经失效？</p>
@@ -102,6 +103,7 @@
 </tbody>
 </table>
 <p>对 Qwen 而言，最后一步下降了 <strong>12.5 个百分点</strong>，前提是分割和深度都已撤掉。完整感知到仅 RGB 的总降幅为 28.8 个百分点。要知道保留深度时标定还有多大作用，需要补测<a href="ablation.html#geometry-test">有深度、无外参</a>这一格。主动探测能否补回损失也需要另测。</p>
+<p>公开代码会将外参中的左右关系写成语言提示，也能把像素反投影成三维点。要判断模型能否直接读矩阵，可以<a href="papers/pyrua-coder.html#rotate">保持图像不动，旋转基坐标轴</a>，观察预测动作能否随坐标定义改变。</p>
 <h3 id="rcr">夹爪合上了，碗还在桌上。下一轮要记住什么？</h3>
 <p>动作记录能说明夹爪已闭合，却未必说明试提后碗还在原处。作者用 Residual Contextual Reasoning（RCR）在代码旁保留动作语句没有表达的任务信息。§4.2 表 4 用同一批 2,048 条教师轨迹训练两版模型，只改变是否保留语义注释。</p>
 <table>
