@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>EviPilot · 从静态视觉问答到闭环执行 · Dhow S1</title>
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<meta name="description" content="EviPilot 论文解读与 Dhow S1 实验建议。对比静态问答训练、仿真迁移、证据消歧与短决策监督。">
+<style>
+article a{overflow-wrap:anywhere}
+article h3[id]{scroll-margin-top:18px}
+article .source,article .sidenote{color:var(--muted);font-size:.9rem;line-height:1.75}
+.jump-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:20px 0}
+article td{font-variant-numeric:tabular-nums}
+article table+small{margin:-6px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:16px;border-radius:8px;font: .86rem/1.75 var(--mono)}
+figure{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.94rem;font-weight:600;margin:14px 16px 8px}
+.drawing{padding:6px 8px 16px}
+.drawing svg{display:block;max-width:100%;height:auto;margin:auto}
+.flow .fold{border-top:1px solid var(--rule);border-bottom:none;padding:0 16px}
+article .flow .fold summary{padding:10px 0;font-size:.83rem;color:var(--muted)}
+.flow .fold pre{font-size:.8rem;margin:0 0 14px}
+.zoom{flex:none;white-space:nowrap;color:#255997;font-size:.82rem;padding:5px 12px}
+dialog{width:min(1140px,98vw);max-width:98vw;max-height:95dvh;overflow:hidden;border:0;color:var(--ink);padding:0;border-radius:12px}
+dialog::backdrop{background:#101e32b8}
+dialog header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;background:#f5f8fc}
+dialog header strong{margin-right:auto;font-size:.95rem}
+dialog .canvas{max-height:78dvh;overflow:auto;padding:10px}
+dialog svg{display:block;height:auto;margin:auto;max-width:none}
+.equation{overflow-x:auto;padding:10px 0;margin:6px auto;font-size:clamp(1.04rem,2vw,1.32rem)}
+.equation math{margin:auto;width:max-content;white-space:nowrap;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.derive{border-block:1px solid var(--rule);margin:18px 0;padding:8px 0}
+article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}article pre code{font-size:inherit}article td{overflow-wrap:anywhere}.flow svg text{letter-spacing:0}article h3{scroll-margin-top:20px} .equation math mtext{font-family:inherit} @media(max-width:530px){.equation{font-size:clamp(.89rem,4vw,1.03rem)}figcaption{font-size:.87rem;margin-inline:10px}.zoom{padding:5px 9px}dialog header strong{width:100%}.flow .fold pre{font-size:.74rem}pre{font-size:.79rem}}
+@media print{.zoom,.flow .fold{display:none}figure,.equation{break-inside:avoid}}
+article .flow svg{width:100%;max-height:780px} .flow svg text,dialog svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .canvas{overscroll-behavior:contain} dialog{margin:auto}dialog .canvas{max-height:calc(94dvh - 106px)} @media(min-width:761px){.side nav{max-height:calc(100dvh - 110px);overflow:auto}} article td:first-child{min-width:0} article table{width:100%} .source a{white-space:normal}
+.take{margin:24px 0 15px;border-block:1px solid var(--rule);padding:14px 0 7px}
+article .take h2{margin:0 0 6px;font-size:1.12rem}
+.take a{display:flex;align-items:baseline;gap:16px;text-decoration:none;padding:10px 6px}
+.take a+a{border-top:1px solid var(--rule)}
+.take a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.take a>span{font:14px var(--mono);color:var(--muted)}
+.take small{margin:2px 0 0;font-size:.9rem;line-height:1.55}
+article .figtext{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 16px 15px}
+article .flow svg{max-height:none;width:auto;max-width:100%}
+.flow .drawing{overflow:auto}
+.budget{background:#edf3f9;border-radius:10px;padding:16px 19px;margin:20px 0}
+.budget h3{margin:0}.budget output{display:block;color:#174878;font-weight:600;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+article th{white-space:normal}
+@media(min-width:761px){article th,article td{padding:10px 9px}.side nav{scrollbar-width:thin}}
+@media(max-width:760px){article .flow .drawing svg{max-width:none;width:100%;margin:0 auto}.drawing{overscroll-behavior-x:contain}article .flow .drawing{padding:6px 9px 13px}.budget{padding:14px}.take a{gap:10px}article .figtext{margin-inline:10px}}
+@media print{article .flow .drawing svg{max-width:100%;max-height:220mm}.flow .drawing{overflow:visible}}
+.take small{display:block;color:var(--muted)}.lab{margin:18px 0;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px}.lab svg{max-width:100%;height:auto;margin:auto;display:block}.lab output{display:block;color:#174878;font-weight:600;margin-top:10px;font-variant-numeric:tabular-nums}.lab input{width:100%;accent-color:#21527c}.lab label{font-size:.92rem}.lab button{margin-left:8px;font-size:.85rem}.lab p{margin:5px 0}.lab-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.lab text{font-family:system-ui,sans-serif;letter-spacing:0}article section h3{font-size:1.08rem;margin-top:1.5em}article .flow .drawing svg{width:100%;max-width:632px}article pre{white-space:pre-wrap;overflow-wrap:anywhere}.lab button{border:1px solid #c1cee0;border-radius:6px;padding:4px 10px;background:#f1f5fa;color:#21456b;cursor:pointer}article .source{overflow-wrap:anywhere}.take a>span{flex:none;white-space:nowrap}.take a>div{min-width:0}.lab output{word-break:normal}article section:first-of-type{margin-top:28px}.lab .picks{display:flex;flex-wrap:wrap;gap:8px}.lab .picks button{margin:0;min-height:38px}.lab button[aria-pressed=true]{background:#21456b;color:white}.lab output{min-height:5em}.flow .drawing{padding-inline:4px}article h2{overflow-wrap:anywhere}</style>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#evipilot">← 相关工作</a><i>/</i> <a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　EviPilot</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#evipilot">← 相关工作总页</a><a href="#main" aria-current="page">EviPilot</a>
+<a class="sub" href="#transfer">01　静态问答如何迁移</a>
+<a class="sub" href="#harness">02　持久化 Python 工作区</a>
+<a class="sub" href="#training">03　训练数据与错误恢复</a>
+<a class="sub" href="#rl">04　如何验证求解结果</a>
+<a class="sub" href="#results">05　同一接口下的消融</a>
+<a class="sub" href="#limits">06　迁移边界与推理成本</a>
+<a class="sub" href="#architecture">07　Dhow S1 的系统分工</a>
+<a class="sub" href="#grounding">08　欠定与消歧实验</a>
+<a class="sub" href="#samples">09　从轨迹提取短决策</a>
+<a class="sub" href="#memory">10　证据何时过期</a>
+<a class="sub" href="#experiments">11　P0 对照与评测</a>
+<a class="sub" href="#data">12　首批样本与复现顺序</a>
+</nav></details><article><span class="kicker">7.7　/　RELATED WORK　·　香港理工大学 × 小鹏机器人　·　2026.12.03</span>
+<h1>EviPilot · 从静态视觉问答到闭环执行</h1>
+<p class="intro">一张图里没找到目标，应该重新计算、换个视角，还是先停下来？EviPilot 用固定的图像和视频训练模型查证、修正和回答，再让它进入仿真环境。使用同一套工具时，VIGIL 综合分从 39.5 提升到 50.5。</p>
+<p class="source" lang="en">From Visual Questions to Execution: Learning Embodied Agents via Evidence-Grounded Agentic Post-Training<br>Zhe Hu et al. · arXiv 2612.05163v1</p>
+<p class="source"><a href="https://arxiv.org/html/2612.05163v1">论文 v1</a>　·　<a href="https://xpeng-robotics.github.io/EviPilot/">作者项目页与轨迹回放</a>　·　<a href="#architecture">直接看 Dhow S1 设计 ↓</a></p>
+<div class="take"><h2>三个值得追问的问题</h2>
+<a href="#results"><span>01</span><div><strong>只做 SFT，能迁移多少？</strong><small>同一 Harness 下，轨迹监督已让 VIGIL 综合分提高 10 分。</small></div></a>
+<a href="#grounding"><span>02</span><div><strong>目标在右侧，机器人该往哪边走？</strong><small>切换坐标约定与试探记录，判断何时可以给出动作。</small></div></a>
+<a href="#samples"><span>03</span><div><strong>教师长推理，学生能否只输出短决策？</strong><small>把一条抓取轨迹改写为定位、运动、接触与求助样本。</small></div></a></div>
+<section id="transfer"><span class="kicker">01　/　论文解读</span><h2>静态问答如何迁移</h2>
+<p>在 EmbodiedBench 的一个案例中，指令要求把弯曲的黄色物体放到左侧台面。初始画面中，定位和分割都没有找到目标。EviPilot 移动到桌边，对新画面重新定位，找到香蕉后完成了任务。同样配备工具的基础模型拿走了柠檬。</p>
+<p>这个案例把两种困难分开了。目标在图像中太小，可以放大或重新分割。目标被遮挡，反复分析同一帧也得不到被遮住的部分。模型要判断下一次计算是否值得做，还是需要改变视角。</p>
+<figure class="flow"><figcaption>图 1　训练与评测共用的接口<button class="zoom" hidden type="button">放大</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 354" role="img" aria-label="图 1　训练与评测共用的接口"><g transform="translate(0 0)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">固定视觉输入</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">单张图像、多视角照片或已录制的视频序列</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 91)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#fdf0df"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">多轮 Python 交互</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">模型运行代码，检查反馈，必要时修正计算</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 182)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">静态问答训练</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">提交答案并验证，用教师轨迹做 SFT，再做 GRPO</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 273)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">冻结模型，接入仿真动作</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">执行动作后获取新图像，再次判断目标和状态</text></g></svg></div></figure>
+<p>“静态”指同一道题的原始画面固定。模型训练时可以实际运行工具、读到新的计算结果，无法通过移动相机改变这道题的场景。迁移评测才加入改变环境的动作。作者另做了一组环境强化学习，结果单列。</p><p class="source">原文 <a href="https://arxiv.org/html/2612.05163v1#S2">§2</a>、<a href="https://arxiv.org/html/2612.05163v1#S5.SS5">§5.5 图 7</a>。香蕉案例用于解释行为，整体可靠性见下方评测。</p></section>
+<section id="harness"><span class="kicker">02　/　论文解读</span><h2>持久化 Python 工作区</h2>
+<p>模型通过 <code>run_python</code> 提交完整的 Python 代码块。工作区保留图像、分割掩码、点云和变量。下一轮可以直接计算已有掩码的几何中心，只有打印的摘要、选中的可视化和错误信息进入模型上下文。模型也可以直接回答。</p>
+<table><thead><tr><th scope="col">需求</th><th scope="col">工具与实现</th><th scope="col">关键约定</th></tr></thead><tbody><tr><td data-col="需求">找到候选目标</td><td data-col="工具与实现">Localize · Falcon-Perception</td><td data-col="关键约定">定位点相对输入图像归一化</td></tr>
+<tr><td data-col="需求">区分与跟踪实例</td><td data-col="工具与实现">Segment、Track · SAM 3</td><td data-col="关键约定">掩码绑定到来源帧</td></tr>
+<tr><td data-col="需求">恢复几何</td><td data-col="工具与实现">Reconstruct · Depth Anything 3</td><td data-col="关键约定">深度、相机位姿和点图保留重建尺度</td></tr>
+<tr><td data-col="需求">组合空间信息</td><td data-col="工具与实现">Spatial、FrameAlign、Geometry</td><td data-col="关键约定">校验坐标系，区分可见表面与物体中心</td></tr>
+<tr><td data-col="需求">补充外观信息</td><td data-col="工具与实现">OCR、Orientation、Enhance</td><td data-col="关键约定">识别文字、朝向或检查局部细节</td></tr>
+<tr><td data-col="需求">控制可见信息</td><td data-col="工具与实现">Help、print、show</td><td data-col="关键约定">按需查询接口，选择摘要与图像</td></tr></tbody></table>
+<p>初始提示只展开八个高频入口。其他函数可以按需查阅。静态问答通过 <code>ReturnAnswer</code> 提交，仿真通过 <code>EnvStep</code> 执行环境动作。一次动作之前允许多轮代码交互。</p>
+<h3>成功运行不等于正确求解</h3><p>一个视频问题要求判断观察者相对于起点的位移。重建工具第一次因帧数超限失败，第二次抽帧又遗漏终点。模型保留首尾帧并重新采样，然后将世界系位移转换到起始相机坐标系。</p><pre><code>delta_in_camera0 = R0.T @ (t_end - t_start)</code></pre><p>这里 R0 表示初始相机到世界的旋转。首尾必须位于可比较的坐标系中。只消除程序异常，仍可能缺少决定答案的最后一帧。</p>
+<p class="source">原文 §2、§5.5、附录 9.4 表 3 与附录 12 的接口说明。</p></section>
+<section id="training"><span class="kicker">03　/　论文解读</span><h2>训练数据与错误恢复</h2>
+<p>基座为 Qwen3.6-35B-A3B，教师为 Qwen3.8-Max。共享数据池来自 SenseNova-SI、MindCube、SAT、VSI-590K、EmbSpatial、SPAR、RoboPoint、RoboRefIt 和机器人可供性等数据。作者按图像、场景与视频标识分组排查重叠。</p>
+<table><thead><tr><th scope="col">共享题库</th><th scope="col">比例</th><th scope="col">适合检验的能力</th></tr></thead><tbody><tr><td data-col="共享题库">空间与场景</td><td data-col="比例">37.54%</td><td data-col="适合检验的能力">相对关系与布局</td></tr>
+<tr><td data-col="共享题库">视角变化</td><td data-col="比例">19.49%</td><td data-col="适合检验的能力">跨视角推理</td></tr>
+<tr><td data-col="共享题库">定位与可供性</td><td data-col="比例">16.10%</td><td data-col="适合检验的能力">目标点、可操作区域</td></tr>
+<tr><td data-col="共享题库">时序与动作</td><td data-col="比例">13.54%</td><td data-col="适合检验的能力">状态变化与动作后果</td></tr>
+<tr><td data-col="共享题库">通用视觉问答</td><td data-col="比例">6.02%</td><td data-col="适合检验的能力">通用能力保持</td></tr>
+<tr><td data-col="共享题库">尺度估计</td><td data-col="比例">5.67%</td><td data-col="适合检验的能力">距离与尺寸</td></tr>
+<tr><td data-col="共享题库">面积估计</td><td data-col="比例">1.63%</td><td data-col="适合检验的能力">区域几何</td></tr></tbody></table>
+<p>教师运行工具并提交答案。最终答案通过验证且轨迹完整的样本才进入 SFT。作者保留了 <strong>21,288 条正常轨迹和 3,117 条先出错、后恢复的轨迹</strong>，合计 24,405 条。约 12.8% 含恢复过程，论文没有单独消融这个比例。</p>
+<p>全参数训练覆盖视觉编码器和连接层。使用 BF16，训练 1 个 epoch，全局 batch 为 128。模型生成的推理、代码和答案参与损失，指令、观测和工具反馈只作条件输入。答对末题并不能逐步验证全部推理，因此把此类轨迹改成动作监督时，仍应检查每一步的物理有效性。</p>
+<p class="source">来源为<a href="https://xpeng-robotics.github.io/EviPilot/">项目页数据分布</a>和论文附录 9.1–9.2。题库比例与最终保留的 SFT 轨迹比例可能不同。</p></section>
+<section id="rl"><span class="kicker">04　/　论文解读</span><h2>如何验证求解结果</h2>
+<p>从 SFT 权重出发，作者在 16,000 道固定视觉问题上运行 GRPO。每次更新采 64 题，每题 8 条交互轨迹。有效提交的奖励为答案得分加上 0.1 倍的格式合规比例。没有有效提交则两项都为零。</p>
+<table><thead><tr><th scope="col">答案类型</th><th scope="col">验证方式</th></tr></thead><tbody><tr><td data-col="答案类型">离散选择、计数</td><td data-col="验证方式">匹配答案或检查精确数值</td></tr>
+<tr><td data-col="答案类型">距离、面积</td><td data-col="验证方式">相对精度，允许部分得分</td></tr>
+<tr><td data-col="答案类型">点、框</td><td data-col="验证方式">区域掩码或几何条件</td></tr>
+<tr><td data-col="答案类型">数学答案</td><td data-col="验证方式">在支持的任务上检查等价性</td></tr></tbody></table>
+<p>对确认只执行空语句、常量或常量打印的轮次，作者去除正优势并额外减去 0.05。检查已有变量、计算几何量、画图都允许。模型没有义务为了得分而调用某个指定感知工具。</p>
+<p>额外的环境训练使用 2,781 个 VIGIL 训练任务，按基准的成功、进度、效率和合规性计分。这个阶段能观察动作后果，必须与前面的静态迁移分开看。</p><p class="source">原文 §3.3、附录 9.2–9.3。</p></section>
+<section id="results"><span class="kicker">05　/　论文解读</span><h2>同一接口下的消融</h2>
+<p>要判断收益来自工具还是训练，先比较同一个基座接入 Harness 前后的成绩，再固定 Harness 比较不同训练方法。下表中，直接 GRPO 在训练时不使用工具，在评测时接入相同 Harness。</p>
+<table><thead><tr><th scope="col">配置</th><th scope="col">12 项离线均分</th><th scope="col">VIGIL 综合分</th><th scope="col">EB-ALF 成功率</th><th scope="col">EB-HAB 成功率</th></tr></thead><tbody><tr><td data-col="配置">原始 Qwen</td><td data-col="12 项离线均分">61.05</td><td data-col="VIGIL 综合分">30.2</td><td data-col="EB-ALF 成功率">50.7%</td><td data-col="EB-HAB 成功率">46.0%</td></tr>
+<tr><td data-col="配置">Qwen + Harness</td><td data-col="12 项离线均分">62.40</td><td data-col="VIGIL 综合分">39.5</td><td data-col="EB-ALF 成功率">61.3%</td><td data-col="EB-HAB 成功率">53.3%</td></tr>
+<tr><td data-col="配置">直接 GRPO + Harness</td><td data-col="12 项离线均分">63.01</td><td data-col="VIGIL 综合分">38.5</td><td data-col="EB-ALF 成功率">60.3%</td><td data-col="EB-HAB 成功率">58.0%</td></tr>
+<tr><td data-col="配置">仅工具交互 RL</td><td data-col="12 项离线均分">66.39</td><td data-col="VIGIL 综合分">39.2</td><td data-col="EB-ALF 成功率">66.3%</td><td data-col="EB-HAB 成功率">59.3%</td></tr>
+<tr><td data-col="配置">仅轨迹 SFT</td><td data-col="12 项离线均分">69.81</td><td data-col="VIGIL 综合分">49.5</td><td data-col="EB-ALF 成功率">65.0%</td><td data-col="EB-HAB 成功率">55.7%</td></tr>
+<tr><td data-col="配置"><strong>EviPilot</strong></td><td data-col="12 项离线均分"><strong>73.44</strong></td><td data-col="VIGIL 综合分"><strong>50.5</strong></td><td data-col="EB-ALF 成功率"><strong>70.7%</strong></td><td data-col="EB-HAB 成功率"><strong>63.7%</strong></td></tr>
+<tr><td data-col="配置">再加环境 RL</td><td data-col="12 项离线均分">—</td><td data-col="VIGIL 综合分">55.4</td><td data-col="EB-ALF 成功率">—</td><td data-col="EB-HAB 成功率">—</td></tr></tbody></table>
+<p>只做 SFT 已经获得 VIGIL 综合分 11 分增益中的 10 分。继续做静态 QA 强化学习，两个 EmbodiedBench 环境分别增加 5.7 和 8.0 个百分点。只看 VIGIL 会低估 RL 在其他任务上的作用。</p>
+<h3>哪些视觉问题改善最多？</h3>
+<table><thead><tr><th scope="col">离线基准</th><th scope="col">原始 Qwen</th><th scope="col">相同 Harness 的 Qwen</th><th scope="col">EviPilot</th></tr></thead><tbody><tr><td data-col="离线基准">MindCube-Tiny</td><td data-col="原始 Qwen">50.48</td><td data-col="相同 Harness 的 Qwen">54.10</td><td data-col="EviPilot">84.95</td></tr>
+<tr><td data-col="离线基准">SPAR-Bench</td><td data-col="原始 Qwen">44.49</td><td data-col="相同 Harness 的 Qwen">62.51</td><td data-col="EviPilot">71.00</td></tr>
+<tr><td data-col="离线基准">SAW-Bench</td><td data-col="原始 Qwen">38.58</td><td data-col="相同 Harness 的 Qwen">38.53</td><td data-col="EviPilot">60.02</td></tr>
+<tr><td data-col="离线基准">VSI-Bench</td><td data-col="原始 Qwen">57.07</td><td data-col="相同 Harness 的 Qwen">58.18</td><td data-col="EviPilot">69.45</td></tr>
+<tr><td data-col="离线基准">ERQA</td><td data-col="原始 Qwen">55.75</td><td data-col="相同 Harness 的 Qwen">55.25</td><td data-col="EviPilot">65.50</td></tr>
+<tr><td data-col="离线基准">RoboSpatial-Home</td><td data-col="原始 Qwen">63.71</td><td data-col="相同 Harness 的 Qwen">59.27</td><td data-col="EviPilot">70.21</td></tr></tbody></table>
+<p>SPAR-Bench 仅接入工具就有较大增益，SAW-Bench 则主要在训练后提升。工具的价值依赖题型，评估时要给基础模型同等工具权限。</p><p class="source"><a href="https://arxiv.org/html/2612.05163v1#S5">原文表 2、图 4</a>与附录表 5、7。VIGIL 共 1,000 个任务。EB-ALF 与 EB-HAB 各取六个子集的前 50 个任务，每个环境 300 个。</p></section>
+<section id="limits"><span class="kicker">06　/　论文解读</span><h2>迁移边界与推理成本</h2>
+<p>VIGIL 的动作包括导航、调整视角、像素交互和提交报告。EmbodiedBench 从当前任务的动作列表中选择高层动作。两者都没有验证真机 6DoF 连续轨迹、跨机械臂操作或力触觉反馈。</p>
+<p><strong>50.5 是综合分。</strong>在 VIGIL 上，EviPilot 达成世界目标的比例为 52.0%，连同终止报告满足要求的成功率为 49.5%。下表按后一种口径列出。</p>
+<table><thead><tr><th scope="col">任务</th><th scope="col">静态 QA 迁移</th><th scope="col">再加环境 RL</th></tr></thead><tbody><tr><td data-col="任务">像素定位</td><td data-col="静态 QA 迁移">84.0%</td><td data-col="再加环境 RL">86.4%</td></tr>
+<tr><td data-col="任务">距离接近</td><td data-col="静态 QA 迁移">44.8%</td><td data-col="再加环境 RL">63.2%</td></tr>
+<tr><td data-col="任务">视角搜索</td><td data-col="静态 QA 迁移">72.0%</td><td data-col="再加环境 RL">69.6%</td></tr>
+<tr><td data-col="任务">状态识别</td><td data-col="静态 QA 迁移">83.2%</td><td data-col="再加环境 RL">81.6%</td></tr>
+<tr><td data-col="任务">接近后交互</td><td data-col="静态 QA 迁移">48.8%</td><td data-col="再加环境 RL">56.8%</td></tr>
+<tr><td data-col="任务">搜索后交互</td><td data-col="静态 QA 迁移">19.2%</td><td data-col="再加环境 RL">32.0%</td></tr>
+<tr><td data-col="任务">连续操作</td><td data-col="静态 QA 迁移">21.6%</td><td data-col="再加环境 RL">22.4%</td></tr>
+<tr><td data-col="任务">约束求解</td><td data-col="静态 QA 迁移">22.4%</td><td data-col="再加环境 RL">20.0%</td></tr></tbody></table>
+<h3>计算预算也发生了变化</h3>
+<table><thead><tr><th scope="col">离线评测每题平均</th><th scope="col">模型轮数</th><th scope="col">感知调用</th><th scope="col">生成 token</th></tr></thead><tbody><tr><td data-col="离线评测每题平均">Qwen 直接回答</td><td data-col="模型轮数">1.00</td><td data-col="感知调用">0.00</td><td data-col="生成 token">6,083</td></tr>
+<tr><td data-col="离线评测每题平均">Qwen + Harness</td><td data-col="模型轮数">3.09</td><td data-col="感知调用">2.09</td><td data-col="生成 token">4,345</td></tr>
+<tr><td data-col="离线评测每题平均">直接 GRPO + Harness</td><td data-col="模型轮数">2.56</td><td data-col="感知调用">1.66</td><td data-col="生成 token">3,547</td></tr>
+<tr><td data-col="离线评测每题平均">EviPilot</td><td data-col="模型轮数">5.53</td><td data-col="感知调用">4.96</td><td data-col="生成 token">6,835</td></tr></tbody></table>
+<p>训练后的模型也用了更多计算。相同接口的比较尚未控制实际消耗。6,835 是整道离线题的总生成量，不能据此推算每个机械臂动作的实测时延。Dhow S1 需要在相同时间预算下重新比较。</p><p class="source">原文附录 10，表 4–7。</p></section>
+<section id="architecture"><span class="kicker">07　/　DHOW S1　·　待验证</span><h2>Dhow S1 的系统分工</h2>
+<p><strong>从这里开始是 Dhow S1 的设计建议，尚待实验验证。</strong> EviPilot 由同一模型编写代码、检查结果和选择动作。Dhow S1 要检验的是，能否把耗时的工具编排移到 Sys2，让 S1 根据不断更新的证据快速求解。</p>
+<figure class="flow"><figcaption>图 2　一次决策中的分工<button class="zoom" hidden type="button">放大</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 354" role="img" aria-label="图 2　一次决策中的分工"><g transform="translate(0 0)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">Sys2 · 按任务生成或更新 Python 程序</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">读取机器人接口、传感器能力与任务要求</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 91)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#fdf0df"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">Harness · 持续构造上下文</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">按需取图、变换坐标、计算几何量、保留历史</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 182)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">S1 · 判断现有证据能支持哪种决策</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">输出目标位姿、稀疏轨迹、点、分类或补证请求</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 273)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">Sys0 · 高频执行与反馈</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">执行有效动作，回传最新位姿、力觉与执行结果</text></g></svg></div></figure>
+<p>上图画出有足够信息时的一次决策。条件不足时，S1 报告缺少的量，Sys2 决定如何补充或修改程序。已有的程序可持续运行，无需每轮都由 Sys2 重新编写。任务不预设固定阶段。</p>
+<table><thead><tr><th scope="col">信息类别</th><th scope="col">要回答的问题</th><th scope="col">示例</th></tr></thead><tbody><tr><td data-col="信息类别">环境规则</td><td data-col="要回答的问题">传感器和控制系统如何工作？</td><td data-col="示例">外参、TCP 偏置、控制单位、坐标约定</td></tr>
+<tr><td data-col="信息类别">任务证据</td><td data-col="要回答的问题">此刻发生了什么？</td><td data-col="示例">目标位置、遮挡、接触状态、物体关系</td></tr>
+<tr><td data-col="信息类别">交互历史</td><td data-col="要回答的问题">上一次动作改变了什么？</td><td data-col="示例">执行偏差、抓取前后图像、力觉变化</td></tr></tbody></table>
+<p>可以把上下文写成 <code>Cₜ = H(G, O≤ₜ, A&lt;ₜ, L)</code>，S1 输出 <code>yₜ = πθ(Cₜ)</code>。G 是环境规则，O、A、L 分别表示观测、已执行动作和任务要求。上下文可包含图片、数值、文字或局部点云，按当前问题选择。</p>
+<p>与 <a href="../papers.html#pear">PEAR</a> 和 <a href="turborua.html">TurboRUA</a> 对读时，可分别关注直接动作学习、轨迹蒸馏和 EviPilot 的证据使用训练。三者的评测接口不同，成功率不能直接横比。</p></section>
+<section id="grounding"><span class="kicker">08　/　DHOW S1　·　待验证</span><h2>欠定与消歧实验</h2>
+<p>假设在固定高度的工作平面上，目标比夹爪投影向右偏了 40 像素。只考虑水平方向，尺度已知为 0.5 毫米/像素。控制器的 X 轴正方向有两种约定，画面无法区分。试着改变可见证据，观察同一张图能支持什么结论。</p>
+<div class="lab"><svg viewBox="0 0 440 150" role="img" aria-label="画面保持固定，目标在夹爪投影右侧 40 像素"><rect width="440" height="150" rx="10" fill="#edf3f8"/><g stroke="#295881" stroke-width="6" fill="none"><path d="M109 41v35h18M151 41v35h-18M130 20v22"/></g><circle cx="310" cy="64" r="22" fill="#da823e"/><path d="M130 91H310l-8 -5m8 5-8 5" stroke="#536d84" stroke-width="2" fill="none"/><g fill="#173654" text-anchor="middle" font-size="16"><text x="220" y="78">+40 px</text><text x="130" y="125">夹爪投影</text><text x="310" y="125">目标</text></g></svg>
+<div id="choose" hidden><p>给 S1 的补充信息</p><div class="picks"><button type="button" aria-pressed="true" data-mode="0">未知映射</button><button type="button" aria-pressed="false" data-mode="1">向右对应 +X</button><button type="button" aria-pressed="false" data-mode="2">向右对应 −X</button><button type="button" aria-pressed="false" data-mode="3">一次试探记录</button><button type="button" aria-pressed="false" data-mode="4">记录与标定冲突</button></div></div>
+<output id="answer" aria-live="polite">只知道偏移量为 20 毫米。两种相反的动作都与当前观测相容，需要坐标映射或一次可辨识的运动记录。</output></div>
+<p class="source">教学示意。假定局部映射线性、目标静止、相机固定且试探记录无噪声。单次一维运动不能恢复完整的相机外参。</p>
+<h3>怎样构造训练对？</h3><p>复制完全相同的可见输入，改变隐藏的动作接口约定，使两个世界需要相反的动作。缺少映射时监督请求补证。提供正确映射后监督数值动作。再加入和标定矛盾的执行记录，要求识别冲突并复核。测试时留出新的相机朝向和工具配置。</p>
+<p>如果有多个抓取点都能成功，这是多解。只有当现有信息无法区分两个需要互不相容动作的环境时，才将样本标为欠定。必须防止文件名、模板措辞、相机编号泄露隐藏条件。</p></section>
+<section id="samples"><span class="kicker">09　/　DHOW S1　·　待验证</span><h2>从轨迹提取短决策</h2>
+<p>用一段抓杯子的轨迹构造不同粒度的问题。教师在离线阶段分析完整轨迹，标注时只把决策时刻已经可获得的证据交给学生。未来帧可以验证结果，不能出现在当时的学生输入中。</p>
+<table><thead><tr><th scope="col">从同一轨迹提问</th><th scope="col">目标输出</th><th scope="col">如何核验</th></tr></thead><tbody><tr><td data-col="从同一轨迹提问">杯子在哪里？</td><td data-col="目标输出">2D 点或框</td><td data-col="如何核验">可见区域掩码、IoU</td></tr>
+<tr><td data-col="从同一轨迹提问">手指可以接触哪里？</td><td data-col="目标输出">候选点或区域</td><td data-col="如何核验">几何条件、可行抓取集合</td></tr>
+<tr><td data-col="从同一轨迹提问">夹爪离目标还有多远？</td><td data-col="目标输出">相对位移</td><td data-col="如何核验">对齐坐标和时间后求差</td></tr>
+<tr><td data-col="从同一轨迹提问">下一步应到哪里？</td><td data-col="目标输出">目标位姿或稀疏轨迹</td><td data-col="如何核验">可达性与执行成功</td></tr>
+<tr><td data-col="从同一轨迹提问">已经抓稳了吗？</td><td data-col="目标输出">状态分类</td><td data-col="如何核验">夹爪宽度、力觉、提起后的相对运动</td></tr>
+<tr><td data-col="从同一轨迹提问">还缺哪项信息？</td><td data-col="目标输出">补证请求</td><td data-col="如何核验">允许所有足以消歧的证据组合</td></tr></tbody></table>
+<figure class="flow"><figcaption>图 3　把教师求解轨迹转成训练样本<button class="zoom" hidden type="button">放大</button></figcaption><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 354" role="img" aria-label="图 3　把教师求解轨迹转成训练样本"><g transform="translate(0 0)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">教师在工作区多轮求解</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">保留工具输入、计算结果、失败与恢复过程</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 91)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#fdf0df"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">按决策时刻回放</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">去除未来观测、隐藏真值和直接泄露答案的字段</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 182)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">构造可对照的上下文</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">完整证据、缺失证据、过期证据、冲突证据</text><path d="M285 71v20m-6-7 6 7 6-7" stroke="#527795" fill="none" stroke-width="2"/></g><g transform="translate(0 273)"><rect x="8" y="4" width="554" height="66" rx="8" fill="#edf3fa"/><text x="285" y="30" text-anchor="middle" fill="#173654" font-size="19" font-weight="600">监督 S1 的短输出</text><text x="285" y="55" text-anchor="middle" fill="#354e66" font-size="16">根据可见信息选择动作、状态判断或补证请求</text></g></svg></div></figure>
+<h3>一个局部位移样本</h3><pre><code>问题　将 TCP 移到已验证的预抓取点，求平移量
+条件　同一时刻、同一基座坐标系，姿态固定
+预抓取点  [0.420, 0.130, 0.180] m
+当前 TCP  [0.380, 0.110, 0.250] m
+
+监督输出
+{"type":"delta_position","frame":"base",
+ "unit":"m","value":[0.040,0.020,-0.070]}</code></pre>
+<p>这个样本只检验坐标求差。评估抓取决策时，需隐藏预抓取点，让模型从物体几何、夹爪约束和观测中选出可行目标。去掉公共参考系且无法从其他信息恢复时，则把监督改为请求坐标变换。</p></section>
+<section id="memory"><span class="kicker">10　/　DHOW S1　·　待验证</span><h2>证据何时过期</h2>
+<p>保留变量很便宜，但旧掩码仍然属于旧图像。异步系统要记录观测时间、参考系、标定版本和来源。完整数组可以留在运行时，S1 只读取当前决策需要的部分。</p>
+<pre><code>source = "wrist_rgbd"
+frame = "robot_base"
+unit = "m"
+observation_id = 183
+capture_time_s = 12.420
+calibration_id = "cam_v3"</code></pre>
+<table><thead><tr><th scope="col">信息</th><th scope="col">何时刷新</th><th scope="col">失效风险</th></tr></thead><tbody><tr><td data-col="信息">固定外参与工具参数</td><td data-col="何时刷新">设备移动、换工具或重标定</td><td data-col="失效风险">旧变换作用到新设备</td></tr>
+<tr><td data-col="信息">腕部相机位姿</td><td data-col="何时刷新">按图像采集时刻对齐关节状态</td><td data-col="失效风险">将当前位姿误配到旧帧</td></tr>
+<tr><td data-col="信息">目标掩码与空间位置</td><td data-col="何时刷新">视角、物体或遮挡发生变化</td><td data-col="失效风险">重复使用旧检测</td></tr>
+<tr><td data-col="信息">力觉与夹爪状态</td><td data-col="何时刷新">持续采样，按决策时间截取</td><td data-col="失效风险">漏掉接触与滑移</td></tr>
+<tr><td data-col="信息">历史执行结果</td><td data-col="何时刷新">按动作编号追加</td><td data-col="失效风险">误将未执行的命令当成事实</td></tr></tbody></table>
+<p>如果视觉判断抓住了物体，力觉和夹爪宽度却提示空抓，S1 应标出冲突。若新观测可以解决问题，就更新判断。若多轮没有进展，再由 Sys2 选择新视角或修改上下文程序。代码异常发生时要先确认先前动作是否已执行，避免重试时重复移动。</p>
+<p>Dhow 的目标是 Sys0 以 60 Hz 执行，S1 按任务需求变频，Sys2 按事件介入。评测时分别记录决策耗时、更新间隔和决策所用观测的年龄。单次延迟为 200–400 ms 的串行模型只能达到约 2.5–5 Hz，10 Hz 需要更短的单次耗时或并行流水线。</p></section>
+<section id="experiments"><span class="kicker">11　/　DHOW S1　·　待验证</span><h2>P0 对照与评测</h2>
+<p>建议从 LIBERO 中同一批可重放的初始状态出发，固定动作接口、策略基座和时间预算。先验证信息是否改变决策，再扩大训练规模。</p>
+<table><thead><tr><th scope="col">对照</th><th scope="col">只改变什么</th><th scope="col">主指标</th></tr></thead><tbody><tr><td data-col="对照">工具编排</td><td data-col="只改变什么">模型逐轮自行调用、Sys2 预编排、允许额外观测</td><td data-col="主指标">成功率、工具调用数、端到端耗时</td></tr>
+<tr><td data-col="对照">训练数据</td><td data-col="只改变什么">动作基线，分别增加通用 QA、空间运动 QA、消歧对、恢复轨迹</td><td data-col="主指标">未见任务与相机上的成功率</td></tr>
+<tr><td data-col="对照">环境规则</td><td data-col="只改变什么">缺失、正确、冲突、可请求补充</td><td data-col="主指标">误执行、过度求助、补证后恢复</td></tr>
+<tr><td data-col="对照">输出形式</td><td data-col="只改变什么">原始或增强上下文分别搭配直接动作、短解释、长解释</td><td data-col="主指标">等预算下的成功率与 P95 时延</td></tr></tbody></table>
+<h3>如何排除捷径？</h3><p>改变相机姿态、焦距、底座位置、TCP 偏置、单位和动作坐标系，按场景与机器人配置划分训练集和测试集。固定动作样本曝光量和总训练 token，用等量对照样本替换新增的数据。模型使用外部工具时，统计感知、排队和重试时间。</p>
+<p>同时报告信息不足时仍执行的比例、信息充分时不必要的求助率、补证后恢复率和最终任务成功率。对照同一状态下提供正确证据、无关证据和错误证据的表现，避免把“永远求助”误当作学会判断。</p>
+<p>若只在标定正确时变好，说明模型能使用给出的条件。若缺少条件时能准确请求、补齐后能恢复、换机器人后增益仍保留，才更有力地支持跨本体求解假设。</p></section>
+<section id="data"><span class="kicker">12　/　DHOW S1　·　待验证</span><h2>首批样本与复现顺序</h2>
+<p>以下是 10 万条样本的试验配额，供估算采样与标注工作量。先做小批量回放和泄漏检查，再依据错误类型调整比例。所有数量均为 Dhow 的候选方案。</p>
+<table><thead><tr><th scope="col">样本</th><th scope="col">建议条数</th><th scope="col">候选来源</th></tr></thead><tbody><tr><td data-col="样本">空间与多视角</td><td data-col="建议条数">20,000</td><td data-col="候选来源">MindCube、SPAR、VSI</td></tr>
+<tr><td data-col="样本">目标与可操作区域</td><td data-col="建议条数">10,000</td><td data-col="候选来源">RoboPoint、RoboRefIt</td></tr>
+<tr><td data-col="样本">坐标与运动关系</td><td data-col="建议条数">15,000</td><td data-col="候选来源">仿真随机化</td></tr>
+<tr><td data-col="样本">位姿与动作</td><td data-col="建议条数">25,000</td><td data-col="候选来源">既有机器人轨迹</td></tr>
+<tr><td data-col="样本">接触与力觉</td><td data-col="建议条数">10,000</td><td data-col="候选来源">D0 与真机记录</td></tr>
+<tr><td data-col="样本">欠定与消歧</td><td data-col="建议条数">10,000</td><td data-col="候选来源">成对环境与条件遮蔽</td></tr>
+<tr><td data-col="样本">失败与恢复</td><td data-col="建议条数">10,000</td><td data-col="候选来源">失败回放、纠正示范</td></tr></tbody></table>
+<p><strong>优先顺序</strong>　先用冻结模型比较上下文，再对同一基座做短决策 SFT。只有当离线求解已经可靠、闭环仍在动作后果和恢复上失败时，再评估额外环境 RL 的收益。</p>
+<p>最值得保留的结果是同一批任务的成对记录。相同画面缺少哪项条件，补上之后动作怎样改变，实际执行是否更好。这比单报一个平均分更容易判断 S1 学到了什么。</p>
+<p class="source">延伸阅读　<a href="https://arxiv.org/html/2612.05163v1">论文 HTML</a>　·　<a href="https://arxiv.org/pdf/2612.05163v1">PDF</a>　·　<a href="https://xpeng-robotics.github.io/EviPilot/">作者项目页与轨迹回放</a>　·　<a href="../libero.html">Dhow S1 的 LIBERO 实验</a></p></section><nav class="pages"><a href="../papers.html#evipilot">← 返回 EviPilot 概述</a><a href="turborua.html">对读 TurboRUA →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-15">2026.12.15</time></footer></article></div></main>
+<dialog id="viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>
+<script src="../../nav.js"></script>
+<script>
+
+const answer=document.getElementById('answer');
+const responses=[answer.textContent,'+X 对应画面向右。目标偏移 40 × 0.5 = 20 毫米，输出 ΔX = +20 mm。','−X 对应画面向右。相同像素偏移需要 ΔX = −20 mm。','已知 TCP 沿 +X 移动 5 毫米，其投影向左移动 10 像素。局部映射为 −2 px/mm，故输出 ΔX = −20 mm。','标定称 +X 向右，试探却显示 +X 向左。暂停给出位移，请求复核标定版本、坐标约定与记录时刻。'];
+const choices=document.querySelectorAll('[data-mode]');
+choices.forEach(b=>b.addEventListener('click',()=>{choices.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));answer.textContent=responses[Number(b.dataset.mode)];}));
+document.getElementById('choose').hidden=false;
+const viewer = document.querySelector('#viewer');
+const canvas = viewer.querySelector('.canvas');
+const [smaller,bigger,closeBtn] = viewer.querySelectorAll('button');
+let size;
+function zoomTo(width){
+  size = Math.max(canvas.clientWidth-24,Math.min(2400,width));
+  canvas.querySelector('svg').style.width = size+'px';
+}
+document.querySelectorAll('.zoom').forEach(btn=>{
+  if(!viewer.showModal) return;
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+    const svg = btn.closest('figure').querySelector('svg').cloneNode(true);
+    canvas.replaceChildren(svg);
+    viewer.querySelector('strong').textContent=svg.getAttribute('aria-label');
+    viewer.showModal();
+    zoomTo(Math.max(620,svg.viewBox.baseVal.width*1.55,btn.closest("figure").querySelector("svg").getBoundingClientRect().width*1.32));
+    canvas.scrollTo({top:0,left:0});
+    closeBtn.focus();
+  });
+});
+smaller.addEventListener('click',()=>zoomTo(size/1.3));
+bigger.addEventListener('click',()=>zoomTo(size*1.3));
+closeBtn.addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>canvas.replaceChildren());
+const sections=Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ const nav=document.querySelector('.side nav');
+ const prev=nav.querySelector('.active');
+ const next=active&&nav.querySelector('a[href="#'+active.id+'"]');
+ if(prev===next)return;
+ if(prev)prev.classList.remove('active');
+ if(next){
+   next.classList.add('active');
+   if(window.innerWidth>760){
+     const y=next.getBoundingClientRect(),box=nav.getBoundingClientRect();
+     if(y.top<box.top||y.bottom>box.bottom)nav.scrollTop+=(y.top-box.top)-nav.clientHeight/2;
+   }
+ }
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>

@@ -145,10 +145,11 @@
 <p><strong>我们的对照</strong>　训练时分开练习开抽屉、放入物品，测试时才要求组合完成。失败时，先查模型是否意识到抽屉已经打开，再查它能否抓稳物品并放到正确位置。</p>
 </section>
 <section id="evipilot">
-<span class="kicker">7.7</span>
-<h2>EviPilot · 谁来决定下一步看什么？</h2>
-<p><a href="https://arxiv.org/abs/2612.05163">EviPilot</a> 让模型在同一个 Python 工作区里调用工具，保留中间结果并修正计算。后训练时即使视觉输入固定，模型也能多次分析已有图像。被遮住的区域则可能需要新视角。</p>
-<p><strong>我们的对照</strong>　先固定画面和工具，比较模型自行调用工具与 Sys2 预先编排程序。再单独允许补拍，记录哪些决策因此改变、用了多少次调用、花了多少时间。</p>
+<span class="kicker">7.7　/　论文解读</span>
+<h2><a href="papers/evipilot.html">EviPilot</a> · 谁来决定下一步看什么？</h2>
+<p>初次搜索没有找到目标，换个视角才看见香蕉。EviPilot 在固定的视觉问答输入上学习使用工具、检查反馈和修正计算，再把这套能力迁移到仿真闭环。相同 Harness 下，VIGIL 综合分从 39.5 提升至 50.5，其中单做 SFT 就达到 49.5。</p>
+<p><strong>我们的对照</strong>　先固定画面和工具，比较模型自行调用工具与 Sys2 预先编排程序。再单独允许补拍，记录哪些决策因此改变、用了多少次调用、花了多少时间。用同一画面配不同的坐标映射，检验 S1 能否在缺少标定时请求补充信息。</p>
+<p><a href="papers/evipilot.html"><strong>完整解读 →</strong></a>　·　<a href="papers/evipilot.html#training">训练与恢复轨迹</a>　·　<a href="papers/evipilot.html#results">消融结果</a>　·　<a href="papers/evipilot.html#grounding">欠定与消歧</a>　·　<a href="papers/evipilot.html#samples">短决策监督</a>　·　<a href="papers/evipilot.html#experiments">P0 实验</a>　·　<a href="https://arxiv.org/html/2612.05163v1">论文 v1</a></p>
 </section>
 <section id="fast-rua">
 <span class="kicker">7.8　/　论文解读</span>
