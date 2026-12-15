@@ -67,7 +67,7 @@ article .budget{line-height:1.9} .drawing svg{max-height:none} @media(min-width:
 <a class="sub" href="#solver">09　S1 的决策边界</a>
 <a class="sub" href="#experiments">10　成对样本与四组实验</a>
 </nav></details><article>
-<span class="kicker">07　/　RELATED WORK　·　2026.10.13　/　v2</span>
+<span class="kicker">7.11　/　RELATED WORK　·　2026.10.13　/　v2</span>
 <h1>PyRUA-Lean · Python 在哪里做动作决策？</h1>
 <p class="intro">把碗放上盘子，抓取可以交给 π0.5。碗夹偏了多少、应该落到哪里、何时松手，则由 GPT 生成的 Python 代码计算和判断。沿着这一条轨迹，可以看清策略、运行环境与 VLA 各自负责什么。</p>
 <p class="source" lang="en">Fewer Tokens, Better Action: GPT-6 Astra Robot Agents with 14% Higher Success Rate but 65% Fewer Tokens<br>Ruiyang Si et al. · Peking University / NUS / NVIDIA / Impossible Research</p>
@@ -814,7 +814,7 @@ if not task_done():
 </tbody></table>
 <p>训练后，每次调用生成的代码块数量中位数从 9 降至 1，模型更常等到看到执行结果再继续。上下文溢出率从 19.2% 降到 3.4%，但主动放弃从 6.9% 升至 25.2%，超时从 2.4% 升至 16.8%。底层操作由相同的原语和冻结策略承担。4B 在无 VLA 的 RoboDojo 上没有接受这项验证。</p>
 <h3>与后续 PyRUA-Coder 1.0 的关系</h3>
-<p>本文 v2 的实验全部在仿真中完成。<a href="../papers.html#pyrua">另见 7.3 的 PyRUA-Coder 1.0</a>。后续 27B 模型在代码中保留必要的短语义注释，并报告了未见真实双臂 Franka 的实验。对 S1 可另测动作之外的短反馈能否减少重复错误，例如记录“上次下压受阻，尚未确认触发”。<a href="https://arxiv.org/abs/2612.17172">后续论文 →</a></p>
+<p>本文 v2 的实验全部在仿真中完成。<a href="../papers.html#pyrua">另见 7.12 的 PyRUA-Coder 1.0</a>。后续 27B 模型在代码中保留必要的短语义注释，并报告了未见真实双臂 Franka 的实验。对 S1 可另测动作之外的短反馈能否减少重复错误，例如记录“上次下压受阻，尚未确认触发”。<a href="https://arxiv.org/abs/2612.17172">后续论文 →</a></p>
 <p class="source"><a href="https://arxiv.org/html/2610.01939v2#S5.SS1">§5 · 表 8、9 与附录 J ↗</a></p></section>
 
 <section id="solver"><span class="kicker">09　/　Dhow S1 · 待验证设计</span><h2>同一个放碗问题，Dhow S1 把哪一步交给模型？</h2>

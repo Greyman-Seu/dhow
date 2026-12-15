@@ -74,7 +74,7 @@ article th{white-space:normal}
 <a class="sub" href="#samples">16　从完整轨迹到求解样本</a>
 <a class="sub" href="#experiments">17　四组对照实验</a>
 <a class="sub" href="#conclusion">18　结论与复现顺序</a></nav></details><article>
-<span class="kicker">07　/　RELATED WORK　·　SJTU / NJU / FDU　·　2026.12.14</span><h1>TurboRUA · 把 27B 的操作能力教给 4B，哪些推理值得留下？</h1>
+<span class="kicker">7.6　/　RELATED WORK　·　SJTU / NJU / FDU　·　2026.12.14</span><h1>TurboRUA · 把 27B 的操作能力教给 4B，哪些推理值得留下？</h1>
 <p class="intro">把书放进收纳盒后格。27B 教师反复尝试也没能从这个起点完成任务，4B 学生却用了 15 轮做到了。专家第一步移动了 (10, 11, 1) cm，学生自己算出 (6, 17, 0) cm。两条路都能走通。训练时，究竟应该让学生学什么？</p>
 <p>TurboRUA 把教师、专家和学生的成功记录放在一起训练，再让学生进入仿真环境，用执行结果继续学习。最终 4B 模型在 LIBERO 上达到 <strong>74.7%</strong>，与 27B 教师相当。代价是每次动作前平均仍要生成约 <strong>2,174 个 token</strong>。</p>
 <p class="source" id="sources" lang="en">Think Faster, Act Better: Scaling Down Tool-Free Robot-Use Agents<br>Dengming Zhang, Jun-Tao Tang et al. · Shanghai Jiao Tong University, Nanjing University, Fudan University</p><p class="source"><a href="https://github.com/Littleor/TurboRUA/blob/main/assets/turborua-paper.pdf">论文 PDF · 34 页</a>　·　<a href="https://littleor.github.io/TurboRUA/">交互式项目页</a>　·　<a href="https://github.com/Littleor/TurboRUA">代码</a>　·　<a href="https://huggingface.co/datasets/336labs/TurboRUA-Data">训练数据</a>　·　<a href="https://huggingface.co/collections/336labs/turborua">模型权重</a></p>
