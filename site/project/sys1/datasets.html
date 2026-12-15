@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>RUA 数据集汇总 · Dhow S1</title>
+<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="s1.css?v=6">
+<style>
+article{max-width:860px}
+article h3{font-size:1.03rem;margin:22px 0 6px}
+article code{font: .9em/1.65 var(--mono);overflow-wrap:anywhere}
+.quick{display:flex;flex-wrap:wrap;column-gap:1.5em;font-size:.94rem}
+.quick a{text-decoration:none;border-bottom:1px solid var(--rule)}
+.find{display:flex;align-items:center;gap:12px;margin-top:18px}
+.find input{flex:1;min-width:0;font:inherit;font-size:16px;border-radius:7px;border:1px solid #bdcbd9;background:white;color:var(--ink);padding:8px 13px}
+.find output,.fine{color:var(--muted);font-size:.87rem}
+.controls{margin:12px 0 18px}
+#catalog{margin-top:25px}
+#catalog h2{margin-bottom:6px}
+.record{border-bottom:1px solid var(--rule);padding:15px 0}
+.record:target{box-shadow:-3px 0 var(--accent);padding-left:12px;background:#fff8f3}
+.record summary{cursor:pointer;display:grid;list-style:none;grid-template-columns:minmax(0,1.55fr) minmax(0,.94fr) minmax(0,1.1fr) 16px;gap:14px;align-items:baseline;font-size:.92rem}
+.record summary::-webkit-details-marker{display:none}
+.record summary:after{content:'＋';font-weight:600;color:var(--accent)}
+.record[open] summary:after{content:'−'}
+.record b{display:block;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+.record small{font-size:.8rem;line-height:1.55;margin:3px 0 0}
+.record em{font:600 12px/1.4 var(--mono);color:#16685b;margin-right:7px}
+.record .desc{margin:14px 0 0;background:#eff4f8;border-radius:7px;padding:5px 16px;font-size:.93rem}
+.record .desc a{overflow-wrap:anywhere}
+.record a,.quick a{text-underline-offset:4px}
+#list{border-top:1px solid var(--rule)}
+.sum td{font-weight:600;background:#f0f5f9}
+.snippet{background:#152b44;color:#f3f7fa;border-radius:9px;margin:16px 0}
+.snippet div{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid #3a536a;color:#b9d3e2;font:12px/1.5 var(--mono)}
+.snippet button{font:13px/1.6 system-ui;padding:4px 12px;color:white;background:transparent;border-color:#6c869b}
+.snippet pre{margin:0;padding:15px 18px;overflow:auto;font-size:.95rem}
+@media(max-width:960px){.record summary{grid-template-columns:minmax(0,1fr) auto 17px;gap:4px 10px}.record summary>span:nth-child(3){grid-row:2;grid-column:1/4;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}.record summary>span:nth-child(2){text-align:right}.record summary>span:nth-child(3) small{display:none}.record b{font-size:.94rem}.record summary{font-size:.86rem}.record .desc{padding:3px 12px}.controls{gap:7px}}
+@media(max-width:420px){.record summary{grid-template-columns:minmax(0,1fr) auto 14px;column-gap:6px}.quick{gap:8px 15px}.record .size{font-size:.8rem}}
+@media print{.controls,.find,#copy{display:none}.record{break-inside:avoid}.snippet pre{white-space:pre-wrap}}
+</style>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　08　数据集汇总</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<a href="method.html">02　方法</a>
+<a href="training.html">03　数据与训练</a>
+<a href="libero.html">04　LIBERO 实验</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　真机迁移</a>
+<a href="papers.html">07　相关工作</a>
+<a href="datasets.html" aria-current="page">08　数据集汇总</a>
+<a class="sub" href="#catalog">8.1　数据集目录</a>
+<a class="sub" href="#grounding">8.2　动态上下文</a>
+<a class="sub" href="#recovery">8.3　失败与纠偏</a>
+<a class="sub" href="#experiments">8.4　S1 对照实验</a>
+<a class="sub" href="#download">8.5　批量下载</a></nav></details>
+<article><span class="kicker">08　/　DATASETS　·　研究方案</span>
+<h1>RUA 数据集汇总</h1>
+<p class="intro">14 份机器人智能体（Robot-Use Agent）公开数据，覆盖末端动作、工具调用和真机交互。训练 S1 时，先看每次决策能用哪些观测，再看能从执行记录中提取什么监督。</p>
+<div class="quick"><a href="#neso">单臂动作 · Neso</a><a href="#turborua">推理压缩 · TurboRUA</a><a href="#aap">动态上下文 · Astra</a><a href="#download">批量下载 ↓</a></div>
+<section id="catalog"><span class="kicker">8.1　/　CATALOG</span><h2>按训练目标选数据</h2>
+<p class="fine">展开条目查看字段、使用建议和原始数据链接。P0 为首批建议下载，P1 用于补充实验。</p>
+<div id="tools" hidden><div class="find"><input type="search" id="search" aria-label="搜索数据集、机器人或任务" placeholder="搜索数据集、机器人或任务"><output id="count" aria-live="polite">14 / 14 份</output></div>
+<div class="controls"><button type="button" data-filter="全部">全部</button><button type="button" data-filter="原生动作">原生动作</button><button type="button" data-filter="工具与代码">工具与代码</button><button type="button" data-filter="真机与评测">真机与评测</button><button type="button" data-filter="P0">首批 P0</button><button type="button" id="toggle">展开 / 收起</button></div></div>
+<div id="list"><details class="record" id="neso" data-group="原生动作" data-priority="P0">
+<summary><span><b><em>P0</em>Neso-18K</b><small>LIBERO-Spatial · 单臂</small></span><span class="size">18,249 条成功轨迹<small>45.2 GB</small></span><span>末端动作与长推理<small>原生动作</small></span></summary>
+<div class="desc"><p>Neso-27B 在 10 个场景中采集的 RL 轨迹。16,954 条完整任务、609 条抓取子任务、686 条放置子任务。Parquet 内嵌 662,288 张独立 PNG，按对话顺序共引用 716,291 次。</p><p><strong>S1 建议　</strong>按 messages 中的图像块依次取 images，保留推理与动作调用。适合学习空间纠偏。场景集中，采样时限制同任务占比，按初始布局留出验证集。</p><p><a href="https://huggingface.co/datasets/molinx-ai/Neso-18K" target="_blank" rel="noopener">Hugging Face · molinx-ai/Neso-18K ↗</a>　<a href="#neso">定位此条</a></p></div></details>
+<details class="record" id="turborua" data-group="原生动作" data-priority="P0">
+<summary><span><b><em>P0</em>TurboRUA</b><small>LIBERO · 四套任务</small></span><span class="size">3,288 条成功轨迹<small>约 18 GB</small></span><span>原始与压缩 CoT 配对<small>原生动作</small></span></summary>
+<div class="desc"><p>PEAR 教师 2,263 条，专家 658 条，学生 367 条。教师共 27,986 次决策，每轮包含双视角 512×512 RGB、末端位姿、夹爪开度、推理和增量动作。</p><p><strong>S1 建议　</strong>teacher_sampling 与 teacher_sampling_cleancot 的 sample_id、图像和动作一致。用同一批轨迹分别训练两组，避免重复计数。位移单位为 cm，旋转为 rad，夹爪按符号控制。</p><p><a href="https://huggingface.co/datasets/336labs/TurboRUA-Data" target="_blank" rel="noopener">Hugging Face · 336labs/TurboRUA-Data ↗</a>　<a href="#turborua">定位此条</a></p></div></details>
+<details class="record" id="pear" data-group="原生动作" data-priority="">
+<summary><span><b>PEAR Rollouts</b><small>LIBERO · 40 个任务</small></span><span class="size">1,432 次运行<small>81.6 GB</small></span><span>成功与失败对照<small>原生动作</small></span></summary>
+<div class="desc"><p>第三方以 PEAR-27B-LIBERO_only、xhigh 采样。按数据卡逐任务统计，共 940 次成功、492 次失败。index.jsonl 可定位任务、初始状态和结果，records 保留提示、回复、动作和得分。</p><p><strong>S1 建议　</strong>只有成功样本附带含视觉张量和 loss_mask 的 .pt。核查同一 trial 重跑及评测初始状态重叠，再决定是否纳入训练。失败日志可用于分析重复尝试。</p><p><a href="https://huggingface.co/datasets/eddykang06/qwen3.8-27b-pear-libero-rollouts" target="_blank" rel="noopener">Hugging Face · eddykang06/qwen3.8-27b-pear-libero-rollouts ↗</a>　<a href="#pear">定位此条</a></p></div></details>
+<details class="record" id="robodojo" data-group="原生动作" data-priority="P0">
+<summary><span><b><em>P0</em>RoboDojo-SFT</b><small>RoboDojo · ARX X5 双臂</small></span><span class="size">3,500 条演示<small>13.4 GB</small></span><span>短推理与双臂增量<small>原生动作</small></span></summary>
+<div class="desc"><p>演示转成多轮对话，共 89,056 次 move 调用、277,668 张 640×480 图像。每轮读取状态、主视角和左右腕部视角。末轮检查是否达成目标。</p><p><strong>S1 建议　</strong>推理长度中位数 92 个英文词，P90 为 131 个词，并非 token 数。move 以工具调用表示双臂局部增量，长度用 mm、角度用度。先核对坐标系与单位，再和单臂样本混训。</p><p><a href="https://huggingface.co/datasets/embodied-analysis/robodojo-sft" target="_blank" rel="noopener">Hugging Face · embodied-analysis/robodojo-sft ↗</a>　<a href="#robodojo">定位此条</a></p></div></details>
+<details class="record" id="aap" data-group="工具与代码" data-priority="P1">
+<summary><span><b><em>P1</em>Agent as Policy · Sim</b><small>LIBERO 系列、VLA-Arena、RoboTwin、RoboCasa、RoboDojo</small></span><span class="size">17,399 条轨迹<small>混合分区</small></span><span>多轮上下文与回放<small>工具与代码</small></span></summary>
+<div class="desc"><p>训练用 collect 分区有 8,605 条 GPT-6 Astra 轨迹，含 6,240 次成功和 2,365 次失败。其余 8,794 条属于 eval 或 evaluated。保存模型看到的图像、工具调用与反馈、相机标定和运动日志。</p><p><strong>S1 建议　</strong>用 view_key 对齐图像，按 call_id 匹配工具返回。保留 protocol 与步数限制。部分轨迹延长过执行预算，不能将采集成功比例当作榜单成绩。</p><p><a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim" target="_blank" rel="noopener">Hugging Face · Agent-as-Policy/agent-as-policy-sim ↗</a>　<a href="#aap">定位此条</a></p></div></details>
+<details class="record" id="fast" data-group="工具与代码" data-priority="P0">
+<summary><span><b><em>P0</em>Fast-RUA · Action</b><small>LIBERO / PRO、RoboCasa、RoboDojo、RoboTwin 2.0</small></span><span class="size">33,932 次训练决策<small>4.33 GB</small></span><span>直接调用 Python<small>工具与代码</small></span></summary>
+<div class="desc"><p>四类环境分别有 8,929、8,859、11,803、4,341 次训练决策。另有 255 次验证决策。38,783 张 RGB 图像，深度由仿真接口查询。</p><p><strong>S1 建议　</strong>最后一轮直接给出 Python 调用。适合研究无显式推理的输出。要获得 Sys1 位姿监督，需先从执行记录或回放中恢复实际命令。</p><p><a href="https://huggingface.co/datasets/Haodong082399/Fast-RUA-SFT-Action" target="_blank" rel="noopener">Hugging Face · Haodong082399/Fast-RUA-SFT-Action ↗</a>　<a href="#fast">定位此条</a></p></div></details>
+<details class="record" id="fast-reason" data-group="工具与代码" data-priority="P0">
+<summary><span><b><em>P0</em>Fast-RUA · Reasoning</b><small>LIBERO-PRO、RoboCasa、RoboDojo、RoboTwin 2.0</small></span><span class="size">25,860 次训练决策<small>3.15 GB</small></span><span>短解释与工具调用<small>工具与代码</small></span></summary>
+<div class="desc"><p>GPT-6 Astra 在 xhigh 下采集 2,584 条成功训练轨迹。14,374 次决策提供可见的简短说明，11,486 次直接调用工具。另有 21 条验证轨迹、284 次决策。</p><p><strong>S1 建议　</strong>可见文本描述观测与下一步意图。该版本与 Action 的环境和样本分布不同，先查重、匹配任务与初态，再比较短解释的效果。两版均未收入 RoboLab。</p><p><a href="https://huggingface.co/datasets/zhide730/Fast-RUA-SFT-Action-Reasoning" target="_blank" rel="noopener">Hugging Face · zhide730/Fast-RUA-SFT-Action-Reasoning ↗</a>　<a href="#fast-reason">定位此条</a></p></div></details>
+<details class="record" id="tiny" data-group="工具与代码" data-priority="P0">
+<summary><span><b><em>P0</em>TinyAstral-SFT</b><small>RoboTwin、Guava、LIBERO-90、真机数据</small></span><span class="size">83,753 条训练样本<small>约 5 GB</small></span><span>失败恢复与子目标验证<small>工具与代码</small></span></summary>
+<div class="desc"><p>每条样本监督最后一轮，前文是交互历史。仿真恢复分支有 7,807 条，真机部分有 41,876 条。另有 4,443 条验证样本。</p><p><strong>S1 建议　</strong>真机样本由 AgiBot World、RH20T、DROID、RT-1、Bridge V2 和 Berkeley UR5 等公开数据转换而来。推理由教师看到参考动作后补写。合并集采用 CC BY-NC-SA 4.0。</p><p><a href="https://huggingface.co/datasets/kehong/TinyAstral-SFT" target="_blank" rel="noopener">Hugging Face · kehong/TinyAstral-SFT ↗</a>　<a href="#tiny">定位此条</a></p></div></details>
+<details class="record" id="ora" data-group="工具与代码" data-priority="P1">
+<summary><span><b><em>P1</em>ORA-Traces</b><small>LIBERO-Pro、RoboCasa365、RoboDojo、RoboLab、RoboTwin</small></span><span class="size">3,557 条轨迹<small>82 GiB</small></span><span>代码与工具调用对照<small>工具与代码</small></span></summary>
+<div class="desc"><p>7 种开源模型共 139,066 次调用、251,979 张图像，含 207 条 PEAR-27B 轨迹。2,757 条限时内完成，371 条超时后完成，429 条未完成。</p><p><strong>S1 建议　</strong>保留系统提示、工具定义、观测、模型推理与 Python 程序。失败样本经过抽样，需区分超时完成与正式成功。先隔离目标评测任务和种子。</p><p><a href="https://huggingface.co/datasets/FastRUA/ora-traces" target="_blank" rel="noopener">Hugging Face · FastRUA/ora-traces ↗</a>　<a href="#ora">定位此条</a></p></div></details>
+<details class="record" id="captain" data-group="工具与代码" data-priority="">
+<summary><span><b>Robot-Use-Agent-SFTData</b><small>RoboDojo、RoboTwin、ARX X5 真机等</small></span><span class="size">759 条轨迹<small>6.08 GB</small></span><span>多视角与技能调用<small>工具与代码</small></span></summary>
+<div class="desc"><p>共 34,343 个交互步骤、113,609 张图像。含头部和双腕部视角、消息、推理及 robot_controller 工具定义。</p><p><strong>S1 建议　</strong>按来源拆开真机与仿真，核对每种命令是运动原语还是技能调用。可以比较同一目标在不同控制接口下需要哪些上下文。</p><p><a href="https://huggingface.co/datasets/Candlest/Robot-Use-Agent-SFTData" target="_blank" rel="noopener">Hugging Face · Candlest/Robot-Use-Agent-SFTData ↗</a>　<a href="#captain">定位此条</a></p></div></details>
+<details class="record" id="real" data-group="真机与评测" data-priority="">
+<summary><span><b>Agent as Policy · Real</b><small>YAM · 真机双臂</small></span><span class="size">117 次真机试验<small>评测记录</small></span><span>跨本体执行反馈<small>真机与评测</small></span></summary>
+<div class="desc"><p>70 次主任务、37 次模型对比、5 次经验改进、5 次经验迁移。包含相机观测、智能体交互、笛卡尔与关节命令、执行结果和录像链接。</p><p><strong>S1 建议　</strong>按任务和实验组复盘。可分析空间测量误差、动作反馈、经验迁移，作为真机评测时保持整组留出。</p><p><a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy" target="_blank" rel="noopener">Hugging Face · Agent-as-Policy/agent-as-policy ↗</a>　<a href="#real">定位此条</a></p></div></details>
+<details class="record" id="astra" data-group="真机与评测" data-priority="">
+<summary><span><b>Astra · RoboDojo</b><small>RoboDojo · ARX X5 双臂</small></span><span class="size">100 条评测轨迹<small>50 对案例</small></span><span>直接决策与 π₀.₅ 辅助<small>真机与评测</small></span></summary>
+<div class="desc"><p>10 个任务各 5 个初态，对照 Astra 直接控制和 π₀.₅ 提议后由 Astra 修正。包含候选动作块（50 × 14）、末端目标、IK 诊断、实际动作和三路原始 RGB。</p><p><strong>S1 建议　</strong>按案例配对，区分提议和实际执行。公开解释与摘要不含私有推理。两条超时案例只有执行前缀。先读取 core.zip，需要控制步原图时再取 observations.zip。</p><p><a href="https://huggingface.co/datasets/YuMoool/astra-robodojo-rollouts" target="_blank" rel="noopener">Hugging Face · YuMoool/astra-robodojo-rollouts ↗</a>　<a href="#astra">定位此条</a></p></div></details>
+<details class="record" id="nano" data-group="真机与评测" data-priority="">
+<summary><span><b>nanoAstra · RoboTwin</b><small>RoboTwin 2.0 · 随机化评测</small></span><span class="size">50 个任务<small>5.78 GB</small></span><span>逐轮决策与录像对齐<small>真机与评测</small></span></summary>
+<div class="desc"><p>nanoAstra-9B 的论文评测记录。index.json 包含种子、指令、成功标志与轮数。episode.json 提供每轮输入文本、模型回复、执行结果与视频时间段。</p><p><strong>S1 建议　</strong>结合三视角图像检查模型偏离目标的第一轮，用录像验证后续动作。仓库浏览器将数据标作 train，复现实验时仍应按评测记录隔离。</p><p><a href="https://huggingface.co/datasets/Hugo-AGI/nanoAstra-RoboTwin-episodes" target="_blank" rel="noopener">Hugging Face · Hugo-AGI/nanoAstra-RoboTwin-episodes ↗</a>　<a href="#nano">定位此条</a></p></div></details>
+<details class="record" id="pyrua" data-group="真机与评测" data-priority="">
+<summary><span><b>PyRUA-Lean · DAgger</b><small>MolmoSpaces · Franka 单臂</small></span><span class="size">370 条轨迹<small>305 成功 · 65 失败</small></span><span>专家接管与恢复<small>真机与评测</small></span></summary>
+<div class="desc"><p>四类任务中，PyRUA-Lean 与 Cosmos3-Edge 交替控制。剔除不足 33 帧的片段后保留 84,790 帧，含 52,622 帧专家动作。</p><p><strong>S1 建议　</strong>这是 LeRobot 动作数据。按 action.is_expert 区分专家和学生，学生帧可保留作历史。策略切换有随机性，不能直接作为“需要求助”的真值。</p><p><a href="https://huggingface.co/datasets/seungkukim/MolmoSpaces-PyRUA-Lean-Edge-DAgger-100ep" target="_blank" rel="noopener">Hugging Face · seungkukim/MolmoSpaces-PyRUA-Lean-Edge-DAgger-100ep ↗</a>　<a href="#pyrua">定位此条</a></p></div></details></div><div id="empty" hidden><p>没有匹配的数据集。</p><button type="button" id="reset">清除筛选</button></div></section>
+<section id="grounding">
+<span class="kicker">8.2　/　ENVIRONMENT GROUNDING</span>
+<h2>同一次抓取，补哪条信息才有用？</h2>
+<p>以 <a href="#aap">Agent as Policy · Sim</a> 为例。固定“把碗移到盘中”的决策时刻和动作标签，逐项改变模型能看到的条件。先测模型只看图像和当前状态时会怎么走，再给出相机标定、一次已知运动或两者。记录哪种条件能纠正运动方向和距离。</p>
+<h3>只取 GPT-6 Astra 的 collect 分区</h3>
+<table><thead><tr><th>环境</th><th>采集轨迹</th><th>成功</th><th>失败</th></tr></thead><tbody>
+<tr><td data-col="环境">LIBERO 系列</td><td data-col="采集轨迹">3,300</td><td data-col="成功">2,424</td><td data-col="失败">876</td></tr>
+<tr><td data-col="环境">VLA-Arena</td><td data-col="采集轨迹">1,781</td><td data-col="成功">1,535</td><td data-col="失败">246</td></tr>
+<tr><td data-col="环境">RoboTwin 2.0</td><td data-col="采集轨迹">2,174</td><td data-col="成功">1,628</td><td data-col="失败">546</td></tr>
+<tr><td data-col="环境">RoboCasa</td><td data-col="采集轨迹">1,350</td><td data-col="成功">653</td><td data-col="失败">697</td></tr>
+<tr class="sum"><td>合计</td><td>8,605</td><td>6,240</td><td>2,365</td></tr>
+</tbody></table>
+<h3>从记录重建每轮输入和监督</h3>
+<ol>
+<li><strong>还原模型当时看到的内容。</strong>按 <code>rollouts/</code> 的顺序读取对话，使用 <code>view_key</code> 取回 <code>views/</code> 中对应的图像。用 <code>traces/</code> 核对工具调用和返回次序。</li>
+<li><strong>补充环境条件。</strong>从 <code>meta/</code> 提取当时可用的相机标定和机器人状态，从 <code>robot_profiles/</code> 读取运动学和相机约定。Sys2 生成的代码按任务组织这些条件，Sys1 接收上下文并决策。</li>
+<li><strong>核对执行结果。</strong>用 <code>replay/</code> 还原发往仿真器的命令和反馈，再用 <code>videos/</code> 检查运动过程。把未来图像和成功标志留作监督，避免模型提前看到结果。</li>
+</ol>
+<p class="note">如果同一画面可对应两个相反的机械臂运动方向，先检查输入是否足以消歧。可构造一对相机朝向不同的场景，验证补充标定后，模型能否在两个场景中都朝目标运动。</p>
+</section>
+<section id="recovery">
+<span class="kicker">8.3　/　RECOVERY</span>
+<h2>区分失败、纠偏和请求帮助</h2>
+<p><a href="#tiny">TinyAstral</a> 的仿真分支记录了物体滑落、抓取落空、推动不足等扰动。可将扰动前后样本对齐，分别考察模型能否识别变化、调整动作和验证子目标。</p>
+<table><thead><tr><th>训练来源</th><th>正常决策</th><th>恢复决策</th></tr></thead><tbody>
+<tr><td data-col="训练来源">RoboTwin</td><td data-col="正常决策">13,857</td><td data-col="恢复决策">3,471</td></tr>
+<tr><td data-col="训练来源">Guava</td><td data-col="正常决策">9,054</td><td data-col="恢复决策">2,048</td></tr>
+<tr><td data-col="训练来源">LIBERO-90</td><td data-col="正常决策">11,159</td><td data-col="恢复决策">2,288</td></tr>
+<tr class="sum"><td>仿真合计</td><td>34,070</td><td>7,807</td></tr>
+</tbody></table>
+<p>真机来源另有 <strong>27,918</strong> 条子目标验证、<strong>9,771</strong> 条下一步调用和 <strong>4,187</strong> 条任务分解。验证样本可用于训练完成判断，下一步调用可用于训练动作选择，任务分解可供 Sys2 参考。</p>
+<h3>什么时候需要 Sys2 介入？</h3>
+<p>抓取后，若腕部图像显示碗还在桌上、目标仍然清晰，Sys1 可以直接修正抓取位置。如果碗被遮挡且夹爪状态也不能确认接触，则请求补充观测。只有当现有上下文无法解决问题时，再触发 Sys2 更新采集逻辑。</p>
+<p>这些求助标签需要额外标注或通过回放验证。结合 <a href="#pyrua">PyRUA-Lean</a> 的专家动作和 <a href="#astra">Astra RoboDojo</a> 的候选动作、修正记录与实际执行结果，可以定位偏差发生在哪一步。整条轨迹失败不能证明每一步决策都有错。</p>
+<details class="fold"><summary>对照 ORA 中的七种模型</summary>
+<p>DeepSeek-V4.1-Flash-1017 有 2,811 条，Qwen3.8-27B 有 344 条，PEAR-27B 有 207 条，Qwen3.8-Flash-Next 有 77 条，Inkling-2-Small 有 49 条，Muse-Spark-Open 有 42 条，Nemotron-3.5-Super-VL 有 27 条。</p><p>先匹配任务、初态和动作接口，再比较模型在失败后是否重复动作、重新观测或更换策略。</p></details>
+</section>
+<section id="experiments">
+<span class="kicker">8.4　/　EXPERIMENTS</span>
+<h2>S1 第一轮对照实验</h2>
+<p>以下是待验证的实验设计。先按任务、初始布局和机器人分组划分数据，再从每组轨迹中生成决策样本。同一轨迹的不同推理版本和相邻轮次始终放在同一分区。</p>
+<table><thead><tr><th>研究问题</th><th>对照方式</th><th>主要指标</th></tr></thead><tbody>
+<tr><td data-col="研究问题">跨本体动作</td><td data-col="对照方式">Neso 与 TurboRUA 建立单臂基线。先做双臂零样本评测，再加入 RoboDojo-SFT，单列适配结果。</td><td data-col="主要指标">闭环成功率、末端误差、夹爪时序</td></tr>
+<tr><td data-col="研究问题">推理长度</td><td data-col="对照方式">固定 TurboRUA 教师观测与动作，对比原始 CoT、CleanCoT、100 token 预算和直接动作。另测 Fast-RUA 的工具调用。</td><td data-col="主要指标">任务成功率、生成长度、P50 / P95 决策延迟</td></tr>
+<tr><td data-col="研究问题">动态上下文</td><td data-col="对照方式">用 Agent as Policy 回放做标定和运动历史消融，结合 TinyAstral 的扰动分支验证能否恢复。</td><td data-col="主要指标">方向错误率、恢复成功率、求助准确率与召回率</td></tr>
+</tbody></table>
+<p>跨数据源时，明确坐标系、长度与角度单位、旋转组合顺序、夹爪语义和动作时长。保留原始命令、实际执行状态以及接口说明。工具调用只有在确认其执行效果后才转换为末端动作标签。</p>
+<p><a href="training.html#sources">数据与训练 →</a>　 <a href="ablation.html">消融计划 →</a>　 <a href="real.html">真机迁移 →</a></p>
+</section>
+<section id="download">
+<span class="kicker">8.5　/　DOWNLOAD</span>
+<h2>批量下载首批六份数据</h2>
+<p>建议先下载目录中标记为 P0 的六份数据，合计约 <strong>89 GB</strong>，不含解压和训练缓存。P1 的 Agent as Policy 可按环境取用，ORA 更适合单独分析。优先级仅代表 Dhow S1 的实验顺序。</p>
+<p>在已安装 Hugging Face CLI 的 Bash 环境中运行。先检查各仓库访问权限、研究用途和上游许可。命令仅下载原始文件，图像分片需按各数据卡说明解包。</p>
+<div class="snippet"><div><span>Bash　/　Hugging Face CLI</span><button type="button" id="copy" hidden>复制命令</button></div>
+<pre tabindex="0"><code id="commands">datasets=(
+  "molinx-ai/Neso-18K"
+  "336labs/TurboRUA-Data"
+  "embodied-analysis/robodojo-sft"
+  "Haodong082399/Fast-RUA-SFT-Action"
+  "zhide730/Fast-RUA-SFT-Action-Reasoning"
+  "kehong/TinyAstral-SFT"
+)
+for dataset in "${datasets[@]}"; do
+  hf download "$dataset" --repo-type dataset \
+    --local-dir "./rua_data/${dataset##*/}"
+done</code></pre></div>
+<p class="fine">统计来自各条目的 Hugging Face 数据卡，更新于 2026 年 12 月 15 日。轨迹、运行次数、决策轮、训练样本和任务数分别计量。下载前请核对最新版本，复现实验时记录数据版本和分区。</p>
+</section>
+<nav class="pages"><a href="papers.html">← 相关工作</a><a href="index.html">想法与动机 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-15">2026.12.15　/　v1</time></footer></article></div></main>
+<script src="../nav.js"></script>
+<script>
+
+
+const sections = Array.from(document.querySelectorAll('article section'));
+function mark(){
+ const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
+ document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script><script>
+(()=>{
+const get=id=>document.getElementById(id);
+const rows=Array.from(document.querySelectorAll('.record'));
+const choices=Array.from(document.querySelectorAll('[data-filter]'));
+const search=get('search');
+let mode='全部';
+function refresh(){
+ const keys=search.value.toLowerCase().trim().split(/\s+/);
+ let count=0;
+ for(const el of rows){
+   const match=mode==='全部'||el.dataset.group===mode||el.dataset.priority===mode;
+   el.hidden=!(match&&keys.every(k=>el.textContent.toLowerCase().includes(k)));
+   if(!el.hidden) count++;
+ }
+ get('count').textContent=count+' / '+rows.length+' 份';
+ get('empty').hidden=count!==0;
+ choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===mode)));
+}
+get('tools').hidden=false;
+search.addEventListener('input',refresh);
+choices.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.filter;refresh()}));
+get('reset').onclick=()=>{search.value='';mode='全部';refresh();search.focus()};
+get('toggle').onclick=()=>{
+ const found=rows.filter(el=>!el.hidden);
+ const open=found.some(el=>!el.open);
+ found.forEach(el=>el.open=open);
+};
+function deepLink(){
+ const row=get(location.hash.slice(1));
+ if(!row?.classList.contains('record'))return;
+ mode='全部';search.value='';refresh();row.open=true;
+ requestAnimationFrame(()=>row.scrollIntoView({block:'start'}));
+}
+addEventListener('hashchange',deepLink);
+refresh();deepLink();
+const btn=get('copy');
+btn.hidden=false;
+btn.onclick=async()=>{
+ const code=get('commands');
+ try{await navigator.clipboard.writeText(code.textContent);btn.textContent='已复制'}
+ catch{const range=document.createRange();range.selectNodeContents(code);const s=getSelection();s.removeAllRanges();s.addRange(range);btn.textContent='已选中，请复制'}
+ setTimeout(()=>btn.textContent='复制命令',2400);
+};
+})();
+</script>
+</body></html>
