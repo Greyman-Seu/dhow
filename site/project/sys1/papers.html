@@ -121,27 +121,34 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <a class="sub" href="#tinyastral">7.20　TinyAstral</a>
 <a class="sub" href="#embodyagent">7.21　EmbodyAgent</a>
 <a class="sub" href="#spar">7.22　SPAR</a>
+<div class="group">运动推理与跨本体迁移</div>
+<a class="sub" href="#egolap">7.23　EgoLAP</a>
+<a class="sub" href="#pi1">7.24　π1</a>
 <div class="group">评测与研究边界</div>
-<a class="sub" href="#starroboeval">7.23　starRoboEval</a>
-<a class="sub" href="#more">7.24　已有工作与研究边界</a>
+<a class="sub" href="#starroboeval">7.25　starRoboEval</a>
+<a class="sub" href="#more">7.26　已有工作与研究边界</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>机器人操作的决策方式</h1><p class="intro">这些工作把感知、决策与执行分配给模型、程序和控制器。在 Dhow-S1 的设想中，Sys2 按任务编写收集证据的程序，Sys1 根据当前证据作出判断，Sys0 高频执行。</p>
-<section id="overview"><span class="kicker">7.1　/　21 篇论文</span>
+<section id="overview"><span class="kicker">7.1　/　23 篇论文</span>
 <h2>谁在决定下一步动作？</h2>
-<p>点击论文名，查看原图、方法步骤、原文章节和对 Dhow-S1 的启发。图按主要决策方式组织，同一篇论文只出现一次，编号沿用目录。</p>
+<p>点击论文名，查看图示、方法步骤、原文章节和对 Dhow-S1 的启发。图按主要决策方式组织，同一篇论文只出现一次，编号沿用目录。</p>
 <div class="paper-map" aria-label="论文关系图">
 <div class="legend"><span><i></i>方法沿用或教师数据</span><span><i></i>按问题对读</span></div>
 <div class="bookend"><a class="paper-node" href="#agentic-robotics"><b>Agentic Robotics</b><small>7.2</small><span>综述 · 从感知、动作、决策和反馈理解系统</span></a></div>
 <div class="map-title"><b>Agent as Policy</b>模型每轮根据反馈决定下一步。这里按三种常见输出分组。</div>
 <div class="lanes"><div class="lane pose"><h3>给出末端目标<span>EEF as Action</span></h3><a class="paper-node" href="#embo-harness"><b>Embo-Harness</b><small>7.9</small></a><div class="edge">目标与动作精度</div><a class="paper-node" href="#zap"><b>ZAP</b><small>7.3</small></a><div class="edge">简单任务的迁移</div><a class="paper-node" href="#neso"><b>Neso</b><small>7.5</small></a><div class="edge">过程奖励与终局奖励</div><a class="paper-node" href="#pear"><b>PEAR</b><small>7.4</small></a><div class="edge direct">教师成功轨迹</div><a class="paper-node" href="#turborua"><b>TurboRUA</b><small>7.6</small></a><div class="edge">短推理与动作监督</div><a class="paper-node" href="#spar"><b>SPAR</b><small>7.22</small></a></div><div class="lane tools"><h3>选择工具或技能<span>Tool / Skill Calling</span></h3><a class="paper-node" href="#show-harness"><b>Show-Harness</b><small>7.15</small></a><div class="edge">语义动作如何表示</div><a class="paper-node" href="#nanoastra"><b>nanoAstra</b><small>7.18</small></a><div class="edge">动作需要哪些测量</div><a class="paper-node" href="#robo-harness-k1"><b>Robo-Harness K1</b><small>7.16</small></a><div class="edge">空间锚点与动作预演</div><a class="paper-node" href="#waa"><b>WAA</b><small>7.19</small></a><div class="edge">工具调用如何蒸馏</div><a class="paper-node" href="#tinyastral"><b>TinyAstral</b><small>7.20</small></a></div><div class="lane code"><h3>逐轮写执行代码<span>Code as Action</span></h3><a class="paper-node" href="#pyrua-lean"><b>PyRUA-Lean</b><small>7.11</small></a><div class="edge direct">扩展交互式代码框架</div><a class="paper-node" href="#pyrua"><b>PyRUA-Coder 1.0</b><small>7.12</small></a><div class="edge">基础接口的设计</div><a class="paper-node" href="#lento"><b>Lento 1.0</b><small>7.13</small></a><div class="edge">低延迟决策</div><a class="paper-node" href="#fast-rua"><b>Fast-RUA</b><small>7.7</small></a><div class="edge">视觉问答与工具调用</div><a class="paper-node" href="#evipilot"><b>EviPilot</b><small>7.17</small></a><div class="edge">静态练习与在线纠错</div><a class="paper-node" href="#embodyagent"><b>EmbodyAgent</b><small>7.21</small></a></div></div>
+<div class="program pose" style="--tone:#215690;--tint:#eaf2fc">
+<div class="map-title"><b>运动级推理</b>动作专家执行时，需要读到运动理由吗？</div>
+<div class="pair"><a class="paper-node" href="#egolap"><b>EgoLAP</b><small>7.23</small><span>训练时对齐人手和夹爪的运动意图</span></a><span>训练与执行</span><a class="paper-node" href="#pi1"><b>π1</b><small>7.24</small><span>在线更新运动意图，测试未见机械臂</span></a></div>
+</div>
 <div class="program">
 <div class="map-title"><b>Code as Policy</b>模型写出控制程序，由程序根据现场反馈选择动作。</div>
 <div class="pair"><a class="paper-node" href="#cap-x"><b>CaP-X</b><small>7.8</small><span>生成程序与可复用技能</span></a><span>闭环逻辑写在哪里？</span><a class="paper-node" href="#x-harness"><b>X-Harness</b><small>7.10</small><span>预先演化策略，失败时回调模型</span></a></div>
 </div>
-<div class="bookend"><a class="paper-node" href="#starroboeval"><b>starRoboEval</b><small>7.23</small><span>评测 · 统一观测权限，隔离仿真器和评分器</span></a></div></div>
-<p class="aside-note">同样写 Python，PyRUA-Coder 每轮生成一段动作，X-Harness 则可复用预先写好的策略。这里按典型配置归类，一篇论文也可能比较多种做法。实验数字取自原论文，文中的 Dhow-S1 对照均为研究设想。图片保留完整内容，网页预览已转为 WebP。</p>
-<details class="prior"><summary>按研究问题选读 · 23 个入口</summary><table>
+<div class="bookend"><a class="paper-node" href="#starroboeval"><b>starRoboEval</b><small>7.25</small><span>评测 · 统一观测权限，隔离仿真器和评分器</span></a></div></div>
+<p class="aside-note">同样写 Python，PyRUA-Coder 每轮生成一段动作，X-Harness 则可复用预先写好的策略。这里按典型配置归类，一篇论文也可能比较多种做法。实验数字取自原论文，文中的 Dhow-S1 对照均为研究设想。论文原图以 WebP 预览，另绘的示意图在图注中注明。</p>
+<details class="prior"><summary>按研究问题选读 · 25 个入口</summary><table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
 <tr><td data-col="研究问题">每轮决策需要哪些证据？</td><td data-col="建议先读"><a href="#agentic-robotics">7.2&nbsp;Agentic Robotics 概述</a> · <a href="papers/agentic-robotics.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="method.html#context-selection">从信息状态中选择本轮上下文。</a></td></tr>
@@ -165,8 +172,10 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <tr><td data-col="研究问题">抓取失败和证据不足，应该怎样区分？</td><td data-col="建议先读"><a href="#tinyastral">7.20&nbsp;TinyAstral 概述</a> · <a href="papers/tinyastral.html#feedback">切换腕部观测 →</a></td><td data-col="回到 Dhow S1"><a href="papers/tinyastral.html#experiments">固定权重，分别验证补充信息、增加技能和训练恢复分支。</a></td></tr>
 <tr><td data-col="研究问题">学生抓偏后，怎样从自己的失误中学会纠正？</td><td data-col="建议先读"><a href="#embodyagent">7.21&nbsp;EmbodyAgent 概述</a> · <a href="papers/embodyagent.html#rl">在线强化学习 →</a></td><td data-col="回到 Dhow S1"><a href="papers/embodyagent.html#experiments">分开比较教师纠正、闭环训练与补充环境信息。</a></td></tr>
 <tr><td data-col="研究问题">训练时写出位移，执行时能省去推理文字吗？</td><td data-col="建议先读"><a href="#spar">7.22&nbsp;SPAR 概述</a> · <a href="papers/spar.html#data">轨迹制标</a> · <a href="papers/spar.html#ablation">短 CoT 对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/spar.html#experiments">在同一条抓碗示范上分开检验动作复述与可见事实。</a></td></tr>
-<tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">7.23&nbsp;starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
-<tr><td data-col="研究问题">怎样单独检验动态构造上下文的作用？</td><td data-col="建议先读"><a href="#more">7.24&nbsp;已有工作与研究边界</a></td><td data-col="回到 Dhow S1"><a href="real.html#first-run">固定 Sys1 和工具权限，对比固定程序与按任务生成的程序。</a></td></tr>
+<tr><td data-col="研究问题">怎样从人手和夹爪轨迹标出运动意图？</td><td data-col="建议先读"><a href="#egolap">7.23&nbsp;EgoLAP 概述</a> · <a href="papers/egolap.html#labels">离线标注 →</a></td><td data-col="回到 Dhow S1"><a href="training.html#motion-labels">从同一段抓碗轨迹拆出动作描述、运动理由和数值目标。</a></td></tr>
+<tr><td data-col="研究问题">换一台机械臂，在线运动推理还有用吗？</td><td data-col="建议先读"><a href="#pi1">7.24&nbsp;π1 概述</a> · <a href="papers/pi1.html#transfer">逐机型结果 →</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#motion-cot">分离训练和在线收益</a>，再做<a href="real.html#cross-arm">跨臂配对盲测</a>。</td></tr>
+<tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">7.25&nbsp;starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
+<tr><td data-col="研究问题">怎样单独检验动态构造上下文的作用？</td><td data-col="建议先读"><a href="#more">7.26&nbsp;已有工作与研究边界</a></td><td data-col="回到 Dhow S1"><a href="real.html#first-run">固定 Sys1 和工具权限，对比固定程序与按任务生成的程序。</a></td></tr>
 </tbody>
 </table></details></section>
 <section id="agentic-robotics" class="paper">
@@ -771,8 +780,43 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <p><a href="papers/spar.html#experiments">如何把运动描述与观测事实分开测</a>　·　<a href="https://github.com/manyuan97/spar">代码</a>　·　<a href="https://huggingface.co/collections/manyuan97/spar">权重与数据</a></p>
 </details>
 </section>
+<section id="egolap" class="paper">
+<div class="kicker">7.23　/　运动级推理与跨本体学习</div>
+<h2><a href="papers/egolap.html">EgoLAP</a> · 人手与夹爪怎样共用一条运动理由？</h2>
+<p class="method-lead">折布时，人手和夹爪都要让一侧保持张紧，另一侧才能翻过去。EgoLAP 把“手怎样动”和“这样动能改变什么”拆成两种文本监督。动作专家执行时只读图像、指令和本体状态对应的特征，省去文本解码。</p>
+<figure>
+<a class="zoom" href="https://arxiv.org/html/2610.08726v1/figures/fig21_method.png" aria-label="放大 EgoLAP 论文图 2"><img src="papers/figures/egolap.webp" width="2954" height="1086" loading="lazy" decoding="async" alt="EgoLAP 图 2。人手和机器人折布的图像序列、运动理由及左右手语言动作。"><span>放大 ⤢</span></a>
+<figcaption><a href="https://arxiv.org/pdf/2610.08726v1#page=3">Zha 等，图 2</a>　同一类操作可以共享接触和支撑关系。右侧的手部位移由各自的轨迹计算。<a href="https://arxiv.org/html/2610.08726v1/figures/fig21_method.png">原图 ↗</a></figcaption></figure>
+<div class="method-detail"><h3>从轨迹到运动级 CoT</h3><ol class="method-steps">
+<li><h4>用实测位姿做语言动作标签</h4><p>在窗口起点选定参考系，计算约一秒内的净平移、相对转动和开合变化。平移取整厘米，旋转取 5° 的倍数。保留左右手和夹持状态，连续控制仍用原始动作块监督。</p></li>
+<li><h4>用当前证据解释动作</h4><p>离线教师读取图像、任务、近期运动和已算出的语言动作，标出接触关系与期望效果。MECKA 和 DROID 合计占批次的 32%，只有这两种来源带运动解释。人工抽查时应重点看有没有把未来结果写成当前事实。</p></li>
+<li><h4>分开训练文本预测和连续控制</h4><p>主干预测语言动作，部分样本还监督运动理由。流匹配专家只读取公共输入特征，不能看解释或语言动作。连续动作损失在主干边界停止回传。部署无需等待任何解释生成。</p></li>
+</ol><div class="method-parts"><span>对照原文</span><a href="https://arxiv.org/html/2610.08726v1#S3.SS3">§3.3 动作编码</a><a href="https://arxiv.org/html/2610.08726v1#A1.SS4">附录 A.4 损失掩码</a><a href="https://arxiv.org/html/2610.08726v1#A1.SS5">附录 A.5 制标</a><a href="https://arxiv.org/html/2610.08726v1#A4.SS2">附录 D.2 提示词</a></div></div>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　同一条<a href="training.html#motion-labels">黑碗示范</a>可以监督位移描述和局部物理意图。固定决策输入，让两组部署时都直接给动作，先检验运动解释的训练收益。是否值得在线读回这句解释，再与 <a href="#pi1">π1</a> 对读。</p>
+<nav class="links" aria-label="EgoLAP 相关链接"><a href="papers/egolap.html">完整解读 →</a><a href="papers/egolap.html#training">训练掩码</a><a href="papers/egolap.html#transfer">真机与仿真</a><a href="https://arxiv.org/html/2610.08726v1">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>训练消融与 zero-shot 的范围</summary>
+<p>在语言动作组，加入运动理由监督后，定制双臂 YAM 的真机平均任务进度由 44.5% 升至 80.1%，ABC 仿真平均成功率由 16.4% 升至 38.3%。训练中已有 YAM 数据，真机留出的是安装与相机配置。仿真的零样本条件指没有使用仿真训练数据。</p>
+<p><a href="https://arxiv.org/html/2610.08726v1#S4.SS3">原文 §4.3</a>　·　<a href="https://arxiv.org/html/2610.08726v1#A1.SS7">数据配比</a>　·　<a href="https://ego-lap.github.io/">作者项目页</a></p></details>
+</section>
+<section id="pi1" class="paper">
+<div class="kicker">7.24　/　运动级推理与跨本体迁移</div>
+<h2><a href="papers/pi1.html">π1</a> · 下一步该怎样改变物体的状态？</h2>
+<p class="method-lead">量角器紧贴桌面，夹爪下方没有抓取空间。π1 在执行时生成短期运动策略，让左手沿桌面把它拖向边缘，先创造可抓取的条件。它把任务进度、运动选择和连续动作放在不同时间尺度上更新。</p>
+<figure><a class="zoom" href="https://www.pi.website/download/pi1.pdf#page=6" aria-label="放大 π1 多层推理示意图"><img src="papers/figures/pi1-motion.svg" width="1000" height="510" loading="lazy" decoding="async" alt="π1 多层推理示意。任务层更新子目标，运动层判断支撑关系并给出局部策略，动作专家高频执行。"><span>放大 ⤢</span></a>
+<figcaption>Dhow 根据 Physical Intelligence <a href="https://www.pi.website/download/pi1.pdf#page=6">图 4 的异步结构</a>和<a href="https://www.pi.website/download/pi1.pdf#page=11">图 9 的量角器任务</a>绘制。图中的时间表示更新间隔。</figcaption></figure>
+<div class="method-detail"><h3>运动推理如何进入动作生成？</h3><ol class="method-steps">
+<li><h4>预训练时让动作参与视觉学习</h4><p>从纯语言 Qwen3-8B 和自训视觉编码器出发，联合学习互联网图文、人类第一视角视频和机器人数据。主干有离散动作监督，生成专家用流匹配联合预测连续动作和未来视频潜变量，部署可跳过视频生成。</p></li>
+<li><h4>执行时让运动描述随观测更新</h4><p>任务层检查上一步结果和记忆，选择子任务。运动层用当前空间与接触关系描述想达到的变化，再分配双手、底座和躯干的运动。动作专家读取最新结果。论文列举的更新间隔分别为 1–2 秒和约 250 毫秒。</p></li>
+<li><h4>在相对末端动作接口上换机械臂</h4><p>跨本体对照中，π0.7 和 π1 都输出相对末端动作。8 种未见仿真配置的平均任务进度分别为 5%、60%（π1 关闭高级推理）和 70%（π1 开启推理）。10 个百分点的差值涵盖多层推理，无法单独归给运动 CoT。</p></li>
+</ol><div class="method-parts"><span>对照原文</span><a href="https://www.pi.website/download/pi1.pdf#page=4">图 3 架构</a><a href="https://www.pi.website/download/pi1.pdf#page=7">§3.5 运动推理</a><a href="https://www.pi.website/download/pi1.pdf#page=15">图 13 跨机型</a><a href="https://www.pi.website/download/pi1.pdf#page=18">图 17 消融</a></div></div>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　保持 Sys2 的取数程序和 Sys0 的执行接口不变。先测<a href="ablation.html#motion-cot">训练时解释和在线解释</a>，再把同一决策器迁移到<a href="real.html#cross-arm">未见机型</a>。若轴向或工具条件未知，另测 Sys1 能否请求补充证据。</p>
+<nav class="links" aria-label="π1 相关链接"><a href="papers/pi1.html">完整解读 →</a><a href="papers/pi1.html#motion">三个接触案例</a><a href="papers/pi1.html#transfer">逐机型结果</a><a href="https://www.pi.website/download/pi1.pdf">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
+<details class="prior"><summary>两台真机的 95% 怎样解读？</summary>
+<p>Dexmate Vega-1P 和 FANUC CRX-30iA 分别测试两项任务，每种方法在每台机器人上每题运行 10 次。π1 的平均任务进度分别为 94% 和 96%。图 13 未列出真机关闭推理的对照，也未在这些新机型上验证整套长程家务。</p>
+<p><a href="https://www.pi.website/blog/pi1">官方演示</a>　·　<a href="libero.html#arm-sim">多本体仿真诊断</a>　·　<a href="real.html#grounded-zero-shot">现场辨识与零样本的边界</a></p></details>
+</section>
 <section id="starroboeval" class="paper">
-<div class="kicker">7.23　/　评测</div>
+<div class="kicker">7.25　/　评测</div>
 <h2><a href="https://arxiv.org/html/2612.17522v1">starRoboEval</a> · 独立部署策略、仿真器与评分器</h2>
 <p class="method-lead">允许智能体执行代码后，场景文件和评分状态都可能泄漏任务答案。starRoboEval 将 14 个仿真基准封装成远端服务，统一策略与环境的交互流程，同时保留各基准原有的动作语义和评分规则。</p>
 <figure>
@@ -799,16 +843,17 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 </details>
 </section>
 <section id="more">
-<span class="kicker">7.24　/　评测与研究边界</span>
+<span class="kicker">7.26　/　评测与研究边界</span>
 <h2>哪些做法已有先例？</h2>
 <p><a href="https://arxiv.org/abs/2210.03094">VIMA</a> 用多模态提示表达不同操作任务。Dhow S1 要进一步比较的是，在执行时都能获得新观测的前提下，按需改写当前问题能否带来收益。</p>
 <p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> 让语言模型生成能处理感知结果并调用控制接口的程序。我们限制程序权限，让程序组织材料，保留 Sys1 对现场动作的判断。再用简单规则替换 Sys1，检查程序本身能完成多少工作。</p>
 <p><a href="https://arxiv.org/abs/2403.01823">RT-H</a> 用语言描述中间运动，连接高层任务与低层动作。我们还允许用状态判断、缺失信息、目标点或轨迹作答，计划比较固定的中间动作描述和多种答案形式。</p>
+<p><a href="#egolap">EgoLAP</a> 用运动解释监督表征，<a href="#pi1">π1</a> 还把最新运动推理用于控制。我们分别检验三个环节，运动标签能否改善训练、在线解释能否改善选择、现场缺失的条件能否由程序补齐。<a href="ablation.html#motion-cot">查看配对对照 →</a></p>
 <p><a href="https://arxiv.org/abs/2207.05608">Inner Monologue</a> 把环境反馈引入规划。我们会给两组相同的反馈渠道，比较每步重新规划与复用提问程序的成本。<a href="https://arxiv.org/abs/2306.03310">LIBERO</a> 提供迁移评测基础。自建的双路线测试和组合划分单独报告。</p>
 <p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="real.html#first-run">未见组合盲测</a>判断能否迁移。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-16">2026.12.16　/　v25</time></footer></article></div></main>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-17">2026.12.17　/　v26</time></footer></article></div></main>
 <dialog id="viewer" aria-label="论文原图预览"><div class="bar"><strong></strong><button type="button" id="scale">放大</button><a target="_blank" rel="noopener" id="original">原图 ↗</a><button id="dismiss" type="button">关闭 ×</button></div><div class="canvas"><img alt=""></div></dialog>
 <script src="../nav.js"></script>
 <script>

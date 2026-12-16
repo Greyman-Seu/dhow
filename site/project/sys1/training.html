@@ -52,7 +52,8 @@ article .jump-links{display:flex;flex-wrap:wrap;gap:4px 19px;font-size:.9rem}
 <h1>动态上下文下的 Sys1 决策训练</h1>
 <p class="intro">给同一个机器人换一台相机，怎样让它利用新的标定或交互记录调整动作？当关键视角缺失时，怎样教它提出具体请求，再根据补回的证据继续操作？本章从这两类决策出发，规定训练样本、标签与闭环验证方法。</p>
 <div class="note"><strong>第一版计划</strong>　先冻结原生 27B 级 Qwen 视觉语言模型，比较固定与动态上下文。再用同一模型做多轮监督微调（SFT），直接生成短 JSON。暂不改模型结构，也不引入 Jev、独立动作头或在线强化学习。</div>
-<p class="jump-links"><a href="#pairs">查看 69 条示范记录 ↓</a><a href="#labels">复算动作标签 ↓</a><a href="#loss">查看 SFT 配置 ↓</a></p>
+<p class="jump-links"><a href="#pairs">查看 69 条示范记录 ↓</a><a href="#labels">复算动作标签 ↓</a><a href="#motion-labels">运动级 CoT 制标 ↓</a>
+<a href="#loss">查看 SFT 配置 ↓</a><a href="#motion-training">训练与解码对照 ↓</a></p>
 <section id="design"><span class="kicker">3.1</span><h2>谁构造条件，谁决定下一步？</h2>
 <p>沿用<a href="method.html#contexts">第 02 章的动态上下文定义</a>。每次决策要分清三件事，当前能观察到什么、要回答什么问题、哪一个输出会改变机器人状态。</p>
 <table><thead><tr><th scope="col">组件</th><th scope="col">读取什么</th><th scope="col">写出什么</th></tr></thead><tbody>
@@ -183,6 +184,19 @@ def label(p, R, a, i, j):
     return dict(mm=dp.tolist(), mrad=dr.tolist(),
                 grip=int(g[0]), ticks=j-i)</code></pre>
 <p>位移范数 90 mm、转角范数 400 mrad 和 2–10 步来自当前 P0 接口。逆变换检查用于排除单位、乘法方向等制标错误。另需从原状态执行目标并测量到达误差，检验控制器能否重现示范。</p></details>
+<h3 id="motion-labels">运动级 CoT 的两种标签从哪里来？</h3>
+<p>同一段运动能回答两个问题。<a href="papers/egolap.html#labels">EgoLAP</a> 从轨迹算出手具体怎样动，再让离线教师结合当时的接触关系解释为什么这样动。<a href="papers/pi1.html#motion">π1</a> 还在执行中更新未来几秒想改变的物理状态。下面沿用<a href="#pairs">第 6 轮黑碗示范</a>，演示如何为已有动作另做一份候选监督，原有 69 条记录保持不变。</p>
+<table><thead><tr><th scope="col">记录</th><th scope="col">黑碗示范第 6 轮</th><th scope="col">训练时怎么用</th></tr></thead>
+<tbody>
+<tr><td data-col="记录">当时可见的事实</td><td data-col="黑碗示范第 6 轮">腕图可见中央黑碗的碗沿，夹爪张开。</td><td data-col="训练时怎么用">只查第 20 帧及此前输入。仅有正面图且间距不明时，保留原来的补腕图请求。</td></tr>
+<tr><td data-col="记录">运动理由 · 候选</td><td data-col="黑碗示范第 6 轮">保持两指张开，靠近碗沿，为后续夹持留出间隙。</td><td data-col="训练时怎么用">用于辅助问答或在线短答。复核动作方向与接触关系，不能提前断言已抓稳。</td></tr>
+<tr><td data-col="记录">动作描述 · 离线</td><td data-col="黑碗示范第 6 轮">工具系平移约为 (+11.5, −2.0, +46.0) mm，夹爪保持张开。</td><td data-col="训练时怎么用">由 20 → 24 帧的位姿标签转换。只放在监督目标中，单独测复述位移的收益。</td></tr>
+<tr><td data-col="记录">执行目标 · 原标签</td><td data-col="黑碗示范第 6 轮"><code>mm / mrad / grip / ticks</code> 保留原精度，时长 4 × 50 ms。</td><td data-col="训练时怎么用">按上文逆变换复核，交给同一执行器。语言舍入值不参与控制。</td></tr>
+</tbody></table>
+<details class="fold"><summary>从原始示范到候选短答，怎样避免泄漏未来？</summary>
+<p><strong>先划分，再切段。</strong>按原始轨迹和本体分组，划分后才做改写。保留起始帧、结束帧、坐标系、单位、时间戳和夹爪事件。沿用 P0 的 2–10 步分段规则，遇到明显转向时额外检查插值偏差。EgoLAP 约一秒的语言动作和本例 200 ms 的运动段各用自己的时间尺度。</p>
+<p><strong>分开核验事实和意图。</strong>先只看当前与历史观测，核对物体、开度、可见接触和遮挡。随后离线教师可参考示范运动，写一句“要保持什么关系、希望什么发生变化”。从未来才能判断的成功或滑落留到下一轮。无法由当前证据支持时跳过该解释的损失，保留可靠的数值目标或经验证的补测请求。</p>
+<p><strong>检查输入边界。</strong>替换未来帧、动作真值和教师答案，重新构造在线输入。若当前输入随之变化，就排查缓存或字段泄漏。只含视频且无可靠尺度的数据可用于接触和支撑关系，不能生成毫米级真值。</p></details>
 <h3>其他输出如何标注？</h3>
 <table><thead><tr><th scope="col">输出</th><th scope="col">标注依据</th><th scope="col">不确定时的处理</th></tr></thead><tbody>
 <tr><td data-col="输出">fact / uv</td><td data-col="标注依据">核对当前可见物体或表面点。原始全景像素从左上角起，P0 范围为 0–127</td><td data-col="不确定时的处理">裁剪和缩放后同步变换坐标。遮挡且无其他证据时不编造点</td></tr>
@@ -235,6 +249,10 @@ assert decode(labels[start:stop]) == target + end_token
 assert (labels[:start] == -100).all()
 assert (labels[stop:] == -100).all()</code></pre>
 <p>以第 6 轮最后一条为例，前一次关于腕图的事实短答已经进入输入，这次只对位姿、夹爪命令和时长的 JSON 计损失。闭环验证改用模型自己生成的历史，另报提供正确历史时的分数，观察误差如何累积。</p>
+<h3 id="motion-training">运动理由怎样进入多轮 SFT？</h3>
+<p>保留直接输出短 JSON 的基线。在补充消融实验中，把同一状态复制成两道训练题。第一道只监督运动理由或语言动作，第二道只监督原决策。第二道重新从原始上下文开始，不拼入第一道的标准答案。这样可以借鉴 <a href="papers/egolap.html#training">EgoLAP 的辅助监督</a>，第一版仍用原生词表和上面的掩码交叉熵。</p>
+<p>为了测试<a href="papers/pi1.html#runtime">在线运动推理</a>，另训一个兼容直接决策和带短答决策的检查点。带短答模式按问题预测当前事实，或同时预测事实和局部意图，再由 Harness 写回本轮历史，接着求解动作。训练记录分轮计损失，部署只读模型自己产生的短答。上一轮若仍有遮挡，允许先返回 <code>need</code>。短答不新增必须经过的操作阶段。</p>
+<p>辅助任务和动作任务分别按有效 token 归一，记录采样比例、更新步数与实际开销。先在<a href="ablation.html#motion-cot">第 05 章的补充对照</a>检查收益来自哪一步，再决定是否启用。单独统计<a href="real.html#cross-arm">留出机型</a>上的恢复率和等待时间。</p>
 <h3>首轮试训配置建议</h3>
 <p>以下数值是便于复现实验的起点，尚未实测。600 条三元组样本先用于检验数据流程和条件利用能力，不足以证明跨本体泛化。</p>
 <table><thead><tr><th scope="col">项目</th><th scope="col">第一轮建议</th><th scope="col">验证方法</th></tr></thead><tbody>
@@ -263,7 +281,7 @@ assert (labels[stop:] == -100).all()</code></pre>
 <h3>训练、开发和盲测如何隔离？</h3>
 <p>先按任务、场景和原始轨迹划分，再做裁剪、问法改写、补测和失败分支。跨设备测试整体留出相应相机、工具或机器人配置。测试前锁定模型、提示词、工具权限、程序生成规则和观测预算。现场探测只用于当前回合的环境记录，不回流训练。</p>
 <p>针对测试失败改过提示、补过示范或手写脚本的结果单列为适配实验。公开基座的预训练重叠无法核实时标为未知。训练前后复测同一组通用视觉问答、空间关系与基础数学题，记录通用能力变化。详见<a href="ablation.html#controls">消融对照</a>和<a href="real.html#first-run">真机盲测</a>。</p></section>
-<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">LIBERO 实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-16">2026.12.16　/　v8</time></footer></article></div></main>
+<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">LIBERO 实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-17">2026.12.17　/　v9</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

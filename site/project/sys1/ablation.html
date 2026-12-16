@@ -18,6 +18,7 @@
 <a class="sub" href="#controls">5.4　完整系统与额外对照</a>
 <a class="sub" href="#criteria">5.5　看结果做决定</a>
 <a class="sub" href="#diagnostics">5.6　抓空后的三项补测</a>
+<a class="sub" href="#motion-cot">5.7　运动级 CoT 对照</a>
 <a href="real.html">06　真机迁移</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html">08　数据集汇总</a>
@@ -133,7 +134,23 @@
 <p>第二、三组在动作执行后复制同一快照，重建下一轮输入，避免缓存带入已删的文字。各组沿用同一时限、总生成上限和重试规则。额外报告每回合实际 token 数、模型调用数和恢复时间。这里检验冻结模型的上下文使用方式，<a href="papers.html#rcr">PyRUA 的 RCR</a> 则比较了两次监督微调。</p>
 <p><strong>怎样计分？</strong>开发集先锁定位置容差和进展判据。第一次抓空后，下一次抓取仍采用容差内相同的位姿，且碗再次未随夹爪抬起，记一回合无效重复。重复率和限时恢复成功率都以全部配对抓空快照为分母。提前宣告成功却未完成的回合另列。另报没有重试就停止或超时的比例，避免把放弃当成改进。没有抓空样本时只报告样本不足。</p>
 </section>
-<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v6.3</time></footer></article></div></main>
+<section id="motion-cot">
+<span class="kicker">5.7　/　补充实验</span>
+<h2>运动理由在训练时有用，执行时还要说出来吗？</h2>
+<p><a href="papers/egolap.html#training">EgoLAP</a> 在训练时用运动解释，动作专家看不到解释文本。<a href="papers/pi1.html#runtime">π1</a> 的动作专家会使用最新的运动推理。两者的基座、训练数据和评测不同。这里沿用<a href="training.html#motion-training">同一套 Sys1 接口</a>分别做两组配对实验，原有<a href="#main-test">四组主实验</a>独立保留。上节检验上一轮判断是否应写进历史。本节只改本轮的运动解释，跨轮保留规则固定。</p>
+<table><thead><tr><th scope="col">对照</th><th scope="col">训练与部署</th><th scope="col">可回答的问题</th></tr></thead>
+<tbody>
+<tr><td data-col="对照">直接决策</td><td data-col="训练与部署">沿用原监督，部署只输出决策。</td><td data-col="可回答的问题">给出动作、补测和完成判断的基线。</td></tr>
+<tr><td data-col="对照">仅训练时加理由</td><td data-col="训练与部署">另设独立的运动理由训练题，决策题输入和直接组一致。部署直接决策。</td><td data-col="可回答的问题">对比直接组，测运动理由带来的表征收益。另以等量位移复述替换理由，检查是否只因多了文本监督。</td></tr>
+<tr><td data-col="对照">每轮先给理由</td><td data-col="训练与部署">用支持直接决策与带短答决策的同一检查点，分别跑直接决策、先写事实、先写事实与运动意图。</td><td data-col="可回答的问题">固定权重，检查在线生成和回读的收益，区分观察状态与选择运动策略。</td></tr>
+<tr><td data-col="对照">按需给理由</td><td data-col="训练与部署">复用上一组检查点。取数程序在已有证据显示夹爪开合、目标滑落或执行偏差时启用短答，其余轮直接决策。</td><td data-col="可回答的问题">和每轮都写的版本比较。触发条件在开发集锁定，报告触发次数、漏触发及耗时。</td></tr>
+</tbody></table>
+<h3>从空抓和遮挡开始，再看整段任务</h3>
+<p>从<a href="training.html#pairs">黑碗示范</a>取接近、收紧和抬升附近的状态。在仿真里额外采集三类可复位快照，分别是碗随手上升、夹爪上升但碗留在桌上、遮挡使两者难以区分。前两类看能否继续或重新对齐，第三类只在其他证据也不足时把请求补测计为正确。额外快照与原示范分开计数。</p>
+<p><strong>控制变量。</strong>训练对照匹配原始轨迹、动作监督次数、初始化和更新预算。在线对照固定同一检查点、初态、程序版本、工具权限、Sys0 和整回合时限，各组均允许补测与完成。教师理由只用于离线参考。短答若晚于新接触事件到达，记录为过期，重新核对后才能用于动作。</p>
+<p><strong>判断是否值得多算一轮。</strong>分接近、接触切换和失败恢复报告动作误差、无效重复、恢复成功率、必要补测召回率及误补测率。完整回合另报首次成功、限时成功、推理 token 数、观测到动作生效的 P95。用相同摆放配对比较，单列<a href="real.html#cross-arm">各机械臂的负收益</a>。只在接触切换时改善，就优先检验按需版本。</p>
+</section>
+<nav class="pages"><a href="libero.html">← LIBERO 实验</a><a href="real.html">真机迁移 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-17">2026.12.17　/　v6.4</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

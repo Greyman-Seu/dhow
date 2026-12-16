@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 510" width="1000" height="510" role="img" aria-labelledby="title desc">
+<title id="title">π1 的多层推理与连续动作</title>
+<desc id="desc">以量角器入箱为例。任务推理决定当前子任务，运动推理寻找可抓取的物理条件，动作专家读取最新结果并连续生成动作。三者异步运行。</desc>
+<defs><marker id="end" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#4c6681"/></marker></defs>
+<rect width="1000" height="510" fill="white"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" fill="#1c3650">
+<text x="23" y="36" font-size="27" fill="#1e3b5a" font-weight="650">π1   /   从量角器入箱到局部运动</text>
+<text x="774" y="34" font-size="17" fill="#5d7284" font-weight="550">DHOW   /   FIG. 4 + 9</text>
+<rect x="22" y="61" width="955" height="54" fill="#eff3f7" rx="10"/>
+<text x="48" y="96" font-size="21" fill="#203c58" font-weight="500">多视角观测与历史</text>
+<text x="378" y="96" font-size="21" fill="#203c58" font-weight="500">任务指令与计划</text>
+<text x="693" y="96" font-size="21" fill="#203c58" font-weight="500">物体记忆与本体状态</text>
+<path d="M254 115V139" stroke="#4c6681" stroke-width="2.25" fill="none" marker-end="url(#end)"/>
+<path d="M946 115V410H921" stroke="#4c6681" stroke-width="2.25" fill="none" marker-end="url(#end)"/>
+<rect x="22" y="145" width="890" height="90" fill="#eaf1fb" rx="10"/>
+<text x="48" y="183" font-size="25" fill="#215690" font-weight="650">任务级推理</text>
+<text x="48" y="215" font-size="19" fill="#215690" font-weight="500">每 1–2 秒</text>
+<text x="275" y="181" font-size="22" fill="#215690" font-weight="650">确认上一步结果，选择当前子任务</text>
+<text x="275" y="213" font-size="21" fill="#203c58" font-weight="500">把桌上的透明量角器放进收纳箱。</text>
+<path d="M254 235v24" stroke="#4c6681" stroke-width="2.25" fill="none" marker-end="url(#end)"/>
+<rect x="22" y="265" width="890" height="90" fill="#e4f4ee" rx="10"/>
+<text x="48" y="303" font-size="25" fill="#126657" font-weight="650">运动级推理</text>
+<text x="48" y="335" font-size="19" fill="#126657" font-weight="500">约每 250 毫秒</text>
+<text x="275" y="301" font-size="22" fill="#126657" font-weight="650">判断接触关系，选择短期运动策略</text>
+<text x="275" y="333" font-size="21" fill="#203c58" font-weight="500">量角器平贴桌面。沿桌面回拖，让边缘露出。</text>
+<path d="M254 355v24" stroke="#4c6681" stroke-width="2.25" fill="none" marker-end="url(#end)"/>
+<rect x="22" y="385" width="890" height="90" fill="#fcf0e6" rx="10"/>
+<text x="48" y="423" font-size="25" fill="#92491e" font-weight="650">动作专家</text>
+<text x="48" y="455" font-size="19" fill="#92491e" font-weight="500">更高频更新</text>
+<text x="275" y="421" font-size="22" fill="#92491e" font-weight="650">读取最近的运动描述和主干特征</text>
+<text x="275" y="453" font-size="21" fill="#203c58" font-weight="500">生成连续动作块，根据新观测继续调整。</text>
+<text x="25" y="501" font-size="17" fill="#536b80" font-weight="500">更新间隔为论文示例，动作专家的实际频率未公开。</text>
+</g></svg>

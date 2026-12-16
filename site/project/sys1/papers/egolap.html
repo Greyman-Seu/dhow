@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>EgoLAP · EgoLAP 如何用人手的动作教夹爪？ · Dhow S1</title>
+<meta name="description" content="折叠衣物时，手指和夹爪的关节运动很不一样。它们却都要把一侧拉紧，才能把另一侧翻过来。EgoLAP 把这层物理意图和手实际移动的方向、距离写成两种训练目标。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<style>
+article a,article code,article td{overflow-wrap:anywhere}
+article h1{font-size:clamp(1.78rem,3.25vw,2.32rem);text-wrap:pretty}
+article .source,figcaption,article caption{color:var(--muted);font-size:.88rem;line-height:1.7;text-align:left}
+article .source{margin:8px 0 12px}
+.external{display:flex;gap:5px 20px;flex-wrap:wrap;font-size:.92rem;margin-bottom:20px}
+figure{margin:18px 0}
+figcaption{margin-top:8px}
+figure img{display:block;width:100%;height:auto}
+.full{display:block;background:white;padding:8px;border:1px solid var(--rule);border-radius:10px;cursor:zoom-in}
+.note p,.take p{margin:0}
+.take{background:#ebf2fa;padding:15px 19px;border-radius:9px;margin:17px 0 24px}
+.take strong{color:#184975}
+.take .external{margin:7px 0 0}
+.take a{color:#154b77}
+article table{font-variant-numeric:tabular-nums}
+article caption{padding-bottom:8px}
+article td,article th{padding:10px 11px}
+.steps li{padding-left:5px;margin:12px 0}
+.steps li::marker{font:600 .96rem var(--mono);color:#225079}
+article .fold{margin:12px 0}
+article .scores td:not(:first-child),article .scores th:not(:first-child){text-align:right;white-space:nowrap}
+.scores tr:last-child{background:#eaf5f1}
+.scores tr:last-child td{color:#115e51;font-weight:620}
+.scores .gain{color:#166455;font-weight:600}
+.scores .drop{color:#983711;font-weight:600}
+@media(max-width:760px){
+ article td,article th{padding:3px 0}
+ article caption{display:block}
+ .take{padding:13px 15px}
+ .external{gap:4px 14px}
+ .full{padding:3px}
+ article .scores{display:table;font-size:.84rem}
+ article .scores caption{display:table-caption}
+ article .scores tbody{display:table-row-group}
+ article .scores thead{display:table-header-group}
+ article .scores tr{display:table-row}
+ article .scores td,article .scores th{display:table-cell;vertical-align:middle;padding:8px 4px;min-width:0;font-size:.84rem;border-bottom:1px solid var(--rule)}
+ article .scores td:before{display:none}
+}
+@media print{.take,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#egolap">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　EgoLAP</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#egolap">← 相关工作总页</a>
+<a href="#main" aria-current="page">EgoLAP</a>
+<a class="sub" href="#action">01　从轨迹到语言动作</a>
+<a class="sub" href="#labels">02　离线生成运动理由</a>
+<a class="sub" href="#training">03　可见性与损失掩码</a>
+<a class="sub" href="#transfer">04　零样本评测的边界</a>
+<a class="sub" href="#experiments">05　迁回 Dhow S1</a>
+<div class="group">回到 DHOW S1</div>
+<a href="../training.html#motion-labels">03　运动级 CoT 制标</a>
+<a href="../ablation.html#motion-cot">05　训练与在线消融</a>
+<a href="../real.html#cross-arm">06　跨臂配对实验</a>
+</nav></details>
+<article>
+<span class="kicker">7.23　/　RELATED WORK　·　ZHA ET AL.　/　2026.10</span>
+<h1>EgoLAP 如何用人手的动作教夹爪？</h1>
+<p class="intro">折叠衣物时，手指和夹爪的关节运动很不一样。它们却都要把一侧拉紧，才能把另一侧翻过来。EgoLAP 把这层物理意图和手实际移动的方向、距离写成两种训练目标。</p>
+<p class="source" lang="en">EgoLAP: Learning from Egocentric Human Data through Language-Action Reasoning<br>Lihan Zha et al. · Princeton University, Toyota Research Institute, Physical Intelligence · arXiv 2610.08726v1 · 2026-10-06</p>
+<nav class="external" aria-label="论文原文与项目"><a href="https://arxiv.org/pdf/2610.08726v1">论文 PDF ↗</a><a href="https://arxiv.org/html/2610.08726v1">网页版 ↗</a><a href="https://ego-lap.github.io/">作者项目页 ↗</a><a href="https://arxiv.org/html/2610.08726v1#A4.SS2">标注提示词 ↗</a></nav>
+<div class="take"><p><strong>实机控制时可以跳过整段文字。</strong>理由和语言动作在训练时塑造主干表征。动作专家只看公共观测前缀。加入理由后，定制双臂 YAM 的平均任务进度从 44.5% 提高到 80.1%。这个结果衡量的是换布局和相机后的表现。</p>
+<nav class="external" aria-label="重点阅读"><a href="#labels">看标注输入 ↓</a><a href="#training">核对损失掩码 ↓</a><a href="#transfer">检查留出条件 ↓</a></nav></div>
+<section id="action"><span class="kicker">01　/　LANGUAGE ACTION</span>
+<h2>怎么让“向前移动”在不同设备上有相近的含义？</h2>
+<figure><a class="full" href="figures/egolap.webp" aria-label="放大图示"><img src="figures/egolap.webp" width="2954" height="1086" alt="论文图 2 对照人手和双臂机器人的折叠动作、运动理由与语言动作。"></a>
+<figcaption><a href="https://arxiv.org/pdf/2610.08726v1#page=3">EgoLAP 图 2</a>　左右手的位移可以不同，维持张力、支撑和翻折等意图可以共享。<a href="https://arxiv.org/html/2610.08726v1/figures/fig21_method.png">论文原图 ↗</a>　点击图示放大。</figcaption></figure>
+<ol class="steps">
+<li><strong>固定起点参考系。</strong>带腕相机的单臂使用末端系。无腕相机的单臂和双臂使用基座系。人类用头戴相机系。窗口首尾都在起点选定的坐标系中表达，避免把相机的移动混进手的位移。</li>
+<li><strong>算一小段的净运动。</strong>窗口约一秒。在上述坐标系中，平移取末位置减初位置，相对旋转取 <code>R₀ᵀ R₁</code>，再转为外禀 XYZ 欧拉角。双臂分开计算。净位移无法描述绕障路径，原始轨迹仍然保留。</li>
+<li><strong>按规则转成文字。</strong>平移取整厘米，转角取最近的 5°，略去舍入后为零的分量。按前后、上下、左右、旋转、末端开合的顺序描述。闭合标记描述段末状态，夹爪可能在段首就已闭合。</li>
+</ol>
+<p class="source"><a href="https://arxiv.org/html/2610.08726v1#S3.SS3">§3.3 · 公式 3</a>　·　<a href="https://arxiv.org/html/2610.08726v1#A1.SS2">附录 A.2 · 方向词典与序列化</a></p>
+</section>
+<section id="labels"><span class="kicker">02　/　ANNOTATION</span>
+<h2>有了动作标签，教师还要补充什么？</h2>
+<p>看附录 D.1 的按压蓝色瓶泵示范。下面把同一个标注拆开读，便于区分能从轨迹算出的部分和需要结合场景解释的部分。</p>
+<table><thead><tr><th scope="col">监督内容</th><th scope="col">蓝色瓶泵示例（意译）</th><th scope="col">信息来源</th></tr></thead>
+<tbody>
+<tr><td data-col="监督内容">当前状态</td><td data-col="蓝色瓶泵示例（意译）">夹爪已握住泵头，任务要求按下它。</td><td data-col="信息来源">当下图像、开度和任务。</td></tr>
+<tr><td data-col="监督内容">运动理由</td><td data-col="蓝色瓶泵示例（意译）">保持握持，受控地向下压，让泵头下行，同时减少把瓶身推倒的风险。</td><td data-col="信息来源">离线教师结合画面与示范动作写出的候选解释。</td></tr>
+<tr><td data-col="监督内容">语言动作</td><td data-col="蓝色瓶泵示例（意译）">左臂向前 1 cm、向下 2 cm，末端闭合。</td><td data-col="信息来源">轨迹确定性转换。不能据此断言泵已按到底。</td></tr>
+</tbody></table>
+<h3>两个数据源的标注输入不同</h3>
+<p><strong>DROID。</strong>默认每 15 个过滤后的步长取一个起点。夹爪持续变换开合状态或平移方向大幅转折时提前结束。教师获得当前主相机和腕图、夹爪与事件、任务、至多 5 秒的历史动作摘要及本段语言动作。</p>
+<p><strong>MECKA。</strong>按录制顺序拼接同一条人类操作记录。在 30 Hz 视频中自适应间隔 15–30 帧，输入头戴视角、任务与子任务上下文、双手语言动作和近期动作。提示词把开合解释为手指接触、支撑或释放。</p>
+<p>作者分别用 Gemini 3.5 Flash 和 3.7 Flash 离线标注，温度均为 0。教师可使用示范动作辅助解释，也会生成计划、视觉关系和备选动作分析。训练只保留主运动理由。已经发生的接触与接下来期望发生的接触要分开写。</p>
+<div class="note"><p><strong>复现时的检查。</strong>教师看过标准动作，一段流畅的解释并不能证明仅凭当前观测就能选出该动作。遮住目标动作后再核验当前事实。证据不足时，保留动作监督，跳过无法核实的理由。</p></div>
+<p class="source"><a href="https://arxiv.org/html/2610.08726v1#A1.SS5">附录 A.5 · 制标流程</a>　·　<a href="https://arxiv.org/pdf/2610.08726v1#page=26">附录 D.1 · 瓶泵样本</a>　·　<a href="https://arxiv.org/html/2610.08726v1#A4.SS2">附录 D.2 · 教师提示词</a></p>
+</section>
+<section id="training"><span class="kicker">03　/　TRAINING</span>
+<h2>为什么只有约 8% 的样本直接监督理由？</h2>
+<p>约一万小时原始数据按批次混合。ABC YAM 占 30%，EgoVerse 人类数据占 25%，其他双臂机器人占 25%，单臂 OXE 占 20%。其中只有 MECKA 和 DROID 带运动理由，分别占整个批次的 20% 和 12%。</p>
+<table><thead><tr><th scope="col">有解释的样本中</th><th scope="col">文本分支看到什么</th><th scope="col">计算哪些文本损失</th></tr></thead>
+<tbody>
+<tr><td data-col="有解释的样本中">50%</td><td data-col="文本分支看到什么">观测前缀 → 语言动作</td><td data-col="计算哪些文本损失">仅语言动作。模型也要学会直接预测。</td></tr>
+<tr><td data-col="有解释的样本中">25%</td><td data-col="文本分支看到什么">观测前缀 → 教师理由 → 语言动作</td><td data-col="计算哪些文本损失">只对语言动作计损失，理由作为已知条件。</td></tr>
+<tr><td data-col="有解释的样本中">25%</td><td data-col="文本分支看到什么">观测前缀 → 教师理由 → 语言动作</td><td data-col="计算哪些文本损失">理由和语言动作都计损失。</td></tr>
+</tbody></table>
+<p><strong>分母要分清。</strong>上表是带理由的 32% 内部的比例。全批次中，平均约 16% 的样本把理由放进文本上下文，约 8% 直接对理由计损失。每个样本都监督语言动作与连续动作。8% 是由采样概率算出的样本占比，不能当成损失权重。</p>
+<h3>两条训练路径怎样隔开？</h3>
+<p><strong>文本分支。</strong>PaliGemma-2B 主干读入图像、任务和离散化本体状态，接着自回归预测文本目标。理由在语言动作之前，两个字段分别控制损失。训练目标为 0.8 倍文本交叉熵加 1.0 倍流匹配损失。</p>
+<p><strong>动作分支。</strong>约 300M 的专家只能读取公共前缀特征，注意力屏蔽理由和语言动作，连续损失的梯度也在主干边界截断。部署从噪声出发用 10 步欧拉积分得到 30 × 14 的动作块。控制路径中没有文本解码。</p>
+<p>人手轨迹也参与连续动作训练。<a href="https://arxiv.org/html/2610.08726v1#A3.SS1">附录 C.1 图 10</a> 在相同的 25k 步检查点上，只关掉人手样本的流匹配损失，保留全部文本监督。仿真总体成功率下降 4.4 个百分点。这说明有可靠手部位姿的数据还可以监督动作专家，普通无尺度视频应另行处理。</p>
+<details class="fold"><summary>如何区分预训练、推理和 GRPO？</summary>
+<p>理由的采样和损失掩码用于预训练。正文 §4.1 说明完整 EgoLAP 提前收敛，训练至 30k 步，其余变体通常为 40k 步。附录 A.6 给出的是通用配置。复现实验应保留各自步数，并增加同预算对照。</p>
+<p>§4.5 另做语言动作 GRPO 后训练，将文本解析成运动分量，与示范动作对照打分。这组结果单独报告，不能并入下方零样本表。</p></details>
+<p class="source"><a href="https://arxiv.org/html/2610.08726v1#S3.SS2">§3.2 · 注意力边界</a>　·　<a href="https://arxiv.org/html/2610.08726v1#A1.SS3">A.3 · 流匹配</a>　·　<a href="https://arxiv.org/html/2610.08726v1#A1.SS4">A.4 · 公式 8</a>　·　<a href="https://arxiv.org/html/2610.08726v1#A1.SS6">A.6 · 超参数</a>　·　<a href="https://arxiv.org/html/2610.08726v1#A1.SS7">A.7 · 数据比例</a>　·　<a href="https://arxiv.org/html/2610.08726v1#S4.SS5">§4.5 · 后训练</a></p>
+</section>
+<section id="transfer"><span class="kicker">04　/　TRANSFER</span>
+<h2>更换相机、换机械臂和迁入仿真分别测到什么？</h2>
+<table><caption>语言动作组。仿真报告成功率，真机报告任务进度。各行只在行内比较。</caption><thead><tr><th scope="col">评测与训练数据</th><th scope="col">无理由监督</th><th scope="col">加入运动理由</th><th scope="col">变化（百分点）</th></tr></thead>
+<tbody>
+<tr><td data-col="评测与训练数据">ABC 仿真 · 仅机器人</td><td data-col="无理由监督">7.2%</td><td data-col="加入运动理由">18.4%</td><td data-col="变化（百分点）">+11.2</td></tr>
+<tr><td data-col="评测与训练数据">ABC 仿真 · 机器人与人</td><td data-col="无理由监督">16.4%</td><td data-col="加入运动理由">38.3%</td><td data-col="变化（百分点）">+21.9</td></tr>
+<tr><td data-col="评测与训练数据">YAM 真机 · 机器人与人</td><td data-col="无理由监督">44.5%</td><td data-col="加入运动理由">80.1%</td><td data-col="变化（百分点）">+35.6</td></tr>
+</tbody></table>
+<p><strong>真机更换配置。</strong>训练数据已包含 YAM。测试的双臂间距、安装布局和相机配置与训练有差异。简单抓放、叠裤子、交接摆放、擦拭各 10 次，复杂抓放 12 次，共 52 次。分数允许只完成部分步骤。</p>
+<p><strong>仿真留出数据域。</strong>预训练没有使用仿真数据。在基于 ABC 的 14 项任务中，每个模型每题运行 100 次，共 1,400 回合。和仅机器人训练相比，加入人类数据后，运动理由的增益从 11.2 变为 21.9 个百分点。</p>
+<p><strong>换动作表示后，结论也会变。</strong>相同的理由监督让 EgoFAST 的真机进度从 35.2% 降至 26.1%。图 6 中，仿真组只加子任务、框与轨迹的复合监督为 5.3%，普通语言动作为 16.4%。Dhow S1 需要在自己的动作表示上复测。</p>
+<p class="source"><a href="https://arxiv.org/html/2610.08726v1#S4.SS1">§4.1 · 协议</a>　·　<a href="https://arxiv.org/html/2610.08726v1#S4.SS3">§4.3 · 表 1 与图 4</a>　·　<a href="https://arxiv.org/html/2610.08726v1#S4.SS4">§4.4 · 图 6</a>　·　<a href="https://arxiv.org/html/2610.08726v1#A2">附录 B · 评分</a></p>
+</section>
+<section id="experiments"><span class="kicker">05　/　DHOW S1</span>
+<h2>先用原决策接口验证训练收益</h2>
+<p>用<a href="../training.html#motion-labels">第 6 轮黑碗示范</a>生成两条可替换的辅助目标。第一条复述工具系位移，第二条说明夹爪为何要保持张开。数值目标保留原精度，决策题从相同的原始上下文开始。先匹配监督量并关闭在线解释，看哪种训练更利于区分接近、空抓和遮挡。</p>
+<p>如果想知道每一轮多生成一句理由是否值得，再对同一检查点做<a href="../ablation.html#motion-cot">直接决策、每轮解释、按需解释</a>的对照。最后分别测试<a href="../real.html#cross-arm">同机型换配置与整机型留出</a>。这是 Dhow S1 拟做的实验，结果待测。</p>
+</section>
+<nav class="pages"><a href="../papers.html#egolap">← 返回相关工作</a><a href="pi1.html#runtime">π1 如何在线更新运动策略 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-17">2026.12.17</time></footer>
+</article></div></main>
+<script src="../../nav.js"></script>
+<script>
+const sections = [...document.querySelectorAll('article section')];
+const anchors = [...document.querySelectorAll('.side a.sub')];
+function markSection() {
+  const current = sections.filter(item => item.getBoundingClientRect().top < 110).pop();
+  for (const link of anchors) link.classList.toggle('active', !!current && link.hash === '#' + current.id);
+}
+window.addEventListener('scroll', markSection, {passive:true});
+markSection();
+</script>
+</body></html>

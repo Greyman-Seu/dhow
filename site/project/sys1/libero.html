@@ -108,6 +108,9 @@
 <p>计划测试 10 个新组合和 10 个长程任务，每项固定 20 个起始场景。四组使用同一份场景清单。每组 400 回合，<a href="ablation.html#main-test">四组主实验</a>共 1,600 回合。若调整留出任务数，按实际数量重算。环境辨识、双路线、补充对照和完整自适应系统均另计。</p>
 <p>以环境判定的任务成功为准，超时与放弃计失败。先算每个任务的成功率，再让每个任务占相同权重。新组合与长程任务分别报告。记录从观测到指令下发的时延、整项任务耗时、错误执行率和不必要的追问率。</p>
 <p>比较两组时，以任务为单位做配对重采样，报告成功率差的 95% 置信区间和逐任务结果。每套只有约 10 个任务，不把不同初态当成几百道独立新题。</p>
+<h3 id="arm-sim">补充诊断 · 同一任务换一台机械臂</h3>
+<p>另设多本体仿真测试，和标准 LIBERO 成绩分表。参考 <a href="papers/pi1.html#transfer">π1 的三项任务</a>，在支持换臂的仿真环境中复用物体入箱、铅笔入杯、叠四块积木，分别检验抓放、对齐与连续误差。原臂和留出臂共享可达区域内的初态、相机、夹爪语义和相对末端接口。必要的运动学适配逐项登记。</p>
+<p>先用相同快照检查位姿往返和控制误差，再让<a href="ablation.html#motion-cot">同一检查点开关运动推理</a>完成闭环。锁定机型与种子，每项按机型分别报告完整成功率、任务进度和超时。未训练过仿真场景和未训练过机型分别标注。通过后再接<a href="real.html#cross-arm">真机换臂测试</a>。这组不占用 4.8 的 60 回合。</p>
 </section>
 <section id="dev">
 <span class="kicker">4.7</span>
@@ -134,7 +137,7 @@
 <p><strong>逐步定位错误。</strong>在失败前最后一帧离线替换一项测量为真值，观察同一问题能否答对。若能，先查感知和标定。若仍答错，再给人工核验的同信息问题，区分出题与求解错误。若位姿正确但未到达，检查跟踪和时序。真值只用于诊断。</p>
 <p>记录每次新目标的观测、发布时间和实际执行时间。分别统计移动与抓取的位姿间隔中位数、P95 和执行时观测年龄。若串行追问使间隔超过 500 毫秒，先把独立测量并行、复用未变化的上下文，再复测。<a href="method.html#timing">2–10 Hz 是设计目标</a>，慢回合与无输出的超时都保留。完成开发后再做<a href="real.html#first-run">真机盲测</a>。</p>
 </section>
-<nav class="pages"><a href="training.html">← 数据与训练</a><a href="ablation.html">消融计划 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v7.4</time></footer></article></div></main>
+<nav class="pages"><a href="training.html">← 数据与训练</a><a href="ablation.html">消融计划 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-17">2026.12.17　/　v7.5</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

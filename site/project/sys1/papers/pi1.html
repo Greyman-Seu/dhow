@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>π1 · π1 如何选择下一步运动，换臂后还有效吗？ · Dhow S1</title>
+<meta name="description" content="透明量角器平贴桌面，夹爪没有空间从下方插入。机器人可以先把它拖到桌边，等一条边露出来再抓。任务始终是把量角器装箱，局部运动的目标却变了。这个选择来自 π1 的运动级推理。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<style>
+article a,article code,article td{overflow-wrap:anywhere}
+article h1{font-size:clamp(1.78rem,3.25vw,2.32rem);text-wrap:pretty}
+article .source,figcaption,article caption{color:var(--muted);font-size:.88rem;line-height:1.7;text-align:left}
+article .source{margin:8px 0 12px}
+.external{display:flex;gap:5px 20px;flex-wrap:wrap;font-size:.92rem;margin-bottom:20px}
+figure{margin:18px 0}
+figcaption{margin-top:8px}
+figure img{display:block;width:100%;height:auto}
+.full{display:block;background:white;padding:8px;border:1px solid var(--rule);border-radius:10px;cursor:zoom-in}
+.note p,.take p{margin:0}
+.take{background:#ebf2fa;padding:15px 19px;border-radius:9px;margin:17px 0 24px}
+.take strong{color:#184975}
+.take .external{margin:7px 0 0}
+.take a{color:#154b77}
+article table{font-variant-numeric:tabular-nums}
+article caption{padding-bottom:8px}
+article td,article th{padding:10px 11px}
+.steps li{padding-left:5px;margin:12px 0}
+.steps li::marker{font:600 .96rem var(--mono);color:#225079}
+article .fold{margin:12px 0}
+article .scores td:not(:first-child),article .scores th:not(:first-child){text-align:right;white-space:nowrap}
+.scores tr:last-child{background:#eaf5f1}
+.scores tr:last-child td{color:#115e51;font-weight:620}
+.scores .gain{color:#166455;font-weight:600}
+.scores .drop{color:#983711;font-weight:600}
+@media(max-width:760px){
+ article td,article th{padding:3px 0}
+ article caption{display:block}
+ .take{padding:13px 15px}
+ .external{gap:4px 14px}
+ .full{padding:3px}
+ article .scores{display:table;font-size:.84rem}
+ article .scores caption{display:table-caption}
+ article .scores tbody{display:table-row-group}
+ article .scores thead{display:table-header-group}
+ article .scores tr{display:table-row}
+ article .scores td,article .scores th{display:table-cell;vertical-align:middle;padding:8px 4px;min-width:0;font-size:.84rem;border-bottom:1px solid var(--rule)}
+ article .scores td:before{display:none}
+}
+@media print{.take,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#pi1">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　π1</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#pi1">← 相关工作总页</a>
+<a href="#main" aria-current="page">π1</a>
+<a class="sub" href="#motion">01　局部物理意图</a>
+<a class="sub" href="#training">02　训练与制标边界</a>
+<a class="sub" href="#runtime">03　异步更新与执行</a>
+<a class="sub" href="#transfer">04　跨机型逐项对照</a>
+<a class="sub" href="#ablation">05　如何解释推理消融</a>
+<a class="sub" href="#experiments">06　与 Dhow S1 的区别</a>
+<div class="group">回到 DHOW S1</div>
+<a href="../training.html#motion-labels">03　运动级 CoT 制标</a>
+<a href="../ablation.html#motion-cot">05　训练与在线消融</a>
+<a href="../real.html#cross-arm">06　跨臂配对实验</a>
+</nav></details>
+<article>
+<span class="kicker">7.24　/　RELATED WORK　·　PHYSICAL INTELLIGENCE　/　2026.12</span>
+<h1>π1 如何选择下一步运动，换臂后还有效吗？</h1>
+<p class="intro">透明量角器平贴桌面，夹爪没有空间从下方插入。机器人可以先把它拖到桌边，等一条边露出来再抓。任务始终是把量角器装箱，局部运动的目标却变了。这个选择来自 π1 的运动级推理。</p>
+<p class="source" lang="en">π1: Action-native pre-training for long-horizon reasoning and dexterous control<br>Physical Intelligence · 2026.12</p>
+<nav class="external" aria-label="论文原文与项目"><a href="https://www.pi.website/download/pi1.pdf">技术报告 PDF ↗</a><a href="https://www.pi.website/blog/pi1">官方演示 ↗</a><a href="https://www.pi.website/download/pi1.pdf#page=15">原始跨机型结果 ↗</a></nav>
+<div class="take"><p><strong>换臂后的表现要拆成两部分看。</strong>八种未见仿真本体上，π1 关闭推理的平均任务进度已达 60%，开启后为 70%。两台未见真机的平均进度为 95%，论文没有给出真机关闭推理的分数。</p>
+<nav class="external" aria-label="重点阅读"><a href="#motion">三个接触案例 ↓</a><a href="#runtime">异步执行 ↓</a><a href="#transfer">逐机型对照 ↓</a></nav></div>
+<section id="motion"><span class="kicker">01　/　MOTION REASONING</span>
+<h2>任务相同，动作为什么要变？</h2>
+<p>任务层决定接下来处理哪个物体，运动层描述接下来几秒想让哪个物理关系发生变化，动作专家负责把这个意图落到连续控制上。按这个分工重读图 9，可以给出三种不同的运动理由。</p>
+<table><caption>根据图 9 概括。最右列是 Dhow S1 的复核问题，供设计下一轮观测使用。</caption><thead><tr><th scope="col">现场约束</th><th scope="col">短期运动选择</th><th scope="col">下一次该核验什么</th></tr></thead>
+<tbody>
+<tr><td data-col="现场约束">量角器紧贴桌面，指尖下方没有空隙。</td><td data-col="短期运动选择">左手沿桌面回拖，让一条边越过桌沿。</td><td data-col="下一次该核验什么">边缘是否露出足够的夹持空间？</td></tr>
+<tr><td data-col="现场约束">笔身容易滚动，笔帽还没对准。</td><td data-col="短期运动选择">左手固定笔身，右手调整笔帽与笔身的相对朝向。</td><td data-col="下一次该核验什么">两者是否同轴，笔身有没有被推走？</td></tr>
+<tr><td data-col="现场约束">红色文件夹会跟着翻页一起移动。</td><td data-col="短期运动选择">右手按住一侧封面，左手翻折另一侧。</td><td data-col="下一次该核验什么">支撑侧是否保持稳定，折页是否翻到目标侧？</td></tr>
+</tbody></table>
+<p>用量角器做数据时，可以分别记下“目前缺少夹持空间”“需要露出一条边”和“沿桌面回拖”。第一句可从当前观测复核，第二句解释目标变化，第三句给出运动选择。下一帧若仍没有露出边缘，就需要更新判断。</p>
+<p class="source"><a href="https://www.pi.website/download/pi1.pdf#page=7">§3.5 · 推理层次</a>　·　<a href="https://www.pi.website/download/pi1.pdf#page=11">图 9 · 操作实例</a></p>
+</section>
+<section id="training"><span class="kicker">02　/　PRE-TRAINING</span>
+<h2>运动推理依赖哪些训练信号？</h2>
+<ol class="steps">
+<li><strong>视觉从早期就学习动作。</strong>模型从纯语言 Qwen3-8B 初始化语言部分，训练自己的 ViT-g/16 视觉编码器。机器人轨迹、人类第一视角视频和互联网数据共同参与。视觉监督覆盖动作回归、对比学习、物体框、关键点、深度、法向与分割。8B 指语言初始化规模。</li>
+<li><strong>主干与生成专家各自有监督。</strong>主干学习语言和离散动作。生成专家用流匹配联合预测连续动作与未来视频潜变量。视频侧能看动作，动作侧不依赖未来视频，部署可省去视频生成。生成分支回传到主干的梯度被截断。</li>
+<li><strong>把动作质量和文字解释分开看。</strong>价值专家用时序差分学习估计状态价值与动作价值的分布，并用分位数条件引导动作选择。现有描述不足以说明每个运动理由 token 都获得了奖励。</li>
+</ol>
+<div class="note"><p><strong>复现边界。</strong>π1 给出了运动描述的内容、第一视角数据的作用和在线示例，也引用了 <a href="egolap.html#labels">EgoLAP</a>。报告未给出足以复现整套运动 CoT 的教师提示、切段阈值、标注覆盖率和损失掩码。EgoLAP 的教师型号与 50/25/25 采样比例仅适用于它自己的训练。</p></div>
+<p>因此，给 Dhow S1 做样本时，可以借 π1 定义需要描述的物理变化，按 EgoLAP 的公开流程从示范算出运动并离线制标。把推测的理由和实测的位姿分列保存，方便分别消融。</p>
+<p class="source"><a href="https://www.pi.website/download/pi1.pdf#page=4">图 3 · 架构</a>　·　<a href="https://www.pi.website/download/pi1.pdf#page=5">训练目标</a>　·　<a href="https://www.pi.website/download/pi1.pdf#page=7">§3.5 · 任务与运动推理</a></p>
+</section>
+<section id="runtime"><span class="kicker">03　/　INFERENCE</span>
+<h2>250 毫秒更新的是什么？</h2>
+<figure><a class="full" href="figures/pi1-motion.svg" aria-label="放大图示"><img src="figures/pi1-motion.svg" width="1000" height="510" alt="任务层检查执行状态并更新子任务，运动层选择当前策略，动作专家结合最新推理生成连续动作。"></a>
+<figcaption>Dhow 根据<a href="https://www.pi.website/download/pi1.pdf#page=6">图 4</a>与<a href="https://www.pi.website/download/pi1.pdf#page=11">图 9</a>绘制。箭头表示条件依赖，三个模块可以异步更新。　点击图示放大。</figcaption></figure>
+<p><strong>任务层约每 1–2 秒更新。</strong>结合当前观测、以 1 Hz 采样的前五个历史时刻、计划和物体记忆，检查子任务是否完成、是否要恢复、还有哪些步骤待做。</p>
+<p><strong>运动层约每 250 ms 更新。</strong>在当前子任务下，描述空间与接触关系、预期变化，以及手、底座或躯干的配合方式。遇到夹空或物体滑动时，可以在任务层改写计划前改变局部策略。</p>
+<p><strong>动作专家更频繁地执行。</strong>它读到最近可用的推理和观测特征，生成下一段连续动作。系统还用推理预算标记和 DFlash 推测解码控制文本开销。250 ms 指运动推理的示例更新间隔，不能据此推算单次端到端时延或底层控制频率。</p>
+<p>在 Dhow S1 中，这两种时间可以直接分开测。为每条短答记录证据采集、推理返回和动作生效时刻。如果短答返回前夹爪已经松开，先用新状态复核“仍在握持”这一前提，再决定是否继续原动作。</p>
+</section>
+<section id="transfer"><span class="kicker">04　/　ZERO-SHOT TRANSFER</span>
+<h2>统一末端动作后，换一台机械臂还剩多少能力？</h2>
+<p>图 13 中，π0.7 与 π1 都给出<strong>相对末端动作</strong>。同一句“把夹爪向前移动两厘米”可以跨不同关节布局表达。执行端仍需让指令与目标平台的坐标、运动范围和夹爪接口相符。论文没有展示从完全未知的接口自行恢复全部映射的实验。</p>
+<h3>仿真 · 直接比较开启与关闭推理</h3>
+<p>三个任务分别为把物体放入箱内、把铅笔插入杯中、叠四块积木。每种方法在每个本体、每项任务上各跑 100 次。第一行是训练中见过的参考机型，不进入下面的未见平均。</p>
+<table class="scores"><caption>仿真任务进度（%）。开、关指 π1 的推理开关。差值为开减关，单位为百分点。平均值沿用图 13。</caption><thead><tr><th scope="col">本体</th><th scope="col">π0.7</th><th scope="col">π1 关</th><th scope="col">π1 开</th><th scope="col">差值</th></tr></thead>
+<tbody>
+<tr><td data-col="本体">ARX 双臂（已见）</td><td data-col="π0.7">77</td><td data-col="π1 关">96</td><td data-col="π1 开">94</td><td data-col="差值"><span class="drop">−2</span></td></tr>
+<tr><td data-col="本体">FANUC CRX-5iA</td><td data-col="π0.7">6</td><td data-col="π1 关">55</td><td data-col="π1 开">65</td><td data-col="差值"><span class="gain">+10</span></td></tr>
+<tr><td data-col="本体">Flexiv Rizon 4</td><td data-col="π0.7">4</td><td data-col="π1 关">65</td><td data-col="π1 开">69</td><td data-col="差值"><span class="gain">+4</span></td></tr>
+<tr><td data-col="本体">Kinova Gen3</td><td data-col="π0.7">4</td><td data-col="π1 关">63</td><td data-col="π1 开">69</td><td data-col="差值"><span class="gain">+6</span></td></tr>
+<tr><td data-col="本体">Rethink Sawyer</td><td data-col="π0.7">2</td><td data-col="π1 关">68</td><td data-col="π1 开">86</td><td data-col="差值"><span class="gain">+18</span></td></tr>
+<tr><td data-col="本体">UFactory Lite 6</td><td data-col="π0.7">1</td><td data-col="π1 关">63</td><td data-col="π1 开">57</td><td data-col="差值"><span class="drop">−6</span></td></tr>
+<tr><td data-col="本体">FANUC CRX-5iA 双臂</td><td data-col="π0.7">8</td><td data-col="π1 关">66</td><td data-col="π1 开">80</td><td data-col="差值"><span class="gain">+14</span></td></tr>
+<tr><td data-col="本体">Flexiv Rizon 4 双臂</td><td data-col="π0.7">3</td><td data-col="π1 关">44</td><td data-col="π1 开">62</td><td data-col="差值"><span class="gain">+18</span></td></tr>
+<tr><td data-col="本体">Dexmate Vega-1P</td><td data-col="π0.7">11</td><td data-col="π1 关">59</td><td data-col="π1 开">72</td><td data-col="差值"><span class="gain">+13</span></td></tr>
+<tr><td data-col="本体">未见本体平均</td><td data-col="π0.7">5</td><td data-col="π1 关">60</td><td data-col="π1 开">70</td><td data-col="差值"><span class="gain">+10</span></td></tr>
+</tbody></table>
+<p>Rethink Sawyer 和双臂 Flexiv 的增益都达到 18 个百分点，UFactory Lite 6 则下降 6 个百分点。关闭推理后，π1 仍然领先 π0.7。两代模型的预训练、架构和数据均有变化，这个差距无法单独归因于动作表示或某一类 CoT。</p>
+<h3>真机 · 看平均进度和任务范围</h3>
+<p>Dexmate 的两题是合上笔记本电脑、把耳机放到笔记本上。FANUC 的两题是把茶盒放到托盘、按颜色叠放胶带。每种方法、每台机器人、每题各 10 次。两台机器的题目不同。</p>
+<table class="scores"><caption>未见真机的任务进度（%）。破折号表示图 13 未报告该组数据。</caption><thead><tr><th scope="col">真机</th><th scope="col">π0.7</th><th scope="col">π1 关</th><th scope="col">π1 开</th></tr></thead>
+<tbody>
+<tr><td data-col="真机">Dexmate Vega-1P</td><td data-col="π0.7">42</td><td data-col="π1 关">—</td><td data-col="π1 开">94</td></tr>
+<tr><td data-col="真机">FANUC CRX-30iA</td><td data-col="π0.7">20</td><td data-col="π1 关">—</td><td data-col="π1 开">96</td></tr>
+<tr><td data-col="真机">两台平均</td><td data-col="π0.7">31</td><td data-col="π1 关">—</td><td data-col="π1 开">95</td></tr>
+</tbody></table>
+<p><strong>95% 是平均任务进度。</strong>单项任务可以只完成部分步骤。真机实验缺少关闭推理的对照组，也没有在这里测试所有长程家务。因此无法从这张表读出真机运动级 CoT 的单独增益。</p>
+<p class="source"><a href="https://www.pi.website/download/pi1.pdf#page=14">§5.3 · 协议与机器人</a>　·　<a href="https://www.pi.website/download/pi1.pdf#page=15">图 13 · 仿真与真机原始结果</a></p>
+</section>
+<section id="ablation"><span class="kicker">05　/　ABLATION</span>
+<h2>为什么还需要单独关掉运动级 CoT？</h2>
+<p>图 17 另用长程任务子集比较三种系统。移除高级推理的版本仍保留指令、子任务与动作之间的基本链路。完整版本同时包含更多层次的推理。</p>
+<table><thead><tr><th scope="col">长程任务子集</th><th scope="col">任务进度</th><th scope="col">每小时成功次数</th></tr></thead>
+<tbody>
+<tr><td data-col="长程任务子集">同规模现成 Qwen3-VL 基座对照</td><td data-col="任务进度">58.8%</td><td data-col="每小时成功次数">3.4</td></tr>
+<tr><td data-col="长程任务子集">π1 去除高级推理</td><td data-col="任务进度">71.3%</td><td data-col="每小时成功次数">6.5</td></tr>
+<tr><td data-col="长程任务子集">完整 π1</td><td data-col="任务进度">78.7%</td><td data-col="每小时成功次数">9.8</td></tr>
+</tbody></table>
+<p>从第二行到第三行，任务进度增加 7.4 个百分点，每小时多完成 3.3 次。这里同时改变了多项推理能力。若要知道一次接触变化值不值得生成文字，应该固定任务层与其余输入，只开关运动理由。</p>
+<p class="source"><a href="https://www.pi.website/download/pi1.pdf#page=18">图 17 · 长程子集消融</a>　·　<a href="https://www.pi.website/blog/pi1">官方任务演示</a></p>
+</section>
+<section id="experiments"><span class="kicker">06　/　DHOW S1</span>
+<h2>把运动推理作为可开关的实验变量</h2>
+<p>π1 把多尺度推理放入策略内部。Dhow S1 让 Sys2 按任务生成取数程序，由程序组织观测、工具结果和历史。Sys1 依据本轮证据给出决策或补测请求，Sys0 持续执行。运动理由可以成为一项训练目标或一次短答，不必改动原来的分工。</p>
+<p>以量角器为例，若只缺少一次侧视图，程序先补充证据。若已能看清桌沿和夹爪，直接决策与先回答“要改变哪个接触关系”才构成有意义的同条件对照。两组应使用相同的工具权限和总时限。</p>
+<nav class="external" aria-label="对应实验"><a href="../training.html#motion-training">03 · 多轮训练</a><a href="../libero.html#arm-sim">04 · 仿真换臂</a><a href="../ablation.html#motion-cot">05 · 推理开关</a><a href="../real.html#cross-arm">06 · 配对盲测</a></nav>
+</section>
+<nav class="pages"><a href="../papers.html#pi1">← 返回相关工作</a><a href="egolap.html#labels">EgoLAP 的离线标注流程 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-17">2026.12.17</time></footer>
+</article></div></main>
+<script src="../../nav.js"></script>
+<script>
+const sections = [...document.querySelectorAll('article section')];
+const anchors = [...document.querySelectorAll('.side a.sub')];
+function markSection() {
+  const current = sections.filter(item => item.getBoundingClientRect().top < 110).pop();
+  for (const link of anchors) link.classList.toggle('active', !!current && link.hash === '#' + current.id);
+}
+window.addEventListener('scroll', markSection, {passive:true});
+markSection();
+</script>
+</body></html>
