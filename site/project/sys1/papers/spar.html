@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>SPAR · 训练时写出位移，执行时能省去思维链吗？ · Dhow S1</title>
+<meta name="description" content="沿着一条 LIBERO 抓取示范，读懂 SPAR 的轨迹分段、短 CoT 制标、具身持续预训练、联合微调和在线强化学习。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<style>
+article a,article code,article td{overflow-wrap:anywhere}
+article h1{font-size:clamp(1.78rem,3.25vw,2.32rem);text-wrap:pretty}
+article .source,figcaption,article caption{color:var(--muted);font-size:.88rem;line-height:1.7;text-align:left}
+article .source{margin:8px 0 12px}
+.external{display:flex;gap:5px 20px;flex-wrap:wrap;font-size:.92rem;margin-bottom:20px}
+figure{margin:18px 0}
+figcaption{margin-top:8px}
+figure img{display:block;width:100%;height:auto}
+.full{display:block;background:white;padding:8px;border:1px solid var(--rule);border-radius:10px;cursor:zoom-in}
+.note p,.take p{margin:0}
+.take{background:#ebf2fa;padding:15px 19px;border-radius:9px;margin:17px 0 24px}
+.take strong{color:#184975}
+.take .external{margin:7px 0 0}
+.take a{color:#154b77}
+article table{font-variant-numeric:tabular-nums}
+article caption{padding-bottom:8px}
+article td,article th{padding:10px 11px}
+.best{background:#eaf5f1}
+.best td,.best td:first-child{color:#115e51;font-weight:620}
+article .steps li{padding-left:5px;margin:12px 0}
+article .steps li::marker{font:600 .96rem var(--mono);color:#225079}
+article pre{background:#eef3f8;border:1px solid #dce6ef;color:#203e5d;border-radius:7px;padding:13px 15px;white-space:pre-wrap;overflow-wrap:anywhere;font:.88rem/1.75 var(--mono);margin:12px 0}
+article .fold{margin:12px 0}
+.example{background:white;border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:20px 0 12px}
+.strip{position:relative}
+.strip::after{content:"";position:absolute;inset:0 auto 0 var(--shift,33.333333%);width:33.333333%;box-shadow:inset 0 -4px #b54b22;pointer-events:none}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#f3f6f9;border-bottom:1px solid var(--rule)}
+.picks button{background:transparent;border:0;color:var(--muted);border-radius:0;padding:9px 3px;font-size:.9rem;min-height:44px}
+.picks button[aria-pressed=true]{background:#f8e9e1;color:#883713;font-weight:650}
+.picks button:focus-visible{outline-offset:-3px}
+.sample{padding:6px 19px 13px}
+.sample h3{font-size:1.02rem;margin:11px 0 4px}
+.sample dl{margin:0}
+.sample dl>div{display:grid;grid-template-columns:7em 1fr;align-items:baseline;gap:10px;border-top:1px solid var(--rule);padding:10px 0}
+.sample dt{font-size:.88rem;color:#4d647b;font-weight:600}
+.sample dd{margin:0;font-size:.96rem;line-height:1.8}
+.sample .short dt{color:#166153}
+.sample .short dd{color:#115e51;font-weight:550}
+.sample .action{background:#edf3fa;color:#1d4970;margin:0;padding:10px 13px;font-size:.9rem;border-radius:5px}
+.stage{margin:24px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--rule)}
+.stage span{font:600 .9rem/1.5 var(--mono);color:#174b77;margin-right:10px}
+.run{display:flex;flex-wrap:wrap;gap:6px 12px;color:#254865;align-items:center;font-size:.92rem;margin:14px 0}
+.run b{font:600 1.03rem/1.8 var(--mono)}
+.run i{color:#768aa2;font-style:normal}
+article h3[id]{scroll-margin-top:22px}
+@media(max-width:760px){
+ article td,article th{padding:3px 0}
+ article caption{display:block}
+ .best{padding-left:10px}
+ .picks button{font-size:.82rem;line-height:1.5}
+ .sample{padding:5px 12px 13px}
+ .sample dl>div{display:block;padding:8px 0}
+ .sample .action{font-size:.86rem}
+ .take{padding:13px 15px}
+ .external{gap:4px 14px}
+ .full{padding:3px}
+}
+@media print{
+ .picks,.strip::after{display:none}
+ .sample[hidden]{display:block!important}
+ .sample,.take,figure{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#spar">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　SPAR</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　论文解读</div>
+<a href="../papers.html#spar">← 相关工作总页</a>
+<a href="#main" aria-current="page">SPAR</a>
+<div class="group">从轨迹到训练样本</div>
+<a class="sub" href="#data">01　分段与闭环回放</a>
+<a class="sub" href="#cot">02　同一动作的三种写法</a>
+<a class="sub" href="#ablation">03　短 CoT 对照</a>
+<div class="group">从训练到部署</div>
+<a class="sub" href="#training">04　三阶段训练</a>
+<a class="sub" href="#transfer">05　数据配比与泛化</a>
+<a class="sub" href="#results">06　闭环成绩与时延</a>
+<div class="group">回到 DHOW S1</div>
+<a class="sub" href="#experiments">07　抓碗示范的对照</a>
+<a class="sub" href="#resources">08　数据、权重与代码</a>
+</nav></details>
+<article>
+<span class="kicker">7.22　/　RELATED WORK　·　MEITUAN　/　2026.12</span>
+<h1>SPAR 的短 CoT 如何帮助动作预测？</h1>
+<p class="intro">抓番茄酱瓶时，夹爪还要向右移 2 厘米、向下移 6.9 厘米。训练时，把这句话作为简短的思维链（CoT）写在动作前面有用吗？SPAR 用同一批轨迹训练了三个模型，再让它们都直接输出动作。</p>
+<p class="source" lang="en">Scaling Native Robot Control in Foundation Models from Pre-Training to Real-Time Deployment<br>Manyuan Zhang, Pingrui Zhang, Jinjia Lin, Guanglu Wan, Jie Hu · arXiv 2612.22941v1 · 2026-12-14</p>
+<nav class="external" aria-label="论文与开源资源"><a href="https://arxiv.org/pdf/2612.22941v1">论文 PDF ↗</a><a href="https://arxiv.org/html/2612.22941v1">网页版 ↗</a><a href="https://manyuan97.github.io/spar/">真机视频 ↗</a><a href="https://github.com/manyuan97/spar">代码 ↗</a><a href="https://huggingface.co/collections/manyuan97/spar">模型与数据 ↗</a></nav>
+<div class="take">
+<p><strong>短 CoT 训练的收益在关闭 CoT 后仍能观察到。</strong>在 LIBERO-Pro 上，只有动作监督的一组成功率为 48.41%，加入简短运动描述的一组为 64.12%，相差 15.71 个百分点。这个对照发生在在线强化学习之前。</p>
+<nav class="external" aria-label="重点阅读"><a href="#cot">看抓瓶的三轮示范 ↓</a><a href="#ablation">核对表 5 ↓</a><a href="#experiments">如何用于抓碗实验 ↓</a></nav>
+</div>
+
+<section id="data"><span class="kicker">01　/　DATA</span>
+<h2>一段连续运动，应该在哪一帧切开？</h2>
+<p>人遥操作时的记录频率通常为 15–30 Hz。若机械臂绕开杯子再去抓瓶子，等间隔抽帧可能漏掉转弯，两个保留点之间的直线就会穿过杯子。SPAR 选择分段点时会检查，底层控制器从起点向目标插值，能否跟住原来的路径。</p>
+<figure>
+<a class="full" href="figures/spar.webp" aria-label="查看 SPAR 数据构造原图"><img src="figures/spar.webp" width="1896" height="840" alt="从七类真机平台的连续轨迹到多轮训练样本。中间依次展示旋转连续化、几何分段、夹爪对齐、仿真回放。"></a>
+<figcaption><a href="https://arxiv.org/pdf/2612.22941v1#page=5">Zhang 等，图 2</a>　左侧为示范来源，中间为处理过程，右侧为样本格式。仿真中的闭环回放适用于有对应仿真环境的轨迹。<a href="figures/spar.webp">放大图 2 ↗</a></figcaption>
+</figure>
+<ol class="steps">
+<li><strong>统一姿态和时钟。</strong>用机器人运动学把关节位置转换到基座坐标系，对齐多相机时间戳。遇到等价的欧拉角表示，选取与上一帧角度变化较小的一支，避免给平滑运动标上突然翻转的动作。</li>
+<li><strong>沿原轨迹向后找目标。</strong>从起点逐帧延长候选段，检查中间点到端点连线的距离以及姿态对球面线性插值（SLERP）的偏差。文中位置容差为 0.5 cm，现场日志用 1 cm，旋转容差为 0.1 rad。单段平移上限按数据设置为 8–15 cm。</li>
+<li><strong>把夹爪事件单独切出来。</strong>指令发出后，夹爪需要一段时间才能闭合。作者用两个阈值区分开合，从实测开度变化追溯到动作开始时刻，回溯最多 1.5 秒。分段不能跨过开合事件。</li>
+<li><strong>重新执行压缩后的轨迹。</strong>在 MuJoCo 或 Isaac Sim 中，控制器根据目标与实测状态的偏差推进。只保留在规定步数内成功的仿真示范。清理全数据中的静止等待后，全零动作轮次占比从 31.0% 降到 0.6%。</li>
+</ol>
+<h3>整条成功，为什么还要屏蔽某一轮？</h3>
+<p>假设夹爪碰到抽屉边缘，连续向前推了几次，后退重对准才成功。如果删除全部受阻记录，模型看不到后退的原因。如果每轮都算动作损失，模型又会学到重复前推。SPAR 在成功回放中保留受阻轮的历史，把对应回答的 <code>loss_mask</code> 置零，后续有效纠正仍参与训练。</p>
+<p class="source">示例按论文机制说明。参见 <a href="https://arxiv.org/pdf/2612.22941v1#page=6">§2.2–2.3</a>、<a href="https://github.com/manyuan97/spar/blob/main/spar/data_engine/tokenization.py">轨迹分段</a>与<a href="https://github.com/manyuan97/spar/blob/main/spar/data_engine/libero_replay.py#L552">仿真回放代码</a>。</p>
+</section>
+
+<section id="cot"><span class="kicker">02　/　SHORT CoT</span>
+<h2>同一轮抓瓶，三种写法共享一个动作</h2>
+<p>任务是将番茄酱瓶放入篮子。每轮模型看到多视角图像、实测末端状态和历史。模型使用原生文本词表输出相对于当前实测位姿的增量，控制器执行后再回传观测。下方按原文图 18 选取三轮，运动描述为中文意译。</p>
+<figure class="example">
+<div class="strip"><img src="figures/spar-ketchup.webp" width="2322" height="294" alt="番茄酱瓶抓取示范的第 1、4、7 轮。夹爪接近瓶子，下降对准瓶盖，再提起瓶子。"></div>
+<div class="picks" hidden role="group" aria-label="查看示范轮次">
+<button type="button" aria-pressed="false" aria-controls="turn1">第 1 轮 · 接近</button>
+<button type="button" aria-pressed="true" aria-controls="turn4">第 4 轮 · 下探</button>
+<button type="button" aria-pressed="false" aria-controls="turn7">第 7 轮 · 提起</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div id="turn1" class="sample">
+<h3>第 1 轮　从侧面靠近目标</h3>
+<dl><div><dt>长描述</dt><dd>在全景里，番茄酱瓶位于夹爪右方。夹爪保持张开，向瓶子靠近，同时稍微抬高。</dd></div>
+<div class="short"><dt>短运动描述</dt><dd>接近瓶子。前移 2.4 cm、右移 7.4 cm、上移 0.7 cm，保持张开。</dd></div>
+<div><dt>Fast</dt><dd>跳过文字，直接输出下方动作。</dd></div></dl>
+<p class="action">Δxyz = [+2.4, −7.4, +0.7] cm　·　Δyaw = −0.03 rad　·　Δw = 0</p>
+</div>
+<div id="turn4" class="sample">
+<h3>第 4 轮　接近瓶盖，夹爪仍然张开</h3>
+<dl><div><dt>长描述</dt><dd>全景显示夹爪悬在瓶子上方，腕图里瓶盖略偏左。夹爪向下接近，同时沿两个水平轴做小幅调整。</dd></div>
+<div class="short"><dt>短运动描述</dt><dd>接近目标。后移 0.2 cm、右移 2.0 cm、下移 6.9 cm，保持张开。</dd></div>
+<div><dt>Fast</dt><dd>跳过文字，直接输出下方动作。</dd></div></dl>
+<p class="action">Δxyz = [−0.2, −2.0, −6.9] cm　·　旋转不变　·　Δw = 0</p>
+</div>
+<div id="turn7" class="sample">
+<h3>第 7 轮　保持夹持并提起</h3>
+<dl><div><dt>长描述</dt><dd>夹爪已经收拢。全景里还难以确认瓶子是否完全离开周围物体，先向上抬，再略向左修正。</dd></div>
+<div class="short"><dt>短运动描述</dt><dd>搬运与对齐。前移 0.5 cm、左移 1.8 cm、上移 7.4 cm，保持夹持。</dd></div>
+<div><dt>Fast</dt><dd>跳过文字，直接输出下方动作。</dd></div></dl>
+<p class="action">Δxyz = [+0.5, +1.8, +7.4] cm　·　Δw = 0</p>
+</div>
+</div>
+</figure>
+<p class="source">图像来自 <a href="https://arxiv.org/pdf/2612.22941v1#page=37">图 18(a)</a>。动作栏只列图中给出的分量。基座系 +x 向前、+y 向左、+z 向上。Δw 为夹爪宽度变化量。</p>
+<p><strong>第 4 轮和第 7 轮的 Δw 都是 0，夹爪状态却不同。</strong>第 4 轮保持张开，第 7 轮保持夹持。只凭动作增量可以知道开度没有变化，要写出“保持张开”，还得读取当前开度或先前的抓取记录。</p>
+<details class="fold"><summary>展开第 4 轮的 JSON 和公开代码生成规则</summary>
+<pre><code>{
+  "arm": {
+    "x": -0.2, "y": -2, "z": -6.9,
+    "roll": 0, "pitch": 0, "yaw": 0
+  },
+  "gripper": {"width": 0}
+}</code></pre>
+<p>公开 LIBERO 示例将同一次回放分别写为 Think 和 Fast。<code>build_kinematic_short_cot</code> 逐轴读取位移，绝对值达到 0.3 cm 才写入方向和距离，夹爪宽度变化超过 0.2 cm 才写开合。因此这轮自动生成的文字只提向右 2 cm 和向下 6.9 cm，JSON 仍保留 x 轴的 −0.2 cm。</p>
+<p>函数接受可选的阶段标签。公开回放示例调用时只传动作，无法完整重建论文示例里的任务阶段、总轮数和“保持张开”等描述。第 4/17 轮中的总轮数也只有事后才知道，在线输入不能依赖它。</p>
+<p class="source"><a href="https://github.com/manyuan97/spar/blob/main/spar/data_engine/conversation.py#L27-L62">运动描述生成函数</a>　·　<a href="https://github.com/manyuan97/spar/blob/main/spar/data_engine/libero_replay.py#L645-L706">双模式导出</a>　·　<a href="https://arxiv.org/pdf/2612.22941v1#page=18">表 5 下方的完整例子</a></p>
+</details>
+</section>
+
+<section id="ablation"><span class="kicker">03　/　ABLATION</span>
+<h2>训练时写短 CoT，测试时还要写吗？</h2>
+<p>先固定测试方式。表 5 的三个模型从同一个持续预训练检查点出发，微调都使用 12 个 RoboDojo 任务、其余六类操作数据和视觉语言数据。区别在机器人回答中的思维链监督。下表只取测试时直接给动作的列。</p>
+<table>
+<caption>表 5 摘录　·　Co-SFT 后、RL 前，统一以零 CoT 执行</caption>
+<thead><tr><th scope="col">训练时的监督</th><th scope="col">LIBERO</th><th scope="col">Plus</th><th scope="col">Pro</th><th scope="col">RoboDojo-2</th></tr></thead>
+<tbody>
+<tr><td>仅动作</td><td data-col="LIBERO">68.12%</td><td data-col="LIBERO-Plus">56.14%</td><td data-col="LIBERO-Pro">48.41%</td><td data-col="RoboDojo-2">44.21%</td></tr>
+<tr><td>长描述，约 70 tokens</td><td data-col="LIBERO">80.10%</td><td data-col="LIBERO-Plus">66.00%</td><td data-col="LIBERO-Pro">60.15%</td><td data-col="RoboDojo-2">18.90%</td></tr>
+<tr class="best"><td>短描述，约 22 tokens</td><td data-col="LIBERO">87.00%</td><td data-col="LIBERO-Plus">74.64%</td><td data-col="LIBERO-Pro">64.12%</td><td data-col="RoboDojo-2">60.67%</td></tr>
+</tbody></table>
+<p>再固定模型。表 5 的短描述模型在 LIBERO 上开启 Think 可到 93.90%，关闭后为 87.00%。所以在这次微调结束时，推理文字仍有帮助。经过完整训练后，表 3 的 Fast 与 Think 模型在 LIBERO 上分别为 99.55% 和 99.15%。作者分别发布了两份 RL 权重，不能把这 0.40 个百分点解释为在同一份权重上关闭推理的收益。</p>
+<p class="note"><strong>这项对照能支持什么？</strong>　短运动描述对直接动作预测有帮助。它同时改变了文字长度、阶段信息和数值监督。模型可能从重复出现的动作数字中受益，也可能利用阶段信息改善了长程决策。要分清这两点，还需要单独的对照。</p>
+<p class="source"><a href="https://arxiv.org/pdf/2612.22941v1#page=18">表 5 · 监督格式</a>　·　<a href="https://arxiv.org/pdf/2612.22941v1#page=14">表 3 · 主实验</a>　·　<a href="https://huggingface.co/collections/manyuan97/spar">官方检查点</a></p>
+</section>
+
+<section id="training"><span class="kicker">04　/　TRAINING</span>
+<h2>同一条轨迹在三个训练阶段各有什么用？</h2>
+<p>以 Qwen3.5-9B 为例，前两阶段可以从已有示范中生成多种问题。到第三阶段，训练信号来自模型自己在仿真中的尝试。三阶段的上下文长度、采样单位和可见信息各不相同。</p>
+<h3 id="cpt" class="stage"><span>01　CPT</span>从真机运动学习手眼关系</h3>
+<p>七类硬件平台约 50 万条真机示范提供约 160 亿个独立机器人 token。前期每步约 35% 为机器人任务、65% 为视觉语言任务。每条打包序列长 16K，联合训练总量约 450 亿 tokens。后期提高三相机桌面双臂数据的采样权重，视觉语言数据仍占 60%–65%。下面四种题型可以从同一段抓取过程构造。</p>
+<table><thead><tr><th scope="col">训练问题</th><th scope="col">允许看到什么</th><th scope="col">预测什么</th></tr></thead>
+<tbody>
+<tr><td>多轮控制</td><td data-col="输入">任务、图像、实测位姿和已有历史，取 4–10 轮的窗口</td><td data-col="监督">简短子任务描述和下一步末端增量</td></tr>
+<tr><td>视觉逆动力学</td><td data-col="输入">初始位姿，以及抓取前后的多视角画面</td><td data-col="监督">解释这次视觉变化的三维末端运动</td></tr>
+<tr><td>多步目标预测</td><td data-col="输入">当前一次观测与任务目标</td><td data-col="监督">接下来的 3–4 个宏动作目标</td></tr>
+<tr><td>二维与三维联合定位</td><td data-col="输入">有相机标定的示范图像</td><td data-col="监督">归一化到 0–1000 的夹爪像素位置及基座系动作增量</td></tr>
+</tbody></table>
+<p>逆动力学允许读取动作之后的图像，因为它回答“刚才发生了什么”。多轮控制要预测下一步，未来图像只能用于制标和校验。两种样本可以共用原始帧，加载器必须按题型限制可见范围。</p>
+<h3 id="sft" class="stage"><span>02　Co-SFT</span>让模型跟完整条轨迹</h3>
+<p>约 55 万条训练回合覆盖 LIBERO、RoboDojo、RoboCasa-24、RoboTwin 2.0、BridgeData V2、Fractal 和 CALVIN。完整轨迹可达约 200 轮，使用 FSDP2 和 8 路 Ulysses 序列并行，上下文上限约 278K tokens。模型在因果注意力下读取历史，对未屏蔽的回答进行监督。</p>
+<p>训练中保留 8%–16% 的视觉语言数据。其中 35% 用于二维定位与可操作区域，35% 用于具身空间推理，24% 用于通用视觉、OCR 和理工科问题，6% 用于纯文本。机位和目标位置关系会影响动作，作者采用颜色扰动，避免几何裁剪破坏原有投影。</p>
+<p>最后，作者将均衡采样与提高双臂数据权重的两个微调检查点按 1∶1 做参数平均，得到统一的 9B Co-SFT 起点。这里的比例指权重平均，论文没有据此给出 Think 与 Fast 样本的固定采样比。</p>
+<h3 id="rl" class="stage"><span>03　Online RL</span>让模型从自己的闭环尝试中学习</h3>
+<p>同一初态采样 8 条轨迹，以 Co-SFT 策略作为 KL 约束的参考。FDPO 用历史最高进度决定哪一步获得新的进度奖励，再把后续奖励按时间折扣分配到各轮。表 11 给出的折扣因子为 0.94，进度奖励系数为 0.5。下面用归一化进度举例，数值为示意。</p>
+<div class="take">
+<div class="run"><span>抓住 <b>0.5</b></span><i>→</i><span>掉落 <b>0.2</b></span><i>→</i><span>抓回 <b>0.5</b></span><i>→</i><span>提起 <b>0.7</b></span></div>
+<p>掉落时扣除 0.3 对应的进度分。抓回时只恢复到旧纪录，不增加进度分。提起时超过旧纪录 0.2，才奖励这部分新增进度。终局成功另计。</p>
+</div>
+<p>估计组内均值和尺度时，每条轨迹贡献相同权重，减少漫长停滞对统计量的影响。能读取进度的任务，连续 24 轮没有新进展可提前停止。只返回终局成败的任务不使用这条停滞规则。</p>
+<p>表 6 从同一中间检查点出发，用相同七个双臂任务训练 30 步。在 RoboDojo-2 上，二元奖励 RL 为 81.04%，普通进度奖励 RL 为 75.84%，FDPO 为 84.10%。三者耗时分别为 11.4、6.1、8.4 小时。步数相同，墙钟时间各异。</p>
+<p class="source"><a href="https://arxiv.org/pdf/2612.22941v1#page=7">§3.1–3.3 · 训练流程</a>　·　<a href="https://arxiv.org/pdf/2612.22941v1#page=20">表 6 · RL 对照</a>　·　<a href="https://arxiv.org/pdf/2612.22941v1#page=34">表 11 · 超参数</a>　·　<a href="https://arxiv.org/pdf/2612.22941v1#page=38">附录 E · 回报公式</a></p>
+</section>
+
+<section id="transfer"><span class="kicker">05　/　DATA MIX</span>
+<h2>哪一种训练数据带来了提升？</h2>
+<p>表 8 有几组独立的对照。每行比较同一组内的两个条件，不能把不同行的增益相加。</p>
+<table><thead><tr><th scope="col">改变的条件</th><th scope="col">保持一致</th><th scope="col">闭环结果</th></tr></thead><tbody>
+<tr><td>从原始基座改为具身 CPT 初始化</td><td data-col="固定">46 个双臂任务的多源微调，采用均衡采样</td><td data-col="结果">RoboDojo-2 从 17.38% 到 41.77%，LIBERO 从 84.83% 到 90.65%</td></tr>
+<tr><td>后期增加相近双臂平台的采样权重</td><td data-col="固定">约 440 亿联合训练 tokens，12 个双臂任务和其余六类操作数据</td><td data-col="结果">对比全程均匀采样，RoboDojo-2 从 46.04% 到 60.67%，LIBERO 从 85.25% 到 87.00%</td></tr>
+<tr><td>微调时将视觉语言数据从 0 增至 8%</td><td data-col="固定">约 330 亿 tokens 的 CPT，七类操作数据</td><td data-col="结果">LIBERO 从 73.20% 到 83.85%，16 项视觉语言均分从 63.71% 到 71.55%，RoboDojo-2 从 14.02% 降至 9.15%</td></tr>
+</tbody></table>
+<p><strong>数据配比要按能力分别验收。</strong>加入视觉问答后，通用能力和部分单臂任务同时改善，这一组双臂任务却退步了。另一个容易误判的信号是离线损失。仅在 RoboDojo 上微调，验证损失更低（0.0728 对 0.0870），闭环成功率却比多源联合微调低 21.95 个百分点。</p>
+<p class="source"><a href="https://arxiv.org/pdf/2612.22941v1#page=22">表 8 · CPT、混合监督与权重平均</a>　·　<a href="https://arxiv.org/pdf/2612.22941v1#page=23">表 9 · 视觉语言能力</a>　·　<a href="https://arxiv.org/pdf/2612.22941v1#page=24">§5.5 · 离线损失与闭环排序</a></p>
+</section>
+
+<section id="results"><span class="kicker">06　/　EVALUATION</span>
+<h2>哪一份权重、在哪种环境里测？</h2>
+<p>论文使用多种训练分支。下表统一看 9B 的 Fast 模式，先核对在线 RL 的训练环境，再解释迁移结果。</p>
+<table><thead><tr><th scope="col">训练终点</th><th scope="col">LIBERO</th><th scope="col">LIBERO-Pro</th><th scope="col">完整 RoboDojo</th></tr></thead><tbody>
+<tr><td>统一 Co-SFT</td><td data-col="LIBERO">90.75%</td><td data-col="LIBERO-Pro">68.86%</td><td data-col="完整 RoboDojo">5.88%</td></tr>
+<tr><td>继续在 LIBERO 做 RL</td><td data-col="LIBERO">99.55%</td><td data-col="LIBERO-Pro">80.25%</td><td data-col="完整 RoboDojo">表 3 未列</td></tr>
+<tr><td>继续在 RoboDojo 做多任务 FDPO</td><td data-col="LIBERO">94.05%</td><td data-col="LIBERO-Pro">75.73%</td><td data-col="完整 RoboDojo">12.27%</td></tr>
+</tbody></table>
+<p>最后一组的 RL 阶段没有回放 LIBERO，先前的联合微调已包含 LIBERO。完整 RoboDojo 评测留出空间布局，54 个任务中有 46 个进入过 Co-SFT。在全部 54 个任务中，9B 有 24 个任务至少成功过一次。27B 有 26 个，总成功率 16.20%。这里检验的是新布局适应和跨训练环境迁移。</p>
+<p><strong>92 ms 对应什么？</strong>单张 RTX 5090D 上，9B 在双相机 LIBERO 的稳态单步推理中位数为 92 ms。另一次量化闭环测试中，实跑中位数为 156.3 ms，成功率 97.80%。三相机 Piper 双臂真机的推理中位数为 267.9–292.9 ms。机械臂达到目标所需的时间还要另计。</p>
+<p>真机视频展示了夹取滑落后的恢复、字母块落在盘沿后的重新放置，以及从 MEITUAN 到 TIME 的顺序重组。论文未给出这些情形下统一的多次盲测成功率，不能将案例换算成跨真机零样本成功率。</p>
+<p class="source">数字按 arXiv v1 的 <a href="https://arxiv.org/pdf/2612.22941v1#page=14">表 3</a>、<a href="https://arxiv.org/pdf/2612.22941v1#page=20">表 7</a>及<a href="https://arxiv.org/pdf/2612.22941v1#page=24">表 10 与 §5.6</a>。<a href="https://huggingface.co/manyuan97/SPAR-9B-RL-LIBERO-Fast">公开 Fast 权重卡</a>另列 99.50% 和 79.15%，对应 LIBERO 与 LIBERO-Pro。复现时应记录权重版本与推理配置。</p>
+</section>
+
+<section id="experiments"><span class="kicker">07　/　DHOW S1　·　待验证</span>
+<h2>抓碗时，描述动作和描述证据有何区别？</h2>
+<p>回到<a href="../training.html#pairs">第 03 章的黑碗抓放示范</a>。第 6 轮先看第 20 帧的全景，提出补腕图的请求，补齐后描述碗沿和夹爪，再输出到第 24 帧的相对目标。同一次运动包含三次求解。这里讨论如何用这份已有记录检验短 CoT 的作用。</p>
+<div class="take">
+<p><strong>先划清时间边界。</strong>在第 20 帧，腕图只能在实际获得后使用。第 24 帧的实测位姿可以帮助离线计算动作标签，不能提前写入输入、历史短答或缓存。由专家动作反推的文字也属于训练答案。</p>
+</div>
+<h3>同一组图像、同一个动作目标，改变辅助文字</h3>
+<table><thead><tr><th scope="col">候选对照</th><th scope="col">训练目标示例</th><th scope="col">这组能回答什么</th></tr></thead><tbody>
+<tr><td>A　直接动作</td><td data-col="训练目标">只监督当前位姿增量、旋转、夹爪与动作时长。</td><td data-col="检验问题">没有辅助文字时，已有观测能支持怎样的决策？</td></tr>
+<tr><td>B　运动短句</td><td data-col="训练目标">从目标计算短句，例如“沿工具系 z 正向约 46 mm，夹爪保持张开”，再给与 A 相同的动作。</td><td data-col="检验问题">用文字重复动作的方向和距离，是否提高数值精度？</td></tr>
+<tr><td>C　观测事实</td><td data-col="训练目标">只从当前已获得的图像和读数标注，例如“腕图可见碗沿，夹爪仍张开”，再给与 A 相同的动作。</td><td data-col="检验问题">辅助描述中不含未来动作数值，能否改善对目标与夹爪关系的判断？</td></tr>
+</tbody></table>
+<p><strong>避免坐标系混用。</strong>SPAR 的位置增量按基座系厘米表示。上面 B 组的 46 mm 来自 Dhow S1 第 20 帧工具系目标的第三个分量 45.9721 mm。工具的正 z 方向随末端朝向变化，不能直接翻译成世界坐标系的“向上”。<a href="../training.html#labels">查看原始标签和复算公式 →</a></p>
+<h3>先检查动作监督，再检查补测</h3>
+<ol class="steps">
+<li><strong>固定充分条件。</strong>先在全景和腕图都已到达的时刻构造三组。三组保留相同比例的直接动作样本，其余样本分别采用 A、B、C。排除已有同义短答，匹配原始轨迹、更新次数和动作监督权重，单列辅助 token 数。按原始轨迹划分数据，避免同一示范的改写跨集合。</li>
+<li><strong>统一关闭辅助文字。</strong>在相同初态、相同 Sys2 取数程序和 Sys0 控制器下测试。记录首步方向、位姿误差、回合成功率和端到端延迟。B 组若只改善距离误差，证据支持的是动作数值监督的收益。</li>
+<li><strong>再单独移除关键证据。</strong>固定各组已有的求助训练样本和输出权限。只在确认信息不足的配对场景中检查 Sys1 能否发出 <code>need</code>。补回腕图后复测正确率，并在证据充分的场景统计误求助率。若全景已足够，允许直接行动。</li>
+</ol>
+<p>以上是对照设计，尚无 Dhow S1 实测结果。SPAR 的短句可以作为训练信号。Sys2 按任务生成取数程序，Sys1 根据可见条件选择回答、补测或行动，Sys0 继续负责高频执行。</p>
+<p class="source"><a href="../training.html#logic">条件干预与欠定判据</a>　·　<a href="../training.html#loss">当前答案的损失掩码</a>　·　<a href="../libero.html#pilot">LIBERO 开发实验</a></p>
+</section>
+
+<section id="resources"><span class="kicker">08　/　RESOURCES</span>
+<h2>哪些样本可以直接检查？</h2>
+<p>可以先从公开仿真集读取一条 LIBERO 轨迹。比对 <code>messages</code> 里的动作和 <code>reasoning_content</code>，再用 <code>masked_turns</code> 查哪些轮次被屏蔽。训练 Think 和 Fast 两个版本时保留同一轨迹 ID。</p>
+<ul>
+<li><a href="https://huggingface.co/datasets/manyuan97/SPAR-CoSFT-Sim">SPAR-CoSFT-Sim</a>　五个仿真基准共 33,633 条去重轨迹，其中 LIBERO 有 6,429 条。公开集不含真机轨迹和视觉语言混合数据。</li>
+<li><a href="https://huggingface.co/datasets/manyuan97/SPAR-CPT-RoboDesk">SPAR-CPT-RoboDesk</a>　六个数据来源、约 30.6 万条真机示范，已打包为 16K 序列，约 86.8 亿 tokens。论文中的 450 亿指整个混合预训练预算。</li>
+<li><a href="https://github.com/manyuan97/spar/blob/main/examples/data_engine/README.md">数据生成示例</a>　从原始 HDF5 重放并导出配对答案。<a href="https://github.com/manyuan97/spar/blob/main/examples/train/README.md">训练脚本</a>覆盖 CPT、Co-SFT 和在线 RL，<a href="https://github.com/manyuan97/spar/blob/main/spar/training/sft_dataset.py">样本加载器</a>可用于核对掩码。</li>
+<li><a href="https://huggingface.co/manyuan97/SPAR-9B-CPT">9B CPT</a> 用于自定义微调。<a href="https://huggingface.co/manyuan97/SPAR-9B-CoSFT">9B Co-SFT</a> 支持双模式。LIBERO RL 的 <a href="https://huggingface.co/manyuan97/SPAR-9B-RL-LIBERO-Fast">Fast</a> 和 <a href="https://huggingface.co/manyuan97/SPAR-9B-RL-LIBERO-Think">Think</a> 各有独立权重。</li>
+</ul>
+<p class="source">图 2 和图 18(a) 的画面来自 <a href="https://github.com/manyuan97/spar/blob/main/assets/paper/SPAR_Technical_Report.pdf">Zhang 等的 SPAR 技术报告</a>。表中数字取自原文，中文示例与实验讨论为本站整理。</p>
+</section>
+<nav class="pages"><a href="../papers.html#spar">← 返回 SPAR 概述</a><a href="turborua.html#cot">对读 TurboRUA 的短推理 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-16">2026.12.16</time></footer>
+</article></div></main>
+<script src="../../nav.js"></script>
+<script>
+const picks = document.querySelector('.picks');
+const buttons = [...picks.querySelectorAll('button')];
+const strip = document.querySelector('.strip');
+function selectTurn(index) {
+  buttons.forEach((button,i) => {
+    const selected = i === index;
+    button.setAttribute('aria-pressed', String(selected));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+  });
+  strip.style.setProperty('--shift', (100 * index / 3) + '%');
+}
+buttons.forEach((button,i) => button.addEventListener('click', () => selectTurn(i)));
+selectTurn(1);
+picks.hidden = false;
+const sections = [...document.querySelectorAll('article section')];
+const anchors = [...document.querySelectorAll('.side a.sub')];
+function markSection() {
+  const current = sections.filter(item => item.getBoundingClientRect().top < 110).pop();
+  for (const link of anchors) link.classList.toggle('active', !!current && link.hash === '#' + current.id);
+}
+window.addEventListener('scroll', markSection, {passive:true});
+markSection();
+</script>
+</body></html>
