@@ -22,13 +22,22 @@ article h2{scroll-margin-top:20px}article h3{font-size:1rem;margin:0}
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
 <div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　鱼眼深度与训练</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a aria-current="page" href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<details open class="side"><summary>目录　/　鱼眼深度与训练</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a aria-current="page" href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
 <script defer src="../nav.js"></script>
 <article><div class="kicker">DHOW EYES　/　调研</div>
 <h1>180° 鱼眼双目深度训练</h1>
-<p class="intro">单眼 4K、水平基线约 65 mm。能否用低分辨率看全局，只在手指、插孔等操作区域恢复原图细节？</p>
-<nav class="local" aria-label="本页目录"><a href="#matching">全局与局部</a><a href="#geometry">鱼眼适配</a><a href="#gt">获取真值</a><a href="#training">训练计划</a><a href="#eval">实验对照</a><a href="#papers">论文与代码</a></nav>
-<div class="note"><strong>调研结论</strong>　先标定真实模组，在中央视场验证预训练模型，再决定是否训练局部细化网络。下文以 3840 × 3840 的单眼鱼眼画布估算计算量，实际有效成像直径、左右同步和实时分辨率均待测。</div>
+<p class="intro">Q3U 目标基线约 65 mm，先测 1 米内操作。能否用低分辨率看全局，只在手指、插孔等操作区域恢复原图细节？</p>
+<nav class="local" aria-label="本页目录"><a href="#focus">视点输入</a><a href="#matching">全局与局部</a><a href="#geometry">鱼眼适配</a><a href="#gt">获取真值</a><a href="#training">训练计划</a><a href="#eval">实验对照</a><a href="#papers">论文与代码</a></nav>
+<div class="note"><strong>调研结论</strong>　先标定真实模组，在中央视场验证预训练模型，再决定是否训练局部细化网络。下文原有的 3840 × 3840 表按单眼 4K 假设计算。<a href="q3u.html">本机 USB 实测</a>的 7K 合图每眼为 3472 × 3472，4K 合图每眼为 1920 × 1920。</div>
+<h2 id="focus">本轮方案　指定视点，只恢复操作区</h2>
+<p>抓杯时，粗视图要能找回整只杯子。高分辨率匹配集中在杯柄和夹爪的接触边缘。视点可以来自鼠标、注视射线、语义模型或机械臂末端投影。第一轮先固定目标点，避免把选错目标与深度估计失败混在一起。</p>
+<ol>
+<li><b>定位目标。</b> 把稳定画面或头显中的视点映回同帧校正左图，带上源帧、坐标系、窗口大小和期望距离。先用宽 960 px 的校正视图估计粗视差。全局可低频更新，目标移动或置信度下降时重新搜索。</li>
+<li><b>选择原图区域。</b> 在高分辨率特征提取前定位左右采样窗口，直接从原始双鱼眼重采样。保留极线约束和边界余量。若中心主点对齐、f = 960 px、B = 65 mm，则 0.2–1 m 的视差约 62–312 px。右图需要覆盖左侧相应范围，近处可能超过模型示例的 192 px。先用粗估缩窄搜索，否则增大窗口和最大视差，或回退到低分辨率。</li>
+<li><b>局部重匹配。</b> 复用<a href="depth-models.html#baseline">预训练双目模型</a>。两眼需按网络要求形成成对视图。撤销缩放与裁剪偏移后再三角化。基于左右一致性和遮挡检查生成有效掩码与置信度。只恢复可见表面，无法匹配时输出未知。</li>
+<li><b>交给 Sys1。</b> 按标定版本反投影为局部点云，关联到采集时刻的机身坐标。可选输出表面法向。细节见<a href="sys1.html#query">视点查询接口</a>。</li></ol>
+<p>按实测 7K 单眼画布计算，768² 粗图加两个 512² 区域共 1,114,112 像素，约占 3472² 的 9.24%。未计右图搜索余量、重叠和重采样。像素比例不能等同于推理加速比。只裁剪输出点云不会节省前面的全图匹配，局部推理也不会消除 USB 和硬解延迟。</p>
+<p>先比较低分辨率全局、全图细化和按需细化三组。现阶段由外部程序调度，模型本身只接收校正图对。若接触边缘仍丢失或算力不足，再尝试学习视点选择、局部视差残差和遮挡置信度。下文训练计划按实测瓶颈启用。</p>
 <h2 id="matching">01　全局找对应点，局部恢复细节</h2>
 <p><a href="https://arxiv.org/abs/2103.07798" target="_blank" rel="noopener noreferrer">ORStereo ↗</a> 在低分辨率上估计初始视差和遮挡，再用 512 × 512 的原图块细化，相邻块重叠 32 像素。论文在 4K 合成测试集上报告峰值显存 2059 MB、平均每对约 15 秒。该实验覆盖全图，实时性仍需单独验证。</p>
 <div class="timeline">
@@ -93,4 +102,4 @@ article h2{scroll-margin-top:20px}article h3{font-size:1rem;margin:0}
 <tr><td data-col="工作">Sphere Sweeping Stereo</td><td data-col="可借鉴的部分">沿球面搜索距离，原论文使用多视角鱼眼。</td><td data-col="原文与实现"><a href="https://openaccess.thecvf.com/content/CVPR2021/papers/Meuleman_Real-Time_Sphere_Sweeping_Stereo_From_Multiview_Fisheye_Images_CVPR_2021_paper.pdf" target="_blank" rel="noopener noreferrer">论文 ↗</a><br><a href="https://github.com/KAIST-VCLAB/sphere-stereo" target="_blank" rel="noopener noreferrer">代码 ↗</a></td></tr>
 <tr><td data-col="工作">Variational Fisheye Stereo</td><td data-col="可借鉴的部分">直接在鱼眼投影下处理对应关系。</td><td data-col="原文与实现"><a href="https://www.cvl.iis.u-tokyo.ac.jp/en/data/uploads/papers/Roxas_FisheyeStereo.pdf" target="_blank" rel="noopener noreferrer">论文 ↗</a><br><a href="https://github.com/menandro/vfs" target="_blank" rel="noopener noreferrer">代码 ↗</a></td></tr>
 <tr><td data-col="工作">Geometry-Informed Distance Candidate Selection</td><td data-col="可借鉴的部分">根据成像几何选择距离候选，参考搜索采样策略。</td><td data-col="原文与实现"><a href="https://arxiv.org/abs/2405.05355" target="_blank" rel="noopener noreferrer">论文 ↗</a><br><a href="https://github.com/castacks/mvs_gi" target="_blank" rel="noopener noreferrer">代码 ↗</a></td></tr></tbody></table>
-<p class="small">代码、预训练权重和数据的许可范围可能不同，产品使用前逐项核对。<a href="#main">返回页首 ↑</a></p><nav class="pages" aria-label="翻页"><a href="depth-models.html">← 4K 双目深度估计</a><a href="prd.html">产品需求 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-09">2026.12.09</time></footer></main></body></html>
+<p class="small">代码、预训练权重和数据的许可范围可能不同，产品使用前逐项核对。<a href="#main">返回页首 ↑</a></p><nav class="pages" aria-label="翻页"><a href="depth-models.html">← 4K 双目深度估计</a><a href="prd.html">产品需求 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>

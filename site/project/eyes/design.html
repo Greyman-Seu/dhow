@@ -14,11 +14,11 @@
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
 <div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　系统与模块设计</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html" aria-current="page">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<details open class="side"><summary>目录　/　系统与模块设计</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html" aria-current="page">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
 <script defer src="../nav.js"></script>
 <article><div class="kicker">DHOW EYES　/　V0.1</div><h1>系统与模块设计</h1>
 <p class="intro">首轮要回答一个问题。Q3U 装上机器人后，电脑能否持续拿到同一时刻的左右图，并把图上的目标定位到当时的机器人坐标系？</p>
-<div class="note"><b>设计草案 · 等待样机验证</b><br>先用未转码原片跑通离线流程，再分别验证无线和 USB。只有断开无线后仍能从 USB 实时读取双眼、校验时间并复现机器人状态，才进入有线定位测试。</div>
+<div class="note"><b>2026.12.19 · Mac 采集已初验</b><br><a href="q3u.html#capture">Camera2 → HEVC → USB / ADB → Mac 硬解</a>已跑通。Ubuntu、无人值守重连与局域网仍待测。只有断开无线后仍能从 USB 实时读取双眼、校验时间并复现机器人状态，才进入有线定位测试。</div>
 <div class="flowline"><a href="#rig">整机</a><i>→</i><a href="#input">采集</a><i>→</i><a href="#clock">对时</a><i>→</i><a href="#frame">双目帧</a><i>→</i><a href="#vision">几何与防抖</a><i>→</i><a href="#output">应用</a></div>
 <h2 id="rig">01　整机安装与热稳定</h2>
 <p>固定整机，给 USB 线留弯曲余量并在支架上固定。登记机身、镜头朝向、固件、安装位置和结构版本。记录冷机标定结果，按以下顺序排查问题。</p>
@@ -40,7 +40,7 @@
 <tr><td data-col="字段组">运动</td><td data-col="最小内容">IMU 样本区间、角速度、加速度、机器人状态索引</td><td data-col="约束">各样本带独立时标和单位，覆盖曝光窗口后才启用逐行补偿。</td></tr>
 <tr><td data-col="字段组">有效性</td><td data-col="最小内容">配对、时钟、标定和运动数据各自的状态及原因</td><td data-col="约束">缺 IMU 可保留原片与静态几何验证。缺时钟映射时禁止输出机器人执行坐标。</td></tr></tbody></table>
 <p>一次会话归档原码流、帧索引、IMU、本体状态与命令、标定和运行配置。支持逐帧检查和按源时间回放。同一片段重放两次，核对帧号、缺口、配对关系与标定版本，并比较深度差异。</p>
-<h2 id="vision">05　深度与观看分路</h2>
+<h2 id="vision">05　深度与观看分路</h2><p>先将目标视点映回原始观测，再从双鱼眼原图提取左右局部区域。<a href="fisheye-depth.html#focus">局部重匹配</a>与原片归档分开，退化或无效深度交给 Sys1 决定是否重新观察。</p>
 <p>先校正双眼到统一几何参考，再分两路。深度分支保留真实视线，观看分支平滑旋转。若在稳定图上选中周转箱，须用同一帧的重映射找到校正左图坐标，再查询深度。图像边界、遮挡或无有效深度时返回未知。</p>
 <p><a href="stereo.html">几何、卷帘与深度实现 →</a>　<a href="fisheye-depth.html#training">高分辨率训练计划 →</a></p>
 <h2 id="output">06　机器人与头显输出</h2>
@@ -50,4 +50,4 @@
 <h2 id="review">首轮评审要看什么</h2>
 <p>提交一段可重放的会话、一次断线重连记录和一份分段时延报告。若只有原片可用，继续离线深度和 VR180，在线对照改用同步 USB 双目。若无线通过而有线失败，机器人 USB 需求仍未通过。</p>
 <p><a href="prototype.html#choice">选型证据与预算</a>　<a href="tests.html#latency">各阶段验收口径</a>　<a href="research.html#examples">图传调研</a></p>
-<nav class="pages" aria-label="翻页"><a href="prototype.html">← 原型与预算</a><a href="stereo.html">防抖与深度 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-13">2026.12.13</time></footer></main></body></html>
+<nav class="pages" aria-label="翻页"><a href="prototype.html">← 原型与预算</a><a href="stereo.html">防抖与深度 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>

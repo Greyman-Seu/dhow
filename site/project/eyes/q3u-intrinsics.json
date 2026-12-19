@@ -1,0 +1,194 @@
+{
+  "camera": "QooCam 3 Ultra",
+  "firmware": "V1.1.4.2",
+  "provenance": "Identical LENS data in 3 DNG, 3 JPG and 1 original MP4, before VR180 conversion. Metadata only.",
+  "sources": [
+    "https://github.com/harry7557558/spirula-studio/blob/master/docs/datasets.md#L988-L995",
+    "https://github.com/silverqsy/VR180-Silver-Bullet/blob/main/CHANGELOG.md#L1506-L1518"
+  ],
+  "model": "Kannala-Brandt 4, theta_d = theta * (1 + k1*theta^2 + k2*theta^4 + k3*theta^6 + k4*theta^8)",
+  "full_canvas_wh": [
+    13888,
+    6944
+  ],
+  "single_wh": [
+    6944,
+    6944
+  ],
+  "warnings": [
+    "Lens indices follow metadata, not verified as Camera2 stream order or left/right after modification.",
+    "K uses the single recorded focal length for both axes and zero skew. Units are pixels relative to the individual square.",
+    "Video estimates assume proportional scaling of the whole square, no additional crop, rotation, mirroring or remapping. Pixel-center offsets are not applied. Check reprojection error on actual video.",
+    "No stereo extrinsics provided. Recalibrate stereo R and T after physical changes."
+  ],
+  "lenses": [
+    {
+      "index": 0,
+      "canvas_f_cx_cy": [
+        2132.072265625,
+        3456.305419921875,
+        3476.298095703125
+      ],
+      "single_eye_K": [
+        [
+          2132.072265625,
+          0,
+          3456.305419921875
+        ],
+        [
+          0,
+          2132.072265625,
+          3476.298095703125
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "D_k1_k2_k3_k4": [
+        -0.011315000243484974,
+        0.0018680000212043524,
+        -0.0035520000383257866,
+        0.00024399999529123306
+      ],
+      "video_K_estimates": {
+        "3840x1920": [
+          [
+            589.5130688364056,
+            0,
+            955.6604847710254
+          ],
+          [
+            0,
+            589.5130688364056,
+            961.1884135584678
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "5760x2880": [
+          [
+            884.2696032546082,
+            0,
+            1433.490727156538
+          ],
+          [
+            0,
+            884.2696032546082,
+            1441.7826203377015
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "6944x3472": [
+          [
+            1066.0361328125,
+            0,
+            1728.1527099609375
+          ],
+          [
+            0,
+            1066.0361328125,
+            1738.1490478515625
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "canvas_f_cx_cy": [
+        2148.212646484375,
+        10419.3876953125,
+        3468.101806640625
+      ],
+      "single_eye_K": [
+        [
+          2148.212646484375,
+          0,
+          3475.3876953125
+        ],
+        [
+          0,
+          2148.212646484375,
+          3468.101806640625
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "D_k1_k2_k3_k4": [
+        -0.011315000243484974,
+        0.0018680000212043524,
+        -0.0035520000383257866,
+        0.00024399999529123306
+      ],
+      "video_K_estimates": {
+        "3840x1920": [
+          [
+            593.9758469542052,
+            0,
+            960.9366899481568
+          ],
+          [
+            0,
+            593.9758469542052,
+            958.9221585181452
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "5760x2880": [
+          [
+            890.9637704313076,
+            0,
+            1441.405034922235
+          ],
+          [
+            0,
+            890.9637704313076,
+            1438.3832377772176
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "6944x3472": [
+          [
+            1074.1063232421875,
+            0,
+            1737.69384765625
+          ],
+          [
+            0,
+            1074.1063232421875,
+            1734.0509033203125
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    }
+  ]
+}

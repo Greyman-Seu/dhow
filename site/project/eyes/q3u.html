@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Q3U 改装前实测 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="q3u.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　Q3U 改装前实测</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html" aria-current="page">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script defer src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　E01　·　2026.12.19</div>
+<h1>Q3U 改装前实测</h1>
+<p class="intro">原装前后双鱼眼已能通过 USB 把画面、曝光记录和惯性数据送到 Mac。下一步做可逆同向改装，重点验证 1 米内的抓取定位。</p>
+<div class="q-stats"><div><b>8,344</b><span>14 段合图总帧数</span></div><div><b>24 fps</b><span>两档实测帧率</span></div><div><b>1,000 Hz</b><span>IMU 事件频率</span></div></div>
+<div class="note"><strong>E01 部分完成</strong>　未检出固定整帧错位。逐眼曝光偏差、长时稳定性和 Ubuntu 接入仍待验收。此时两镜头朝向相反，尚无同向双目测深结果。</div>
+<p class="q-links"><a href="#capture">采集</a><a href="#sync">同步</a><a href="#exposure">曝光</a><a href="#imu">防抖与 IMU</a><a href="#lens">内参</a><a href="#handoff">改装复测</a></p>
+<h2 id="capture">01　USB 取流与延迟</h2>
+<p>QooCam 3 Ultra，固件 V1.1.4.2，Android 10 / API 29，QCS8250，arm64。只安装独立的 Q3Probe，版本更新至 1.8。保留原厂应用和固件。Camera2 分开打开 ID 0 和 1 时遇到占用冲突，显式使用厂商逻辑相机 ID 2 后获得一条左右并排的 HEVC 合图流。每眼占一个含黑角的方形区域。两眼共用一套曝光请求，未取得两路独立 RAW。</p>
+<div class="flowline">Camera2 ID 2 <i>→</i> MediaCodec HEVC <i>→</i> USB / ADB <i>→</i> VideoToolbox <i>→</i> NV12</div>
+<p>USB 协商速率 10 Gb/s。18d1:4ee1 只有 MTP，调试开启后 18d1:4ee2 同时有 MTP 和 ADB。当前枚举未见 UVC。本次保留带调试标记的 TF 卡，在机身开启开发者选项。同一次开机中，系统曾记录 USB 断连与角色切换，随后回到 MTP，重新开启选项后恢复。未确认拔卡、重插和冷启动后的行为，部署前需验证无人值守恢复。</p>
+<p>Mac 上的 QooCam Live 1.2 可看原图、自由视角和近似 180° 展开，尚未使用下文的逐镜头标定。轻触不再停流，长按 2 秒可结束。单次上限 30 分钟，探测程序设有 43 °C 电池温度保护。共享内存客户端只读最新帧，完整回放需保存码流和时间戳。</p>
+<h3>相同快门下的两档对照</h3>
+<p>固定 1/250 秒、ISO 1600，目标码率分别为 40 和 80 Mb/s。从逻辑帧时间戳起算，至 Mac 硬解可用为止。两端通过多轮最短 RTT 中点估计时差，每段包含启动帧。</p>
+<table><thead><tr><th>合图 / 单眼边长</th><th>编码 P95</th><th>解码 P50 / P95</th><th>解码超过 150 ms</th></tr></thead><tbody>
+<tr><td data-col="合图 / 单眼边长">3840 × 1920 / 1920 px</td><td data-col="编码 P95">48.5 ms</td><td data-col="解码 P50 / P95">45.0 / 59.5 ms</td><td data-col="解码超过 150 ms">1 / 596</td></tr>
+<tr><td data-col="合图 / 单眼边长">6944 × 3472 / 3472 px</td><td data-col="编码 P95">118.1 ms</td><td data-col="解码 P50 / P95">121.7 / 141.4 ms</td><td data-col="解码超过 150 ms">27 / 595</td></tr>
+</tbody></table>
+<p>解码时间已包含相机端处理、编码与传输。正式定位计时还需要左眼中心行曝光中点、机器人时钟、测深和坐标变换。在线先试 4K，7K 留作细节与离线对照。早期另测过 3472 × 1736 和 5760 × 2880，两档也能出图。4K 实时试验先以 960 × 540 校正视图、10 Hz 定位为目标，端到端时延单测。</p>
+<details class="q-fold"><summary>查看全部 14 段和失败记录</summary>
+<p>早期 3 秒定位片段设备报 68 帧，Mac 收到连续的前 66 帧。新接入高频 IMU 时又发生发送队列溢出，编码 70 帧只收到 42 帧。改用批量发送、结束包和双端计数确认后，下列各段的逻辑结果、编码、接收、硬解均匹配。未见相邻半图抽样哈希重复，帧间隔均未超过 42 ms。早期失败段单列，不计入总数。</p>
+<table><thead><tr><th scope="col">会话</th><th scope="col">内容</th><th scope="col">帧数</th><th scope="col">编码 P95</th><th scope="col">解码 P95</th><th scope="col">结束温度</th></tr></thead><tbody>
+<tr><td data-col="会话">p3/high</td><td data-col="内容">7K 曝光</td><td data-col="帧数">403</td><td data-col="编码 P95">117.3 ms</td><td data-col="解码 P95">133.4 ms</td><td data-col="结束温度">39.2 °C</td></tr>
+<tr><td data-col="会话">p3/lock</td><td data-col="内容">小块锁定</td><td data-col="帧数">596</td><td data-col="编码 P95">47.8 ms</td><td data-col="解码 P95">58.9 ms</td><td data-col="结束温度">38.2 °C</td></tr>
+<tr><td data-col="会话">p3/smoke</td><td data-col="内容">首轮验证</td><td data-col="帧数">260</td><td data-col="编码 P95">49.4 ms</td><td data-col="解码 P95">60.0 ms</td><td data-col="结束温度">38.0 °C</td></tr>
+<tr><td data-col="会话">p3/stab</td><td data-col="内容">防抖切换</td><td data-col="帧数">477</td><td data-col="编码 P95">47.5 ms</td><td data-col="解码 P95">59.0 ms</td><td data-col="结束温度">39.2 °C</td></tr>
+<tr><td data-col="会话">p3/sweep</td><td data-col="内容">快门与 ISO</td><td data-col="帧数">1124</td><td data-col="编码 P95">51.4 ms</td><td data-col="解码 P95">61.7 ms</td><td data-col="结束温度">38.2 °C</td></tr>
+<tr><td data-col="会话">p3/sync</td><td data-col="内容">固定快门</td><td data-col="帧数">644</td><td data-col="编码 P95">50.5 ms</td><td data-col="解码 P95">60.6 ms</td><td data-col="结束温度">38.7 °C</td></tr>
+<tr><td data-col="会话">p4/eisstart</td><td data-col="内容">首帧请求防抖</td><td data-col="帧数">332</td><td data-col="编码 P95">49.9 ms</td><td data-col="解码 P95">62.1 ms</td><td data-col="结束温度">39.0 °C</td></tr>
+<tr><td data-col="会话">p4/match</td><td data-col="内容">等亮度组合</td><td data-col="帧数">620</td><td data-col="编码 P95">50.7 ms</td><td data-col="解码 P95">60.1 ms</td><td data-col="结束温度">39.5 °C</td></tr>
+<tr><td data-col="会话">p5/lock</td><td data-col="内容">同屏锁定</td><td data-col="帧数">597</td><td data-col="编码 P95">51.5 ms</td><td data-col="解码 P95">63.0 ms</td><td data-col="结束温度">40.5 °C</td></tr>
+<tr><td data-col="会话">p5/s120</td><td data-col="内容">同屏 1/120</td><td data-col="帧数">596</td><td data-col="编码 P95">51.4 ms</td><td data-col="解码 P95">62.4 ms</td><td data-col="结束温度">40.0 °C</td></tr>
+<tr><td data-col="会话">p5/s500</td><td data-col="内容">同屏 1/500</td><td data-col="帧数">596</td><td data-col="编码 P95">48.3 ms</td><td data-col="解码 P95">59.8 ms</td><td data-col="结束温度">40.2 °C</td></tr>
+<tr><td data-col="会话">p5/s7</td><td data-col="内容">7K 同屏</td><td data-col="帧数">595</td><td data-col="编码 P95">118.1 ms</td><td data-col="解码 P95">141.4 ms</td><td data-col="结束温度">40.7 °C</td></tr>
+<tr><td data-col="会话">p6/ambient</td><td data-col="内容">大片亮暗锁定</td><td data-col="帧数">908</td><td data-col="编码 P95">51.1 ms</td><td data-col="解码 P95">61.0 ms</td><td data-col="结束温度">41.5 °C</td></tr>
+<tr><td data-col="会话">p7/s250</td><td data-col="内容">同屏 1/250</td><td data-col="帧数">596</td><td data-col="编码 P95">48.5 ms</td><td data-col="解码 P95">59.5 ms</td><td data-col="结束温度">41.7 °C</td></tr></tbody></table>
+<p>p3/sync 和 p3/lock 未拍到屏幕，p3/high 期间移动过机身。早期单眼 YUV 试验曾伴随相机服务异常，后续只用合图 HEVC。每段结束时电池读数最高 41.7 °C，停流后充电时读到 42.2 °C。此前单独连续测试约为 4K 6 分钟、7K 2 分钟。不能把分段时间相加作为热稳定结论。</p>
+</details>
+<p><a href="q3u-results.json" download>下载 14 段统计与同屏检测结果（JSON）↓</a></p>
+<h2 id="sync">02　两颗镜头是否同帧</h2>
+<p>让相机侧面对着屏幕，两眼分别拍摄同一屏幕上同步改变亮度的色块。半图缩至 320 × 320，在相同行高选 5 对取样区。按亮度第 5、95 百分位归一化，去除开头 36 帧、结尾 12 帧，再为 ±6 帧搜索留边界。</p>
+<table><thead><tr><th scope="col">采集档位</th><th scope="col">帧数</th><th scope="col">主区同帧切换</th><th scope="col">最佳偏移</th><th scope="col">解码 P95</th></tr></thead><tbody>
+<tr><td data-col="采集档位">4K · 1/120 s</td><td data-col="帧数">596</td><td data-col="主区同帧切换">42 / 42</td><td data-col="最佳偏移">0 帧</td><td data-col="解码 P95">62.4 ms</td></tr>
+<tr><td data-col="采集档位">4K · 1/250 s</td><td data-col="帧数">596</td><td data-col="主区同帧切换">42 / 42</td><td data-col="最佳偏移">0 帧</td><td data-col="解码 P95">59.5 ms</td></tr>
+<tr><td data-col="采集档位">4K · 1/500 s</td><td data-col="帧数">596</td><td data-col="主区同帧切换">43 / 44</td><td data-col="最佳偏移">0 帧</td><td data-col="解码 P95">59.8 ms</td></tr>
+<tr><td data-col="采集档位">7K · 1/250 s</td><td data-col="帧数">595</td><td data-col="主区同帧切换">42 / 42</td><td data-col="最佳偏移">0 帧</td><td data-col="解码 P95">141.4 ms</td></tr>
+<tr><td data-col="采集档位">4K · 自动与锁定</td><td data-col="帧数">597</td><td data-col="主区同帧切换">45 / 45</td><td data-col="最佳偏移">0 帧</td><td data-col="解码 P95">63.0 ms</td></tr></tbody></table>
+<p>上表为重新摆放后的片段。主区中心在 A (256, 130) 和 B (74, 130)，统计跨越 50% 亮度的变化。每段 5 对取样区的最佳偏移均为 0，但个别区域过线时相差 1 帧。</p>
+<figure class="q-box" id="transition" data-values='[[1.0, 0.3], [0.7, 0.6], [0.5, 0.2], [0.3, 0.2], [0.4, 0.3], [0.7, 0.6], [0.4, 0.4], [0.4, 0.0], [54.4, 47.6], [100.1, 99.4], [100.1, 99.3], [100.1, 99.3], [100.1, 99.7], [100.0, 99.8], [100.0, 99.8], [100.0, 99.8], [99.9, 99.8]]'>
+<figcaption><b>4K · 1/500 秒 · 第 100 帧</b><br>同一次变亮中，两眼分别达到 54.4% 和 47.6%。</figcaption>
+<svg viewBox="0 0 640 208" role="img" aria-label="第 92 至 108 帧两眼归一化亮度与检测阈值"></svg>
+<div class="q-key"><span>━ 半图 A</span><span>┅ 半图 B</span></div>
+<label>切换阈值 <input type="range" min="25" max="75" step="5" value="50"><output>50%</output></label>
+<p aria-live="polite">阈值 50% 时 A 在第 100 帧过线，B 在第 101 帧过线。改到 60% 后都在第 101 帧过线。</p>
+</figure>
+<p>Camera2 标记为 APPROXIMATE，只返回一个逻辑时间戳。4K 和 7K 的逻辑首末行扫描差分别为 5.90 和 23.58 ms。屏幕刷新和取样行会影响过线判定。验证双眼曝光偏差 P95 ≤ 1 ms 仍需同一驱动的光学计时靶，逐眼估计曝光中点并报告测量误差。</p>
+<h2 id="exposure">03　快门、增益与锁定</h2>
+<p>室内 4K 自动曝光常达到 41.27 ms，几乎用满 41.66 ms 帧周期。扫过 1/30 至 1/1000 秒和 ISO 100 至 6400 的离散档位，逻辑回报符合请求。两侧亮度的 13 次明显变化在同帧跨过中点。在线运动试验先用 1/250 秒、ISO 1600，根据光线调节。高 ISO 的纹理损失和频闪仍需测试。</p>
+<details class="q-fold"><summary>查看 12 个手动档位</summary><table><thead><tr><th scope="col">快门分母 / ISO</th><th scope="col">曝光 ms</th><th scope="col">实测 ISO</th><th scope="col">A 亮度</th><th scope="col">B 亮度</th></tr></thead><tbody>
+<tr><td data-col="快门分母 / ISO">30 / 400</td><td data-col="曝光 ms">33.33</td><td data-col="实测 ISO">400.00</td><td data-col="A 亮度">140.45</td><td data-col="B 亮度">128.91</td></tr>
+<tr><td data-col="快门分母 / ISO">60 / 400</td><td data-col="曝光 ms">16.67</td><td data-col="实测 ISO">400.00</td><td data-col="A 亮度">99.97</td><td data-col="B 亮度">92.56</td></tr>
+<tr><td data-col="快门分母 / ISO">120 / 400</td><td data-col="曝光 ms">8.33</td><td data-col="实测 ISO">400.00</td><td data-col="A 亮度">70.48</td><td data-col="B 亮度">64.74</td></tr>
+<tr><td data-col="快门分母 / ISO">250 / 400</td><td data-col="曝光 ms">4.00</td><td data-col="实测 ISO">400.00</td><td data-col="A 亮度">46.85</td><td data-col="B 亮度">41.75</td></tr>
+<tr><td data-col="快门分母 / ISO">500 / 400</td><td data-col="曝光 ms">2.00</td><td data-col="实测 ISO">400.00</td><td data-col="A 亮度">29.64</td><td data-col="B 亮度">24.94</td></tr>
+<tr><td data-col="快门分母 / ISO">1000 / 400</td><td data-col="曝光 ms">1.00</td><td data-col="实测 ISO">400.00</td><td data-col="A 亮度">17.07</td><td data-col="B 亮度">13.50</td></tr>
+<tr><td data-col="快门分母 / ISO">120 / 100</td><td data-col="曝光 ms">8.33</td><td data-col="实测 ISO">100.00</td><td data-col="A 亮度">30.53</td><td data-col="B 亮度">25.71</td></tr>
+<tr><td data-col="快门分母 / ISO">120 / 200</td><td data-col="曝光 ms">8.33</td><td data-col="实测 ISO">200.00</td><td data-col="A 亮度">48.02</td><td data-col="B 亮度">42.83</td></tr>
+<tr><td data-col="快门分母 / ISO">120 / 800</td><td data-col="曝光 ms">8.33</td><td data-col="实测 ISO">800.00</td><td data-col="A 亮度">99.87</td><td data-col="B 亮度">92.36</td></tr>
+<tr><td data-col="快门分母 / ISO">120 / 1600</td><td data-col="曝光 ms">8.33</td><td data-col="实测 ISO">1600.00</td><td data-col="A 亮度">139.91</td><td data-col="B 亮度">128.23</td></tr>
+<tr><td data-col="快门分母 / ISO">120 / 3200</td><td data-col="曝光 ms">8.33</td><td data-col="实测 ISO">3200.00</td><td data-col="A 亮度">182.35</td><td data-col="B 亮度">175.31</td></tr>
+<tr><td data-col="快门分母 / ISO">120 / 6400</td><td data-col="曝光 ms">8.33</td><td data-col="实测 ISO">6400.00</td><td data-col="A 亮度">212.44</td><td data-col="B 亮度">219.86</td></tr></tbody></table>
+<p>固定 ISO 400 扫快门，再固定 1/120 秒扫 ISO。各档去掉最初 15 帧，计算每帧中心区域亮度均值的中位数。两眼场景不同，不能据此比较传感器灵敏度。</p></details>
+<p>大面积屏幕每 3 秒变亮或变暗。自动阶段稳定后 ISO 在 179–198 波动，锁定期间 288 帧均为 179，解除后恢复波动。AE 和 AWB 锁均回报开启，尚缺色温变化测试和逐眼物理曝光回报。</p>
+<h2 id="imu">04　防抖与惯性数据</h2>
+<p>分别测试中途开启和从首帧开启，共 380 帧请求电子防抖，回报均为关闭，逻辑裁切未变。暂按自研旋转补偿设计。原厂应用的防抖效果及运动下的几何稳定性未测。</p>
+<p>SH3001 陀螺仪与加速度计分别收到 353,512 和 353,509 条事件。按事件时间戳各约 1 kHz，段内未见倒退或超过 2.5 个周期的间隔。假设时基一致，两者各覆盖 8,336 / 8,344 个逻辑曝光及扫描窗口。存在相邻重复读数，事件率不能代表有效带宽。静置片段的陀螺仪均值向量模长约 2.2–2.6°/s，需校偏、标方向与时差。</p>
+<h2 id="lens">05　从原厂文件恢复内参</h2>
+<p>Camera2 两路均报焦距 2137.5 px，主点和畸变全零。另从 3 组 DNG、JPG 和 1 段 MP4 读取 LENS，7 份记录一致。按 <a href="https://github.com/harry7557558/spirula-studio/blob/master/docs/datasets.md#L988-L995">字段布局</a>和 <a href="https://github.com/silverqsy/VR180-Silver-Bullet/blob/main/CHANGELOG.md#L1506-L1518">四系数鱼眼模型</a>解析，原画布 13888 × 6944，第二眼的横坐标减去 6944 后以单眼左上角为原点。</p>
+<table><thead><tr><th scope="col">镜头 · 档位</th><th scope="col">单眼边长 px</th><th scope="col">fₓ = fᵧ</th><th scope="col">cₓ</th><th scope="col">cᵧ</th></tr></thead><tbody>
+<tr><td data-col="镜头 · 档位">0 · 原始单眼</td><td data-col="单眼边长 px">6944</td><td data-col="fₓ = fᵧ">2132.072</td><td data-col="cₓ">3456.305</td><td data-col="cᵧ">3476.298</td></tr>
+<tr><td data-col="镜头 · 档位">0 · 4K</td><td data-col="单眼边长 px">1920</td><td data-col="fₓ = fᵧ">589.513</td><td data-col="cₓ">955.660</td><td data-col="cᵧ">961.188</td></tr>
+<tr><td data-col="镜头 · 档位">0 · 7K</td><td data-col="单眼边长 px">3472</td><td data-col="fₓ = fᵧ">1066.036</td><td data-col="cₓ">1728.153</td><td data-col="cᵧ">1738.149</td></tr>
+<tr><td data-col="镜头 · 档位">1 · 原始单眼</td><td data-col="单眼边长 px">6944</td><td data-col="fₓ = fᵧ">2148.213</td><td data-col="cₓ">3475.388</td><td data-col="cᵧ">3468.102</td></tr>
+<tr><td data-col="镜头 · 档位">1 · 4K</td><td data-col="单眼边长 px">1920</td><td data-col="fₓ = fᵧ">593.976</td><td data-col="cₓ">960.937</td><td data-col="cᵧ">958.922</td></tr>
+<tr><td data-col="镜头 · 档位">1 · 7K</td><td data-col="单眼边长 px">3472</td><td data-col="fₓ = fᵧ">1074.106</td><td data-col="cₓ">1737.694</td><td data-col="cᵧ">1734.051</td></tr></tbody></table>
+<p>两镜头记录的角度多项式系数相同，按 k₁ 至 k₄ 依次为 −0.011315、0.001868、−0.003552、0.000244。使用 <a href="https://docs.opencv.org/4.x/db/d58/group__calib3d__fisheye.html">OpenCV fisheye</a> 对照验证。假设方形像素、零倾斜、完整等比缩放且未旋转或镜像。视频值仅作标定初值。</p>
+<p>同一机位取 7K、4K 各一帧，7K 缩至 4K 后，两半图匹配内点坐标差的中位数约 0.33 和 0.52 px。该对照只支持两档相对缩放，不能确定绝对标定精度。镜头编号与改装后的左右眼仍需核对。</p>
+<p><a href="q3u-intrinsics.json" download>下载逐镜头原始参数与三档视频初值（JSON）↓</a></p>
+<h2 id="handoff">06　可逆改装与复测</h2>
+<ol><li>计划以约 65 mm 为目标基线。整体转向，保留镜头和传感器的相对位置、原拆件、固件与 IMU 安装记录。保持两眼等高、刚性固定，记录实际光心距离。</li>
+<li>交替遮镜核对眼序、旋转、镜像和重叠视场。复核内参，重标双目 R、T 和相机到 IMU、机身与机械手的变换。每档先取 30–50 对棋盘图，独立留出中心和边缘样本。</li>
+<li>复测光学同步、断线恢复和连续运行，再在 20–100 cm 内评估 <a href="fisheye-depth.html#focus">视点驱动的局部点云</a>。按 <a href="tests.html#near">近场方案</a> 对照 RealSense。尚未取得同向双目深度或抓取成功率。</li></ol>
+<p><a href="depth-models.html#estimate">估算不同基线下的深度误差 →</a>　<a href="tests.html#q3u">查看 E01 验收口径 →</a></p>
+<script defer src="q3u.js"></script>
+<nav class="pages" aria-label="翻页"><a href="log.html">← 进展记录</a><a href="research.html">场景与调研 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>

@@ -9,15 +9,43 @@
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
 
+<link rel="stylesheet" href="q3u.css">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
 <div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　4K 双目深度估计</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html" aria-current="page">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<details open class="side"><summary>目录　/　4K 双目深度估计</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html" aria-current="page">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
 <script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　调研</div><h1>4K 双目深度估计</h1><p class="intro">输入左右两张已校正的 4K 图像，先估计视差，再结合相机标定换算为米制深度。</p><div class="note"><strong>有 4K 全分辨率实验，实时性能仍待验证。</strong> ORStereo 在每眼 3840 × 2160 的合成数据上报告了视差误差。下列资料尚不能证明目标硬件可持续输出 4K 30 或 60 fps 深度。</div><h2>模型与公开证据</h2><table><thead><tr><th>模型与来源</th><th>已有结果</th><th>解读</th></tr></thead><tbody><tr><td data-col="模型与来源"><a href="https://theairlab.org/orstereo/" target="_blank" rel="noopener noreferrer">ORStereo ↗</a><br>2021</td><td data-col="已有结果">在 UnrealStereo4K 上分阶段细化视差，完整尺度 EPE 为 2.37 px。</td><td data-col="解读">有 4K 对照实验。合成场景的误差不能直接换成真实机器人的测距精度。</td></tr>
+<article><div class="kicker">DHOW EYES　/　调研</div><h1>4K 双目深度估计</h1><p class="intro">输入左右两张已校正的 4K 图像，先估计视差，再结合相机标定换算为米制深度。</p><div class="note"><strong>有 4K 全分辨率实验，实时性能仍待验证。</strong> ORStereo 在每眼 3840 × 2160 的合成数据上报告了视差误差。下列资料尚不能证明目标硬件可持续输出 4K 30 或 60 fps 深度。</div><h2 id="baseline">第一轮用预训练模型</h2>
+<p>先用 <a href="https://github.com/NVlabs/Fast-FoundationStereo">Fast-FoundationStereo 的公开权重</a>，冻结参数，直接推理。将双鱼眼重采样到水平极线对齐的左右视图，使用校正图内参和实测基线生成米制深度。先试宽 960 px 的视图。左右顺序、校正误差、最大视差和图像质量都会影响结果。</p>
+<p>指定视点先由外部程序处理，详见<a href="fisheye-depth.html#focus">局部重匹配方案</a>。对照组包括离线 FoundationStereo、IGEV-Stereo 和 SGBM。尚未在同向 Q3U 上验证精度、吞吐或显存。研究权重、商用模型和推理代码分别核对许可。</p>
+<h2 id="estimate">Q3U · 近距离测深估算</h2>
+<p>1 米内操作优先。按 <a href="q3u.html#lens">样机内参</a>估算，4K 合图单眼中心的等效焦距约 592 px，7K 约 1070 px。采用视差误差的一阶近似 ΔZ ≈ Z² Δd / (f B)。距离和基线取相同单位，换投影或缩放后要用匹配图上的焦距和视差误差。</p>
+<div id="depth-estimate" class="q-box">
+<b>理论值 · 仅计算视差误差的影响</b>
+<label>目标距离<input type="range" min="20" max="200" step="5" value="100"><output>100 cm</output></label>
+<label>双目基线<input type="range" min="50" max="120" step="5" value="65"><output>65 mm</output></label>
+<label>视差误差<input type="range" min="0.05" max="1" step="0.05" value="0.5"><output>0.50 px</output></label>
+<div class="q-results" aria-live="polite"><div>4K · 单眼 1920<b data-f="592">12.99 mm</b></div><div>7K · 单眼 3472<b data-f="1070">7.19 mm</b></div></div>
+<p>只考虑中央区域且匹配正确的点。未计入标定偏差、运动、遮挡、空洞或错误匹配。0.5 px 是假设，原型尚未测得此精度。</p>
+</div>
+<script defer src="q3u.js"></script>
+<table><thead><tr><th scope="col">目标距离</th><th scope="col">4K 估算</th><th scope="col">7K 估算</th></tr></thead><tbody>
+<tr><td data-col="目标距离">20 cm</td><td data-col="4K 估算">0.52 mm</td><td data-col="7K 估算">0.29 mm</td></tr>
+<tr><td data-col="目标距离">30 cm</td><td data-col="4K 估算">1.17 mm</td><td data-col="7K 估算">0.65 mm</td></tr>
+<tr><td data-col="目标距离">40 cm</td><td data-col="4K 估算">2.08 mm</td><td data-col="7K 估算">1.15 mm</td></tr>
+<tr><td data-col="目标距离">50 cm</td><td data-col="4K 估算">3.25 mm</td><td data-col="7K 估算">1.80 mm</td></tr>
+<tr><td data-col="目标距离">60 cm</td><td data-col="4K 估算">4.68 mm</td><td data-col="7K 估算">2.59 mm</td></tr>
+<tr><td data-col="目标距离">80 cm</td><td data-col="4K 估算">8.32 mm</td><td data-col="7K 估算">4.60 mm</td></tr>
+<tr><td data-col="目标距离">100 cm</td><td data-col="4K 估算">12.99 mm</td><td data-col="7K 估算">7.19 mm</td></tr>
+<tr><td data-col="目标距离">200 cm</td><td data-col="4K 估算">51.98 mm</td><td data-col="7K 估算">28.76 mm</td></tr></tbody></table>
+<p>表中固定 65 mm、0.5 px。基线越宽，同一视差误差下的深度误差越小，但近处遮挡和共同视场也会改变。改装先保留约 65 mm。以 1 m、7K 为例，若视差误差降至 0.25 px，估算约 3.6 mm。</p>
+<h2>如何对照 RealSense</h2>
+<p>仅作灵敏度对照。按 <a href="https://www.realsenseai.com/wp-content/uploads/dlm_uploads/2025/08/Intel-RealSense-D400-Series-Datasheet-August-2025.pdf#page=67">D400 规格表</a>，D435 和 D455 的基线为 50 和 95 mm。假设 HD 宽 1280 px、水平视场 87°、距离 1 m、视差误差同为 0.5 px，分别约 14.8 和 7.8 mm。模型、纹理和投射器都会改变实际视差误差。<a href="https://support.realsenseai.com/hc/en-us/articles/360059129453-Depth-accuracy-for-Intel-RealSense-D400-Series-Cameras">官方绝对精度规格</a>与上述计算口径不同，无法据此判定哪台更准。</p>
+<p>观察到的空洞和噪声需要分别量化。按<a href="tests.html#near">同场实验</a>报告未填洞结果和实际处理结果，记录投射器、滤波设置和最小工作距离。D405 补测近场，超出各型号可用区间的档位单独标注。</p>
+<h2>模型与公开证据</h2><table><thead><tr><th>模型与来源</th><th>已有结果</th><th>解读</th></tr></thead><tbody><tr><td data-col="模型与来源"><a href="https://theairlab.org/orstereo/" target="_blank" rel="noopener noreferrer">ORStereo ↗</a><br>2021</td><td data-col="已有结果">在 UnrealStereo4K 上分阶段细化视差，完整尺度 EPE 为 2.37 px。</td><td data-col="解读">有 4K 对照实验。合成场景的误差不能直接换成真实机器人的测距精度。</td></tr>
 <tr><td data-col="模型与来源"><a href="https://github.com/NVlabs/FoundationStereo" target="_blank" rel="noopener noreferrer">FoundationStereo ↗</a><br>CVPR 2025</td><td data-col="已有结果">官方提供 <code>--hiera 1</code> 分层推理以获得全分辨率结果。</td><td data-col="解读">应记录实际输入尺度。<code>--scale 0.5</code> 会缩小输入，需单独比较。</td></tr>
 <tr><td data-col="模型与来源"><a href="https://github.com/NVlabs/Fast-FoundationStereo" target="_blank" rel="noopener noreferrer">Fast-FoundationStereo ↗</a><br>CVPR 2026</td><td data-col="已有结果">官方示例在 RTX 3090、640 × 480 下，20-26-39 权重、8 次迭代，TensorRT 用时 19.4 ms。</td><td data-col="解读">适合比较延迟。该测试没有给出 4K 吞吐量。</td></tr>
 <tr><td data-col="模型与来源"><a href="https://github.com/gengshan-y/high-res-stereo" target="_blank" rel="noopener noreferrer">HSM ↗</a><br>CVPR 2019</td><td data-col="已有结果">分层立体匹配。ORStereo 的 4K 对照实验以半尺度运行 HSM。</td><td data-col="解读">可比较不同输入尺度下的边缘质量和显存。</td></tr></tbody></table><h2>同一组 4K 图像上的视差误差</h2><p>以下数据来自 <a href="https://theairlab.org/orstereo/" target="_blank" rel="noopener noreferrer">CMU AirLab 的 UnrealStereo4K 实验 ↗</a>。尺度沿用作者表格，EPE 为平均视差端点误差，越低越好。</p><table><thead><tr><th>方法</th><th>尺度</th><th>EPE（px）</th><th>显存（MB）</th></tr></thead><tbody><tr><td data-col="方法">ORStereo</td><td data-col="尺度">1</td><td data-col="EPE（px）">2.37</td><td data-col="显存（MB）">2,059</td></tr>
@@ -27,4 +55,4 @@
 <tr><td data-col="目标距离">0.5 m</td><td data-col="宽 1280 px">3.00</td><td data-col="宽 1920 px">2.00</td><td data-col="宽 3840 px">1.00</td></tr>
 <tr><td data-col="目标距离">1 m</td><td data-col="宽 1280 px">12.02</td><td data-col="宽 1920 px">8.01</td><td data-col="宽 3840 px">4.01</td></tr>
 <tr><td data-col="目标距离">2 m</td><td data-col="宽 1280 px">48.08</td><td data-col="宽 1920 px">32.05</td><td data-col="宽 3840 px">16.03</td></tr>
-<tr><td data-col="目标距离">5 m</td><td data-col="宽 1280 px">300.48</td><td data-col="宽 1920 px">200.32</td><td data-col="宽 3840 px">100.16</td></tr></tbody></table><p>同样的视差误差下，距离翻倍，深度误差约增至四倍。实际误差还受标定、左右曝光同步、反光、纹理和运动模糊影响。</p><p><a href="fisheye-depth.html">180° 鱼眼适配、真值采集与局部细化实验 →</a></p><h2>待验证的问题</h2><p>在同一组真机原片上比较全幅 4K、降采样和局部高分辨率匹配。除帧率和峰值显存外，观察细线、抓取边缘和遮挡处的有效深度，以及 Sys1 目标定位误差。以上为调研问题，尚未选型。</p><nav class="pages" aria-label="翻页"><a href="cv-cameras.html">← 计算机视觉双目相机</a><a href="fisheye-depth.html">鱼眼深度与训练 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-06">2026.12.06</time></footer></main></body></html>
+<tr><td data-col="目标距离">5 m</td><td data-col="宽 1280 px">300.48</td><td data-col="宽 1920 px">200.32</td><td data-col="宽 3840 px">100.16</td></tr></tbody></table><p>同样的视差误差下，距离翻倍，深度误差约增至四倍。实际误差还受标定、左右曝光同步、反光、纹理和运动模糊影响。</p><p><a href="fisheye-depth.html">180° 鱼眼适配、真值采集与局部细化实验 →</a></p><h2>待验证的问题</h2><p>在同一组真机原片上比较全幅 4K、降采样和局部高分辨率匹配。除帧率和峰值显存外，观察细线、抓取边缘和遮挡处的有效深度，以及 Sys1 目标定位误差。预训练模型作为首轮基线，最终选型以实测为准。</p><nav class="pages" aria-label="翻页"><a href="cv-cameras.html">← 计算机视觉双目相机</a><a href="fisheye-depth.html">鱼眼深度与训练 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>

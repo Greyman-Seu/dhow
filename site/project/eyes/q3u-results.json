@@ -1,0 +1,2096 @@
+{
+  "date": "2026-12-19",
+  "firmware": "V1.1.4.2",
+  "device": "QooCam 3 Ultra, original front/back layout",
+  "probe": "1.8",
+  "latency_ms_order": [
+    "logical_timestamp_to_encoder",
+    "logical_timestamp_to_mac_decode"
+  ],
+  "notes": [
+    "14 separate successful runs after USB batching fix. The failed first attempt is excluded.",
+    "p3/sync and p3/lock had no screen target in view. Device moved during p3/high.",
+    "Screen matches from p5 and p7 test integer lag only. No per-eye exposure timestamps.",
+    "p6/ambient tests auto exposure lock. Settings den:ISO indicate requested exposure 1/den s and ISO."
+  ],
+  "runs": {
+    "p3/high": {
+      "frames": 403,
+      "fps": 24.0078,
+      "p50": [
+        111.866593,
+        121.898534
+      ],
+      "p95": [
+        117.3238404,
+        133.43793349999999
+      ],
+      "maximum": [
+        134.091222,
+        305.431461
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 39.0,
+        "end_C": 39.2
+      },
+      "imu": {
+        "gyro": {
+          "count": 17271,
+          "seconds": 17.27,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.097018,
+            "p50": 2.187484,
+            "p95": 3.25321,
+            "p99": 6.380624,
+            "max": 44.026966
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 403,
+          "windows": 403
+        },
+        "accel": {
+          "count": 17270,
+          "seconds": 17.269,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 1.472533,
+            "p50": 1.547329,
+            "p95": 2.61147,
+            "p99": 5.757371,
+            "max": 43.381341
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 403,
+          "windows": 403
+        }
+      },
+      "counts": {
+        "frames": 403,
+        "results": 403,
+        "device_frames": 403,
+        "device_results": 403,
+        "queue_loss": 0,
+        "decoded": 403
+      },
+      "settings": "auto,lock,120:800,250:1600,auto",
+      "resolution": [
+        6944,
+        3472
+      ],
+      "target_bitrate_bps": 80000000,
+      "over_150_ms": 9
+    },
+    "p3/lock": {
+      "frames": 596,
+      "fps": 24.0039,
+      "p50": [
+        37.9865085,
+        42.2880615
+      ],
+      "p95": [
+        47.82071125,
+        58.93718575
+      ],
+      "maximum": [
+        55.82891,
+        190.967852
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 38.0,
+        "end_C": 38.2
+      },
+      "imu": {
+        "gyro": {
+          "count": 25247,
+          "seconds": 25.246,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.999613,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.643727,
+            "p50": 2.718903,
+            "p95": 3.005148,
+            "p99": 4.254,
+            "max": 48.000034
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 595,
+          "windows": 596
+        },
+        "accel": {
+          "count": 25246,
+          "seconds": 25.245,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.999613,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.02748,
+            "p50": 2.083366,
+            "p95": 2.363911,
+            "p99": 3.604681,
+            "max": 47.353888
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 595,
+          "windows": 596
+        }
+      },
+      "counts": {
+        "frames": 596,
+        "results": 596,
+        "device_frames": 596,
+        "device_results": 596,
+        "queue_loss": 0,
+        "decoded": 596
+      },
+      "settings": "auto,lock,auto",
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 2
+    },
+    "p3/smoke": {
+      "frames": 260,
+      "fps": 24.0039,
+      "p50": [
+        38.8517435,
+        43.79782
+      ],
+      "p95": [
+        49.43705335,
+        60.017072699999986
+      ],
+      "maximum": [
+        52.799772,
+        170.350682
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 37.7,
+        "end_C": 38.0
+      },
+      "imu": {
+        "gyro": {
+          "count": 11252,
+          "seconds": 11.251,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.110819,
+            "p50": 2.186238,
+            "p95": 2.561985,
+            "p99": 4.02919,
+            "max": 48.557646
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 259,
+          "windows": 260
+        },
+        "accel": {
+          "count": 11252,
+          "seconds": 11.251,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 1.492071,
+            "p50": 1.552618,
+            "p95": 1.919043,
+            "p99": 3.401126,
+            "max": 47.930146
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 259,
+          "windows": 260
+        }
+      },
+      "counts": {
+        "frames": 260,
+        "results": 260,
+        "device_frames": 260,
+        "device_results": 260,
+        "queue_loss": 0,
+        "decoded": 260
+      },
+      "settings": "auto,lock,120:800,auto",
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    },
+    "p3/stab": {
+      "frames": 477,
+      "fps": 24.0039,
+      "p50": [
+        37.901958,
+        41.43328
+      ],
+      "p95": [
+        47.5395628,
+        59.0289612
+      ],
+      "maximum": [
+        55.951846,
+        165.214902
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 38.7,
+        "end_C": 39.2
+      },
+      "imu": {
+        "gyro": {
+          "count": 20250,
+          "seconds": 20.249,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.406241,
+            "p50": 2.475046,
+            "p95": 2.786188,
+            "p99": 3.764698,
+            "max": 48.505206
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 476,
+          "windows": 477
+        },
+        "accel": {
+          "count": 20250,
+          "seconds": 20.249,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 1.783433,
+            "p50": 1.839996,
+            "p95": 2.139276,
+            "p99": 3.143959,
+            "max": 47.859998
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 476,
+          "windows": 477
+        }
+      },
+      "counts": {
+        "frames": 477,
+        "results": 477,
+        "device_frames": 477,
+        "device_results": 477,
+        "queue_loss": 0,
+        "decoded": 477
+      },
+      "settings": "auto,eis,auto",
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    },
+    "p3/sweep": {
+      "frames": 1124,
+      "fps": 24.0039,
+      "p50": [
+        39.757362,
+        43.704100999999994
+      ],
+      "p95": [
+        51.40556315,
+        61.66125434999999
+      ],
+      "maximum": [
+        61.294065,
+        176.708286
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 38.0,
+        "end_C": 38.2
+      },
+      "imu": {
+        "gyro": {
+          "count": 47235,
+          "seconds": 47.234,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.000446
+          },
+          "callback_ms": {
+            "min": 2.63776,
+            "p50": 2.710346,
+            "p95": 3.076668,
+            "p99": 4.263116,
+            "max": 43.41842
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 1123,
+          "windows": 1124
+        },
+        "accel": {
+          "count": 47235,
+          "seconds": 47.234,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.000446
+          },
+          "callback_ms": {
+            "min": 2.018732,
+            "p50": 2.073678,
+            "p95": 2.432706,
+            "p99": 3.62021,
+            "max": 42.771858
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 1123,
+          "windows": 1124
+        }
+      },
+      "counts": {
+        "frames": 1124,
+        "results": 1124,
+        "device_frames": 1124,
+        "device_results": 1124,
+        "queue_loss": 0,
+        "decoded": 1124
+      },
+      "settings": "auto,lock,30:400,60:400,120:400,250:400,500:400,1000:400,120:100,120:200,120:800,120:1600,120:3200,120:6400,auto",
+      "controls": {
+        "events": [
+          {
+            "first_frame": 142,
+            "request": "30:400",
+            "delta": [
+              39.1,
+              35.1
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 214,
+            "request": "60:400",
+            "delta": [
+              -40.5,
+              -36.3
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 286,
+            "request": "120:400",
+            "delta": [
+              -29.5,
+              -27.8
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 358,
+            "request": "250:400",
+            "delta": [
+              -23.6,
+              -23.0
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 430,
+            "request": "500:400",
+            "delta": [
+              -17.2,
+              -16.8
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 502,
+            "request": "1000:400",
+            "delta": [
+              -12.6,
+              -11.5
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 574,
+            "request": "120:100",
+            "delta": [
+              13.5,
+              12.2
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 646,
+            "request": "120:200",
+            "delta": [
+              17.5,
+              17.1
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 718,
+            "request": "120:800",
+            "delta": [
+              51.9,
+              49.5
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 790,
+            "request": "120:1600",
+            "delta": [
+              40.0,
+              35.8
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 862,
+            "request": "120:3200",
+            "delta": [
+              42.4,
+              46.9
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 934,
+            "request": "120:6400",
+            "delta": [
+              30.1,
+              44.4
+            ],
+            "t25": [
+              0,
+              0
+            ],
+            "t50": [
+              0,
+              0
+            ],
+            "t75": [
+              0,
+              0
+            ],
+            "B_minus_A": 0
+          },
+          {
+            "first_frame": 1006,
+            "request": "auto",
+            "delta": [
+              -109.8,
+              -124.9
+            ],
+            "t25": [
+              1,
+              1
+            ],
+            "t50": [
+              2,
+              2
+            ],
+            "t75": [
+              3,
+              3
+            ],
+            "B_minus_A": 0
+          }
+        ],
+        "same_frame": 13,
+        "note": "common control response only, not optical sync"
+      },
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    },
+    "p3/sync": {
+      "frames": 644,
+      "fps": 24.0039,
+      "p50": [
+        43.796499,
+        50.960096500000006
+      ],
+      "p95": [
+        50.48509745,
+        60.6147969
+      ],
+      "maximum": [
+        54.638346,
+        161.462687
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 38.5,
+        "end_C": 38.7
+      },
+      "imu": {
+        "gyro": {
+          "count": 27249,
+          "seconds": 27.248,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.956812,
+            "p50": 3.028007,
+            "p95": 3.451477,
+            "p99": 4.658714,
+            "max": 45.523689
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 644,
+          "windows": 644
+        },
+        "accel": {
+          "count": 27249,
+          "seconds": 27.248,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.333375,
+            "p50": 2.394932,
+            "p95": 2.805685,
+            "p99": 4.023465,
+            "max": 44.877179
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 644,
+          "windows": 644
+        }
+      },
+      "counts": {
+        "frames": 644,
+        "results": 644,
+        "device_frames": 644,
+        "device_results": 644,
+        "queue_loss": 0,
+        "decoded": 644
+      },
+      "settings": "120:800",
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    },
+    "p4/eisstart": {
+      "frames": 332,
+      "fps": 24.0039,
+      "p50": [
+        42.6658435,
+        46.811628999999996
+      ],
+      "p95": [
+        49.925880099999986,
+        62.087597849999995
+      ],
+      "maximum": [
+        55.69636,
+        162.952269
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 39.2,
+        "end_C": 39.0
+      },
+      "imu": {
+        "gyro": {
+          "count": 14250,
+          "seconds": 14.249,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.00055
+          },
+          "callback_ms": {
+            "min": 2.589322,
+            "p50": 2.67379,
+            "p95": 3.01462,
+            "p99": 4.114825,
+            "max": 45.670292
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 331,
+          "windows": 332
+        },
+        "accel": {
+          "count": 14250,
+          "seconds": 14.249,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.999792,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.000758
+          },
+          "callback_ms": {
+            "min": 1.961666,
+            "p50": 2.031265,
+            "p95": 2.369207,
+            "p99": 3.473342,
+            "max": 45.018364
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 331,
+          "windows": 332
+        }
+      },
+      "counts": {
+        "frames": 332,
+        "results": 332,
+        "device_frames": 332,
+        "device_results": 332,
+        "queue_loss": 0,
+        "decoded": 332
+      },
+      "settings": "eis,auto,eis",
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    },
+    "p4/match": {
+      "frames": 620,
+      "fps": 24.0039,
+      "p50": [
+        42.387339499999996,
+        46.857896
+      ],
+      "p95": [
+        50.70415165,
+        60.0952082
+      ],
+      "maximum": [
+        58.029034,
+        215.136211
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 39.0,
+        "end_C": 39.5
+      },
+      "imu": {
+        "gyro": {
+          "count": 26245,
+          "seconds": 26.244,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.044673,
+            "p50": 2.118949,
+            "p95": 2.487742,
+            "p99": 3.733557,
+            "max": 46.663276
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 619,
+          "windows": 620
+        },
+        "accel": {
+          "count": 26245,
+          "seconds": 26.244,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 1.417954,
+            "p50": 1.474888,
+            "p95": 1.842438,
+            "p99": 3.072802,
+            "max": 46.016921
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 619,
+          "windows": 620
+        }
+      },
+      "counts": {
+        "frames": 620,
+        "results": 620,
+        "device_frames": 620,
+        "device_results": 620,
+        "queue_loss": 0,
+        "decoded": 620
+      },
+      "settings": "auto,30:200,60:400,120:800,250:1600,500:3200,1000:6400,auto",
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 2
+    },
+    "p5/lock": {
+      "frames": 597,
+      "fps": 24.0039,
+      "p50": [
+        41.964328,
+        47.415055
+      ],
+      "p95": [
+        51.50574459999999,
+        63.011425599999995
+      ],
+      "maximum": [
+        56.704906,
+        183.523744
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 40.2,
+        "end_C": 40.5
+      },
+      "imu": {
+        "gyro": {
+          "count": 25248,
+          "seconds": 25.247,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.999873,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.378225,
+            "p50": 2.453433,
+            "p95": 2.839838,
+            "p99": 4.106926,
+            "max": 47.049876
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 596,
+          "windows": 597
+        },
+        "accel": {
+          "count": 25248,
+          "seconds": 25.247,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.999873,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 1.759582,
+            "p50": 1.816403,
+            "p95": 2.195273,
+            "p99": 3.473231,
+            "max": 46.401698
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 596,
+          "windows": 597
+        }
+      },
+      "counts": {
+        "frames": 597,
+        "results": 597,
+        "device_frames": 597,
+        "device_results": 597,
+        "queue_loss": 0,
+        "decoded": 597
+      },
+      "settings": "auto,lock,auto",
+      "screen": {
+        "source": "two areas on a single screen; verify both patches visible",
+        "exposure_sync_ms": null,
+        "cadence": {
+          "state": "ok",
+          "median_period_ms": 41.66,
+          "min_period_ms": 41.659,
+          "max_period_ms": 41.66,
+          "gap_or_jitter_events": 0,
+          "sequence_gaps": 0,
+          "logical_results_matched_us": 597,
+          "logical_results_total": 597,
+          "physical_packets": 0
+        },
+        "regions": [
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 45,
+            "aligned_edge_count_max": 45,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              130
+            ],
+            "contrast_p95_p05": [
+              71.99,
+              64.15
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 45,
+            "aligned_edge_count_max": 45,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              125
+            ],
+            "contrast_p95_p05": [
+              73.7,
+              67.94
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 45,
+            "aligned_edge_count_max": 45,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              135
+            ],
+            "contrast_p95_p05": [
+              72.18,
+              70.07
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 45,
+            "aligned_edge_count_max": 45,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              252,
+              78,
+              130
+            ],
+            "contrast_p95_p05": [
+              73.19,
+              66.26
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 45,
+            "aligned_edge_count_max": 45,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              260,
+              70,
+              130
+            ],
+            "contrast_p95_p05": [
+              70.26,
+              68.11
+            ]
+          }
+        ],
+        "first_scored_frame": 37,
+        "last_scored_frame": 585,
+        "consistent_integer_offset_frames": 0
+      },
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    },
+    "p5/s120": {
+      "frames": 596,
+      "fps": 24.0039,
+      "p50": [
+        42.204257,
+        46.8724975
+      ],
+      "p95": [
+        51.417589500000005,
+        62.44528525
+      ],
+      "maximum": [
+        62.122524,
+        148.945717
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 39.5,
+        "end_C": 40.0
+      },
+      "imu": {
+        "gyro": {
+          "count": 25255,
+          "seconds": 25.254,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.999352,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.422168,
+            "p50": 2.492583,
+            "p95": 2.898554,
+            "p99": 4.240317,
+            "max": 47.532275
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 596,
+          "windows": 596
+        },
+        "accel": {
+          "count": 25255,
+          "seconds": 25.254,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.999352,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 1.797792,
+            "p50": 1.857236,
+            "p95": 2.253551,
+            "p99": 3.596611,
+            "max": 46.886597
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 596,
+          "windows": 596
+        }
+      },
+      "counts": {
+        "frames": 596,
+        "results": 596,
+        "device_frames": 596,
+        "device_results": 596,
+        "queue_loss": 0,
+        "decoded": 596
+      },
+      "settings": "120:800",
+      "screen": {
+        "source": "two areas on a single screen; verify both patches visible",
+        "exposure_sync_ms": null,
+        "cadence": {
+          "state": "ok",
+          "median_period_ms": 41.66,
+          "min_period_ms": 41.659,
+          "max_period_ms": 41.66,
+          "gap_or_jitter_events": 0,
+          "sequence_gaps": 0,
+          "logical_results_matched_us": 596,
+          "logical_results_total": 596,
+          "physical_packets": 0
+        },
+        "regions": [
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              130
+            ],
+            "contrast_p95_p05": [
+              67.73,
+              60.88
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              125
+            ],
+            "contrast_p95_p05": [
+              69.22,
+              64.49
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 40,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 0.9524,
+            "margin": 0.9048,
+            "centers_320": [
+              256,
+              74,
+              135
+            ],
+            "contrast_p95_p05": [
+              67.72,
+              65.64
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              252,
+              78,
+              130
+            ],
+            "contrast_p95_p05": [
+              68.37,
+              62.29
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              260,
+              70,
+              130
+            ],
+            "contrast_p95_p05": [
+              66.44,
+              64.6
+            ]
+          }
+        ],
+        "first_scored_frame": 37,
+        "last_scored_frame": 584,
+        "consistent_integer_offset_frames": 0
+      },
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 0
+    },
+    "p5/s500": {
+      "frames": 596,
+      "fps": 24.0039,
+      "p50": [
+        39.792446999999996,
+        45.388937999999996
+      ],
+      "p95": [
+        48.25504275,
+        59.785639
+      ],
+      "maximum": [
+        53.370304,
+        170.893349
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 39.7,
+        "end_C": 40.2
+      },
+      "imu": {
+        "gyro": {
+          "count": 25250,
+          "seconds": 25.249,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.894828,
+            "p50": 2.967434,
+            "p95": 3.24536,
+            "p99": 4.2105,
+            "max": 48.406034
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 596,
+          "windows": 596
+        },
+        "accel": {
+          "count": 25250,
+          "seconds": 25.249,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.270974,
+            "p50": 2.33004,
+            "p95": 2.599677,
+            "p99": 3.577905,
+            "max": 47.759472
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 596,
+          "windows": 596
+        }
+      },
+      "counts": {
+        "frames": 596,
+        "results": 596,
+        "device_frames": 596,
+        "device_results": 596,
+        "queue_loss": 0,
+        "decoded": 596
+      },
+      "settings": "500:3200",
+      "screen": {
+        "source": "two areas on a single screen; verify both patches visible",
+        "exposure_sync_ms": null,
+        "cadence": {
+          "state": "ok",
+          "median_period_ms": 41.66,
+          "min_period_ms": 41.659,
+          "max_period_ms": 41.66,
+          "gap_or_jitter_events": 0,
+          "sequence_gaps": 0,
+          "logical_results_matched_us": 596,
+          "logical_results_total": 596,
+          "physical_packets": 0
+        },
+        "regions": [
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 43,
+            "aligned_edge_count_max": 44,
+            "peak_correlation": 0.9773,
+            "margin": 0.9545,
+            "centers_320": [
+              256,
+              74,
+              130
+            ],
+            "contrast_p95_p05": [
+              66.86,
+              60.39
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 43,
+            "aligned_edge_count_max": 44,
+            "peak_correlation": 0.9773,
+            "margin": 0.9545,
+            "centers_320": [
+              256,
+              74,
+              125
+            ],
+            "contrast_p95_p05": [
+              68.24,
+              63.64
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 43,
+            "aligned_edge_count_max": 44,
+            "peak_correlation": 0.9773,
+            "margin": 0.9545,
+            "centers_320": [
+              256,
+              74,
+              135
+            ],
+            "contrast_p95_p05": [
+              66.82,
+              64.34
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 43,
+            "aligned_edge_count_max": 44,
+            "peak_correlation": 0.9773,
+            "margin": 0.9545,
+            "centers_320": [
+              252,
+              78,
+              130
+            ],
+            "contrast_p95_p05": [
+              67.17,
+              61.46
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 43,
+            "aligned_edge_count_max": 44,
+            "peak_correlation": 0.9773,
+            "margin": 0.9545,
+            "centers_320": [
+              260,
+              70,
+              130
+            ],
+            "contrast_p95_p05": [
+              65.66,
+              63.82
+            ]
+          }
+        ],
+        "first_scored_frame": 37,
+        "last_scored_frame": 584,
+        "consistent_integer_offset_frames": 0
+      },
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    },
+    "p5/s7": {
+      "frames": 595,
+      "fps": 24.0078,
+      "p50": [
+        111.460564,
+        121.67237
+      ],
+      "p95": [
+        118.1332509,
+        141.3924237
+      ],
+      "maximum": [
+        142.15775,
+        262.289813
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 40.5,
+        "end_C": 40.7
+      },
+      "imu": {
+        "gyro": {
+          "count": 25262,
+          "seconds": 25.261,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.144777,
+            "p50": 2.230244,
+            "p95": 3.336539,
+            "p99": 6.600462,
+            "max": 47.277177
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 595,
+          "windows": 595
+        },
+        "accel": {
+          "count": 25262,
+          "seconds": 25.261,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 1.522954,
+            "p50": 1.595769,
+            "p95": 2.691747,
+            "p99": 5.986764,
+            "max": 46.630875
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 595,
+          "windows": 595
+        }
+      },
+      "counts": {
+        "frames": 595,
+        "results": 595,
+        "device_frames": 595,
+        "device_results": 595,
+        "queue_loss": 0,
+        "decoded": 595
+      },
+      "settings": "250:1600",
+      "screen": {
+        "source": "two areas on a single screen; verify both patches visible",
+        "exposure_sync_ms": null,
+        "cadence": {
+          "state": "ok",
+          "median_period_ms": 41.653,
+          "min_period_ms": 41.653,
+          "max_period_ms": 41.654,
+          "gap_or_jitter_events": 0,
+          "sequence_gaps": 0,
+          "logical_results_matched_us": 595,
+          "logical_results_total": 595,
+          "physical_packets": 0
+        },
+        "regions": [
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              130
+            ],
+            "contrast_p95_p05": [
+              91.4,
+              81.51
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              125
+            ],
+            "contrast_p95_p05": [
+              93.64,
+              86.0
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 41,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 0.9762,
+            "margin": 0.9524,
+            "centers_320": [
+              256,
+              74,
+              135
+            ],
+            "contrast_p95_p05": [
+              91.71,
+              88.3
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              252,
+              78,
+              130
+            ],
+            "contrast_p95_p05": [
+              93.29,
+              83.62
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              260,
+              70,
+              130
+            ],
+            "contrast_p95_p05": [
+              89.32,
+              85.89
+            ]
+          }
+        ],
+        "first_scored_frame": 37,
+        "last_scored_frame": 583,
+        "consistent_integer_offset_frames": 0
+      },
+      "resolution": [
+        6944,
+        3472
+      ],
+      "target_bitrate_bps": 80000000,
+      "over_150_ms": 27
+    },
+    "p6/ambient": {
+      "frames": 908,
+      "fps": 24.0039,
+      "p50": [
+        41.754938,
+        46.1485965
+      ],
+      "p95": [
+        51.1450427,
+        61.000043049999995
+      ],
+      "maximum": [
+        62.640104,
+        183.210915
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 41.2,
+        "end_C": 41.5
+      },
+      "imu": {
+        "gyro": {
+          "count": 38251,
+          "seconds": 38.25,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.000186
+          },
+          "callback_ms": {
+            "min": 2.51369,
+            "p50": 2.586176,
+            "p95": 2.994368,
+            "p99": 4.20757,
+            "max": 45.68144
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 907,
+          "windows": 908
+        },
+        "accel": {
+          "count": 38250,
+          "seconds": 38.249,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 1.0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.000186
+          },
+          "callback_ms": {
+            "min": 1.892862,
+            "p50": 1.951802,
+            "p95": 2.351407,
+            "p99": 3.566075,
+            "max": 45.035658
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 907,
+          "windows": 908
+        }
+      },
+      "counts": {
+        "frames": 908,
+        "results": 908,
+        "device_frames": 908,
+        "device_results": 908,
+        "queue_loss": 0,
+        "decoded": 908
+      },
+      "settings": "auto,lock,auto",
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    },
+    "p7/s250": {
+      "frames": 596,
+      "fps": 24.0039,
+      "p50": [
+        39.694691500000005,
+        44.9734435
+      ],
+      "p95": [
+        48.489084,
+        59.50650975
+      ],
+      "maximum": [
+        55.278144,
+        184.445506
+      ],
+      "repeat_sample_hash": [
+        0,
+        0
+      ],
+      "temperature": {
+        "start_C": 41.2,
+        "end_C": 41.7
+      },
+      "imu": {
+        "gyro": {
+          "count": 25247,
+          "seconds": 25.246,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.99982,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.922848,
+            "p50": 2.995083,
+            "p95": 3.254086,
+            "p99": 4.001429,
+            "max": 47.839463
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "rad/s",
+          "full_window_without_gap": 596,
+          "windows": 596
+        },
+        "accel": {
+          "count": 25247,
+          "seconds": 25.246,
+          "Hz": 1000.0,
+          "delta_ms": {
+            "min": 0.99982,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1.0
+          },
+          "callback_ms": {
+            "min": 2.301962,
+            "p50": 2.36052,
+            "p95": 2.609588,
+            "p99": 3.34967,
+            "max": 47.193526
+          },
+          "non_increasing": 0,
+          "gap_over_2_5_periods": 0,
+          "sequence_errors": 0,
+          "units": "m/s2",
+          "full_window_without_gap": 596,
+          "windows": 596
+        }
+      },
+      "counts": {
+        "frames": 596,
+        "results": 596,
+        "device_frames": 596,
+        "device_results": 596,
+        "queue_loss": 0,
+        "decoded": 596
+      },
+      "settings": "250:1600",
+      "screen": {
+        "source": "two areas on a single screen; verify both patches visible",
+        "exposure_sync_ms": null,
+        "cadence": {
+          "state": "ok",
+          "median_period_ms": 41.66,
+          "min_period_ms": 41.659,
+          "max_period_ms": 41.66,
+          "gap_or_jitter_events": 0,
+          "sequence_gaps": 0,
+          "logical_results_matched_us": 596,
+          "logical_results_total": 596,
+          "physical_packets": 0
+        },
+        "regions": [
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              130
+            ],
+            "contrast_p95_p05": [
+              66.73,
+              59.99
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              125
+            ],
+            "contrast_p95_p05": [
+              68.22,
+              63.32
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              256,
+              74,
+              135
+            ],
+            "contrast_p95_p05": [
+              66.88,
+              64.68
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 42,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 1.0,
+            "margin": 1.0,
+            "centers_320": [
+              252,
+              78,
+              130
+            ],
+            "contrast_p95_p05": [
+              67.36,
+              61.43
+            ]
+          },
+          {
+            "status": "integer_lag_only",
+            "right_minus_left_frames": 0,
+            "aligned_edge_matches": 41,
+            "aligned_edge_count_max": 42,
+            "peak_correlation": 0.9762,
+            "margin": 0.9527,
+            "centers_320": [
+              260,
+              70,
+              130
+            ],
+            "contrast_p95_p05": [
+              65.42,
+              63.72
+            ]
+          }
+        ],
+        "first_scored_frame": 37,
+        "last_scored_frame": 584,
+        "consistent_integer_offset_frames": 0
+      },
+      "resolution": [
+        3840,
+        1920
+      ],
+      "target_bitrate_bps": 40000000,
+      "over_150_ms": 1
+    }
+  }
+}
