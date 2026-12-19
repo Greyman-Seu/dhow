@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="分别观察输入长度、证据组合、输出顺序和短推理的影响。">
+<title>消融计划 · SageVLA-D07 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d07.css">
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　05　消融计划</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
+<a href="index.html">01　想法与动机</a>
+<a href="method.html">02　输入与输出模板</a>
+<a href="training.html">03　历史与短 CoT</a>
+<a href="dexjoco.html">04　DexJoCo 实验</a>
+<a href="ablation.html" aria-current="page">05　消融计划</a>
+<a class="sub" href="#s5-1">5.1　实验矩阵</a>
+<a class="sub" href="#s5-2">5.2　输入干预</a>
+<a class="sub" href="#s5-3">5.3　未见输入组合</a>
+<a class="sub" href="#s5-4">5.4　未见输出组合</a>
+<a class="sub" href="#s5-5">5.5　短 CoT 的收益</a>
+<a class="sub" href="#s5-6">5.6　判断标准</a>
+<a href="real.html">06　Zero-shot 评测</a>
+<a href="papers.html">07　相关工作</a>
+<a href="datasets.html">08　数据与代码</a>
+</nav></details>
+<article>
+<span class="kicker">05　/　ABLATIONS　·　SageVLA-D07</span>
+<h1>怎样排除“只是多看了几张图”？</h1>
+<p class="intro">把动作接口、上下文训练和预测辅助分开改变。每次比较只回答一个问题。</p>
+<section id="s5-1"><span class="kicker">5.1　/　实验矩阵</span><h2>第一轮实验矩阵</h2>
+<table><thead><tr><th scope="col">实验</th><th scope="col">相对哪组变动</th><th scope="col">解释边界</th></tr></thead><tbody><tr><td data-col="实验">A0 → A1</td><td data-col="相对哪组变动">固定当前多视角和连续动作损失，只加可见动作请求标记。</td><td data-col="解释边界">先校验标准能力，记录相对 A0 的差值。</td></tr><tr><td data-col="实验">H0 → H1</td><td data-col="相对哪组变动">固定 16 帧与 12、16、20 帧混合。自然回放固定步距。受控诊断共用 12 个锚点，固定时长，只增加停留帧。</td><td data-col="解释边界">检验长度变化能否改善插值与外推。</td></tr><tr><td data-col="实验">I0 → I1</td><td data-col="相对哪组变动">在 H1 上加入相同的训练可见输入组合。I0 每种组合用固定布局，I1 随机重排等价块。</td><td data-col="解释边界">检验输入排列的鲁棒性。两组均不能见到保留的联合格式。</td></tr><tr><td data-col="实验">I1 → I2</td><td data-col="相对哪组变动">I2 从同一批决策点抽取内容等价的不同证据组合，约束两条路径给出一致动作。</td><td data-col="解释边界">检验跨输入的一致性训练能否改善留出组合。</td></tr><tr><td data-col="实验">T0 → T1</td><td data-col="相对哪组变动">T0 沿用 I1 直接动作。T1 增加短字段与框监督，动作始终读取原始前缀。</td><td data-col="解释边界">两组测试均直接行动，测辅助监督的训练收益。</td></tr><tr><td data-col="实验">T1 → T2</td><td data-col="相对哪组变动">T2 让一部分动作样本读取自生成字段，保留直接动作。</td><td data-col="解释边界">在同一 T2 权重上比较直出、短推理和定位后的动作。</td></tr><tr><td data-col="实验">F1 → F2</td><td data-col="相对哪组变动">固定 T2 的输入与监督，F1 加入前瞻辅助目标并共享专家，F2 保留目标并拆分专家。</td><td data-col="解释边界">以 T2 为基线，报告后训练引入前瞻的收益。比较专家时控制参数量。</td></tr></tbody></table>
+<p>I2 是独立的方法对照，暂不并入 T0，防止两类贡献混在一起。再建一条 A2 风格基线，沿用同一 D0 初始化、同样的可用图像和示教，固定时序历史和 Memory、Scene、Subtask 字段顺序，允许自然短历史与字段缺省。它用于比较方法，原版 A2 的成绩仅作背景。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref18" title="A2 · 历史抽样">[18]</a><a href="datasets.html#ref23" title="A2 · 标注与预训练配方">[23]</a></sup></p>
+<p>同一比较使用相同轨迹、采样决策点、动作标签、更新次数和测试种子。报告去除填充后的视觉与文字 token 数、总训练耗时及峰值显存。均长一致仍可能造成不同的计算开销，主要结论再按相同计算预算复测。</p>
+</section>
+<section id="s5-2"><span class="kicker">5.2　/　输入干预</span><h2>对同一个检查点做四次输入干预</h2>
+<table><thead><tr><th scope="col">输入干预</th><th scope="col">保持一致</th><th scope="col">期望现象</th></tr></thead><tbody><tr><td data-col="输入干预">有效历史互换</td><td data-col="保持一致">当前状态、历史长度、图像预算和指令。</td><td data-col="期望现象">两次与三次的分支切换后，动作也应切换。</td></tr><tr><td data-col="输入干预">等长无关历史</td><td data-col="保持一致">当前观测、视觉 token 数和位置分布。</td><td data-col="期望现象">无关信息不能稳定带来与正确历史相同的收益。</td></tr><tr><td data-col="输入干预">等价重排</td><td data-col="保持一致">块内容、视角 ID 和物理时间。</td><td data-col="期望现象">输入排列变化时，动作选择应稳定。</td></tr><tr><td data-col="输入干预">移除关键片段</td><td data-col="保持一致">用等长停留片段补足预算，明确记录可观测性。</td><td data-col="期望现象">若缺失后表现不变，检查是否存在状态捷径或标签泄漏。</td></tr></tbody></table>
+</section>
+<section id="s5-3"><span class="kicker">5.3　/　未见输入组合</span><h2>留出什么才算没见过？</h2>
+<p>同一回合与所有派生样本只进入一个划分。输入组合实验训练两类完整条件，一类从历史读进度、文字读目标，另一类从特写读目标、文字读已确认进度。这里的文字进度是独立实验中专为训练准备的外部提示，不用于<a href="dexjoco.html#s4-2">纯历史诊断</a>，也不要求模型照抄该字段。测试删去全部文字数字提示，同时给历史与特写。目标检测、问答、视觉预测和动作样本一律遵守相同的留出规则。</p>
+<p><b>组合诊断示例。</b> 给夹钳加一张小标签，标签上的数字指定恰好夹合两次或三次。全景分辨率不足以辨认数字，历史画面只显示钳口开合。选用三种有效配对，目标与已完成次数分别为（2，2）、（3，2）、（3，3）。已完成两次时，更换标签应改变动作。目标始终为三次时，更换两次与三次的历史也应改变动作。分别遮住标签和历史，检验策略是否依赖两条证据。正式实验前先验证数字只在特写中可读。常停策略单条可得 2/3，故主报同场景三条全对率，再分报两种成对正确率。</p>
+<p>单独报告已见模板、未见排布、未见组合和超出训练长度范围的结果。若在同一任务上做过后训练，结论限定为输入组合或长度泛化。跨机器人和未见任务的零样本能力需独立验证。</p>
+</section>
+<section id="s5-4"><span class="kicker">5.4　/　未见输出组合</span><h2>输出模板能不能重新组合？</h2>
+<p>单独训练输出组合实验。让同一权重见过直接动作、进度后动作、定位后动作和短文字后动作。训练还包含其他有序字段组合，如状态后接定位、进度后接子目标，让模型有机会学会遵循清单。训练清单全面排除进度与框同时输出的记录。测试让模型在相同可见输入下执行 M → B → A 和 B → M → A，两种顺序都未见。这个实验使用已见输入格式，避免把输入和输出同时换掉。</p>
+<p>同时报告字段是否合法、进度与框是否都正确、动作是否成功。框的目标由请求指明，进度由历史决定。另测只改一个字段的请求。模型在未见模板上做对动作却遗漏字段时，按模板失败计。最后再测未见输入与未见输出同时发生的困难组合。</p>
+</section>
+<section id="s5-5"><span class="kicker">5.5　/　短 CoT 的收益</span><h2>短 CoT 的收益来自哪里？</h2>
+<table><thead><tr><th scope="col">同一 T2 权重</th><th scope="col">要排除的解释</th><th scope="col">怎么测</th></tr></thead><tbody><tr><td data-col="同一 T2 权重">直接动作与自生成短字段</td><td data-col="要排除的解释">训练时学过推理就已经足够。</td><td data-col="怎么测">对同一批初始状态测直接动作、先报进度再动作、先报完整短字段再动作。</td></tr><tr><td data-col="同一 T2 权重">等长无信息字段</td><td data-col="要排除的解释">额外等待或多生成几个 token 就能改善。</td><td data-col="怎么测">使用相同观测、采样噪声与动作下发时刻，单独控制生成长度。</td></tr><tr><td data-col="同一 T2 权重">离线替换一个字段</td><td data-col="要排除的解释">文字正确却被动作专家忽略。</td><td data-col="怎么测">不变图像，分别同义改写和换错进度。另固定文字，只换历史。只报告敏感性。</td></tr><tr><td data-col="同一 T2 权重">真实部署与理想上界</td><td data-col="要排除的解释">文字生成延迟或错误抵消收益。</td><td data-col="怎么测">自生成闭环报告自然耗时与超时率。正确标注作为条件只跑离线上界。</td></tr></tbody></table>
+<p>短 CoT 是否启用先由请求确定。第二阶段再比较一直直出、一直生成和仅在改令、抓取失败或进度含糊时生成。触发条件只能读线上信号，开发集定好后冻结。即使文字完全正确，也要看动作是否改善。</p>
+</section>
+<section id="s5-6"><span class="kicker">5.6　/　判断标准</span><h2>什么时候值得进入下一阶段？</h2>
+<aside class="note teal"><b>三条判断线</b><p>A1 在预先约定的容差内保留基线表现。H1 在历史配对上优于等预算 H0，I1 在未见组合和等价重排上保持稳定。T2 的短推理能在预先指定的任务上改善闭环，且 P95 延迟满足现有执行缓冲。三条均需报告不确定性，容差在正式评测前确定。</p></aside>
+</section>
+<nav class="pages" aria-label="相邻章节"><a href="dexjoco.html">← DexJoCo 实验</a><a href="real.html">Zero-shot 评测 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v0.2</time></footer>
+</article></div></main>
+<script src="../nav.js"></script>
+<script src="d07.js"></script>
+</body></html>

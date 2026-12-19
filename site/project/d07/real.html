@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="用 6 种图案与 6 种盘色，检验同一台机器人的未见配对。">
+<title>Zero-shot 评测 · SageVLA-D07 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d07.css">
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　06　Zero-shot 评测</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
+<a href="index.html">01　想法与动机</a>
+<a href="method.html">02　输入与输出模板</a>
+<a href="training.html">03　历史与短 CoT</a>
+<a href="dexjoco.html">04　DexJoCo 实验</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html" aria-current="page">06　Zero-shot 评测</a>
+<a class="sub" href="#s6-1">6.1　物体与目标配对</a>
+<a class="sub" href="#s6-2">6.2　数据量与计分</a>
+<a class="sub" href="#s6-3">6.3　历史与改令</a>
+<a class="sub" href="#s6-4">6.4　新顺序与新任务</a>
+<a class="sub" href="#s6-5">6.5　补充真机实验</a>
+<a class="sub" href="#s6-6">6.6　部署开销</a>
+<a href="papers.html">07　相关工作</a>
+<a href="datasets.html">08　数据与代码</a>
+</nav></details>
+<article>
+<span class="kicker">06　/　ZERO-SHOT　·　SageVLA-D07</span>
+<h1>第一次听到<span class="term">“月亮放黄盘”</span>，能做对吗？</h1>
+<p class="intro">先在同一台机器人上测未见配对。把物体、目的地、顺序和本体逐项拆开，才知道模型把什么迁移到了新任务。</p>
+<div class="quick"><a href="#s6-2">采集与评测计划</a><a href="#s6-3">历史回指实验</a><a href="datasets.html#s8-4">实验包与用法 ↓</a></div>
+<section id="s6-1"><span class="kicker">6.1　/　物体与目标配对</span><h2>优先做同一台机器人的新配对</h2>
+<p>用六块形状、尺寸相同的海绵，各印一种图案，配六种颜色的盘子。所有图案、所有盘色在训练时各自出现，动作始终是取放。下表与<a href="datasets.html#s8-4">采集清单</a>使用同一份划分。<strong>训</strong>为训练示教，<strong>验</strong>只用于开发选型，<strong>测</strong>在冻结模型后首次作为指定目标出现。</p>
+<table class="zgrid" aria-label="六类海绵与六种盘色的训练开发测试划分"><thead><tr><th scope="col">物体</th><th scope="col">橙盘</th><th scope="col">绿盘</th><th scope="col">蓝盘</th><th scope="col">黄盘</th><th scope="col">紫盘</th><th scope="col">红盘</th></tr></thead><tbody><tr><td data-col="物体">月亮</td><td data-col="橙盘"><span class="test">测</span></td><td data-col="绿盘"><span class="train">训</span></td><td data-col="蓝盘"><span class="train">训</span></td><td data-col="黄盘"><span class="test">测</span></td><td data-col="紫盘"><span class="train">训</span></td><td data-col="红盘"><span class="dev">验</span></td></tr><tr><td data-col="物体">圆环</td><td data-col="橙盘"><span class="dev">验</span></td><td data-col="绿盘"><span class="test">测</span></td><td data-col="蓝盘"><span class="train">训</span></td><td data-col="黄盘"><span class="train">训</span></td><td data-col="紫盘"><span class="test">测</span></td><td data-col="红盘"><span class="train">训</span></td></tr><tr><td data-col="物体">星星</td><td data-col="橙盘"><span class="train">训</span></td><td data-col="绿盘"><span class="dev">验</span></td><td data-col="蓝盘"><span class="test">测</span></td><td data-col="黄盘"><span class="train">训</span></td><td data-col="紫盘"><span class="train">训</span></td><td data-col="红盘"><span class="test">测</span></td></tr><tr><td data-col="物体">爱心</td><td data-col="橙盘"><span class="test">测</span></td><td data-col="绿盘"><span class="train">训</span></td><td data-col="蓝盘"><span class="dev">验</span></td><td data-col="黄盘"><span class="test">测</span></td><td data-col="紫盘"><span class="train">训</span></td><td data-col="红盘"><span class="train">训</span></td></tr><tr><td data-col="物体">三角</td><td data-col="橙盘"><span class="train">训</span></td><td data-col="绿盘"><span class="test">测</span></td><td data-col="蓝盘"><span class="train">训</span></td><td data-col="黄盘"><span class="dev">验</span></td><td data-col="紫盘"><span class="test">测</span></td><td data-col="红盘"><span class="train">训</span></td></tr><tr><td data-col="物体">闪电</td><td data-col="橙盘"><span class="train">训</span></td><td data-col="绿盘"><span class="train">训</span></td><td data-col="蓝盘"><span class="test">测</span></td><td data-col="黄盘"><span class="train">训</span></td><td data-col="紫盘"><span class="dev">验</span></td><td data-col="红盘"><span class="test">测</span></td></tr></tbody></table>
+<p class="fine">物体和盘子分别打乱编号，从 0 数到 5。盘编号减物体编号后对 6 取模，余数 1、2、4 用于训练，5 用于开发，0、3 留作测试。每行、每列均为三格训练、一格开发、两格测试。编号和划分只存于评测程序。</p>
+<aside class="note teal"><b>实物例子　·　布局 L022</b><p>前排从左到右放月亮、爱心、闪电，后排放橙、黄、绿盘。每次复位后，分别要求月亮放橙盘、月亮放黄盘、爱心放橙盘、爱心放黄盘。四条都未用于训练。只换目标盘考察放在哪里，只换图案考察抓哪一块。再交错执行月亮或爱心放绿盘、闪电放橙盘或黄盘的已见配对。</p></aside>
+<p>固定候选集合，打乱左右排列。每个候选集合都在训练中出现，但评测排列全新。测试物体作为干扰物出现过不影响配对留出，目标关系必须从动作、语言、图像目标、问答、示范和所有派生样本中排除。每次复位清空缓存，测试只输入自然目标指令与当前可见观测，不提供示范。</p>
+</section>
+<section id="s6-2"><span class="kicker">6.2　/　数据量与计分</span><h2>多少条数据能开始验证？</h2>
+<a download href="D07-Z1-v0.2.zip" class="download">下载 D07 实验包 <span>ZIP　↓</span></a>
+<table><thead><tr><th scope="col">阶段</th><th scope="col">数据量</th><th scope="col">使用方法</th></tr></thead><tbody><tr><td data-col="阶段">示教</td><td data-col="数据量">18 个配对 × 10 条，共 180 条。</td><td data-col="使用方法">只用这部分训练。先做已见配对闭环自检。</td></tr><tr><td data-col="阶段">开发</td><td data-col="数据量">6 个独立配对 × 10 次，共 60 次。</td><td data-col="使用方法">用于开发选型。开发目标都是干扰物与干扰盘的配对，只覆盖一半候选集合。另用训练配对的新布局自检。</td></tr><tr><td data-col="阶段">未见配对</td><td data-col="数据量">30 个布局 × 4 条指令，每策略 120 次。</td><td data-col="使用方法">每种未见配对在 10 个布局中测试。记录首次抓取和最终落盘。</td></tr><tr><td data-col="阶段">已见对照</td><td data-col="数据量">同 30 个布局 × 4 条指令，每策略另 120 次。</td><td data-col="使用方法">与未见指令交错运行。控制场景难度，再按物体、盘色和干扰组合分层报告。</td></tr></tbody></table>
+<p><a href="datasets.html#s8-4">实验工具包</a>包含生成脚本、配对清单与计分脚本。表中的 480 行是首轮采集与评测计划，只有前 180 行需要示教。比较同一权重的直接动作和短 CoT 时，共用训练数据，正式评测各跑 240 次。事先固定时限。首次抓对、指定物体在时限内落入正确盘并松手，且无其他物误入，才计为成功。超时或回退失败按失败统计。</p>
+<p><b>主指标。</b> 报未见配对完整成功率、30 个布局中四条新指令全部做对的比例、已见与未见的差值。以布局为单位成组重采样，给出 95% 区间。控制组和测试组的物体角色不同，差值包含抓取难度等影响。30 个布局适合先导试验，正式结论要再用独立布局、重新打乱的配对表与训练种子确认。</p>
+</section>
+<section id="s6-3"><span class="kicker">6.3　/　历史与改令</span><h2>怎样把不定长上下文和 zero-shot 联系起来？</h2>
+<p>采集前先定好分轮评测清单。可把已见配对的同一示教改写为分轮指令，不重复增加动作样本权重。第一轮指定图案，第二轮只给盘色，例如先说“拿印有月亮的海绵”，几秒后说“放到黄盘里”。在抓取前设置相同决策点，保持物体原位，不让手的位置先透露目标。未见配对在单轮和分轮训练中始终留出。</p>
+<table><thead><tr><th scope="col">测试条件</th><th scope="col">信息出现在哪里</th><th scope="col">要解释的差异</th></tr></thead><tbody><tr><td data-col="测试条件">完整当前指令</td><td data-col="信息出现在哪里">当前同时给图案和盘色。</td><td data-col="要解释的差异">测新配对本身。</td></tr><tr><td data-col="测试条件">历史回指</td><td data-col="信息出现在哪里">历史指令给图案，当前给盘色，间隔与无关帧数变化。</td><td data-col="要解释的差异">相比完整当前指令，组合能力损失多少。</td></tr><tr><td data-col="测试条件">只改历史</td><td data-col="信息出现在哪里">固定场景与盘色，把月亮换成爱心。</td><td data-col="要解释的差异">两次都抓对且放入同一个目标盘。</td></tr><tr><td data-col="测试条件">只改当前</td><td data-col="信息出现在哪里">固定历史图案，把黄盘换成橙盘。</td><td data-col="要解释的差异">同一物体应放入不同盘。</td></tr><tr><td data-col="测试条件">去掉历史</td><td data-col="信息出现在哪里">只剩“放到黄盘里”，没有指定哪一块。</td><td data-col="要解释的差异">单独测信息不足识别。若仅支持动作则记录猜测基线。</td></tr></tbody></table>
+<p><b>再把历史文字换成历史图像。</b> 在第一轮只展示一张海绵图案卡，随后移走。等到三块海绵和三个盘都可见时，再说“把刚才那块放到黄盘”。同一布局分别展示月亮和爱心，保证当前画面、手姿和指令一致。先在已见配对上练习读图案卡，未见配对只在测试使用。另用当前直接可见的相同图案卡测识图能力，排除“认不出图案”这一原因。图案卡只指定目标，不演示动作。</p>
+<p>分轮与图案卡实验属于额外对照，各条件复用同一布局清单并单独统计，未计入首轮 480 行。若只提供单轮训练，分轮测试同时改变了指令形式，需要另列为更难的组合。模型先读历史、后按模板行动，才直接检验 D07 的主张。</p>
+</section>
+<section id="s6-4"><span class="kicker">6.4　/　新顺序与新任务</span><h2>从配对到新顺序与新任务</h2>
+<table><thead><tr><th scope="col">范围</th><th scope="col">冻结后的测试</th><th scope="col">可以声称的能力</th></tr></thead><tbody><tr><td data-col="范围">未见顺序</td><td data-col="冻结后的测试">两个已见取放子任务分别训练。在其他组合上学会顺序约束，目标双步骤及其逆序均整段留出。同一初态按两种顺序分别执行。</td><td data-col="可以声称的能力">已知技能的顺序组合。动作顺序错即失败，另报步骤进度。</td></tr><tr><td data-col="范围">未见任务候选</td><td data-col="冻结后的测试">另起一条 DexJoCo 9 → 2 线。只用九项共 900 条示教，候选留出 Click Mouse 与双臂 Microwave，各评 50 次。禁止加载 11 任务适配权重。动作归一化、词表适配、问答和其他派生数据都只用九项训练任务。<sup><a href="datasets.html#ref3" title="SageVLA-D0 · 表 5 与附录 C.1">[3]</a></sup></td><td data-col="可以声称的能力">只在锁定划分并审计初始权重后讨论未见任务。两个留出任务分开报。</td></tr><tr><td data-col="范围">未见本体</td><td data-col="冻结后的测试">不在首轮实验中。机器人适配、状态归一化或动作映射一旦使用目标示教，需要明确披露。</td><td data-col="可以声称的能力">同机成功无法外推到换机器人的表现。</td></tr></tbody></table>
+<aside class="note "><b>结论边界</b><p>C350 的预训练清单若无法核实，表述限定为“相对 D07 后训练留出的目标配对”。第三方提示、给定中间步骤、参考视频和目标图各自单列。调参后重测同一测试集只能算开发结果。</p></aside>
+</section>
+<section id="s6-5"><span class="kicker">6.5　/　补充真机实验</span><h2>补充真机实验</h2>
+<table><thead><tr><th scope="col">任务</th><th scope="col">保持固定</th><th scope="col">改变条件和判据</th></tr></thead><tbody><tr><td data-col="任务">面包夹重复开合</td><td data-col="保持固定">同一把夹子、同一抓握方式、固定腕部与外部相机。</td><td data-col="改变条件和判据">分别在完成两次和三次后回到张开状态。独立视频计数，观察是否多夹或少夹。</td></tr><tr><td data-col="任务">目标盘临时更换</td><td data-col="保持固定">同一块海绵、相同起始姿态和两个放置盘。</td><td data-col="改变条件和判据">执行中替换生效的目标图或文字指令。改变旧指令位置，统计最终目标选择和改令响应时间。</td></tr><tr><td data-col="任务">遮挡后的定位</td><td data-col="保持固定">同一任务目标与当前全景。</td><td data-col="改变条件和判据">增加关键历史视图或局部高清特写，并和同面积无关裁剪比较。分别报告定位误差与闭环成功率。</td></tr></tbody></table>
+<p>改令时分别从相同初态执行原目标、从最初就给新目标及执行中改成新目标。按接近、抓起和运输三个时间点统计首次实际改向延迟、先完成旧目标的比例和新目标成功率。再加同义复述与“还是原来的盘”测试。<sup><a href="datasets.html#ref26" title="DTU-Bench · 执行中更新指令">[26]</a></sup></p>
+</section>
+<section id="s6-6"><span class="kicker">6.6　/　部署开销</span><h2>部署顺序与成本</h2>
+<p>先做离线回放，随后在受控条件下闭环。每次调用记录有效图文 token 数、相机帧时间、指令版本、缓存命中长度、首包延迟和执行缓冲余量。按上下文长度分桶，同时报告中位数与 P95。超过有效执行时限的输出按现有控制保护策略处理。</p>
+<p>第一轮固定取帧策略，之后比较定长最近窗口、保留关键事件的变长窗口与 Sys2 主动请求特写。主动观测的额外帧数、耗时和调用次数单独计入成本。</p>
+<aside class="note "><b>如何界定迁移</b><p>如果面包夹来自 D05 的真机数据，记录是否参与过训练。已见工具换目标盘、未见工具、未见任务分别统计。固定传感输入，不将腕力或指尖力消融混进 D07 主实验。</p></aside>
+</section>
+<nav class="pages" aria-label="相邻章节"><a href="ablation.html">← 消融计划</a><a href="papers.html">相关工作 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v0.2</time></footer>
+</article></div></main>
+<script src="../nav.js"></script>
+<script src="d07.js"></script>
+</body></html>

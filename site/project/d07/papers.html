@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="对照 SageVLA-A2、Ora 等工作，区分已有能力与待验证的问题。">
+<title>相关工作 · SageVLA-D07 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d07.css">
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　07　相关工作</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
+<a href="index.html">01　想法与动机</a>
+<a href="method.html">02　输入与输出模板</a>
+<a href="training.html">03　历史与短 CoT</a>
+<a href="dexjoco.html">04　DexJoCo 实验</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　Zero-shot 评测</a>
+<a href="papers.html" aria-current="page">07　相关工作</a>
+<a class="sub" href="#s7-1">7.1　SageVLA-A2</a>
+<a class="sub" href="#s7-2">7.2　Ora 的输入输出</a>
+<a class="sub" href="#s7-3">7.3　三个研究方向</a>
+<a class="sub" href="#s7-4">7.4　实验设计参考</a>
+<a href="datasets.html">08　数据与代码</a>
+</nav></details>
+<article>
+<span class="kicker">07　/　RELATED WORK　·　SageVLA-D07</span>
+<h1>A2 已经做到哪一步，D07 再验证什么？</h1>
+<p class="intro">A2 最值得复用的是按字段训练和推理的接口。Ora 则给出另一种执行方式，由模型决定下一回合生成文字还是动作。</p>
+<section id="s7-1"><span class="kicker">7.1　/　SageVLA-A2</span><h2>A2 的三条直接依据</h2>
+<p><b>输入与输出。</b> A2 在统一自回归序列中组织执行历史、可选示范、任务规格、当前观测与状态。文字字段保持 Memory、Scene、Subtask 的相对顺序。FDM 先动作再预测未来图像，IDM 先生成未来图像再动作。动作优先仍可先有文字。公开代码分开处理上游给定内容与模型自己生成的内容。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref17" title="SageVLA-A2 · 模型卡">[17]</a><a href="datasets.html#ref19" title="A2 · 模板与请求">[19]</a><a href="datasets.html#ref20" title="A2 · 给定与生成">[20]</a><a href="datasets.html#ref22" title="A2 · 推理路径">[22]</a></sup></p>
+<p><b>历史。</b> A2 表 6 的 2B 对照在相同下游历史微调与评测条件下，对比预训练有无历史。RMBench 平均成功率为 64.70% 与 47.69%。D07 如果只在后训练阶段加历史，只能回答后训练是否有效。公开配方可从上一段动作描述构造 Memory，D07 再对比累计结果，特别检查失败后进度是否被错误推进。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref23" title="A2 · 标注与预训练配方">[23]</a></sup></p>
+<p><b>Zero-shot。</b> A2 在预训练见过的 ARX-ACONE 和 ARX-LIFT2 上，使用同一权重，不进行目标任务微调。作者审计了任务、指令、顺序和摆位，多数测试物体是新的。下表来自论文图 9，展示打开文字推理的作用如何随任务变化。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a></sup></p>
+<table><thead><tr><th scope="col">A2 真机任务</th><th scope="col">开文字 / 关文字</th><th scope="col">论文指标</th></tr></thead><tbody><tr><td data-col="A2 真机任务">按指令选物</td><td data-col="开文字 / 关文字">85.7% / 47.6%</td><td data-col="论文指标">抓取成功率，7 个目标 × 3 种布局。</td></tr><tr><td data-col="A2 真机任务">叠杯</td><td data-col="开文字 / 关文字">85.0% / 68.3%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr><tr><td data-col="A2 真机任务">倒液</td><td data-col="开文字 / 关文字">82.2% / 91.1%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr><tr><td data-col="A2 真机任务">制作三明治</td><td data-col="开文字 / 关文字">70.0% / 10.0%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr></tbody></table>
+<p>最后三项的数值不能读作整任务成功率。A2 图 14 在单张 RTX 5090 上测得开启与跳过文字时，每段动作推理分别为 764.5 和 128.6 毫秒。D07 应先分任务画成功率与延迟，再决定哪些阶段启用短推理。上述数字均为 A2 报告值。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a></sup></p>
+</section>
+<section id="s7-2"><span class="kicker">7.2　/　Ora 的输入输出</span><h2>用一个控制回合看 Ora 的输入输出</h2>
+<p>Ora 官方仓库介绍了 9B 模型、最长 1M token 上下文以及 30 Hz 双臂控制。以其公开双臂配置为例，输入包括顶视、左右腕视图、指令和双臂共 20 维的绝对状态。动作回合通过 5 个 FSQ token 编码动作片段，解码得到 5 个双臂轨迹点，每侧包含相对平移 3 维、相对旋转 6 维和夹爪 1 维。<sup><a href="datasets.html#ref8" title="Ora · 官方仓库">[8]</a><a href="datasets.html#ref9" title="Ora · 双臂观测与动作">[9]</a><a href="datasets.html#ref13" title="Ora · FSQ 动作编解码">[13]</a></sup></p>
+<p>一个片段以 30 Hz 执行，覆盖约 167 ms。该频率是动作点的节奏。公开 Playground 文档还给出了 131,072 token 的具体运行配置。模型标称容量、推理配置上限和一次调用的有效长度要分别记录。<sup><a href="datasets.html#ref15" title="Ora · Playground 工作流">[15]</a></sup></p>
+</section>
+<section id="s7-3"><span class="kicker">7.3　/　三个研究方向</span><h2>Ora、D07 和 S1 的分工</h2>
+<table><thead><tr><th scope="col">维度</th><th scope="col">Ora</th><th scope="col">SageVLA-D07</th><th scope="col">Dhow S1</th></tr></thead><tbody><tr><td data-col="维度">焦点</td><td data-col="Ora">持续交互下协调推理与执行。</td><td data-col="SageVLA-D07">不定长输入与按任务读出。</td><td data-col="Dhow S1">现场缺什么信息，怎样获取并组织。</td></tr><tr><td data-col="维度">上下文</td><td data-col="Ora">同一长序列里交错观察、推理与动作。</td><td data-col="SageVLA-D07">按轮接收多种长度、来源和组合的输入块。</td><td data-col="Dhow S1">Sys2 产生可反复执行的取数程序，Harness 构造当前条件。</td></tr><tr><td data-col="维度">输出</td><td data-col="Ora">根据生成的起始 token 选择文本或动作。</td><td data-col="SageVLA-D07">先由请求指定输出类型，动作保留连续读出。</td><td data-col="Dhow S1">面向当前子问题返回可执行决策和反馈。</td></tr><tr><td data-col="维度">首要证据</td><td data-col="Ora">交互任务表现与时延。</td><td data-col="SageVLA-D07">成对决策、未见组合、等价重排稳定性。</td><td data-col="Dhow S1">动态补充条件能否改善跨场景求解。</td></tr></tbody></table>
+</section>
+<section id="s7-4"><span class="kicker">7.4　/　实验设计参考</span><h2>相关方案对实验设计的影响</h2>
+<p><b>历史与空间证据。</b> SimpleMemVLA 已有通过遮掉一次操作来改变重复次数的实验。ECoT 将位置与框等信息放到动作前。D07 应进一步固定当前状态，独立改变历史与特写，再观察不同输出请求下的闭环动作。<sup><a href="datasets.html#ref25" title="SimpleMemVLA · 历史与事件干预">[25]</a><a href="datasets.html#ref27" title="ECoT · 空间与动作推理">[27]</a></sup></p>
+<p><b>输出协议。</b> 借鉴 Ora 的合法起始 token 和动作槽位检查。D07 把“调用方指定”和“模型自主选择”设为两个实验条件，用请求类型错误率与有效动作率分开评分。<sup><a href="datasets.html#ref10" title="Ora · 回合路由">[10]</a></sup></p>
+<p><b>上下文保留。</b> Ora 代码提供按回合和分段管理保留区间的机制。D07 可以比较最近若干帧与保留夹合、释放、换目标等事件的策略。事件提取器只能读取决策时已经到达的观测，用仿真真值挑帧的结果只能作为上界。<sup><a href="datasets.html#ref11" title="Ora · 上下文保留机制">[11]</a></sup></p>
+<p><b>视觉前瞻。</b> ForeAct 将预想的未来观测与子任务描述用于引导动作。D07 先比较训练期前瞻监督，再另测显式生成未来图并用于控制。两条路线的推理成本分别核算。<sup><a href="datasets.html#ref12" title="ForeAct · Visual Foresight Planning">[12]</a></sup></p>
+<p class="fine">截至 2026 年 12 月 19 日，Ora 官方仓库仍将技术报告列为待发布。本节依据项目说明和公开实现，未假设其未披露的训练配方或消融结果。<sup><a href="datasets.html#ref8" title="Ora · 官方仓库">[8]</a></sup></p>
+</section>
+<nav class="pages" aria-label="相邻章节"><a href="real.html">← Zero-shot 评测</a><a href="datasets.html">数据与代码 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v0.2</time></footer>
+</article></div></main>
+<script src="../nav.js"></script>
+<script src="d07.js"></script>
+</body></html>

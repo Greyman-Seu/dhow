@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" role="img" aria-labelledby="title description">
+<title id="title">从历史观察到下一步动作</title>
+<desc id="description">三帧夹钳开合历史组成不定长输入。策略根据输出请求返回位置框或动作轨迹。</desc>
+<defs>
+ <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#30475f" stroke-width=".8"/></pattern>
+ <g id="frame"><rect width="106" height="128" rx="12" fill="#203e5b" stroke="#7697b5" stroke-width="1.8"/><path d="M15 20v-5h6m64 0h6v5M15 108v5h6m64 0h6v-5" stroke="#7c9eb9" stroke-width="2" fill="none"/></g>
+ <g id="tongs" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M28 94l16-60q2-7 9-7t9 7l16 60" stroke-width="5"/>
+  <path d="M24 83l3 12 5 3m50-15-3 12-5 3" stroke-width="8"/>
+  <circle cx="53" cy="30" r="6" fill="#203e5b" stroke-width="3"/>
+ </g>
+</defs>
+<rect width="560" height="250" fill="#142a44"/><rect width="560" height="250" fill="url(#grid)"/>
+<g transform="translate(28 61)" color="#95b5cc"><use href="#frame"/><use href="#tongs"/></g>
+<g transform="translate(107 61)" color="#ffac7d"><use href="#frame"/><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M47 94l-3-60q0-7 9-7t9 7l-3 60" stroke-width="5"/><path d="M45 82l2 14m14-14-2 14" stroke-width="8"/><circle cx="53" cy="30" r="6" fill="#203e5b" stroke-width="3"/></g></g>
+<g transform="translate(186 61)" color="#e3eff7"><use href="#frame"/><rect width="106" height="128" rx="12" fill="none" stroke="#bedbe7" stroke-width="2.2"/><use href="#tongs"/></g>
+<g stroke="#a5c3de" stroke-width="2" fill="none"><path d="M43 211h235l-7-5m7 5-7 5"/><path d="M303 125h56M359 125V73q0-5 5-5h43M359 125v52q0 5 5 5h43"/></g>
+<circle cx="359" cy="125" r="6" fill="#90d6cd"/>
+<g fill="#203e5b" stroke="#63839f" stroke-width="1.6"><rect x="412" y="28" width="118" height="80" rx="11"/><rect x="412" y="142" width="118" height="80" rx="11"/></g>
+<g fill="none" stroke="#94ddd2" stroke-width="2.5"><rect x="445" y="49" width="53" height="38" rx="1"/><path d="M435 54V41h14m45 0h13v13m-72 29v12h14m45 0h13V83"/></g>
+<g stroke="#ffac7d" fill="#203e5b" stroke-width="2.7"><path d="M431 202C456 205 464 154 507 163" fill="none"/><path d="M497 154l12 9-13 7" fill="none"/><circle cx="431" cy="202" r="4"/><circle cx="451" cy="194" r="4"/><circle cx="470" cy="176" r="4"/></g>
+</svg>

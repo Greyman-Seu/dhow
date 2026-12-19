@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="用夹钳的开合次数，检验模型是否真的读取历史。">
+<title>DexJoCo 实验 · SageVLA-D07 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d07.css">
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　04　DexJoCo 实验</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
+<a href="index.html">01　想法与动机</a>
+<a href="method.html">02　输入与输出模板</a>
+<a href="training.html">03　历史与短 CoT</a>
+<a href="dexjoco.html" aria-current="page">04　DexJoCo 实验</a>
+<a class="sub" href="#s4-1">4.1　标准评测</a>
+<a class="sub" href="#s4-2">4.2　成对历史</a>
+<a class="sub" href="#s4-3">4.3　成对正确率</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　Zero-shot 评测</a>
+<a href="papers.html">07　相关工作</a>
+<a href="datasets.html">08　数据与代码</a>
+</nav></details>
+<article>
+<span class="kicker">04　/　DEXJOCO　·　SageVLA-D07</span>
+<h1>在 DexJoCo 上验证历史输入</h1>
+<p class="intro">保留一条能与 D0 对齐的标准评测线。另建一条诊断线，用配对试验检验策略是否真的利用了新增证据。</p>
+<section id="s4-1"><span class="kicker">4.1　/　标准评测</span><h2>标准线　·　D0 的 DexJoCo 口径</h2>
+<p>使用 D0 对应的 MuJoCo 版 DexJoCo，固定 <code>rand-obj</code> 设置。公开 D0 在 6 个单臂、5 个双臂任务上适配一个 System 1，每任务 100 条示教、50 次评测，按任务等权平均。原文报告的 66.18% 是 D0 的历史参考值。D07 的复现值与结果均待测。<sup><a href="datasets.html#ref3" title="SageVLA-D0 · 表 5 与附录 C.1">[3]</a><a href="datasets.html#ref5" title="DexJoCo · 论文">[5]</a><a href="datasets.html#ref14" title="D0 · DexJoCo 公开模型卡">[14]</a></sup></p>
+<p><b>R0 单列论文配方。</b> D0 附录 C 表 10 的 DexJoCo 适配使用连续状态，更新 20 万步，动作流匹配、视频前瞻、FAST 动作预测的损失权重为 1∶1∶1。公开动作分支的默认配置有差别，若无法恢复原训练配方，注明使用公开权重复评。R0 只作标准参照，其他消融从同一份未适配目标任务的初始权重出发。<sup><a href="datasets.html#ref3" title="SageVLA-D0 · 表 5 与附录 C.1">[3]</a><a href="datasets.html#ref24" title="D0 · 公开动作分支与配置">[24]</a></sup></p>
+<table><thead><tr><th scope="col">先导任务</th><th scope="col">选择理由</th><th scope="col">观察什么</th></tr></thead><tbody><tr><td data-col="先导任务">Pinch Tongs</td><td data-col="选择理由">重复动作容易回到相似外观。</td><td data-col="观察什么">标准成功率、额外夹合次数、换阶段时的停顿。</td></tr><tr><td data-col="先导任务">Pick Bucket</td><td data-col="选择理由">盒子在桶内并满足抬升条件才成功。<sup><a href="datasets.html#ref7" title="Pick Bucket · 环境判据">[7]</a></sup></td><td data-col="观察什么">检查局部特写能否改善放入或抓取，单列放入成功和最终抬升。</td></tr><tr><td data-col="先导任务">Bimanual Hanoi</td><td data-col="选择理由">双手、多次转移，容易混淆动作阶段。</td><td data-col="观察什么">记录第一次不合法转移及其之前的历史是否完整。</td></tr></tbody></table>
+<p>建议先对三个任务各跑 10 个相同初始种子筛查实现错误。完整比较再用 11 个任务的相同初始状态列表，每组 550 次。三任务筛查结果单列，避免与全量平均混用。</p>
+</section>
+<section id="s4-2"><span class="kicker">4.2　/　成对历史</span><h2>诊断线　·　把两次和三次分开</h2>
+<ol class="steps">
+<li><b>构造可复现的决策点。</b> 在仿真中保存夹钳被举起且处于张开状态的快照。分别执行两次和三次真实闭合后返回同一可观测状态。诊断环境单独记录计数，在决策前暂停原有成功终止。</li>
+<li><b>让两条历史在长度上匹配。</b> 随机化停顿位置和持续时间，平衡总闭合时长。两组使用相同采样时刻、视角、总时长与输入预算。检查本体状态、当前画面、提示词和最近动作是否暗示答案。</li>
+<li><b>只替换历史。</b> 离线配对测试共用完全相同的当前观察和状态，保留两条真实历史，分别设定下一动作标签。若实机或仿真无法完全对齐，匹配误差和筛除率一起报告。</li>
+<li><b>回到闭环。</b> 从各自物理快照继续，记录夹钳关节是否再次完成闭合。两次组应再夹一次，三次组应维持举起。两组都必须达到目标并在约定窗口内没有额外闭合。</li>
+</ol>
+<p><b>排除看一帧就能猜次数。</b> 下面四条节奏等概率出现。0 是张开，1 是闭合，每段连续闭合只算一次。每条都有四个闭合时刻，最后六个时刻完全相同。对任一固定帧，两类历史出现闭合的概率相同。</p>
+<table><thead><tr><th scope="col">完成次数</th><th scope="col">等长序列甲</th><th scope="col">等长序列乙</th></tr></thead><tbody><tr><td data-col="完成次数">两次</td><td data-col="等长序列甲"><code>000011001100</code></td><td data-col="等长序列乙"><code>001100001100</code></td></tr><tr><td data-col="完成次数">三次</td><td data-col="等长序列甲"><code>000101001100</code></td><td data-col="等长序列乙"><code>001010001100</code></td></tr></tbody></table>
+<p>四条节奏只用于检查实验。正式测试在连续轨迹上增加节奏、相位和闭合持续时间的变化，让两类都出现短闭合与长闭合，整组留出新节奏。另用单帧、末六帧、总时长和本体状态分别训练简单分类器，检查捷径。</p>
+<p class="note"><b>避免标签泄漏。</b> 仿真计数器只用于配对、打标签和判分。策略输入中隐藏计数、成功位、脚本阶段、文件名和未来帧。模型若只输出正确文字却没有改变实际夹合动作，不能通过动作诊断。</p>
+</section>
+<section id="s4-3"><span class="kicker">4.3　/　成对正确率</span><h2>一项能直接读懂的指标</h2>
+<p><strong>成对正确率</strong>等于两个分支都执行正确的配对数除以有效配对总数。若模型每次都继续夹，在标签平衡时单条准确率可达 50%，成对正确率仍为 0。对随机策略使用相同采样噪声做配对并跨种子复测。</p>
+<p>另记录单支正确率、少夹率、过夹率、初始抓持失败率与动作首包耗时。固定同一批配对编号，用成对重采样给出差值区间。确认集的种子和物体不参与选择模板。</p>
+</section>
+<nav class="pages" aria-label="相邻章节"><a href="training.html">← 历史与短 CoT</a><a href="ablation.html">消融计划 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v0.2</time></footer>
+</article></div></main>
+<script src="../nav.js"></script>
+<script src="d07.js"></script>
+</body></html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="查看训练数据、采集清单、计分规则和论文源码。">
+<title>数据与代码 · SageVLA-D07 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d07.css">
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　08　数据与代码</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
+<a href="index.html">01　想法与动机</a>
+<a href="method.html">02　输入与输出模板</a>
+<a href="training.html">03　历史与短 CoT</a>
+<a href="dexjoco.html">04　DexJoCo 实验</a>
+<a href="ablation.html">05　消融计划</a>
+<a href="real.html">06　Zero-shot 评测</a>
+<a href="papers.html">07　相关工作</a>
+<a href="datasets.html" aria-current="page">08　数据与代码</a>
+<a class="sub" href="#s8-1">8.1　数据来源</a>
+<a class="sub" href="#s8-2">8.2　多任务训练</a>
+<a class="sub" href="#s8-3">8.3　验证顺序</a>
+<a class="sub" href="#s8-4">8.4　采集和计分工具</a>
+<a class="sub" href="#s8-5">8.5　资料与代码定位</a>
+</nav></details>
+<article>
+<span class="kicker">08　/　DATA & CODE　·　SageVLA-D07</span>
+<h1>训练数据与实验代码</h1>
+<p class="intro">先用同一批示教构造多种输入，按回合切分后再生成模板。保留每条样本从何而来、哪些字段在决策时可见。</p>
+<div class="quick"><a href="#s8-4">采集与计分工具 ↓</a><a href="#s8-5">文献与源码 ↘</a></div>
+<section id="s8-1"><span class="kicker">8.1　/　数据来源</span><h2>第一批数据</h2>
+<table><thead><tr><th scope="col">来源</th><th scope="col">可构造的样本</th><th scope="col">使用约束</th></tr></thead><tbody><tr><td data-col="来源">D0 C350</td><td data-col="可构造的样本">作为共享初始化起点，记录配置与校验值。</td><td data-col="使用约束">先确认是哪个训练阶段、是否已见评测任务和词表版本。</td></tr><tr><td data-col="来源">DexJoCo 训练回合</td><td data-col="可构造的样本">当前观察、历史子序列、动作目标、短期未来帧。</td><td data-col="使用约束">同一轨迹的衍生样本不能跨训练与测试。公开 D0 适配权重仅用于管线自检。</td></tr><tr><td data-col="来源">仿真重放</td><td data-col="可构造的样本">目标框、局部视图、事件计数与成对历史。</td><td data-col="使用约束">特权信息用于监督或评分。自动裁剪用可部署定位器，真值裁剪单独标注。</td></tr><tr><td data-col="来源">真机对照采集</td><td data-col="可构造的样本">重复夹合、改令、局部遮挡。</td><td data-col="使用约束">动作时间戳、真实输入和独立判分视频分轨保存。</td></tr></tbody></table>
+</section>
+<section id="s8-2"><span class="kicker">8.2　/　多任务训练</span><h2>五类任务怎么训练？</h2>
+<p>先固定动作监督。对同一条示教，先按回合划分，再在每次访问时抽一份与现有标签兼容的模板，避免有更多标注的轨迹重复获得动作权重。若训练同一动作的多份模板，按份数平分样本权重。其他任务按标签可用性采样，缺失标签不计算损失。文字与框坐标使用相应目标 token 的交叉熵，动作沿用有效维度掩码下的流匹配损失，前瞻先回归固定视觉编码器的短期未来表示。Goal Image 的具体生成接口留待确定。</p>
+<p>混合训练时记录各任务实际采样占比、有效监督量、动作验证集回退和计算成本。主实验对齐动作样本数，另给出训练算力对齐的结果。优先验证多任务是否反过来改善动作。</p>
+</section>
+<section id="s8-3"><span class="kicker">8.3　/　验证顺序</span><h2>第一轮落地顺序</h2>
+<table><thead><tr><th scope="col">阶段</th><th scope="col">先交付的证据</th><th scope="col">出现问题时先查什么</th></tr></thead><tbody><tr><td data-col="阶段">一　接口</td><td data-col="先交付的证据">锁定 C350、数据来源和目标留出清单。跑通 A0、A1 与 R0 的独立记录。</td><td data-col="出现问题时先查什么">单样本和混合长度是否一致，改变标签会不会影响动作。</td></tr><tr><td data-col="阶段">二　上下文</td><td data-col="先交付的证据">先做 H0/H1 和 I0/I1 的离线配对，再执行闭环。</td><td data-col="出现问题时先查什么">短历史、缺失事件、时间戳与单帧捷径。</td></tr><tr><td data-col="阶段">三　输出</td><td data-col="先交付的证据">T0/T1/T2 对照。保留字段解析结果、实际动作和每段时延。</td><td data-col="出现问题时先查什么">给定字段混入自生成评测，或模型完全忽略中间字段。</td></tr><tr><td data-col="阶段">四　泛化</td><td data-col="先交付的证据">按清单采训练示教，开发集锁定策略。同一布局复位，评测已见和未见配对。</td><td data-col="出现问题时先查什么">模型选型是否看过测试目标，控制任务本身能否完成。</td></tr></tbody></table>
+<p>若要测新配对与历史回指，训练前一并锁定两份测试清单。新顺序测试单独报告。视觉前瞻和单双专家随后补充。每一步独立记录负结果，避免把所有变化合并成一个 D07 与 D0 的差值。</p>
+</section>
+<section id="s8-4"><span class="kicker">8.4　/　采集和计分工具</span><h2>真机采集与计分工具</h2>
+<p>第一轮只需要采集 180 条训练示教。工具包给出 36 种目标配对的划分、480 行采集与评测计划，以及两个只用 Python 标准库的脚本。所有结果栏均为空白。</p>
+<div class="kit"><a download href="D07-Z1-v0.2.zip" class="download">下载 D07 实验包 <span>ZIP　↓</span></a><a href="real.html#s6-2">查看试验预算和评分规则 →</a></div>
+<ol>
+<li>按照 <code>pair_whitelist.csv</code> 区分训练、开发、测试配对。只用 <code>collection_schedule.csv</code> 中训练阶段的示教更新模型。</li>
+<li>按每一行的左右位置摆放海绵和盘子。只把任务指令和正常观测传给策略，隐藏编号、目标答案与数据划分。</li>
+<li>复制计划表为 <code>records.csv</code>，每种策略单独记录。完成 240 次正式试验后运行 <code>python3 score.py records.csv</code>，对 30 个布局按组重采样。</li>
+</ol>
+<p class="fine">如需复现空表，把 <code>make_schedule.py</code> 复制到空目录运行。计分程序会检查缺失与重复试次，现场是否超时、松手或误放由评测人员判定。</p>
+</section>
+<section id="s8-5"><span class="kicker">8.5　/　资料与代码定位</span><h2>资料与代码定位</h2>
+<ol class="refs"><li id="ref1"><span>[01]</span><div><a href="D07-Z1-v0.2.zip" download>D07 · Zero-shot 实验包 ↓</a><small>采集与计分工具，空白计划和使用说明。</small></div></li><li id="ref2"><span>[02]</span><div><a href="https://dhow.top/project/sys1/">Dhow S1 · 研究笔记 ↗</a><small>参照问题驱动的章节结构，保留两个版本各自的研究问题。</small></div></li><li id="ref3"><span>[03]</span><div><a href="https://arxiv.org/html/2612.02556">SageVLA-D0 · 表 5 与附录 C.1 ↗</a><small>DexJoCo 的输入、任务数、微调和评测口径。</small></div></li><li id="ref4"><span>[04]</span><div><a href="https://github.com/Sage-PhysicalAI/SageVLA-D0/blob/eab826a7a12ef4a39e8e7b6ca5d6e3b287883a7b/src/lerobot/policies/sagevla_d0/sys1.py#L145-L220">D0 · System 1 源码 ↗</a><small>前缀约束、位置编码、K/V 与连续动作专家。</small></div></li><li id="ref5"><span>[05]</span><div><a href="https://arxiv.org/abs/2605.16257">DexJoCo · 论文 ↗</a><small>使用 MuJoCo 版，保持与 D0 对应。</small></div></li><li id="ref6"><span>[06]</span><div><a href="https://github.com/brave-eai/dexjoco/blob/8d23b0fab23b17a58c4b55f3942e17013aaf8267/dexjoco/dexjoco/sim/envs/panda_pinch_tongs_env.py#L568-L603">Pinch Tongs · 环境判据 ↗</a><small>夹钳开合计数、举高条件与成功保持。</small></div></li><li id="ref7"><span>[07]</span><div><a href="https://github.com/brave-eai/dexjoco/blob/8d23b0fab23b17a58c4b55f3942e17013aaf8267/dexjoco/dexjoco/sim/envs/panda_pick_bucket_env.py#L586-L597">Pick Bucket · 环境判据 ↗</a><small>盒子在桶内及桶底抬升条件。</small></div></li><li id="ref8"><span>[08]</span><div><a href="https://github.com/amazon-far/Ora/blob/c7198cb8c6ff0d595ae7601c99a8643bfa03511e/README.md">Ora · 官方仓库 ↗</a><small>模型定位、开放权重和报告状态。</small></div></li><li id="ref9"><span>[09]</span><div><a href="https://github.com/amazon-far/Ora/blob/c7198cb8c6ff0d595ae7601c99a8643bfa03511e/ora/data/robots.py#L219-L246">Ora · 双臂观测与动作 ↗</a><small>三个视角、双臂状态及 5 个相对位姿点。</small></div></li><li id="ref10"><span>[10]</span><div><a href="https://github.com/amazon-far/Ora/blob/c7198cb8c6ff0d595ae7601c99a8643bfa03511e/ora/inference/trtllm/turn_protocol.py#L45-L105">Ora · 回合路由 ↗</a><small>首 token 路由、动作槽约束及结束条件。</small></div></li><li id="ref11"><span>[11]</span><div><a href="https://github.com/amazon-far/Ora/blob/c7198cb8c6ff0d595ae7601c99a8643bfa03511e/ora/models/qwen3_5/eviction.py#L103-L144">Ora · 上下文保留机制 ↗</a><small>区分输入的组织方式与注意力缓存的保留策略。</small></div></li><li id="ref12"><span>[12]</span><div><a href="https://arxiv.org/abs/2602.12322">ForeAct · Visual Foresight Planning ↗</a><small>参考未来观测引导动作的思路，区分训练辅助与推理条件。</small></div></li><li id="ref13"><span>[13]</span><div><a href="https://github.com/amazon-far/Ora/blob/c7198cb8c6ff0d595ae7601c99a8643bfa03511e/ora/models/tokenizers/fsq_action.py#L95-L155">Ora · FSQ 动作编解码 ↗</a><small>核对动作片段的 token 数与码本配置。</small></div></li><li id="ref14"><span>[14]</span><div><a href="https://huggingface.co/InternRobotics/SageVLA-D0-Dexjoco">D0 · DexJoCo 公开模型卡 ↗</a><small>公开的任务适配权重可用于检查评测环境。实验需单独记录所用的初始化版本。</small></div></li><li id="ref15"><span>[15]</span><div><a href="https://github.com/amazon-far/Ora/blob/c7198cb8c6ff0d595ae7601c99a8643bfa03511e/docs/playground.md#L175-L194">Ora · Playground 工作流 ↗</a><small>具体运行配置下的 token 限额与试验终止口径。</small></div></li><li id="ref16"><span>[16]</span><div><a href="https://arxiv.org/html/2612.06090v1">SageVLA-A2 · 论文 ↗</a><small>第 2 节与图 5 的可选字段和掩码，第 4.4 节的标注流程，图 9 的真机零样本评测与图 14 的延迟。</small></div></li><li id="ref17"><span>[17]</span><div><a href="https://huggingface.co/InternRobotics/SageVLA-A2-base">SageVLA-A2 · 模型卡 ↗</a><small>基座支持的机器人、历史帧、动作片段及推理条件。</small></div></li><li id="ref18"><span>[18]</span><div><a href="https://github.com/Sage-PhysicalAI/SageVLA-A-series/blob/677cb150311868e44aa1cdfeb3ea2d994e468f36/src/lerobot/policies/sagevla_a2/context_sampling_sagevla_a2.py#L45-L60">A2 · 历史抽样 ↗</a><small>固定步距从当前时刻向前取历史，开局允许历史不足。</small></div></li><li id="ref19"><span>[19]</span><div><a href="https://github.com/Sage-PhysicalAI/SageVLA-A-series/blob/677cb150311868e44aa1cdfeb3ea2d994e468f36/src/lerobot/policies/sagevla_a2/transform_sagevla_a2.py#L332-L399">A2 · 模板与请求 ↗</a><small>任务、控制方式、预测模式与有序输出列表。</small></div></li><li id="ref20"><span>[20]</span><div><a href="https://github.com/Sage-PhysicalAI/SageVLA-A-series/blob/677cb150311868e44aa1cdfeb3ea2d994e468f36/src/lerobot/policies/sagevla_a2/transform_sagevla_a2.py#L528-L579">A2 · 给定与生成 ↗</a><small>同一字段不能既给定又生成。不同字段可共存，给定字段须排在生成字段之前。</small></div></li><li id="ref21"><span>[21]</span><div><a href="https://github.com/Sage-PhysicalAI/SageVLA-A-series/blob/677cb150311868e44aa1cdfeb3ea2d994e468f36/src/lerobot/policies/sagevla_a2/modeling_sagevla_a2.py#L861-L873">A2 · 动作掩码 ↗</a><small>动作专家的可见范围在离散动作起始位之前截止。</small></div></li><li id="ref22"><span>[22]</span><div><a href="https://github.com/Sage-PhysicalAI/SageVLA-A-series/blob/677cb150311868e44aa1cdfeb3ea2d994e468f36/src/lerobot/policies/sagevla_a2/modeling_sagevla_a2.py#L1248-L1320">A2 · 推理路径 ↗</a><small>可选文字、两种预测顺序和连续动作条件。</small></div></li><li id="ref23"><span>[23]</span><div><a href="https://github.com/Sage-PhysicalAI/SageVLA-A-series/blob/677cb150311868e44aa1cdfeb3ea2d994e468f36/tutorials/pretrain_sagevla_a2.md#L32-L97">A2 · 标注与预训练配方 ↗</a><small>语言标注文件、上一段动作描述、字段采样、历史长度和各项损失。</small></div></li><li id="ref24"><span>[24]</span><div><a href="https://github.com/Sage-PhysicalAI/SageVLA-D0/blob/eab826a7a12ef4a39e8e7b6ca5d6e3b287883a7b/src/lerobot/policies/sagevla_d0/sys1.py#L31-L139">D0 · 公开动作分支与配置 ↗</a><small>核对动作分支默认值。论文联合训练配方见 [3] 附录 C 表 10。</small></div></li><li id="ref25"><span>[25]</span><div><a href="https://arxiv.org/html/2609.05533v1">SimpleMemVLA · 历史与事件干预 ↗</a><small>第 3 节的带时间戳视频，图 5 的事件遮蔽与图 7 的读出分析。</small></div></li><li id="ref26"><span>[26]</span><div><a href="https://arxiv.org/html/2611.34538v1">DTU-Bench · 执行中更新指令 ↗</a><small>对照从起点给新目标和半途更换目标，分阶段记录改令响应。</small></div></li><li id="ref27"><span>[27]</span><div><a href="https://arxiv.org/html/2407.08693v2">ECoT · 空间与动作推理 ↗</a><small>第 4 节的子任务、空间框与末端位置标注。</small></div></li></ol>
+</section>
+<nav class="pages" aria-label="相邻章节"><a href="papers.html">← 相关工作</a><a href="./">D07 首页 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v0.2</time></footer>
+</article></div></main>
+<script src="../nav.js"></script>
+<script src="d07.js"></script>
+</body></html>
