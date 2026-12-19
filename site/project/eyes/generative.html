@@ -14,7 +14,7 @@
 .gen-demo select,.gen-demo input{font:inherit;color:inherit;max-width:100%;background:white;border:1px solid #b9c8d3;border-radius:6px;padding:5px 8px}
 .gen-demo input{width:7em}.gen-demo output{font:600 1.3rem var(--mono);color:#14596c;display:block;margin:10px 0}
 .gen-demo small{color:var(--muted);line-height:1.6;display:block}.gen-demo p{margin:10px 0}.gen-demo blockquote{margin:14px 0;padding:14px;background:white;border-left:3px solid #187575}
-</style></head>
+#budget label{margin:8px 0}#budget input{box-sizing:border-box;width:8em}article h2,article h3{scroll-margin-top:18px}</style></head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
@@ -25,8 +25,8 @@
 <article><div class="kicker">DHOW EYES　/　GENERATIVE VR180　·　需求与调研</div>
 <h1>生成式 VR180</h1>
 <p class="intro">朋友在桌子后面举起手，银色装甲从手腕覆盖到肩膀。放下手时，桌沿仍然挡住前臂。戴上 Vision Pro，左右眼看到的护腕要落在同一只手上。</p>
-<div class="note"><b>首个实验 · 人物变身</b>　先用 Q3U 的一颗镜头验证指定人物的局部编辑。改成同向双目后，先做离线立体回放，再测直播。当前尚无生成样片或头显实测。</div>
-<p><a href="#cases">六个场景</a>　<a href="#survey">模型调研</a>　<a href="#cost">费用估算</a>　<a href="#stereo">双目合成</a>　<a href="#pilot">验证顺序</a></p>
+<div class="note"><b>首个实验 · 连续换词</b>　用同一条 Q3U 单目视频，现场输入“换上装甲”“房间变森林”“只改杯子”，随时恢复原画。先在单张 5090 上验证，再做双目回放与 Vision Pro 直播。生成与头显效果尚未实测。</div>
+<p><a href="#cases">六个场景</a>　<a href="#survey">模型调研</a>　<a href="#cost">云端费用</a>　<a href="#training">训练资源</a>　<a href="#demo">5090 单目 Demo</a>　<a href="#stereo">双目合成</a>　<a href="#pilot">验证顺序</a></p>
 <h2 id="cases">01　同一段原片，两种体验</h2>
 <p><b>VR180 影像</b>保存可重放的真实记录，离线导出多个版本。<b>远程临场</b>允许观看者实时触发、切换和撤销效果。机器人视觉始终取真实观测。三条产品线共享采集与空间标定。</p>
 <div class="gen-demo"><label><b>场景脚本</b><select id="scene" aria-label="选择场景"><option>人物变身</option><option>世界变换</option><option>物体替换</option><option>RC 探索</option><option>生成式回忆</option><option>空间交互</option></select></label>
@@ -38,7 +38,13 @@
 <tr><td data-col="场景">RC 探索</td><td data-col="首版做法">草地变发光森林，真实障碍物轮廓保留。驾驶端独立显示原画。</td><td data-col="失败信号">石块消失，虚构地面覆盖真实障碍。</td></tr>
 <tr><td data-col="场景">生成式回忆</td><td data-col="首版做法">同段录像导出原片、童话和太空版本，保存编辑参数与时间轴。</td><td data-col="失败信号">切换版本后动作不同步，原片被覆盖。</td></tr>
 <tr><td data-col="场景">空间交互</td><td data-col="首版做法">桌面定位虚拟生物，用真实距离触发动作。</td><td data-col="失败信号">转头后锚点漂移，遮挡后重复触发。</td></tr></tbody></table>
-<h2 id="survey">02　现有模型能做什么</h2>
+<h2 id="survey">02　实时编辑模型与工具</h2>
+<p><b>选型标准</b>　保持摄像头输入，直接输入没见过的指令，在人物、物体和环境之间切换。每次换效果都不应重新训练或更换权重。下表为项目方报告，尚未接入本机测试。</p>
+<table><thead><tr><th>本地候选</th><th>公开能力</th><th>本轮验证</th></tr></thead><tbody><tr><td data-col="本地候选"><a href="https://github.com/tensorforger/FluxRT">FluxRT ↗</a><br>FLUX.2-klein-4B</td><td data-col="公开能力">实时编辑管线，支持摄像头、动态换词和参考图。5090 跑 512 × 512，报告 20–40 fps、约 200 ms 端到端延迟。</td><td data-col="本轮验证">首测交互。关闭参考图，连续切换人物、物体、背景，观察快速运动时纹理闪烁。</td></tr>
+<tr><td data-col="本地候选"><a href="https://github.com/jd-opensource/JoyAI-Video-Edit">JoyAI-Video-Edit ↗</a><br><a href="https://arxiv.org/abs/2608.03974">论文</a> · <a href="https://huggingface.co/jdopensource/JoyAI-Video-Edit">权重</a></td><td data-col="公开能力">16B 自回归视频编辑。项目报告单张 5090（32 GB）可达 840 × 480、24 fps。</td><td data-col="本轮验证">同片对照动作连续性。测试换词是否要重置历史缓存，单列停顿时长与旧效果残留。</td></tr>
+<tr><td data-col="本地候选"><a href="https://nvlabs.github.io/Sana/docs/sana_streaming/">SANA-Streaming ↗</a><br><a href="https://arxiv.org/abs/2605.30409">论文</a> · <a href="https://github.com/NVlabs/Sana">代码</a></td><td data-col="公开能力">2B 视频编辑模型，提供双向模型微调与长视频训练入口。论文推理优化与公开 BF16 脚本需分别测量。</td><td data-col="本轮验证">研究长时间编辑是否漂移。先跑公开权重，记录显存、速度、可用的实时接口。</td></tr>
+<tr><td data-col="本地候选"><a href="https://github.com/Soul-AILab/Loxi-Edit">Loxi-Edit ↗</a><br><a href="https://arxiv.org/abs/2612.12697">论文</a></td><td data-col="公开能力">参考图驱动人物替换。论文用 4 张 RTX PRO 6000 达到 41 fps，平均稳态延迟 397 ms。</td><td data-col="本轮验证">人物身份保持对照。公开离线推理与论文多卡部署分开评估，不计入单卡通用编辑成绩。</td></tr></tbody></table>
+<h3>云端对照与辅助工具</h3>
 <p><a href="https://fal.ai/lucy-2.5">Lucy 2.5 演示</a>覆盖试衣、商品替换、空间编辑、社交互动与直播。可借鉴的交互是边看边改、用参考图固定造型、连续修改不同对象。公开演示没有给出双鱼眼标定、左右一致性或头显端到端时延。</p>
 <table><thead><tr><th>候选方案</th><th>公开依据</th><th>在 Dhow Eyes 中怎么试</th></tr></thead><tbody>
 <tr><td data-col="候选方案"><a href="https://fal.ai/models/decart/lucy-2-5/realtime">Lucy 2.5 实时端点</a></td><td data-col="公开依据">fal 标称 30 fps，WebRTC 输入与返回，支持文字和参考图。</td><td data-col="在 Dhow Eyes 中怎么试">先传单目校正视图，测指令到首个正确变化、动作滞后和背景误改。双眼独立调用只作对照。</td></tr>
@@ -50,16 +56,41 @@
 <h3 id="cost">云端试验费用</h3>
 <div class="gen-demo"><label>单路处理秒数<input id="secs" type="number" min="0" max="86400" value="60" step="1" required></label><output id="price" aria-live="polite">US$1.20 – 2.40</output><small>2026.12.19 核对时，<a href="https://fal.ai/models/decart/lucy-2-5/realtime">fal 实时接口页</a>显示 US$0.02/秒，<a href="https://fal.ai/lucy-2.5">产品页</a>写 US$0.04/秒。按两种标价分别估算，实际以运行前报价和账单为准。未计重试、网络与存储。</small></div>
 <p>先用经同意的成人测试素材。家庭影像默认留在本地，原片只读，生成版本单独标记。只有获准的片段才进入云端，服务密钥留在工作站。</p>
-<h2 id="stereo">03　把二维编辑变成立体体验</h2>
+<h2 id="training">03　训练资源与预算</h2>
+<p><b>首轮训练用量为 0 卡时。</b> 先用一张 RTX 5090 做推理。对同一批未参与调参的指令评估，确认错误来自生成模型之后再决定是否训练。</p>
+<table><thead><tr><th>依据</th><th>公开训练规模</th><th>预算边界</th></tr></thead><tbody><tr><td data-col="依据"><a href="https://arxiv.org/html/2605.30409v1">SANA 论文附录 B</a></td><td data-col="公开训练规模">约 1,000 万短片中，过滤后预训练用 700 万、SFT 用 100 万。另有 1 万条一分钟视频。双向阶段 32 × H100、约 10 万步，每卡 batch 2。</td><td data-col="预算边界">全局 batch 64，约 640 万次样本取用。另有长视频训练阶段，不能从步数直接换算完整训练天数。</td></tr>
+<tr><td data-col="依据"><a href="https://nvlabs.github.io/Sana/docs/sana_streaming/">SANA 微调示例</a></td><td data-col="公开训练规模">公开 1,000 对样例，720p 双向微调命令启动 8 个进程。</td><td data-col="预算边界">可尝试 8 × A800 80 GB，先测显存和步时。示例规模不代表复现完整能力所需数据量。</td></tr>
+<tr><td data-col="依据"><a href="https://arxiv.org/pdf/2612.12697#page=14">Loxi 表 2–3</a></td><td data-col="公开训练规模">14B 教师 2,000 + 3 × 1,000 步。1.3B 学生 CTFT 4,000 步，DMD 2,000 次迭代。有效 batch 64，480 × 832 或竖屏。</td><td data-col="预算边界">DMD 包含 400 次生成器更新。各阶段算量不同，训练卡数和总卡时未核实。</td></tr>
+<tr><td data-col="依据">JoyAI / Lucy / <a href="https://minimax.cn/news/minimax-hailuo-02">MiniMax 海螺 02</a></td><td data-col="公开训练规模">未查到可复核的完整训练卡时。海螺 02 公布参数量为前代 3 倍、数据量为 4 倍。</td><td data-col="预算边界">保留为能力和规模参考。海螺短片生成与连续摄像头编辑分开看。</td></tr></tbody></table>
+<h3>试训怎么排卡</h3>
+<p>先用原片、指令、目标视频组成配对样本，覆盖换装、材质、场景和保持原画。按人物与地点划分训练集和测试集，留出全新指令组合。保留遮挡和转身片段，比较微调前后的指令泛化与时间一致性。</p>
+<div class="gen-demo" id="budget"><b>单阶段卡时估算</b><p>预热后测 100 步，填入平均步时。默认值仅为算例。</p>
+<label>GPU 张数<input id="cards" type="number" min="1" max="4096" required value="8"></label>
+<label>优化步数<input id="steps" type="number" min="1" max="10000000" required value="2000"></label>
+<label>秒 / 步（含梯度累积）<input id="stepsec" type="number" min="0.001" step="any" required value="10"></label>
+<output id="hours" aria-live="polite">5.56 小时 · 44.44 GPU 卡时</output><small>耗时 = 步数 × 秒 / 步 ÷ 3600。卡数变化需重测步时。数据生成、验证和存盘另计。</small></div><h2 id="demo">04　Q3U 单目 × RTX 5090 实时 Demo</h2>
+<div class="flowline">Q3U 双鱼眼 HEVC <i>→</i> USB / ADB <i>→</i> Ubuntu 硬解 <i>→</i> 前镜头校正 <i>→</i> 单卡编辑 <i>→</i> 原画与生成画面对照</div>
+<p><b>已测到 Mac 硬解。</b> <a href="q3u.html">Q3U 实测记录</a>中，Camera2 ID 2 输出 3840 × 1920、24 fps，目标 40 Mb/s。逻辑时间戳到 Mac 解码可用为 P50 45.0 ms、P95 59.5 ms。Ubuntu、生成和显示延迟待测。</p>
+<ol><li><b>先跑原画。</b> 在 Ubuntu 移植现有 ADB 接收端，沿用码流分帧和时间戳协议。用 NVDEC 解码 HEVC 到 NV12，保存帧号和时间戳。当前未枚举出 UVC，不能直接把 Q3U 当普通 USB 摄像头打开。</li>
+<li><b>只送一眼。</b> 遮挡前镜头确认它对应合图哪一半。取出 1920 × 1920，用该镜头内参预计算鱼眼到透视图的映射。取中央视场，按比例裁切至 FluxRT 512 × 512 或 JoyAI 840 × 480，保留相同中心区域做比较。</li>
+<li><b>接入模型。</b> 先用录制流确认颜色、方向和尺度，再将校正帧送入 Python 推理入口或虚拟摄像头。两套模型分别跑，预热后再计时。解码持续进行，推理入口只留最新可用帧，记录跳帧并保留模型所需的时序缓存。</li>
+<li><b>换词与撤销。</b> 每次提交分配指令编号。旧指令结果晚到时丢弃，撤销立即旁路显示原画。在线预览显示最新帧，离线对照按输入帧号对齐。首轮用工作站显示器，暂不引入 VP 或无线链路。</li></ol>
+<h3>一镜到底 · 60 秒换词测试</h3>
+<table><thead><tr><th>时间</th><th>现场输入</th><th>观察点</th></tr></thead><tbody><tr><td data-col="时间">0–10 s</td><td data-col="现场输入">原画。人物拿起杯子，举手。</td><td data-col="观察点">记录未生成时的动作延迟。</td></tr>
+<tr><td data-col="时间">10–25 s</td><td data-col="现场输入">把外套变成银色装甲，保留脸和手。</td><td data-col="观察点">转身，手臂穿过桌沿，检查遮挡。</td></tr>
+<tr><td data-col="时间">25–40 s</td><td data-col="现场输入">恢复原来的衣服，只把房间变成发光森林。</td><td data-col="观察点">旧装甲是否残留，背景是否抖动。</td></tr>
+<tr><td data-col="时间">40–55 s</td><td data-col="现场输入">恢复房间，只把杯子变成透明水晶。</td><td data-col="观察点">检查手指和杯沿，换成临时想出的指令复测。</td></tr>
+<tr><td data-col="时间">55–60 s</td><td data-col="现场输入">撤销全部编辑。</td><td data-col="观察点">确认没有旧结果覆盖原画。</td></tr></tbody></table>
+<p><b>首轮验收目标（待测）</b>　单路连续运行 60 秒，换词不重启采集，平均每秒至少 15 张新生成帧。每种配置重复 5 轮。分别记录指令到首次正确变化、动作到屏幕显示的 P50 / P95，以及未生效率、重复帧、回退帧与显存峰值。用高速相机同拍真人与显示器核对动作延迟。输入只有 24 fps，不把重复显示算作新增观测。</p><h2 id="stereo">05　把二维编辑变成立体体验</h2>
 <div class="flowline">同步双鱼眼 <i>→</i> 局部视图与深度 <i>→</i> 选人重绘 <i>→</i> 右眼投影与遮挡处理 <i>→</i> VP / VR180 文件</div>
 <ol><li><b>采集。</b> 保留原始 HEVC、IMU、曝光和标定。把帧号与编辑指令生效时间绑定。先验证帧对应关系，云端返回的旧手臂不能直接贴到当前背景。</li>
 <li><b>空间感知。</b> 左右眼取同一区域的校正视图，单独保存人物、手指与前景遮挡掩膜。把语音或手势解析成目标、效果、触发条件和撤销动作。<a href="fisheye-depth.html#focus">局部深度方案</a></li>
 <li><b>生成与合成。</b> 先只改衣物纹理。把左眼编辑层按真实深度投到右眼，用深度测试保留桌沿和手指。右眼独有区域优先取原画。厚装甲改变轮廓时，原始深度已不适用，切换到双眼共享的 3D 几何或缩小编辑范围。</li>
 <li><b>连续性。</b> 用跟踪 ID 和光流稳定蒙版。切镜、丢失、错帧或遮挡无法解释时双眼同步撤销。离线可回看并修补，实时优先保留原画。头动只控制远端相机已有视场中的取景。</li></ol>
-<h2 id="pilot">04　人物变身怎么验证</h2>
+<h2 id="pilot">06　人物变身怎么验证</h2>
 <p>固定机位，成年人站在 1.5–3 m 处。录制 20 秒，依次完成静止、举手触发、手臂越过桌沿、第二人交叉、恢复原画。各方案重放同一段，保留失败帧。</p>
 <table><thead><tr><th>顺序</th><th>对照方法</th><th>判断依据</th></tr></thead><tbody>
-<tr><td data-col="顺序">P0 · 单目</td><td data-col="对照方法">Q3U 前镜头校正后比较 Lucy、5090 局部重绘和 3D 叠加。</td><td data-col="判断依据">逐帧登记身份误换、背景误改、遮挡错误，报告首个正确编辑的延迟。</td></tr>
+<tr><td data-col="顺序">P0 · 单目</td><td data-col="对照方法">先按<a href="#demo">换词脚本</a>比较 FluxRT 与 JoyAI，另测 Lucy 和 3D 叠加。</td><td data-col="判断依据">逐帧登记身份误换、背景误改、遮挡错误，报告首个正确编辑的延迟。</td></tr>
 <tr><td data-col="顺序">P1 · 离线立体</td><td data-col="对照方法">同向改装与标定后，对比独立双眼生成、深度重投影、共享 3D 角色。</td><td data-col="判断依据">检查非遮挡区的垂直视差、左右纹理和近景重影。给同一段原片生成两种风格，戴 VP 盲评。</td></tr>
 <tr><td data-col="顺序">P2 · 实时立体</td><td data-col="对照方法">先测局域网原画，再加入编辑。记录新生成、复用、回退和超时帧。</td><td data-col="判断依据">分开报告光源到显示、触发到变身和头动响应。比较原画与编辑版本 P50 / P95。</td></tr></tbody></table>
 <p>产品验证保留两个问题。用户会不会主动切回另一个版本？第二次观看时，立体重绘是否比同一画面的单目版更有吸引力？<a href="tests.html#edit">查看实验记录要求 →</a></p>
@@ -74,6 +105,7 @@ const el=id=>document.getElementById(id),data=[
 ['把一只小龙放到桌面。当手靠近时，让它飞起来。','移开手再靠近，观察触发次数。转头后检查落点是否仍在桌面。']];
 el('scene').onchange=()=>{const r=data[el('scene').selectedIndex];el('prompt').textContent=r[0];el('check').textContent=r[1]};
 el('secs').oninput=()=>{const v=el('secs'),n=v.valueAsNumber;el('price').textContent=v.validity.valid?'US$'+(n*.02).toFixed(2)+' – '+(n*.04).toFixed(2):'输入 0 到 86400 的整数秒数'};
+el('budget').oninput=()=>{const a=['cards','steps','stepsec'].map(el),h=a[1].valueAsNumber*a[2].valueAsNumber/3600;el('hours').textContent=a.every(x=>x.validity.valid)?h.toFixed(2)+' 小时 · '+(h*a[0].valueAsNumber).toFixed(2)+' GPU 卡时':'请填写有效的正数，卡数与步数需为整数'};
 })();
 </script>
 <nav class="pages" aria-label="翻页"><a href="world.html">← VP 图传与魔幻世界</a><a href="tests.html">实验与验收 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
