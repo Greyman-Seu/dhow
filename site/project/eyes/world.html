@@ -23,14 +23,14 @@
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
 <div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　VP 图传与魔幻世界</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html" aria-current="page">VP 图传与魔幻世界</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<details open class="side"><summary>目录　/　VP 图传与魔幻世界</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html" aria-current="page">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
 <script defer src="../nav.js"></script>
 <article><div class="kicker">DHOW EYES　/　WORLD ENGINE　·　实验设计</div>
 <h1>VP 图传与魔幻世界</h1>
 <p class="intro">从 RC 车的视角看一片草地。切换到魔幻模式，草叶发光、天空出现极光，眼前的石头仍留在原来的位置。第一轮实验要看转头时画面能否跟上、双眼能否看到同一块石头。</p>
 <div class="note"><b>2026.12.19　验证到 Mac 解码</b><br>Q3U 仍为前后双鱼眼。改装前取同一颗镜头供双眼观看，先测单目临场感。Vision Pro 接收、5090 重绘和同向立体显示均待验证。</div>
 <p><a href="#live">原画图传</a>　<a href="#ai">魔幻重绘</a>　<a href="#budget">延迟估算</a>　<a href="#trial">实验顺序</a></p>
-<h2 id="live">01　原画直通</h2>
+<p><a href="generative.html">生成式 VR180 · 六个场景与人物变身 →</a>　<a href="generative.html#cost">Lucy 费用估算</a></p><h2 id="live">01　原画直通</h2>
 <div class="flowline">Q3Probe 1.8 <i>→</i> USB / ADB <i>→</i> Mac 转发 HEVC <i>→</i> 局域网 <i>→</i> Vision Pro</div>
 <p>复用逻辑相机 ID 2 的左右并排码流。Mac 在解码前分出一路，保留帧号、采集时间戳、眼序和标定版本。先用 TCP 单播，发送解码参数和关键帧。队列积压时请求新关键帧，丢弃过时的整组画面。再对照 RTP/UDP 的丢包恢复和尾延迟。</p>
 <p>头显端用 Swift 和 Network.framework 收流，<a href="https://developer.apple.com/documentation/videotoolbox/kvtdecompressionpropertykey_realtime">VideoToolbox</a> 解码。先在窗口检查左右半图，再用 <a href="https://developer.apple.com/documentation/compositorservices/drawing-fully-immersive-content-using-metal">Metal 与 Compositor Services</a> 按每眼视线反查鱼眼纹理。转头时在头显本地更新视角。相机固定时，身体平移无法直接看到遮挡物背后。</p>
@@ -39,7 +39,7 @@
 <tr><td>5760 × 2880</td><td data-col="单眼">2880² px</td><td data-col="码率">待测</td><td data-col="延迟">已有画面，待复测</td></tr>
 <tr><td>6944 × 3472</td><td data-col="单眼">3472² px</td><td data-col="码率">80 Mb/s</td><td data-col="P50 / P95">121.7 / 141.4 ms</td></tr></tbody></table>
 <p><a href="q3u.html#capture">改装前实测</a>从逻辑帧时间戳计到 Mac 硬解完成。画布含黑角。直通模式绕过 Mac 解码，需在头显重新计时。先验证 4K，再检查 5.7K 和 7K 的解码兼容性与可读细节。</p>
-<h2 id="ai">02　用 RTX 5090 重绘视野</h2>
+<p><a href="research.html#wireless">对照有线中转、无线直推与移动网络上行 →</a></p><h2 id="ai">02　用 RTX 5090 重绘视野</h2>
 <div class="flowline">NVDEC <i>→</i> 鱼眼校正 <i>→</i> 深度与生成 <i>→</i> 双目合成 <i>→</i> NVENC <i>→</i> VP</div>
 <p>先把 Mac 已保存的码流送到 5090 工作站回放。Ubuntu 上的 USB 接入通过后再直连相机。头显回传带时间戳的朝向，主机先提取 110°–120° 的透影视图，测试 768 和 1024 两档边长。快速转头超出覆盖区时回到原画，记录回退比例。</p>
 <h3>先测一颗镜头</h3>
@@ -47,7 +47,7 @@
 <table><thead><tr><th>候选实现</th><th>公开吞吐量</th><th>验证重点</th></tr></thead><tbody>
 <tr><td><a href="https://github.com/jcelerier/librediffusion">librediffusion</a> · <a href="https://huggingface.co/stabilityai/sd-turbo">SD-Turbo</a></td><td data-col="作者报告">512²，96 fps</td><td data-col="实验">单步 TensorRT，测帧间闪烁</td></tr>
 <tr><td><a href="https://huggingface.co/stabilityai/sdxl-turbo">SDXL-Turbo</a></td><td data-col="作者报告">1024²，26 fps</td><td data-col="实验">同一实现，测并行测深后的余量</td></tr>
-<tr><td><a href="https://github.com/daydreamlive/scope">Scope / VACE 1.3B</a></td><td data-col="社区报告">640 × 368，约 20 fps</td><td data-col="实验"><a href="https://www.reddit.com/r/StableDiffusion/comments/1r2ve60/">控制模式测试</a>，记录历史帧等待</td></tr></tbody></table>
+<tr><td><a href="https://github.com/daydreamlive/scope">Scope / VACE 1.3B</a></td><td data-col="社区报告">640 × 368，约 20 fps</td><td data-col="实验"><a href="https://www.reddit.com/r/StableDiffusion/comments/1r2ve60/i_got_vace_working_in_realtime_2030fps_on_405090/">控制模式测试</a>，记录历史帧等待</td></tr></tbody></table>
 <p>以上为他人在 RTX 5090 上报告的单路吞吐量。双眼合成、传输和显示另测。24 fps 每帧间隔约 41.7 ms，流水线即使跟得上帧率，也可能积累多帧延迟。</p>
 <h3>改装后让两眼共享同一场景</h3>
 <ol><li>按约 65 mm 同向布局<a href="q3u.html#handoff">复核眼序和标定</a>。在真实画面上用 <a href="https://github.com/NVlabs/Fast-FoundationStereo">Fast-FoundationStereo</a> 估计视差和遮挡。</li>
@@ -75,4 +75,4 @@ form.oninput=total;preset.onchange=()=>{fields.forEach((el,i)=>el.value=[[45,2,1
 <li><b>P1 · 单目重绘。</b>同一段草地录像从无特效逐步切到魔法森林。对照 <a href="https://github.com/daydreamlive/StreamDiffusion">StreamDiffusion</a> 和视频模型，记录首帧、稳态帧率、显存与画面滞后。</li>
 <li><b>P2 · 双目直播。</b>通过标定后复测近物遮挡、快速转头与连续 30 分钟运行。初步目标为输出 24 fps、光源到显示 P95 ≤ 250 ms，单列实际生成帧率与复用帧数。</li></ul>
 <p>客户端参考 <a href="https://github.com/alvr-org/alvr-visionos">ALVR visionOS</a> 和 <a href="https://github.com/acuteimmersive/openimmersive">OpenImmersive</a>。另见 <a href="research.html#bench">图传测试方法</a>。</p>
-<nav class="pages" aria-label="翻页"><a href="sys1.html">← Sys1 接口</a><a href="tests.html">实验与验收 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
+<nav class="pages" aria-label="翻页"><a href="sys1.html">← Sys1 接口</a><a href="generative.html">生成式 VR180 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>

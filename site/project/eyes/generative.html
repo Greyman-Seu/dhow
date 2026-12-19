@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>生成式 VR180 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<style>
+.gen-demo{margin:20px 0;padding:clamp(15px,3vw,24px);background:#eef4f8;border-radius:12px}
+.gen-demo label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gen-demo select,.gen-demo input{font:inherit;color:inherit;max-width:100%;background:white;border:1px solid #b9c8d3;border-radius:6px;padding:5px 8px}
+.gen-demo input{width:7em}.gen-demo output{font:600 1.3rem var(--mono);color:#14596c;display:block;margin:10px 0}
+.gen-demo small{color:var(--muted);line-height:1.6;display:block}.gen-demo p{margin:10px 0}.gen-demo blockquote{margin:14px 0;padding:14px;background:white;border-left:3px solid #187575}
+</style></head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　生成式 VR180</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html" aria-current="page">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script defer src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　GENERATIVE VR180　·　需求与调研</div>
+<h1>生成式 VR180</h1>
+<p class="intro">朋友在桌子后面举起手，银色装甲从手腕覆盖到肩膀。放下手时，桌沿仍然挡住前臂。戴上 Vision Pro，左右眼看到的护腕要落在同一只手上。</p>
+<div class="note"><b>首个实验 · 人物变身</b>　先用 Q3U 的一颗镜头验证指定人物的局部编辑。改成同向双目后，先做离线立体回放，再测直播。当前尚无生成样片或头显实测。</div>
+<p><a href="#cases">六个场景</a>　<a href="#survey">模型调研</a>　<a href="#cost">费用估算</a>　<a href="#stereo">双目合成</a>　<a href="#pilot">验证顺序</a></p>
+<h2 id="cases">01　同一段原片，两种体验</h2>
+<p><b>VR180 影像</b>保存可重放的真实记录，离线导出多个版本。<b>远程临场</b>允许观看者实时触发、切换和撤销效果。机器人视觉始终取真实观测。三条产品线共享采集与空间标定。</p>
+<div class="gen-demo"><label><b>场景脚本</b><select id="scene" aria-label="选择场景"><option>人物变身</option><option>世界变换</option><option>物体替换</option><option>RC 探索</option><option>生成式回忆</option><option>空间交互</option></select></label>
+<blockquote id="prompt">只给画面左侧举手的人换上银色装甲。保留面部、动作、桌沿及其他人。</blockquote><p id="check">看手腕越过桌沿，再让第二个人交叉经过。检查角色有没有换人、手指是否穿过护腕。</p><small>切换查看输入与验收动作。此处仅展示脚本，不调用摄像头或付费 API。</small></div>
+<table><thead><tr><th>场景</th><th>首版做法</th><th>失败信号</th></tr></thead><tbody>
+<tr><td data-col="场景">人物变身</td><td data-col="首版做法">选中人物并锁定轨迹，参考图限定角色造型。</td><td data-col="失败信号">多人交叉后身份跳变，手和袖口分离。</td></tr>
+<tr><td data-col="场景">世界变换</td><td data-col="首版做法">先换天空与远景，再分层改变材质。</td><td data-col="失败信号">转头再看时建筑轮廓或地平线改变。</td></tr>
+<tr><td data-col="场景">物体替换</td><td data-col="首版做法">把手中纸杯换成药瓶，单独保留手指遮挡。</td><td data-col="失败信号">瓶身漂浮，握持位置错位。</td></tr>
+<tr><td data-col="场景">RC 探索</td><td data-col="首版做法">草地变发光森林，真实障碍物轮廓保留。驾驶端独立显示原画。</td><td data-col="失败信号">石块消失，虚构地面覆盖真实障碍。</td></tr>
+<tr><td data-col="场景">生成式回忆</td><td data-col="首版做法">同段录像导出原片、童话和太空版本，保存编辑参数与时间轴。</td><td data-col="失败信号">切换版本后动作不同步，原片被覆盖。</td></tr>
+<tr><td data-col="场景">空间交互</td><td data-col="首版做法">桌面定位虚拟生物，用真实距离触发动作。</td><td data-col="失败信号">转头后锚点漂移，遮挡后重复触发。</td></tr></tbody></table>
+<h2 id="survey">02　现有模型能做什么</h2>
+<p><a href="https://fal.ai/lucy-2.5">Lucy 2.5 演示</a>覆盖试衣、商品替换、空间编辑、社交互动与直播。可借鉴的交互是边看边改、用参考图固定造型、连续修改不同对象。公开演示没有给出双鱼眼标定、左右一致性或头显端到端时延。</p>
+<table><thead><tr><th>候选方案</th><th>公开依据</th><th>在 Dhow Eyes 中怎么试</th></tr></thead><tbody>
+<tr><td data-col="候选方案"><a href="https://fal.ai/models/decart/lucy-2-5/realtime">Lucy 2.5 实时端点</a></td><td data-col="公开依据">fal 标称 30 fps，WebRTC 输入与返回，支持文字和参考图。</td><td data-col="在 Dhow Eyes 中怎么试">先传单目校正视图，测指令到首个正确变化、动作滞后和背景误改。双眼独立调用只作对照。</td></tr>
+<tr><td data-col="候选方案"><a href="https://github.com/daydreamlive/scope/blob/main/docs/vace.md">Scope + VACE</a></td><td data-col="公开依据">支持参考图、动作或深度条件和蒙版重绘。项目文档列出的 KREA + VACE 约需 55 GB 显存。</td><td data-col="在 Dhow Eyes 中怎么试">先选轻量配置。单张 32 GB 5090 不按 55 GB 方案排期。对照深度与姿态控制的效果。</td></tr>
+<tr><td data-col="候选方案"><a href="https://github.com/daydreamlive/scope_yolo_mask">Scope YOLO Mask</a></td><td data-col="公开依据">可输出人物、车辆等类别的二值掩膜。</td><td data-col="在 Dhow Eyes 中怎么试">类别检测后还要做实例跟踪。目标丢失时暂停效果，避免转移到另一个人。</td></tr>
+<tr><td data-col="候选方案"><a href="https://github.com/jcelerier/librediffusion">librediffusion</a></td><td data-col="公开依据">作者报告 RTX 5090 单步 SD-Turbo 512² 达 96 fps，SDXL-Turbo 1024² 达 26 fps。</td><td data-col="在 Dhow Eyes 中怎么试">固定同一段输入测纹理跳动、处理队列和峰值显存。单路吞吐不代表双目显示速度。</td></tr>
+<tr><td data-col="候选方案">骨骼驱动与 3D 渲染</td><td data-col="公开依据">拟做对照。用同一个三维角色从左右眼分别渲染。</td><td data-col="在 Dhow Eyes 中怎么试">与视频重绘比较手指穿插、视差和动作响应。复杂外观可离线生成。</td></tr></tbody></table>
+<p>开发资料　<a href="https://github.com/DecartAI/sdk">Decart SDK</a> · <a href="https://docs.platform.decart.ai/models/realtime/video-editing">实时编辑文档</a> · <a href="https://github.com/daydreamlive/StreamDiffusion">StreamDiffusion</a> · <a href="world.html#ai">5090 实验参数与社区报告</a>。接入前按所选平台核对模型版本、输入尺寸与接口。</p>
+<h3 id="cost">云端试验费用</h3>
+<div class="gen-demo"><label>单路处理秒数<input id="secs" type="number" min="0" max="86400" value="60" step="1" required></label><output id="price" aria-live="polite">US$1.20 – 2.40</output><small>2026.12.19 核对时，<a href="https://fal.ai/models/decart/lucy-2-5/realtime">fal 实时接口页</a>显示 US$0.02/秒，<a href="https://fal.ai/lucy-2.5">产品页</a>写 US$0.04/秒。按两种标价分别估算，实际以运行前报价和账单为准。未计重试、网络与存储。</small></div>
+<p>先用经同意的成人测试素材。家庭影像默认留在本地，原片只读，生成版本单独标记。只有获准的片段才进入云端，服务密钥留在工作站。</p>
+<h2 id="stereo">03　把二维编辑变成立体体验</h2>
+<div class="flowline">同步双鱼眼 <i>→</i> 局部视图与深度 <i>→</i> 选人重绘 <i>→</i> 右眼投影与遮挡处理 <i>→</i> VP / VR180 文件</div>
+<ol><li><b>采集。</b> 保留原始 HEVC、IMU、曝光和标定。把帧号与编辑指令生效时间绑定。先验证帧对应关系，云端返回的旧手臂不能直接贴到当前背景。</li>
+<li><b>空间感知。</b> 左右眼取同一区域的校正视图，单独保存人物、手指与前景遮挡掩膜。把语音或手势解析成目标、效果、触发条件和撤销动作。<a href="fisheye-depth.html#focus">局部深度方案</a></li>
+<li><b>生成与合成。</b> 先只改衣物纹理。把左眼编辑层按真实深度投到右眼，用深度测试保留桌沿和手指。右眼独有区域优先取原画。厚装甲改变轮廓时，原始深度已不适用，切换到双眼共享的 3D 几何或缩小编辑范围。</li>
+<li><b>连续性。</b> 用跟踪 ID 和光流稳定蒙版。切镜、丢失、错帧或遮挡无法解释时双眼同步撤销。离线可回看并修补，实时优先保留原画。头动只控制远端相机已有视场中的取景。</li></ol>
+<h2 id="pilot">04　人物变身怎么验证</h2>
+<p>固定机位，成年人站在 1.5–3 m 处。录制 20 秒，依次完成静止、举手触发、手臂越过桌沿、第二人交叉、恢复原画。各方案重放同一段，保留失败帧。</p>
+<table><thead><tr><th>顺序</th><th>对照方法</th><th>判断依据</th></tr></thead><tbody>
+<tr><td data-col="顺序">P0 · 单目</td><td data-col="对照方法">Q3U 前镜头校正后比较 Lucy、5090 局部重绘和 3D 叠加。</td><td data-col="判断依据">逐帧登记身份误换、背景误改、遮挡错误，报告首个正确编辑的延迟。</td></tr>
+<tr><td data-col="顺序">P1 · 离线立体</td><td data-col="对照方法">同向改装与标定后，对比独立双眼生成、深度重投影、共享 3D 角色。</td><td data-col="判断依据">检查非遮挡区的垂直视差、左右纹理和近景重影。给同一段原片生成两种风格，戴 VP 盲评。</td></tr>
+<tr><td data-col="顺序">P2 · 实时立体</td><td data-col="对照方法">先测局域网原画，再加入编辑。记录新生成、复用、回退和超时帧。</td><td data-col="判断依据">分开报告光源到显示、触发到变身和头动响应。比较原画与编辑版本 P50 / P95。</td></tr></tbody></table>
+<p>产品验证保留两个问题。用户会不会主动切回另一个版本？第二次观看时，立体重绘是否比同一画面的单目版更有吸引力？<a href="tests.html#edit">查看实验记录要求 →</a></p>
+<script>
+(function(){
+const el=id=>document.getElementById(id),data=[
+[el('prompt').textContent,el('check').textContent],
+['把暮色中的公园变成魔法森林，保留路面和树干的位置。','转头再回到同一棵树，检查枝干和地平线是否跳变。'],
+['把手里的纸杯变成玻璃药瓶，保持指尖位置。','旋转杯子并用另一只手遮挡，查看握持与反射是否连续。'],
+['让草叶发光，保持前方石头和台阶的形状。','同一路段对照原画，检查是否漏掉障碍。仅在回放或旁观视图试验。'],
+['保留人物动作，分别导出童话森林和月球基地两个版本。','在同一时间点来回切换，检查动作对齐和人物身份。'],
+['把一只小龙放到桌面。当手靠近时，让它飞起来。','移开手再靠近，观察触发次数。转头后检查落点是否仍在桌面。']];
+el('scene').onchange=()=>{const r=data[el('scene').selectedIndex];el('prompt').textContent=r[0];el('check').textContent=r[1]};
+el('secs').oninput=()=>{const v=el('secs'),n=v.valueAsNumber;el('price').textContent=v.validity.valid?'US$'+(n*.02).toFixed(2)+' – '+(n*.04).toFixed(2):'输入 0 到 86400 的整数秒数'};
+})();
+</script>
+<nav class="pages" aria-label="翻页"><a href="world.html">← VP 图传与魔幻世界</a><a href="tests.html">实验与验收 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
