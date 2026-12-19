@@ -4,18 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <title>D05 · 力触融合 · Dhow</title>
+  <title>D05 · 灵巧手触觉与手内操作 · Dhow</title>
   <link rel="icon" href="../../assets/dhow.svg">
   <link rel="stylesheet" href="../../assets/styles.css">
   <link rel="stylesheet" href="../project.css">
   <style>
     .overview { display:grid; grid-template-columns:4fr 5fr; gap:clamp(32px,6vw,76px); align-items:center; padding:clamp(58px,10vw,124px) 0 52px }
     .overview img { display:block; width:100%; height:auto; border-radius:14px; border:1px solid var(--rule) }
-    .overview h1 { margin:12px 0 20px; text-wrap:balance }
+    .overview h1 { margin:12px 0 20px; font-size:clamp(1.5rem,3.15vw,2.6rem); text-wrap:balance }
     .overview p { color:var(--muted); line-height:1.85; margin:14px 0 0; text-wrap:balance }
     .overview p:last-child { color:var(--ink) }
     @media(max-width:800px) {
       .overview { grid-template-columns:1fr; padding:46px 0 0; gap:30px }
+      .overview h1 { font-size:clamp(1.5rem,8vw,2.3rem) }
     }
   </style>
 </head>
@@ -28,12 +29,12 @@
   <main class="wrap" id="main">
     <div class="overview">
       <article>
-        <div class="kicker">04　/　研究项目</div>
-        <h1>D05 · 力触融合</h1>
-        <p>D05 延续 D0 的腕部力觉反馈，为灵巧手增加触觉分支，让机械臂和手指协同调整动作。</p>
-        <p>物体刚开始滑动时，机器人能否结合腕部受力和指尖接触的变化，及时稳住物体？</p>
+        <div class="kicker">研究项目　/　代号 D05</div>
+        <h1>灵巧手触觉与手内操作</h1>
+        <p>D05 在 D0 的基础上新增灵巧手触觉分支，将触觉信号转换为各指尖的接触力，为手内操作提供反馈。</p>
+        <p>以手内旋转为例，灵巧手能否根据各指尖的受力变化，协调手指动作，把物体转到目标姿态？</p>
       </article>
-      <img src="contact.svg" width="560" height="250" alt="灵巧手抓握示意，橙色标出腕部力觉与指尖触觉的位置">
+      <img src="contact.svg?v=2" width="560" height="250" alt="触觉信号转换为指尖接触力，用于多指协同旋转物体。">
     </div>
     <nav class="pages" aria-label="相关页面">
       <a href="../">← 项目记录</a>
