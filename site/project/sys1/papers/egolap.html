@@ -68,8 +68,8 @@ article .scores td:not(:first-child),article .scores th:not(:first-child){text-a
 <a class="sub" href="#experiments">05　迁回 Dhow S1</a>
 <div class="group">回到 DHOW S1</div>
 <a href="../training.html#motion-labels">03　运动级 CoT 制标</a>
-<a href="../ablation.html#motion-cot">05　训练与在线消融</a>
-<a href="../real.html#cross-arm">06　跨臂配对实验</a>
+<a href="../libero.html#motion-cot">4.7　训练与在线消融</a>
+<a href="../libero.html#first-run">4.8　跨臂配对实验</a>
 </nav></details>
 <article>
 <span class="kicker">7.23　/　RELATED WORK　·　ZHA ET AL.　/　2026.10</span>
@@ -141,7 +141,7 @@ article .scores td:not(:first-child),article .scores th:not(:first-child){text-a
 <section id="experiments"><span class="kicker">05　/　DHOW S1</span>
 <h2>先用原决策接口验证训练收益</h2>
 <p>用<a href="../training.html#motion-labels">第 6 轮黑碗示范</a>生成两条可替换的辅助目标。第一条复述工具系位移，第二条说明夹爪为何要保持张开。数值目标保留原精度，决策题从相同的原始上下文开始。先匹配监督量并关闭在线解释，看哪种训练更利于区分接近、空抓和遮挡。</p>
-<p>如果想知道每一轮多生成一句理由是否值得，再对同一检查点做<a href="../ablation.html#motion-cot">直接决策、每轮解释、按需解释</a>的对照。最后分别测试<a href="../real.html#cross-arm">同机型换配置与整机型留出</a>。这是 Dhow S1 拟做的实验，结果待测。</p>
+<p>如果想知道每一轮多生成一句理由是否值得，再对同一检查点做<a href="../libero.html#motion-cot">直接决策、每轮解释、按需解释</a>的对照。最后分别测试<a href="../libero.html#cross-arm">同机型换配置与整机型留出</a>。这是 Dhow S1 拟做的实验，结果待测。</p>
 </section>
 <nav class="pages"><a href="../papers.html#egolap">← 返回相关工作</a><a href="pi1.html#runtime">π1 如何在线更新运动策略 →</a></nav>
 <footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-17">2026.12.17</time></footer>

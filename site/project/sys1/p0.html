@@ -23,10 +23,8 @@ button:disabled{opacity:.45}
 <details class="side" open><summary>目录　/　04　P0 黑碗抓放</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html">02　方法</a>
 <a href="training.html">03　数据与训练</a>
-<a href="libero.html">04　仿真实验</a>
-<a href="p0.html" aria-current="page">P0　黑碗抓放实录</a><a href="#demo" class="sub">01　逐轮看示范</a><a href="#program" class="sub">02　上下文程序</a><a href="#live" class="sub">03　在线调用</a><a href="#run" class="sub">04　运行实验</a><a href="#sources" class="sub">05　数据来源</a><a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机迁移</a>
-<a href="papers.html">07　相关工作</a>
+<a href="libero.html">04　跨本体实验</a>
+<a href="p0.html" aria-current="page">P0　黑碗抓放实录</a><a href="#demo" class="sub">01　逐轮看示范</a><a href="#program" class="sub">02　上下文程序</a><a href="#live" class="sub">03　在线调用</a><a href="#run" class="sub">04　运行实验</a><a href="#sources" class="sub">05　数据来源</a><a href="papers.html">07　相关工作</a>
 </nav></details>
 <article><span class="kicker">04　/　P0　·　LIBERO SPATIAL</span>
 <h1>谁决定下一步要看什么？</h1>
@@ -141,7 +139,7 @@ python p0.py dynamic --seed 0 --out drawer-0.jsonl \
 <p><a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/8f1084e3132a39270c3a13ebe37270a43ece2a01/libero/libero/bddl_files/libero_spatial/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl">原任务 BDDL</a>　<a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/8f1084e3132a39270c3a13ebe37270a43ece2a01/scripts/create_dataset.py">数据采集代码</a>　<a href="https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/tree/main/libero_spatial">LIBERO 数据集</a>　<a href="p0-LICENSE.txt">Apache 2.0</a></p>
 <p>本页使用 LIBERO 团队发布的 50 条示范中的第一条。抽帧后上下翻转、转为 JPEG 并加上人工分段和参考标签。三维测量工具参考 <a href="https://arxiv.org/html/2612.06021v3">Fast-RUA</a>。分轮提问、动态选图和时间预算是 Dhow S1 的实验设计。</p>
 </section>
-<nav class="pages"><a href="libero.html#pilot">← 返回 P0 计划</a><a href="ablation.html">消融计划 →</a></nav></article></div></main><script src="../nav.js"></script>
+<nav class="pages"><a href="libero.html#pilot">← 返回 P0 计划</a><a href="libero.html#controls">消融计划 →</a></nav></article></div></main><script src="../nav.js"></script>
 <script src="p0-data.js?v=dynamic2"></script>
 <script>
 (()=>{

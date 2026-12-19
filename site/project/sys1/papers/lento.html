@@ -1928,7 +1928,7 @@ target:
 <h3>优先跑黑碗任务</h3>
 <p>固定同一个目标点和执行器，对同一初始状态回放三组输入。第一组只给目标像素与状态，第二组补标定和深度，第三组直接给世界坐标。再额外给一组相对位移作为控制上限。分开记录目标选错、几何算错和实际到达失败。</p>
 <p>然后把最强的固定上下文与 Sys2 动态生成的程序配对比较，二者可使用相同工具。记录所有工具输入输出，排查上游提前给出抓取策略。若动态程序只在能访问额外传感器时胜出，应将收益归给信息增量。</p>
-<p><a href="../p0.html#demo">黑碗案例</a>　·　<a href="../ablation.html#interface-test">接口消融</a>　·　<a href="../ablation.html#geometry-test">几何消融</a>　·　<a href="../real.html#first-run">未见组合真机盲测</a></p>
+<p><a href="../p0.html#demo">黑碗案例</a>　·　<a href="../libero.html#interface-test">接口消融</a>　·　<a href="../libero.html#geometry-test">几何消融</a>　·　<a href="../libero.html#first-run">三机首次盲测</a></p>
 </section>
 <section id="sources"><span class="kicker">22　/　结论与资料</span><h2>Lento 留给 S1 的研究问题</h2>
 <p>Lento 已经展示了少量仿真闭环数据、无显式 CoT 的 27B 策略、外部几何工具和执行回执可以共同支持真机迁移。论文第 6 节仍将灵巧手、柔性物体的精细操作、力反馈装配与精细三维接触对齐列为局限。</p>

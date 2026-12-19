@@ -53,9 +53,7 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
 <a class="sub" href="#data">3.7　数据与标签</a>
 <a class="sub" href="#loss">3.8　训练范式</a>
 <a class="sub" href="#freeze">3.9　对照与验收</a>
-<a href="libero.html">04　LIBERO 实验</a>
-<a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机迁移</a>
+<a href="libero.html">04　跨本体实验</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
@@ -328,7 +326,7 @@ assert (labels[stop:] == -100).all()</code></pre>
 <h3 id="motion-training">运动理由怎样进入多轮 SFT？</h3>
 <p>保留直接输出短 JSON 的基线。在补充消融实验中，把同一状态复制成两道训练题。第一道只监督运动理由或语言动作，第二道只监督原决策。第二道重新从原始上下文开始，不拼入第一道的标准答案。这样可以借鉴 <a href="papers/egolap.html#training">EgoLAP 的辅助监督</a>，第一版仍用原生词表和上面的掩码交叉熵。</p>
 <p>为了测试<a href="papers/pi1.html#runtime">在线运动推理</a>，另训一个兼容直接决策和带短答决策的检查点。带短答模式按问题预测当前事实，或同时预测事实和局部意图，再由 Harness 写回本轮历史，接着求解动作。训练记录分轮计损失，部署只读模型自己产生的短答。上一轮若仍有遮挡，允许先返回 <code>need</code>。短答不新增必须经过的操作阶段。</p>
-<p>辅助任务和动作任务分别按有效 token 归一，记录采样比例、更新步数与实际开销。先在<a href="ablation.html#motion-cot">第 05 章的补充对照</a>检查收益来自哪一步，再决定是否启用。单独统计<a href="real.html#cross-arm">留出机型</a>上的恢复率和等待时间。</p>
+<p>辅助任务和动作任务分别按有效 token 归一，记录采样比例、更新步数与实际开销。先在<a href="libero.html#motion-cot">第 04 章的运动描述对照</a>检查收益来自哪一步，再决定是否启用。单独统计<a href="libero.html#cross-arm">留出机型</a>上的恢复率和等待时间。</p>
 <h3>首轮试训配置建议</h3>
 <p>以下数值是便于复现实验的起点，尚未实测。600 条三元组样本先用于检验数据流程和条件利用能力，不足以证明跨本体泛化。</p>
 <table><thead><tr><th scope="col">项目</th><th scope="col">第一轮建议</th><th scope="col">验证方法</th></tr></thead><tbody>
@@ -359,9 +357,9 @@ assert (labels[stop:] == -100).all()</code></pre>
 <p>单次 Sys1 推理暂以 200–400 ms 为目标。第 6 轮有三次串行求解，还可能等待程序修订，必须另报从采集到动作发出的整轮延迟。不要把示范的 200 ms 动作时长当成模型推理实测值。</p>
 <h3>训练、开发和盲测如何隔离？</h3>
 <p>先按任务、场景和原始轨迹划分，再做裁剪、问法改写、补测和失败分支。跨设备测试整体留出相应相机、工具或机器人配置。测试前锁定模型、提示词、工具权限、程序生成规则和观测预算。现场探测只用于当前回合的环境记录，不回流训练。</p>
-<p>针对测试失败改过提示、补过示范或手写脚本的结果单列为适配实验。公开基座的预训练重叠无法核实时标为未知。训练前后复测同一组通用视觉问答、空间关系与基础数学题，记录通用能力变化。详见<a href="ablation.html#controls">消融对照</a>和<a href="real.html#first-run">真机盲测</a>。</p>
+<p>针对测试失败改过提示、补过示范或手写脚本的结果单列为适配实验。公开基座的预训练重叠无法核实时标为未知。训练前后复测同一组通用视觉问答、空间关系与基础数学题，记录通用能力变化。详见<a href="libero.html#controls">消融对照</a>和<a href="libero.html#first-run">真机盲测</a>。</p>
 <div class="note"><strong>需要对齐的关键边界</strong>　首版建议让工具返回三维测量、方向和可达性，Sys1 自己给出抓取位姿。另设工具提供候选姿态的对照。两种接口会产生不同的训练标签，也会改变对失败原因的解释。</div></section>
-<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">LIBERO 实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-17">2026.12.17　/　v10</time></footer></article></div></main>
+<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">跨本体实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-17">2026.12.17　/　v10</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 

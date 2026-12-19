@@ -14,9 +14,7 @@
 <a class="sub" href="#claims">1.4　目标 · 跨任务与跨本体</a>
 <a href="method.html">02　方法</a>
 <a href="training.html">03　数据与训练</a>
-<a href="libero.html">04　LIBERO 实验</a>
-<a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机迁移</a>
+<a href="libero.html">04　跨本体实验</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
@@ -76,7 +74,7 @@
 <h2>同一个 Sys1，能否跨任务、跨本体求解？</h2>
 <p><strong>跨任务。</strong>训练时分别学过开抽屉和放物品，第一次遇到“打开抽屉，把碗放进去”，能否组合已有能力完成新任务？</p>
 <p><strong>跨本体。</strong>保持任务不变，更换机械臂或末端工具。给出新设备的几何关系和运动限制，同一个求解器能否据此调整抓点和轨迹？</p>
-<p>这两项目标都要在冻结 Sys1 权重后验证。允许统一的环境辨识和 Sys2 自动出题。需要人工改提示、补示范或编写专用脚本的结果单独报告。<a href="libero.html#experiment0">仿真方案</a> · <a href="ablation.html">消融计划</a> · <a href="real.html">真机迁移</a></p>
+<p>这两项目标都要在冻结 Sys1 权重后验证。允许统一的环境辨识和 Sys2 自动出题。需要人工改提示、补示范或编写专用脚本的结果单独报告。<a href="libero.html#experiment0">设备辨识</a> · <a href="libero.html#controls">消融计划</a> · <a href="libero.html#first-run">真机迁移</a></p>
 </section>
 <details class="fold" id="s1-examples"><summary>动手试一试　改变抓取条件与搬运路线</summary>
 <div id="question">

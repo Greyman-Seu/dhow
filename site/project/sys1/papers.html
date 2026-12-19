@@ -90,9 +90,7 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <details class="side" open><summary>目录　/　07　相关工作</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html">02　方法</a>
 <a href="training.html">03　数据与训练</a>
-<a href="libero.html">04　LIBERO 实验</a>
-<a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机迁移</a>
+<a href="libero.html">04　跨本体实验</a>
 <a href="papers.html" aria-current="page">07　相关工作</a>
 <div class="group">导读与综述</div>
 <a class="sub" href="#overview">7.1　论文关系图</a>
@@ -164,8 +162,8 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <tr><td data-col="研究问题">模型给出目标后，谁负责中间的运动？</td><td data-col="建议先读"><a href="#embo-harness">7.9&nbsp;Embo-Harness</a> · <a href="papers/embo-harness.html#solver">目标与纠错 →</a></td><td data-col="回到 Dhow S1">比较直接给目标和逐帧预测，检查执行中能用到哪些反馈。</td></tr>
 <tr><td data-col="研究问题">闭环代码能替代哪些模型决策？</td><td data-col="建议先读"><a href="#x-harness">7.10&nbsp;X-Harness 概述</a> · <a href="papers/x-harness.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="papers/x-harness.html#solver">固定工具权限，比较程序决策与 Sys1 求解。</a></td></tr>
 <tr><td data-col="研究问题">谁决定下一步动作，Python、VLA 还是 Sys1？</td><td data-col="建议先读"><a href="#pyrua-lean">7.11&nbsp;PyRUA-Lean 概述</a> · <a href="papers/pyrua-lean.html#bowl">搬碗的六轮记录 →</a></td><td data-col="回到 Dhow S1"><a href="papers/pyrua-lean.html#experiments">固定几何证据与执行器，分开测上下文和决策能力。</a></td></tr>
-<tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">7.12&nbsp;PyRUA-Coder 1.0</a> · <a href="papers/pyrua-coder.html#camera">相机参数源码 →</a></td><td data-col="回到 Dhow S1">分开测<a href="ablation.html#geometry-test">深度与外参</a>，再看<a href="ablation.html#memory-test">抓空后的恢复</a>。</td></tr>
-<tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">7.13&nbsp;Lento 1.0</a> · <a href="papers/lento.html#diagnostics">关闭 move_pose →</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
+<tr><td data-col="研究问题">相机参数和失败记录各有什么用？</td><td data-col="建议先读"><a href="#pyrua">7.12&nbsp;PyRUA-Coder 1.0</a> · <a href="papers/pyrua-coder.html#camera">相机参数源码 →</a></td><td data-col="回到 Dhow S1">分开测<a href="libero.html#geometry-test">深度与外参</a>，再看<a href="libero.html#memory-test">抓空后的恢复</a>。</td></tr>
+<tr><td data-col="研究问题">模型找到了目标，还会算位移吗？</td><td data-col="建议先读"><a href="#lento">7.13&nbsp;Lento 1.0</a> · <a href="papers/lento.html#diagnostics">关闭 move_pose →</a></td><td data-col="回到 Dhow S1"><a href="libero.html#interface-test">固定定位结果，单独开关坐标换算。</a></td></tr>
 <tr><td data-col="研究问题">缺什么条件会让动作难以确定？</td><td data-col="建议先读"><a href="#grounding-literature">7.14&nbsp;相机外参、视觉伺服与执行偏差</a></td><td data-col="回到 Dhow S1">把换相机、换背景和换控制器分开测。</td></tr>
 <tr><td data-col="研究问题">同一画面，换臂后为什么方向反了？</td><td data-col="建议先读"><a href="#show-harness">7.15&nbsp;Show-Harness 概述</a> · <a href="papers/show-harness.html#grounding">图 10 动作映射 →</a></td><td data-col="回到 Dhow S1"><a href="papers/show-harness.html#experiments">固定图像，反转控制轴，检查首步是否跟着改变。</a></td></tr>
 <tr><td data-col="研究问题">相机固定了，目标位置还要更新吗？</td><td data-col="建议先读"><a href="#robo-harness-k1">7.16&nbsp;Robo-Harness K1 概述</a> · <a href="papers/robo-harness-k1.html#anchor-tracking">锚点专题 →</a></td><td data-col="回到 Dhow S1"><a href="papers/robo-harness-k1.html#relative-target">比较固定坐标与相对目标，检查执行时证据是否仍有效。</a></td></tr>
@@ -176,9 +174,9 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <tr><td data-col="研究问题">学生抓偏后，怎样从自己的失误中学会纠正？</td><td data-col="建议先读"><a href="#embodyagent">7.21&nbsp;EmbodyAgent 概述</a> · <a href="papers/embodyagent.html#rl">在线强化学习 →</a></td><td data-col="回到 Dhow S1"><a href="papers/embodyagent.html#experiments">分开比较教师纠正、闭环训练与补充环境信息。</a></td></tr>
 <tr><td data-col="研究问题">训练时写出位移，执行时能省去推理文字吗？</td><td data-col="建议先读"><a href="#spar">7.22&nbsp;SPAR 概述</a> · <a href="papers/spar.html#data">轨迹制标</a> · <a href="papers/spar.html#ablation">短 CoT 对照 →</a></td><td data-col="回到 Dhow S1"><a href="papers/spar.html#experiments">在同一条抓碗示范上分开检验动作复述与可见事实。</a></td></tr>
 <tr><td data-col="研究问题">怎样从人手和夹爪轨迹标出运动意图？</td><td data-col="建议先读"><a href="#egolap">7.23&nbsp;EgoLAP 概述</a> · <a href="papers/egolap.html#labels">离线标注 →</a></td><td data-col="回到 Dhow S1"><a href="training.html#motion-labels">从同一段抓碗轨迹拆出动作描述、运动理由和数值目标。</a></td></tr>
-<tr><td data-col="研究问题">换一台机械臂，在线运动推理还有用吗？</td><td data-col="建议先读"><a href="#pi1">7.24&nbsp;π1 概述</a> · <a href="papers/pi1.html#transfer">逐机型结果 →</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#motion-cot">分离训练和在线收益</a>，再做<a href="real.html#cross-arm">跨臂配对盲测</a>。</td></tr>
+<tr><td data-col="研究问题">换一台机械臂，在线运动推理还有用吗？</td><td data-col="建议先读"><a href="#pi1">7.24&nbsp;π1 概述</a> · <a href="papers/pi1.html#transfer">逐机型结果 →</a></td><td data-col="回到 Dhow S1"><a href="libero.html#motion-cot">分离训练和在线收益</a>，再做<a href="libero.html#cross-arm">跨臂配对盲测</a>。</td></tr>
 <tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">7.25&nbsp;starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
-<tr><td data-col="研究问题">怎样单独检验动态构造上下文的作用？</td><td data-col="建议先读"><a href="#more">7.26&nbsp;已有工作与研究边界</a></td><td data-col="回到 Dhow S1"><a href="real.html#first-run">固定 Sys1 和工具权限，对比固定程序与按任务生成的程序。</a></td></tr>
+<tr><td data-col="研究问题">怎样单独检验动态构造上下文的作用？</td><td data-col="建议先读"><a href="#more">7.26&nbsp;已有工作与研究边界</a></td><td data-col="回到 Dhow S1"><a href="libero.html#first-run">固定 Sys1 和工具权限，对比固定程序与按任务生成的程序。</a></td></tr>
 <tr><td data-col="研究问题">哪些历史值得保留，什么时候还要补测？</td><td data-col="建议先读"><a href="#ora">7.27&nbsp;Ora</a> · <a href="papers/ora.html#compare">D07 与 S1 的区别 →</a></td><td data-col="回到 Dhow S1">区分曾经见过的证据和从未观测到的条件。</td></tr>
 </tbody>
 </table></details></section>
@@ -339,7 +337,7 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <p><a href="https://arxiv.org/abs/2612.06021">Fast-RUA</a> 把部分三维计算交给工具，并用简短的专家推理示范和仿真强化学习训练模型。在留出的 RoboLab-120 上，接入工具的基座成功率为 20.0%，监督微调后为 42.1%，在 LIBERO 做强化学习后为 50.8%。</p>
 <p><strong>能迁移到什么程度？</strong>　<a href="https://arxiv.org/pdf/2612.06021v3">论文 v3 §4.4</a> 的五项真机任务各测十次。同一套工具下，基座完成 9/50，训练后完成 35/50。作者没有用真机轨迹训练策略，<a href="papers/fast-rua.html#real">真机版权重</a>另外使用了 RoboLab 和 11 类定制 FR3 仿真任务，其中包括插笔和汉诺塔。这个结果支持仿真训练迁移到真机，跨未见本体还要另测。</p>
 <p><strong>借用工具，保留决策。</strong>　仿真与真机都提供带时间戳的观测、局部三维测量、坐标变换与可达性检查。Dhow S1 让 Sys2 编写上下文程序，Sys1 选择抓取位置并输出位姿，Sys0 执行。Fast-RUA 的一次调用可以包含多个动作，不能据其亚秒延迟推算我们的位姿更新频率。</p>
-<p><a href="https://tenstep.top/wiki/synthesis/rua-training-and-evaluation">TenStep 的 RUA 横向调研</a>还给出另一条线索。<a href="papers/tinyastral.html#results">TinyAstral</a> 在 RoboTwin 上保持教师模型不变，仅更换演化后的 Harness，成功率从 33.4% 升到 63.6%。因此<a href="real.html#first-run">真机实验</a>先固定权重比较两种上下文，再固定动态程序的生成机制比较训练前后。测试期间禁止跨题积累工具。</p>
+<p><a href="https://tenstep.top/wiki/synthesis/rua-training-and-evaluation">TenStep 的 RUA 横向调研</a>还给出另一条线索。<a href="papers/tinyastral.html#results">TinyAstral</a> 在 RoboTwin 上保持教师模型不变，仅更换演化后的 Harness，成功率从 33.4% 升到 63.6%。因此<a href="libero.html#first-run">真机实验</a>先固定权重比较两种上下文，再固定动态程序的生成机制比较训练前后。测试期间禁止跨题积累工具。</p>
 <p><strong>我们的对照</strong>　固定工具和调用次数，先比较只给答案与附一句依据，再比较一次和多次调用。分别计时图像编码、模型生成、工具等待和命令下发。一次工具调用的耗时无法代表整轮决策的耗时。</p>
 <p><a href="papers/fast-rua.html"><strong>完整解读 →</strong></a>　·　<a href="papers/fast-rua.html#data">公开数据</a>　·　<a href="papers/fast-rua.html#cot">精简推理</a>　·　<a href="papers/fast-rua.html#samples">S1 样本转换</a>　·　<a href="papers/fast-rua.html#latency">异步时序</a>　·　<a href="papers/fast-rua.html#experiments">五组对照</a>　·　<a href="https://arxiv.org/html/2612.06021v3">论文 v3 ↗</a></p>
 </details>
@@ -493,7 +491,7 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <tr><td data-col="模型与推理档位">GPT-6.2 Astra（high）</td><td data-col="完整感知">81.8%</td><td data-col="去掉分割">85.8%</td><td data-col="再去深度">81.4%</td><td data-col="再去标定">77.6%</td></tr>
 </tbody>
 </table>
-<p>对 Qwen 而言，最后一步下降了 <strong>12.5 个百分点</strong>，前提是分割和深度都已撤掉。完整感知到仅 RGB 的总降幅为 28.8 个百分点。要知道保留深度时标定还有多大作用，需要补测<a href="ablation.html#geometry-test">有深度、无外参</a>这一格。主动探测能否补回损失也需要另测。</p>
+<p>对 Qwen 而言，最后一步下降了 <strong>12.5 个百分点</strong>，前提是分割和深度都已撤掉。完整感知到仅 RGB 的总降幅为 28.8 个百分点。要知道保留深度时标定还有多大作用，需要补测<a href="libero.html#geometry-test">有深度、无外参</a>这一格。主动探测能否补回损失也需要另测。</p>
 <p>公开代码会将外参中的左右关系写成语言提示，也能把像素反投影成三维点。要判断模型能否直接读矩阵，可以<a href="papers/pyrua-coder.html#rotate">保持图像不动，旋转基坐标轴</a>，观察预测动作能否随坐标定义改变。</p>
 <h3 id="rcr">夹爪合上了，碗还在桌上。下一轮要记住什么？</h3>
 <p>动作记录能说明夹爪已闭合，却未必说明试提后碗还在原处。作者用 Residual Contextual Reasoning（RCR）在代码旁保留动作语句没有表达的任务信息。§4.2 表 4 用同一批 2,048 条教师轨迹训练两版模型，只改变是否保留语义注释。</p>
@@ -504,7 +502,7 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <tr><td data-col="未见仿真测试">RoboLab-120</td><td data-col="仅代码 → 加入 RCR">40.4% → 52.5%</td><td data-col="陷入重复代码的回合占比">35.8% → 3.3%</td></tr>
 </tbody>
 </table>
-<p>两版模型都能完成的回合中，保留注释的版本少用了 10%–25% 的调用，却多生成了 13%–66% 的 token。我们会在<a href="ablation.html#memory-test">同一次抓空后的回放</a>中分别测试写出一句判断和下一轮读到这句判断的作用，同时记录恢复耗时。</p>
+<p>两版模型都能完成的回合中，保留注释的版本少用了 10%–25% 的调用，却多生成了 13%–66% 的 token。我们会在<a href="libero.html#memory-test">同一次抓空后的回放</a>中分别测试写出一句判断和下一轮读到这句判断的作用，同时记录恢复耗时。</p>
 <details class="fold"><summary>57.1% 是哪个版本、哪种环境的结果？</summary>
 <p>在未见机器人和物理引擎的 RoboTwin 2.0 仿真上，原始 Qwen、监督微调、再加强化学习依次为 23.3%、48.6%、57.1%。250 个初态中有 5 个未通过专家可行性检查，评测保留 245 个。上表只比较监督微调阶段。</p>
 <p>双臂 Franka 真机另有两项连续重复测试。参考图堆叠成功 7/10，杂乱场景搜索成功 8/10。表 7 的平均耗时 99.6 秒和 108.8 秒只统计成功回合。与 Lento 的任务、平台和计时范围都不同。</p>
@@ -551,7 +549,7 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 </table>
 <p>单次代码可以连续发出多个动作。上述数值都不能直接换算成 Sys1 每秒发布多少个新目标。参见<a href="libero.html#timing">闭环计时方法</a>。</p>
 </details>
-<p><strong>对 Dhow S1 的启发</strong>　Lento 让策略写能执行动作的代码。我们让 Sys2 写取数、组织证据和提问的程序，Sys1 根据现场证据求解，Sys0 执行。比较两种上下文时，先固定同一套几何工具和动作出口。<a href="ablation.html#interface-test">再单独测工具代算了多少</a>。</p>
+<p><strong>对 Dhow S1 的启发</strong>　Lento 让策略写能执行动作的代码。我们让 Sys2 写取数、组织证据和提问的程序，Sys1 根据现场证据求解，Sys0 执行。比较两种上下文时，先固定同一套几何工具和动作出口。<a href="libero.html#interface-test">再单独测工具代算了多少</a>。</p>
 <p><a href="https://arxiv.org/html/2612.18627v1">原文 §2、§3.2、§3.4、§5 与附录 13</a>　·　<a href="https://lento-1.github.io/">项目页</a>　·　<a href="https://github.com/RLinf/RUAInfer">RUAInfer</a></p>
 </details>
 </section>
@@ -813,11 +811,11 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <li><h4>执行时让运动描述随观测更新</h4><p>任务层检查上一步结果和记忆，选择子任务。运动层用当前空间与接触关系描述想达到的变化，再分配双手、底座和躯干的运动。动作专家读取最新结果。论文列举的更新间隔分别为 1–2 秒和约 250 毫秒。</p></li>
 <li><h4>在相对末端动作接口上换机械臂</h4><p>跨本体对照中，π0.7 和 π1 都输出相对末端动作。8 种未见仿真配置的平均任务进度分别为 5%、60%（π1 关闭高级推理）和 70%（π1 开启推理）。10 个百分点的差值涵盖多层推理，无法单独归给运动 CoT。</p></li>
 </ol><div class="method-parts"><span>对照原文</span><a href="https://www.pi.website/download/pi1.pdf#page=4">图 3 架构</a><a href="https://www.pi.website/download/pi1.pdf#page=7">§3.5 运动推理</a><a href="https://www.pi.website/download/pi1.pdf#page=15">图 13 跨机型</a><a href="https://www.pi.website/download/pi1.pdf#page=18">图 17 消融</a></div></div>
-<p class="relation"><strong>与 Dhow-S1 的关系</strong>　保持 Sys2 的取数程序和 Sys0 的执行接口不变。先测<a href="ablation.html#motion-cot">训练时解释和在线解释</a>，再把同一决策器迁移到<a href="real.html#cross-arm">未见机型</a>。若轴向或工具条件未知，另测 Sys1 能否请求补充证据。</p>
+<p class="relation"><strong>与 Dhow-S1 的关系</strong>　保持 Sys2 的取数程序和 Sys0 的执行接口不变。先测<a href="libero.html#motion-cot">训练时解释和在线解释</a>，再把同一决策器迁移到<a href="libero.html#cross-arm">未见机型</a>。若轴向或工具条件未知，另测 Sys1 能否请求补充证据。</p>
 <nav class="links" aria-label="π1 相关链接"><a href="papers/pi1.html">完整解读 →</a><a href="papers/pi1.html#motion">三个接触案例</a><a href="papers/pi1.html#transfer">逐机型结果</a><a href="https://www.pi.website/download/pi1.pdf">论文原文 ↗</a><a href="#overview">↑ 关系图</a></nav>
 <details class="prior"><summary>两台真机的 95% 怎样解读？</summary>
 <p>Dexmate Vega-1P 和 FANUC CRX-30iA 分别测试两项任务，每种方法在每台机器人上每题运行 10 次。π1 的平均任务进度分别为 94% 和 96%。图 13 未列出真机关闭推理的对照，也未在这些新机型上验证整套长程家务。</p>
-<p><a href="https://www.pi.website/blog/pi1">官方演示</a>　·　<a href="libero.html#arm-sim">多本体仿真诊断</a>　·　<a href="real.html#grounded-zero-shot">现场辨识与零样本的边界</a></p></details>
+<p><a href="https://www.pi.website/blog/pi1">官方演示</a>　·　<a href="libero.html#arm-sim">多本体可达性检查</a>　·　<a href="libero.html#grounded-zero-shot">现场辨识与零样本的边界</a></p></details>
 </section>
 <section id="starroboeval" class="paper">
 <div class="kicker">7.25　/　评测</div>
@@ -852,9 +850,9 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <p><a href="https://arxiv.org/abs/2210.03094">VIMA</a> 用多模态提示表达不同操作任务。Dhow S1 要进一步比较的是，在执行时都能获得新观测的前提下，按需改写当前问题能否带来收益。</p>
 <p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> 让语言模型生成能处理感知结果并调用控制接口的程序。我们限制程序权限，让程序组织材料，保留 Sys1 对现场动作的判断。再用简单规则替换 Sys1，检查程序本身能完成多少工作。</p>
 <p><a href="https://arxiv.org/abs/2403.01823">RT-H</a> 用语言描述中间运动，连接高层任务与低层动作。我们还允许用状态判断、缺失信息、目标点或轨迹作答，计划比较固定的中间动作描述和多种答案形式。</p>
-<p><a href="#egolap">EgoLAP</a> 用运动解释监督表征，<a href="#pi1">π1</a> 还把最新运动推理用于控制。我们分别检验三个环节，运动标签能否改善训练、在线解释能否改善选择、现场缺失的条件能否由程序补齐。<a href="ablation.html#motion-cot">查看配对对照 →</a></p>
+<p><a href="#egolap">EgoLAP</a> 用运动解释监督表征，<a href="#pi1">π1</a> 还把最新运动推理用于控制。我们分别检验三个环节，运动标签能否改善训练、在线解释能否改善选择、现场缺失的条件能否由程序补齐。<a href="libero.html#motion-cot">查看配对对照 →</a></p>
 <p><a href="https://arxiv.org/abs/2207.05608">Inner Monologue</a> 把环境反馈引入规划。我们会给两组相同的反馈渠道，比较每步重新规划与复用提问程序的成本。<a href="https://arxiv.org/abs/2306.03310">LIBERO</a> 提供迁移评测基础。自建的双路线测试和组合划分单独报告。</p>
-<p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="real.html#first-run">未见组合盲测</a>判断能否迁移。</p>
+<p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="libero.html#first-run">三机首次盲测</a>判断能否迁移。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
 <section id="ora" class="paper">
@@ -870,7 +868,7 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <p class="relation"><strong>与 D07 和 Dhow-S1 的关系</strong>　Ora 更接近中间版本 D07，交集在于<strong>不定长上下文</strong>。S1 另有一个核心问题。若已有画面都看不到孔口，延长历史仍无法确定对齐方向。Sys2 生成的程序可以补取侧视图或几何测量，Sys1 再据此判断。Ora 为 S1 提供历史管理的对照。</p>
 <nav class="links" aria-label="Ora 相关链接"><a href="papers/ora.html">完整解读 →</a><a href="papers/ora.html#memory">逐轮记忆</a><a href="papers/ora.html#compare">D07 与 S1</a><a href="papers/ora.html#hardware">算力与复现</a><a href="https://ora-omni.github.io/">项目主页 ↗</a><a href="#overview">↑ 关系图</a></nav>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v27</time></footer></article></div></main>
+<nav class="pages"><a href="libero.html">← 跨本体实验</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v27</time></footer></article></div></main>
 <dialog id="viewer" aria-label="论文原图预览"><div class="bar"><strong></strong><button type="button" id="scale">放大</button><a target="_blank" rel="noopener" id="original">原图 ↗</a><button id="dismiss" type="button">关闭 ×</button></div><div class="canvas"><img alt=""></div></dialog>
 <script src="../nav.js"></script>
 <script>

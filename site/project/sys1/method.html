@@ -34,9 +34,7 @@
 <a class="sub" href="#scheduling">2.5　异步时序与反馈</a>
 <a class="sub" href="#generalization">2.6　执行与跨任务泛化</a>
 <a href="training.html">03　数据与训练</a>
-<a href="libero.html">04　LIBERO 实验</a>
-<a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机迁移</a>
+<a href="libero.html">04　跨本体实验</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
@@ -217,7 +215,7 @@
 <h2>换一个任务，哪些能力能沿用？</h2>
 <p id="relative">Sys1 给出相对当前工具的目标位姿，例如“沿工具 +Z 移动 40 毫米”。通过可达性和碰撞检查后，Sys0 结合力觉与触觉反馈执行动作。换臂后仍需核对工具方向、尺寸和行程。</p>
 <p>从搬碗换到搬试管架，目标、抓点和所需空间都变了，但“哪里能抓、还要移动多远、物体是否跟着夹爪抬起”这些判断可以复用。</p>
-<p>验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="real.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
+<p>验证时冻结 Sys1 权重，允许按统一流程辨识设备，由 Sys2 自动出题。先在 <a href="libero.html#routes">LIBERO</a> 中检验模型能否按新条件改变动作，再<a href="libero.html#transfer">分别更换任务和机械臂</a>，比较成功率与决策时延。</p>
 </section>
 <nav class="pages"><a href="index.html">← 想法与动机</a><a href="training.html">数据与训练 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-14">2026.12.14　/　v11</time></footer></article></div></main>
 <dialog id="flow-viewer" aria-label="放大查看流程图"><header><strong></strong><button type="button" aria-label="缩小">−</button><button type="button" aria-label="放大">＋</button><button type="button">关闭</button></header><div class="canvas" tabindex="0"></div></dialog>

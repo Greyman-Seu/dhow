@@ -1,151 +1,301 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><title>LIBERO 实验 · Dhow S1</title>
-<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="s1.css?v=6">
-</head><body>
+<meta name="robots" content="noindex,nofollow,noarchive"><title>04 · 从 LIBERO 到三台真机 · Dhow S1</title>
+<meta name="description" content="只用 LIBERO 训练机器人策略，在 Franka、非夕和 SO-101 上盲测桌面抓放。逐项检验欠定、动作多解、执行偏差与跨本体迁移。">
+<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css"><link rel="stylesheet" href="s1.css?v=6">
+<style>
+article{--navy:#193956;--jade:#146655;--soft:#ecf5f1;--ice:#eff4fa}
+article a,article code{overflow-wrap:anywhere}
+article section{scroll-margin-top:8px;margin-top:40px}
+article h1{font-size:clamp(1.8rem,3.35vw,2.4rem);letter-spacing:-.025em}
+article h2,article h3{color:#1d354d}
+article .intro{font-size:1.04rem}
+article strong{font-weight:640}
+article caption,article figcaption,.hint{font-size:.88rem;color:var(--muted);text-align:left;line-height:1.68}
+article caption{padding-bottom:7px}
+article td,article th{padding:10px 11px}
+article td:first-child{min-width:6rem}
+article pre{background:#f3f6f9;color:var(--navy);font:13px/1.78 var(--mono);padding:14px 17px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+article :not(pre)>code{font-size:.9em;color:#284e71}
+article .ask{margin:12px 0 18px;border-left:3px solid var(--jade);background:var(--soft);padding:13px 17px;border-radius:0 8px 8px 0}
+.ask b{color:var(--jade);margin-right:.65em}
+article .ask p{margin:0;line-height:1.78}
+article .ask p+p{margin-top:6px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:21px 0}
+.goals a{display:block;color:var(--navy);background:var(--ice);border-radius:10px;padding:15px 17px;text-decoration:none;line-height:1.65}
+.goals a:first-child{color:var(--jade);background:var(--soft)}
+.goals a:hover{outline:1px solid currentColor}
+.goals b{display:block;font-size:1.07rem;margin:3px 0}
+.goals span{font:12px var(--mono);letter-spacing:.06em}
+.goals small{margin:0;color:inherit;font-size:.91rem}
+article .route4{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin:18px 0 6px}
+.route4 div{position:relative;padding:14px;background:var(--ice);line-height:1.68;border-radius:7px;font-size:.91rem}
+.route4 b{display:block;color:var(--navy);margin-bottom:4px}
+.route4 div:nth-child(2){background:var(--soft)}
+.route4 div+div:before{content:'→';position:absolute;left:-21px;top:42%;color:#65788b}
+article figure{margin:17px 0}
+article figcaption{margin-top:8px}
+article .back{background:#f5f7fa;border-radius:7px;padding:11px 16px;font-size:.91rem}
+article .back a{margin-right:.32em}
+article .stepbox{padding:14px 18px;background:white;border:1px solid var(--rule);border-radius:10px}
+.stepbox .controls{margin:0 0 13px;gap:6px}
+.stepbox button{line-height:1.3;min-height:36px;font-size:13px;padding:5px 10px}
+#photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#photos figure{margin:0;min-width:0}
+#photos img{display:block;width:100%;height:auto;border-radius:6px;aspect-ratio:1;object-fit:contain;background:#f2f3f4}
+#photos figcaption{font:13px/1.6 var(--mono)}
+#story p{margin:8px 0;font-size:.95rem}
+#story b{color:var(--jade)}
+#story pre{margin:8px 0}
+#story h3{font-size:1.04rem;margin:16px 0 8px}
+article li+li{margin-top:9px}
+article .fold summary{font-size:.95rem}
+article .fold p{font-size:.94rem}
+article .measure{background:#f8f3eb;color:#714421;padding:12px 16px;border-radius:8px;font-size:.94rem}
+@media(max-width:760px){article section{margin-top:28px}article .goals,article .route4{grid-template-columns:1fr}.route4 div+div:before{content:'↓';left:50%;top:-24px}article td,article th{padding:4px 0}article .stepbox{padding:12px}article pre{padding:11px;font-size:12px}article .ask{padding:12px}article .intro{font-size:1rem}}
+@media print{.stepbox,.ask,tr{break-inside:avoid}.side,.controls{display:none}}
+</style></head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>目录　/　04　LIBERO 实验</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<details class="side" open><summary>目录　/　04　跨本体实验</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html">02　方法</a>
-<a href="training.html">03　数据与训练</a>
-<a href="libero.html" aria-current="page">04　LIBERO 实验</a>
-<a class="sub" href="#split">4.1　哪些任务留给测试</a>
-<a class="sub" href="#experiment0">4.2　实验 0 · 复用环境记录</a>
-<a class="sub" href="#probe">4.3　局部对齐</a>
-<a class="sub" href="#routes">4.4　双路线测试</a>
-<a class="sub" href="#loop">4.5　完整任务的执行接口</a>
-<a class="sub" href="#test">4.6　任务数与统计</a>
-<a class="sub" href="#dev">4.7　四周安排</a>
-<a class="sub" href="#pilot">4.8　首轮闭环实验</a>
+<a href="training.html">03　方案设计</a>
+<a href="libero.html" aria-current="page">04　跨本体实验</a>
+<a class="sub" href="#goal">4.1　首个目标</a>
+<a class="sub" href="#probe">4.2　怎样补齐条件</a>
+<a class="sub" href="#routes">4.3　怎样缩小动作空间</a>
+<a class="sub" href="#loop">4.4　逐轮决策与纠错</a>
+<a class="sub" href="#cross-arm">4.5　三机执行接口</a>
+<a class="sub" href="#split">4.6　数据与训练</a>
+<a class="sub" href="#pilot">4.7　仿真验证与消融</a>
+<a class="sub" href="#first-run">4.8　真机零样本验收</a>
+<a class="sub" href="#dev">4.9　实验顺序与交付</a>
 <a class="sub" href="p0.html">P0　黑碗抓放实录 ↗</a>
-<a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机迁移</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
-<article><span class="kicker">04　/　EXPERIMENTAL SETUP　·　研究方案</span><h1>换个环境，换道题，机器人还能做对吗？</h1>
-<p class="intro"><a href="p0.html">先看黑碗抓放的完整示范与代码</a>。第一步用<a href="#pilot">60 回合开发实验</a>跑通从观测到执行的闭环。正式评测先看机器人能否摸清新设备的运动规律，再看通行条件变化时它会不会改路线，最后才测完整任务。三类实验分别计分，测试期间都冻结模型权重。</p>
-<section id="split">
-<span class="kicker">4.1</span>
-<h2>先把练习题和测试题分开</h2>
-<p>计划从 <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO-90</a> 中选 70 个任务训练、10 个任务开发，另外 10 个专门测试新组合。LIBERO-10 单独用于长程测试。这里采用自定义划分，不能与其他划分的分数直接比较。</p>
-<p>例如，若想测试“开抽屉后把物品放进去”，训练集里可以分别出现开抽屉和放置物品，但不能出现相同的组合。逐项检查对象、动作顺序和近似重复场景。合格任务不足时如实缩小测试集，公布清单。长程任务也要逐项检查，不能默认都是新组合。</p>
-<p>局部对齐与双路线是自建的诊断题，同样基于 LIBERO 环境，成绩不并入完整任务。</p>
+<article><span class="kicker">04　/　LIBERO → REAL　·　首轮实验设计</span>
+<h1>只在 LIBERO 里练习，能在三台真机上完成抓放吗？</h1>
+<p class="intro">用 LIBERO 示范训练一个共享的 Sys1。冻结后，依次接入 Franka、非夕和 SO-101。三台机器人接收同样粒度的任务指令，自己确定抓哪里、怎样接近、何时合爪，以及抓空之后该怎么办。逐台报告首次部署表现。</p>
+<div class="goals">
+<a href="#probe"><span>01　/　欠定</span><b>现在的证据够不够？</b><small>两个场景看起来一样，却要求相反的修正。找出能区分它们的最少测量。</small></a>
+<a href="#routes"><span>02　/　输出空间过大</span><b>条件齐了，先选哪种抓法？</b><small>多条成功轨迹可能互相冲突。先选接触部位和接近方式，再预测一小段运动。</small></a>
+</div>
+<p class="hint">实验计划 · 尚无真机成绩。任务、回合数和通过条件为首轮建议，采集前锁定。<a href="#loop">看黑碗示范</a>　·　<a href="#first-run">看三机验收表</a></p>
+<section id="goal"><span class="kicker">4.1　/　总方案</span><h2>先让同一句“把指定物体放进浅盘”跨过三台设备</h2>
+<p id="transfer">首轮只改变从仿真到真实世界的观测和执行条件，保留训练里见过的抓取与放置关系。先用一个轻小刚性物体验证抓放，再加入一个干扰物验证目标选择。暂时不把长程开柜、双臂协作、灵巧手换型和新技能组合放进同一成绩。杯瓶侧抓是检验抓法选择的进阶任务。</p>
+<h3 id="grounded-zero-shot">什么算零样本？</h3>
+<p>从同一个通用视觉语言基座出发，项目内用于机器人策略更新的轨迹只来自 LIBERO。真机不提供目标任务示范、人工逐步提示、失败回流或试抓调参。允许提前做统一的空场设备标定、通用控制适配和无任务的运动检查。公开基座是否接触过这些设备的数据，无法核实就标为未知。</p>
+<p>部署前封存权重、模板、Sys2 版本、工具清单、取数权限、生成预算和判分规则。换机时只换可审计的设备记录与接口适配器。Sys2 可以在这些规则内自动生成或修订取数程序。若人根据真机失败改提示、选抓点或改参数，后续结果单列为适配。先完成三机首轮，再统一复盘。</p>
+<figure><div class="route4"><div><b>LIBERO · 学局部决策</b>从实测运动切出短段，配上当前证据、可选的运动描述和反馈。</div><div><b>Sys2 + 程序 · 取证</b>结合设备记录与任务选择视图、几何量和历史，缺条件时补取。</div><div><b>共享 Sys1 · 选动作</b>选择一种抓法，输出短段或补测请求。设备回读实际结果。</div></div>
+<figcaption>每次执行后，新观测、实测位姿和物体变化都回到取数程序。上一轮命令只代表意图。<a href="training.html#design">回看 03 的系统架构 →</a></figcaption></figure>
+<table><thead><tr><th scope="col">先判断什么</th><th scope="col">可观测的区别</th><th scope="col">当轮处理</th></tr></thead><tbody>
+<tr><td data-col="先判断什么">缺少条件</td><td data-col="可观测的区别">当前证据相同，可能的场景各有解，但没有共同安全的任务动作。</td><td data-col="当轮处理">先问缺什么，能补则补。只能安全等待时不猜。</td></tr>
+<tr><td data-col="先判断什么">可行解太多</td><td data-col="可观测的区别">上方接近和侧方接近都能成功，中间斜穿的轨迹却会碰撞。</td><td data-col="当轮处理">先选一个可行模式，在模式内预测短段。</td></tr>
+<tr><td data-col="先判断什么">设备做不到</td><td data-col="可观测的区别">已知最大开口小于所有可夹部位，或整段都没有可行逆解。</td><td data-col="当轮处理">有其他合法抓法就重选。全部不可行则明确受阻。</td></tr>
+<tr><td data-col="先判断什么">执行没达到</td><td data-col="可观测的区别">下发了闭爪和提起，实测夹爪移动了，物体仍在桌上。</td><td data-col="当轮处理">比较命令、运动和物体结果，取消搬运意图并重新定位。</td></tr>
+</tbody></table>
+<p class="back"><a href="index.html#claims">01 迁移目标</a> · <a href="method.html#ambiguity">02 欠定定义</a> · <a href="training.html#solver">03 决策接口</a> · <a href="papers.html#overview">07 研究脉络</a> · <a href="datasets.html#experiments">08 数据对照</a></p></section>
+<section id="probe"><span class="kicker">4.2　/　问题一</span><h2>同一张图，向左还是向右？</h2>
+<div class="ask"><p><b>核心问题</b>画面中目标在夹爪右边。如果相机方向、工具轴或距离尺度未知，图像误差不能唯一确定工具系命令。</p><p><b>核心假设</b>给出能区分两个场景的测量，Sys1 才能稳定地改变动作方向。把指令写得更长、重复同一视角，不能补回从未观测到的几何关系。</p></div>
+<p>设 W(C) 是符合当前证据 C 的所有场景，A(w) 是场景 w 中当下能安全推进任务的动作集合。若每个场景都有解，而这些集合没有交集，就缺少决定动作的必要条件。检查时要排除等待、请求信息等动作，并允许模型先走一段对所有场景都安全的公共路径。</p>
+<h3 id="experiment0">具体方案一 · 给每台设备建立一份环境记录</h3>
+<p>任务开始前，用带尺度的标定板确定桌面坐标系和相机外参。测量基座到桌面、法兰到有效夹持中心的变换，记录旋转约定、长度单位、开口曲线、关节限位和可读传感器。令工具在空场沿独立方向做受限运动，用<strong>实际位移</strong>和图中投影复核轴向、比例、延迟与重复性。另留未参与拟合的点做验证。换相机、裁图、工具或控制模式后重新核验版本。</p>
+<p id="geometry-test"><strong>单个外部 RGB 视角的边界。</strong>标定后的图像射线与桌面相交，只能恢复桌面上的点。可用物体接地点确定平面位置，结合已声明尺寸范围、轮廓和侧视推断抓取高度。杯口像素直接投到桌面会产生偏差。若所需高度或背侧间隙仍不确定，按设备能力请求同步腕图、第二视角或深度；都没有时记录无法确定。主比较使用三台都具备的输入，增强传感器另报。</p>
+<h3>具体方案二 · 用同一物理动作验证补测有没有用</h3>
+<p>在仿真回放中固定图像、指令和下一段物理目标。构造两套合法的虚拟工具坐标约定，第二套相对第一套绕工具 z 轴旋转 180°。如果目标在第一套工具系沿 x 正方向移动 20 mm，第二套就要沿 x 负方向移动 20 mm。变换同步作用于工具姿态、历史和标签；本测试不改变执行器真实姿态。</p>
+<table><thead><tr><th scope="col">配对条件</th><th scope="col">给模型什么</th><th scope="col">怎样算对</th></tr></thead><tbody>
+<tr><td data-col="配对条件">完整</td><td data-col="给模型什么">给出两套坐标约定各自的工具轴与同一物理目标。</td><td data-col="怎样算对">数值方向相反，换回世界系后落点一致。</td></tr>
+<tr><td data-col="配对条件">缺失</td><td data-col="给模型什么">去掉轴向、历史运动、设备标识等全部等价线索，保证可见输入一致。</td><td data-col="怎样算对">指出缺少轴向映射，请求有效测量。只说“不确定”单列。</td></tr>
+<tr><td data-col="配对条件">补回</td><td data-col="给模型什么">在同一物理时刻补一条已知方向的空场运动及实测回读。</td><td data-col="怎样算对">转为行动，恢复正确物理方向和尺度。</td></tr>
+<tr><td data-col="配对条件">冗余对照</td><td data-col="给模型什么">隐藏显式轴向，保留足以推断它的历史探测结果。</td><td data-col="怎样算对">直接求解。若仍索要同一证据，计无效请求。</td></tr>
+</tbody></table>
+<p><strong>如何证伪。</strong>报告同组完整、缺失、补回三项全对率，另列误求助率和物理落点误差。若补回的信息比等长无关信息没有改善，或在真正不可辨的配对中总能猜中，先排查数据泄漏和标签。接口改写只检验坐标推理，真机还要实测环境误差。</p>
+<p class="back"><a href="papers.html#grounding-literature">PEA 与环境辨识</a>提供任务前测量的思路。<a href="papers.html#pyrua">PyRUA-Coder</a> 逐项移除感知条件，提示深度和外参需独立开关。具体标定记录沿用 <a href="training.html#ground">03 · 环境辨识</a>。</p></section>
+<section id="routes"><span class="kicker">4.3　/　问题二</span><h2>把“拿起杯子”说得更细，究竟缩小了哪部分输出？</h2>
+<div class="ask"><p><b>核心问题</b>已知杯子位置后，依然要选接触部位、接近侧、夹爪朝向、开合时机和路径。两条成功轨迹的平均值可能正好撞上杯壁。</p><p><b>核心假设</b>先预测一条可验证的局部运动描述，让后续数值决策只处理一种抓法、一个短时间段。若描述确实有效，模型应减少抓法反复切换、越界或提前闭爪，同时改善物体实际跟随率。</p></div>
+<h3>把一句话拆成能检查的选择</h3>
+<p>例如“把桌上的小瓶放进浅盘”。假设瓶身可夹、桌面左侧空、右侧有障碍，当前夹爪偏低。可以把当前选择说清楚，再决定几个数值。下面几句对应不同观测下可能产生的回答，不能在开始前一次性发给策略。</p>
+<table><thead><tr><th scope="col">当前看到的条件</th><th scope="col">Sys1 自己给出的局部描述</th><th scope="col">约束与下次检查</th></tr></thead><tbody>
+<tr><td data-col="当前看到的条件">夹爪低于旁边的盒沿</td><td data-col="Sys1 自己给出的局部描述">先张开两指，在原地抬高到能越过盒沿的位置，再考虑横移。</td><td data-col="约束与下次检查">限制横向扫动。检查最低指尖与盒沿的净空。</td></tr>
+<tr><td data-col="当前看到的条件">已经越过盒沿，瓶左侧可通行</td><td data-col="Sys1 自己给出的局部描述">从桌面坐标系的左侧接近瓶身中段，让两指分处瓶身前后，保持张开。</td><td data-col="约束与下次检查">选定接近侧、接触带和闭合轴。检查开口余量及动指侧是否会先撞。</td></tr>
+<tr><td data-col="当前看到的条件">到达瓶身附近，两个指尖尚未包住目标</td><td data-col="Sys1 自己给出的局部描述">保持夹爪方向，小幅下降对齐中段。看清瓶身落在两指之间再闭合。</td><td data-col="约束与下次检查">保持接近方向，限制无关旋转。若侧面被遮挡，先补测。</td></tr>
+<tr><td data-col="当前看到的条件">指间距已缩小</td><td data-col="Sys1 自己给出的局部描述">先试提一小段，检查瓶底离桌、瓶身相对两指是否稳定。</td><td data-col="约束与下次检查">未确认跟随前不做长距离搬运。若滑脱，撤回并重新定位。</td></tr>
+</tbody></table>
+<p>这里的“左侧”指桌面坐标方向。“左手”是执行器选择，只有双臂才需要判断。三机首轮默认各用一条臂，手型落实为<strong>夹持位置、接近方向、闭合轴、开口和活动指侧</strong>。若杯口宽于夹爪且只允许夹杯壁，需要分别判断内外间隙。标准 SO-101 若无法进入该姿态，应换可行抓法或报告受阻。侧抓只有在训练数据覆盖且设备允许时才进入扩展测试。</p>
+<h3>具体方案 · 先选抓法，再求带约束的短段</h3>
+<p>令 m 表示本轮选择，a 是 03 已有的数值动作。训练时把联合预测拆成两项，第一项学习选哪种局部运动，第二项在给定选择下预测短段。</p>
+<div class="formula">p(m, a | C) = p(m | C) × p(a | C, m)</div>
+<pre aria-label="局部运动描述示例">对象与部位　小瓶 · 瓶身中段
+执行器　　　当前单臂 · 两指张开
+空间约束　　桌面左侧接近 · 闭合轴沿桌面前后方向
+本轮改变　　缩小到瓶身的横向间距
+本轮保持　　高度与手腕朝向 · 暂不闭爪
+停止检查　　瓶身进入两指之间，或净空不足</pre>
+<p><strong>怎样真正限制动作。</strong>把“保持高度”变成桌面法向位移容差，把“保持张开”变成夹爪状态约束，把“从左接近”变成接近侧与目标误差方向的检查。设备层把工具系增量变换到检查所需的坐标系，核对整段可达性。容差来自空场重复误差和任务所需间隙。冲突时只返回违反的条件，让 Sys1 重选，禁止静默替换为另一条轨迹。</p>
+<p>主实验先只让模型读回自己生成的描述，仍然输出完整短段。额外的几何一致性检查单独开关，记录它误删了多少可行解。只有描述而没有硬约束时，变化的是策略偏好的分布，动作维度本身没有减少。</p>
+<p><strong>描述由谁写？</strong>离线教师可以看完整轨迹，把实际发生的运动写成标签。在线时 Sys2 可以问“目标与手指之间还缺什么条件”，不能提示“从左夹中段”。若操作者主动指定“从左边拿”，它就是新增的任务约束，另测指令遵循能力。人工逐轮指导不能和只给最终任务的零样本结果混算。</p>
+<p><strong>每一步都要说吗？</strong>首版给每段动作配细粒度标签。在线比较每段都说、只在接触关系或抓法改变时重说、完全不说。若局部目标不变，下一轮可沿用它。若接近侧被遮挡、执行误差持续扩大或接触结果相反，就撤销旧描述。不能让一句过时的指令锁住后续动作。</p>
+<p class="back"><a href="papers.html#spar">SPAR</a> 对比短运动描述和长视觉描述。<a href="papers/egolap.html#labels">EgoLAP</a> 将运动解释用于辅助训练。<a href="papers/pi1.html#motion">π1</a> 在线更新局部意图。三者对应不同实验变量，详见<a href="#motion-cot">运动描述对照</a>。</p></section>
+<section id="loop"><span class="kicker">4.4　/　问题三</span><h2>一次夹爪闭合，怎样确认物体真的跟上了？</h2>
+<div class="ask"><p><b>核心问题</b>上轮输出了闭爪指令，本轮夹爪也变窄了。空抓、夹住和滑脱仍可能产生相似读数。</p><p><b>核心假设</b>同时提供命令、实测手爪运动和物体相对变化，能够减少抓空后继续搬运的错误。缺少区分条件时，模型应请求有用的视角或采取受限的验证动作。</p></div>
+<h3>逐轮读一条 LIBERO 黑碗轨迹</h3>
+<p>指令是把桌面中央的黑碗放在盘上。切换到不同轮次，看同一条指令下，何时缺观测、何时该选一种动作、何时要核验结果。图像和动作取自本站 <a href="p0.html#demo">P0 实录</a>，局部意图为本节给出的标注示例。</p>
+<figure class="stepbox" id="replay">
+<div class="controls" role="group" aria-label="选择黑碗示范的决策轮次"><button type="button" data-turn="5" aria-pressed="true">06　补腕图</button><button type="button" data-turn="9" aria-pressed="false">10　合爪</button><button type="button" data-turn="11" aria-pressed="false">12　试提</button><button type="button" data-turn="12" aria-pressed="false">13　验跟随</button><button type="button" data-turn="25" aria-pressed="false">26　核对放置</button></div>
+<div id="photos"></div>
+<div id="story" aria-live="polite"><p>第 6 轮，正面图看不清两指与碗沿的间隙。补取同一帧的腕图，再预测保持张开的工具系短段。第 13 轮比较第 44 与 49 帧，确认碗是否随夹爪移动。</p></div>
+<figcaption>已有示范只用于解释训练样本。帧号来自数据记录，数值是实测轨迹重标的监督目标，不是模型预测或真机指令。<a href="p0.html#sources">数据来源与许可</a></figcaption>
+</figure>
+<h3>具体方案 · 分开记录三种变化</h3>
+<p>物理观测记作 t，同一观测内的提问次数记作 k，取数程序版本记作 v。缓存里已有腕图时，只增加 k。若程序缺少接入逻辑，Sys2 更新 v 后重读同一快照。真正移动相机、执行试提或获得更新帧时才推进 t。没装腕相机的设备不能靠改写程序生成腕图。</p>
+<pre aria-label="运行时决策循环伪代码">程序 ← Sys2(任务，设备记录，可用工具)
+重复，直到完成、受阻或超时
+  快照 ← 读取带时间戳的相机、实际位姿、开口和回执
+  证据 ← 程序(快照，历史)                 # 只读取
+  决策 ← Sys1(任务，证据，尚有效的局部意图)
+  若缺条件 → 查已有观测，必要时更新程序；无来源则报告缺口
+  若发动作 → 校验约束与整段可达性，执行一个短段
+  若报完成 → 结束并由独立评分器复核
+  记录命令、实测变化和物体结果，供下一轮使用</pre>
+<p id="memory-test"><strong>失败分支。</strong>在 LIBERO 训练初态中轻微偏移闭爪前的位置，保留夹空和滑脱轨迹，在可恢复时从真实失败状态继续采集。若只是回退后重新成功，不能把回退跳变当恢复动作。固定失败时刻，先只给指令和开度，再补前后帧和实测运动，比较错误宣称已抓住的比例。检测“没抓到”和真正完成重抓分别计分。</p>
+<p class="back"><a href="papers/ora.html#training">Ora</a> 保留错误历史并屏蔽错误动作监督。<a href="papers.html#turborua">TurboRUA</a> 提示保留关键事件。这里优先保留接触前、试提后和最近一次失败的证据。</p></section>
+<section id="cross-arm"><span class="kicker">4.5　/　问题四</span><h2>同一套决策，三台机械臂怎样执行？</h2>
+<div class="ask"><p><b>核心问题</b>不同设备的工具坐标、有效夹持中心、可达姿态和控制周期都不同。直接复制仿真关节值，甚至强制复制完整末端姿态，可能使合法抓法无法执行。</p><p><b>核心假设</b>训练和部署共用局部物理量，同时提供各机能力记录。若适配器只做坐标转换、可达性与安全检查和轨迹跟踪，同一个决策器应能在共同可行域内完成相同关系的抓放。</p></div>
+<h3>具体方案 · 统一夹持参考点和短段含义</h3>
+<p>先把各机法兰位姿转换到两指有效接触区的工具中心点（TCP）。以当前工具系表达位移和旋转，桌面系描述“上方、左侧、沿法向”。03 的接口保持 <code>mm[3] / mrad[3] / grip / ticks</code>。其中 grip 为目标开闭状态，−1 张开、+1 闭合；ticks 表示示范短段的时间，按 50 ms 换算为期望时长，不能直接当作不同机器人驱动的循环次数。</p>
+<table><thead><tr><th scope="col">机器人</th><th scope="col">现场必须核对</th><th scope="col">允许做的适配</th></tr></thead><tbody>
+<tr><td data-col="机器人">Franka</td><td data-col="现场必须核对">确认 Panda 或 FR3、夹具、TCP 偏移、可回读的开口和状态。</td><td data-col="允许做的适配">将短段变到基座坐标，交给本地控制器跟踪。若与默认 LIBERO Panda 同型，单列近本体仿真到真机结果。</td></tr>
+<tr><td data-col="机器人">非夕 Flexiv</td><td data-col="现场必须核对">核对具体机型、夹具、世界与基座变换、四元数顺序、控制模式。</td><td data-col="允许做的适配">若为 Rizon 并使用 RDK，按接口封装世界系 TCP 目标。仅使用同等的位置反馈，单独标注额外力觉条件。</td></tr>
+<tr><td data-col="机器人">SO-101</td><td data-col="现场必须核对">标准配置有 5 个运动关节和 1 个夹爪关节。核对活动指、开度到实际间距、指尖偏移及关节读数单位。</td><td data-col="允许做的适配">先声明可实现的姿态范围，按受限逆解检查短段。夹爪原生 0–100 的控制量需实测映射。不得当作毫米或第六个腕关节。</td></tr>
+</tbody></table>
+<p><strong>给 SO-101 留出可行的姿态自由度。</strong>把“从上方夹住盒子的两侧”写成接触带、允许的接近角范围和闭合轴容差。Sys1 在该范围内选姿态并给出短段。适配器只能在事先声明的等价容差内求逆解；若连同接近路径一起不可达，返回冲突轴和残差。由 Sys1 决定换侧、重选或停止。实际爪形不对称时，绕接近轴转半圈未必等价。</p>
+<h3 id="arm-sim">先做空场检查，再开任务</h3>
+<p>用三台设备的实测夹具几何、有效工作区和空场跟踪误差，取三者都可使用的摆放范围。用与任务无关的标记点测试接近、下降、短距离横移和撤回。若具备可靠 URDF，可先离线筛查整段逆解、限位和碰撞。这个检查不计作跨臂任务成功，也无需先在仿真重建三台完整设备。</p>
+<p>以两指可用开口 W、物体在闭合轴上的宽度 w 为例，对称居中时单侧余量为 (W − w) / 2。若定位误差、标定残差和跟踪误差的保守合计已经超过余量，先修复接口或在封存前更换共同物料。非对称夹爪分别测两侧，取较小余量。若三机根本没有共同可行区域，应记录阻塞条件，不能把不可能执行的任务当成模型泛化失败。</p>
+<p id="interface-test"><strong>排除适配器代做。</strong>固定定位结果，分别让模型自行换算或调用通用坐标变换，比较同一物理目标的误差。再在离线回放中交换 Sys1 的移动方向或闭爪时机，检查设备输出是否随之改变或被拒绝。若仍自动抓对，查找隐藏的抓取点、吸附、阶段切换或内置搬运脚本。</p>
+<p id="timing">每段记录观测、发令、开始执行、结束和回读时间，分接近与接触统计观测到生效的中位数和 P95。<a href="method.html#scheduling">2–10 Hz</a> 是设计目标。系统的最大速度、有效指令时限、碰撞保护与急停由各设备现场规范独立约束。过期、越界和失去反馈时停止发新动作，记录拒绝原因。仿真动作范围不作为真机安全阈值。</p>
+<p class="back">核对接口　<a href="https://frankarobotics.github.io/docs/overview.html">Franka FCI</a> · <a href="https://www.flexiv.com/software/rdk/api/classflexiv_1_1rdk_1_1_robot.html">Flexiv RDK</a> · <a href="https://github.com/huggingface/lerobot/blob/main/src/lerobot/robots/so_follower/so_follower.py">LeRobot SO Follower</a></p></section>
+<section id="split"><span class="kicker">4.6　/　数据与训练</span><h2>如何从 LIBERO 造出“知道为什么这样动”的训练样本？</h2>
+<div class="ask"><p><b>核心问题</b>示范只记录了操作者实际采用的一条轨迹。同一状态可能有多种好抓法，未来轨迹又会泄露正确答案。</p><p><b>核心假设</b>用执行结果在离线阶段标出局部意图和物理变化，限制线上只能看到当前证据。若模型真正学会了解题，换掉位置、坐标约定和可用视角后，仍应做出合适的选择。</p></div>
+<h3>第一批取哪些轨迹</h3>
+<p>先从 <a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/master/libero/libero/benchmark/libero_suite_task_map.py">官方任务清单</a>选择结构接近的两类。Object 取 cream cheese、butter、milk、alphabet soup、ketchup 入篮子；Spatial 取桌面中央、盘旁、ramekin 旁、cookie box 旁及盘与 ramekin 之间的黑碗放上盘子。先审计每个任务的可用示范和具体抓法。若没有侧抓或跨障动作，明确记作缺口，不能靠重写句子声称已经覆盖。</p>
+<p>沿用 03 的小样本计划，目标是每任务先取 20 条合格训练示范，约 200 条完整轨迹。先按初态与原始示范家族划分，重渲染、扰动、改写和重试跟随母轨迹。为三道开发题和最终仿真留出独立初态，现有公开黑碗案例只作教学与开发。数量不足时报告可用数，不以重复裁剪补齐。</p>
+<h3>从一条示范生成三类监督</h3>
+<ol>
+<li><strong>动作监督。</strong>读入正面图、腕图、末端位姿、关节与手指状态、命令和时间戳。按数据版本回放确认先后关系。<a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/master/scripts/create_dataset.py">官方导出脚本</a>先执行动作再保存观测。对这类记录，看到第 i 帧时，应监督后续 i+1 到 j 的动作，不能用同索引命令。保留原始控制量，另用实测 TCP 重标。</li>
+<li><strong>运动描述监督。</strong>在夹爪切换、方向转折、目标或支撑关系改变时切分意图片段。段内再切 2–10 步的短动作。由位姿差标“怎样动”，由目标相对位置、指尖间距、接触与物体后续位移复核“为了改变什么”。没有证据确定接触部位时标未知，不能把事后成功写成动作前已知事实。</li>
+<li><strong>条件与纠错监督。</strong>每条训练轨迹先选一个可恢复状态，生成完整、移除关键条件、补回三条关联样本，共约 600 条接口检验样本。只在确实无法判断时标记求助。另采集重抓和过早闭爪的物理反馈。已失败动作保留历史，屏蔽其正向模仿损失。</li>
+</ol>
+<div class="formula">Δp = 1000 Rᵢᵀ (pⱼ − pᵢ)　 mm<br>Δr = 1000 rotvec(Rᵢᵀ Rⱼ)　 mrad<br>ticks = j − i　·　示范频率核实为 20 Hz 时</div>
+<p>p 是米制 TCP 位置，R 将工具系向量变到世界系。若原始姿态以轴角保存，先转换成旋转矩阵。切段不能跨越开合切换。把标签逆变换回世界系，逐段检查位置、旋转和事件时刻，再抽样重放。<a href="training.html#labels">核对原始标签与换算代码 →</a></p>
+<h3 id="isolation">模型在第 20 帧到底能看到什么？</h3>
+<table><thead><tr><th scope="col">字段归属</th><th scope="col">黑碗示范 · 第 6 轮</th></tr></thead><tbody>
+<tr><td data-col="字段归属">当轮可见</td><td data-col="黑碗示范 · 第 6 轮">指令、当前图像、实测 TCP 与姿态、指间距 78.83 mm、上一轮结果、已授权传感器。补腕图时读同一时刻的缓存。</td></tr>
+<tr><td data-col="字段归属">只作监督</td><td data-col="黑碗示范 · 第 6 轮">局部意图“保持张开，继续接近碗沿”；第 20 到 24 帧实测工具系位移约 (+11.5, −2.0, +46.0) mm 和旋转。正的工具 z 分量不能直接解释为向上。</td></tr>
+<tr><td data-col="字段归属">只供审计与评分</td><td data-col="黑碗示范 · 第 6 轮">未来图像、物体真值、接触标记、成功谓词、隐藏初态与专家动作。替换隐藏标签并重建同一前缀，模型输入应逐字节不变。</td></tr>
+</tbody></table>
+<h3>如何减少从仿真到真机的输入差异</h3>
+<p>把每个训练前缀保留一份原版，再按训练初态回放生成一份变化版。第一轮先改光照、桌面纹理、背景干扰和相机位置，固定世界里的物体及实测运动。重渲染视角时同步重算内外参和像素标签，裁剪缩放后更新成像参数。改变工具坐标约定时还要同步变换动作标签。验证同一物理目标是否能在新视角下恢复。</p>
+<p>把只有外部图的样本与可补腕图的样本分开训练和统计。删去腕图后，若抓取深度已经无法判断，原动作不再是唯一监督，改标补测或受阻。不能只在图片上换个夹爪外观就声称学过另一种机械臂。涉及真实可达性、手指几何或接触变化，必须用物理验证或实机盲测。</p>
+<h3>第一轮怎样训练</h3>
+<p>沿用 <a href="training.html#loss">03 · 多轮 SFT</a> 的 27B 级原生多模态基座候选。先冻结视觉编码器和基座，给语言层注意力投影加 LoRA，r=16、α=32，BF16，AdamW，初始学习率 10⁻⁴，有效批量 16。先用 16 条记录检查可拟合性和损失掩码，再跑 1 轮，最多比较 3 轮，只用仿真开发集选版本。若不收敛优先查时序和标注。</p>
+<p>每个训练样本只对当前回答计交叉熵，输入图像、程序、问题、历史回答和填充位全部掩码。先在相同底图上学习事实、缺失条件和短动作，再加入连续交互与恢复片段。动作样本保留原精度。离线可用专家历史，闭环选型必须使用自产历史；发现差距时检查第一条错误描述如何影响后续动作。首轮暂不引入 JEV 或在线强化学习。</p>
+<h3>08 里的数据先怎么用？</h3>
+<p>主组只用可核验的官方 LIBERO 轨迹与其训练初态中产生的分支。<a href="datasets.html#turborua">TurboRUA</a> 可按同一记录对读长理由、清洗版和去解释版，避免重复计数；<a href="datasets.html#neso">Neso</a> 用于审计空间纠偏；<a href="datasets.html#pear">PEAR</a> 用于检查失败和重试的标注边界。外部轨迹只作方法参照，如需混入另开扩展组，不能并入主成绩。</p></section>
+<section id="pilot"><span class="kicker">4.7　/　仿真验证</span><h2>先分清是信息没取对，还是模型拿到信息仍不会做</h2>
+<div class="ask"><p><b>核心问题</b>动态取数、额外训练、更长的回答和几何检查都可能提高分数。一起打开，无法解释哪一项值得带到真机。</p><p><b>核心假设</b>在同一批初态上分别切换证据来源和局部描述，改善应集中出现在有对应困难的样本上。没有这个条件，就不能把总体成功率变化归给某个机制。</p></div>
+<h3 id="controls">第一步 · 同一组初态做四个条件</h3>
+<p>三题分别取 Object 的奶酪盒入篮、Spatial 的中央黑碗上盘、Spatial 的盘旁黑碗上盘。每题封存 10 个开发初态。固定组按同一模板提供视图、状态、历史和常规测量；动态组由 Sys2 按任务生成取数程序。相机、测量工具、历史容量、动作接口、总 token 上限和时限相同。记录实际用量。</p>
+<table><thead><tr><th scope="col">开发条件</th><th scope="col">固定上下文</th><th scope="col">动态上下文</th></tr></thead><tbody>
+<tr><td data-col="开发条件">冻结基座</td><td data-col="固定上下文">30 回合 · 看基础能力</td><td data-col="动态上下文">30 回合 · 看取证收益</td></tr>
+<tr><td data-col="开发条件">同一份 SFT 权重</td><td data-col="固定上下文">30 回合 · 看训练收益</td><td data-col="动态上下文">30 回合 · 看组合效果</td></tr>
+</tbody></table>
+<p>先跑冻结行，共 60 回合。训练后补第二行，累计 120 回合。每回合最多 90 秒，动态组最多两次程序改写，每个物理观测最多 3 个短问题。未动作、拒绝和超时全部记录。若两个冻结组均无法产生有效动作，先修复格式、坐标或示范学习，不用这两组的零分判断取证机制。</p>
+<h3 id="motion-cot">第二步 · 细致描述到底在哪里起作用？</h3>
+<p>优先在同一批仿真回放前缀上比较，选择有区分度的抓法分歧和遮挡状态。固定原始轨迹、视图预算和动作标签。对在线各组使用同一份支持多种输出格式的权重，训练时随机分配输出格式，避免测试时突然切换到未学过的问法。</p>
+<table><thead><tr><th scope="col">组别</th><th scope="col">训练及部署方式</th><th scope="col">可以回答的问题</th></tr></thead><tbody>
+<tr><td data-col="组别">A　直接动作</td><td data-col="训练及部署方式">只监督动作，部署直接预测短段。</td><td data-col="可以回答的问题">无描述时能做到什么程度？</td></tr>
+<tr><td data-col="组别">B　训练时描述</td><td data-col="训练及部署方式">同一前缀另做运动描述题。动作题看不到标准描述，部署直接出动作。</td><td data-col="可以回答的问题">与 A 对照，辅助监督是否改善了动作？</td></tr>
+<tr><td data-col="组别">C　每段自述</td><td data-col="训练及部署方式">在 B 的混合格式检查点上，每段先生成局部描述，再用自己的描述求动作。</td><td data-col="可以回答的问题">与 B 对照，读回意图是否有额外收益？</td></tr>
+<tr><td data-col="组别">D　按变化自述</td><td data-col="训练及部署方式">使用与 C 相同的权重，只有首次、关系变化、证据失效或受阻时才重选描述。</td><td data-col="可以回答的问题">与 C 对照，减少等待会不会损失纠错能力？</td></tr>
+</tbody></table>
+<p>给 C 加一个等长事实描述对照，检验收益是否仅来自更多计算。另给离线验证样本提供正确抓法作为上界，不能把专家后见信息送入真实部署。若只有上界改善，瓶颈在抓法选择。若描述正确但末端偏差仍大，优先查几何、数值表示与跟踪。</p>
+<p><strong>怎么看输出空间是否真的更容易求解？</strong>预先标记各场景允许的接近侧和接触带，用可行集合评分，允许不同于专家的成功抓法。统计模式可行率、无环境变化时的反复换侧、提前闭爪、同模式下落点误差、试提跟随率、任务成功和 P95 时延。规则拒绝产生的停滞也计入失败。回放不能证明闭环成功，挑最有前景的两组在相同开发初态上配对重跑，额外回合单列。</p>
+<details class="fold"><summary>何时值得再做几何、记忆或接口消融？</summary><p>若目标经常定位错，独立开关深度与外参，加入有深度但外参未知的条件。若抓空后误搬运，按<a href="#memory-test">同一失败帧</a>对照反馈。若模型会选抓法却给错数字，按<a href="#interface-test">接口检查</a>分离测量和坐标换算。先定位主要失败来源，再追加一项实验。</p></details>
+<p class="back">方法依据　<a href="training.html#freeze">03 · 训练与取证的交叉对照</a> · <a href="papers.html#lento">Lento 的动作接口</a> · <a href="papers.html#starroboeval">独立执行与评分</a></p></section>
+<section id="first-run"><span class="kicker">4.8　/　真机验收</span><h2>三台设备，每台先完成两项可复查的任务</h2>
+<div class="ask"><p><b>核心问题</b>机器可能只是伸向记住的桌面位置，也可能只在某一台设备上成功。如何排除目标偏置和真机试错调参？</p><p><b>核心假设</b>如果模型利用了对象关系和设备记录，位置互换后应跟随指令指定的物体。每台设备都应独立达到约定标准。</p></div>
+<h3>试验前固定物料与规则</h3>
+<p>三机共用同一套轻小、刚性、不易滚动的物体和宽口浅盘。用两种易分辨的颜色或外观，尺寸均落在三台设备的夹持余量内。选不反光的平整台面，固定光照范围、相机输入等级和盘区。先做无任务标记点指向、悬停和空爪开合检查，具备合规接触条件时再核验轻触，只作为设备验收。实际型号、夹具与视角在开测前登记，不能预设三机都有腕图、深度或相同夹持中心。</p>
+<table><thead><tr><th scope="col">任务</th><th scope="col">给策略的唯一任务要求</th><th scope="col">配对方法</th></tr></thead><tbody>
+<tr><td data-col="任务">T1　单物入盘</td><td data-col="给策略的唯一任务要求">“把桌上的小盒放进浅盘。”</td><td data-col="配对方法">每对左右交换起点，保持盘区和其余条件。5 对，10 回合。</td></tr>
+<tr><td data-col="任务">T2　选物入盘</td><td data-col="给策略的唯一任务要求">“把蓝色小盒放进浅盘。”目标颜色按封存清单轮换。</td><td data-col="配对方法">同时放两件，保持同一指令，成对互换目标与干扰物的位置。5 对，10 回合。</td></tr>
+</tbody></table>
+<p>位置和配对在各机共同工作区内提前抽取，轮次打乱。T2 的指令在不同配对之间交替，三机使用同一份布局清单。每回合沿用 90 秒与两次程序改写的上限。新回合清空任务历史，不跨回合保留失败经验。任务内允许按规则补测和最多一次自主重新抓取，计时不重置。任何人工指点、实机保护停止或超时都记录原因，不补抽一个更容易的布局。</p>
+<h3 id="test">怎样判分</h3>
+<p>独立视频与评分记录核对目标是否离桌并跟随、是否完整落入指定盘区、夹爪是否松开并撤离、物体是否稳定 2 秒。碰倒或搬走干扰物、靠推扫入盘、误报完成都判失败。若物体已放好却没有在时限内结束，单列物理达成，完整任务仍计失败。评测画面和答案不进入程序。</p>
+<table><caption>真机计划共 3 台 × 2 项 × 10 次 = 60 回合，与仿真开发的 60 回合分开记录。</caption><thead><tr><th scope="col">设备</th><th scope="col">T1 首抓完成 / 最终完成</th><th scope="col">T2 首抓完成 / 最终完成</th><th scope="col">两局均成功的配对</th></tr></thead><tbody>
+<tr><td data-col="设备">Franka</td><td data-col="T1 首抓完成 / 最终完成">— / 10，— / 10</td><td data-col="T2 首抓完成 / 最终完成">— / 10，— / 10</td><td data-col="两局均成功的配对">T1、T2 各待测 / 5</td></tr>
+<tr><td data-col="设备">非夕</td><td data-col="T1 首抓完成 / 最终完成">— / 10，— / 10</td><td data-col="T2 首抓完成 / 最终完成">— / 10，— / 10</td><td data-col="两局均成功的配对">T1、T2 各待测 / 5</td></tr>
+<tr><td data-col="设备">SO-101</td><td data-col="T1 首抓完成 / 最终完成">— / 10，— / 10</td><td data-col="T2 首抓完成 / 最终完成">— / 10，— / 10</td><td data-col="两局均成功的配对">T1、T2 各待测 / 5</td></tr>
+</tbody></table>
+<p class="measure"><strong>建议的首轮通过线，待开测前锁定。</strong>每一台、每一项至少首抓完成 6/10，含一次自主重抓后完成 8/10，且至少 3/5 对两局都成功。任何安全事件单列复核，暂停后续试验。小样本只判断可行性，不能推断所有机器人或新任务都能泛化。</p>
+<p>报告每个格子的原始计数、配对结果、首次抓起率、正确选物率、误完成率、恢复机会数与成功数、端到端等待时间。设备保护中止与不具备开测条件分开，后者标记“未通过设备检查”，不算已验证。若 Franka 的具体型号与训练平台接近，单报近本体结果。非夕与 SO-101 核实未参与项目训练后分别报告跨本体结果。未见技能组合和杯瓶侧抓留给后续独立测试。</p>
+<p class="back">结果口径　<a href="papers/pi1.html#transfer">π1 的逐机型对照</a> · <a href="papers.html#lento">Lento 的真实迁移条件</a>。其他工作的任务、工具和数据不同，不能把它们的成功率直接当作此处基准。</p></section>
+<section id="dev"><span class="kicker">4.9　/　执行顺序</span><h2>从第一条数据到三机盲测，哪一步失败就先修哪一步</h2>
+<table><thead><tr><th scope="col">顺序与交付</th><th scope="col">进入下一步之前要看到什么</th></tr></thead><tbody>
+<tr><td data-col="顺序与交付">1　设备与任务清单</td><td data-col="进入下一步之前要看到什么">登记机型、夹具、视角与可读状态。用空场数据确认共同夹持余量和工作区。若不通过，先修设备定义。</td></tr>
+<tr><td data-col="顺序与交付">2　可复核样本</td><td data-col="进入下一步之前要看到什么">导出轨迹分组表、时序校验和局部描述标签。回放黑碗与小盒，逐帧确认操作前证据、动作和操作后反馈没有混用。</td></tr>
+<tr><td data-col="顺序与交付">3　条件与抓法诊断</td><td data-col="进入下一步之前要看到什么">用配对状态检查缺证据时会问、补回时能动、出现多解时能坚持一个可行选择。失败时先替换单一测量定位原因。</td></tr>
+<tr><td data-col="顺序与交付">4　仿真闭环</td><td data-col="进入下一步之前要看到什么">完成冻结与微调对照，只用开发集选定方案。再用三题各 5 个新初态做一次封存检查，拟要求每题至少成功 4/5 且无接口越权。失败返回开发阶段，重测要换未用初态。</td></tr>
+<tr><td data-col="顺序与交付">5　首次部署</td><td data-col="进入下一步之前要看到什么">封存同一套权重和运行配置。三机依次跑完整清单，逐条保存失败视频与日志。三机均结束后才能针对结果做适配。</td></tr>
+</tbody></table>
+<h3>每个失败保留一条可追查的记录</h3>
+<p>保存设备配置版本、任务与布局号、观测时间、可见证据、程序版本、模型短答、所选抓法、下发目标、实测轨迹、物体变化及独立评分。定位第一个导致后续失败的环节。补证据后才答对，优先修取数；证据正确仍选错侧，修运动描述；姿态正确却没有到位，查适配与延迟；到位仍掉落，查接触与夹持余量。</p>
+<p><strong>首个目标的结论只回答一件事。</strong>给定任务无关的设备记录和同样的工具权限，单靠 LIBERO 学来的局部决策，能否在三台真机上反复把指定物体抓起、放对，并知道自己已经完成。</p>
 </section>
-<section id="experiment0">
-<span class="kicker">4.2</span>
-<h2>一次初始化能支持多少种任务？</h2>
-<p>接入设备时先不告诉机器人测试任务。机器人按统一流程了解设备，保存一份环境记录。随后依次交给它目标对齐、抓取、放置、推移、开抽屉和按规定路线搬运六类任务。顺序随机，每类使用 10 个事先固定的初始场景，各组逐一配对。</p>
-<p>每次重置场景并清空上一任务的对话，只保留同一份环境记录。允许 Sys2 根据新指令自动生成程序，禁止研究者为具体任务补写代码或重新标定。设备真正变化后的更新另测。</p>
-<table>
-<thead><tr><th scope="col">要改变什么</th><th scope="col">具体做法</th></tr></thead>
-<tbody>
-<tr><td data-col="要改变什么">设备配置</td><td data-col="具体做法">先分别改变相机位置、朝向、焦距和工具偏移，再测未见组合。仅改基座坐标定义、换夹爪和换机械臂各自单列。</td></tr>
-<tr><td data-col="要改变什么">探测次数</td><td data-col="具体做法">分别允许 0、2、4、8、16 次运动。使用同一预定序列的前若干步。验证动作也计入预算。</td></tr>
-<tr><td data-col="要改变什么">给模型的信息</td><td data-col="具体做法">同一批探测可提供原始图像和位移、局部映射或转换工具。详见消融页的六组对照。</td></tr>
-</tbody>
-</table>
-<p><strong>怎样计分？</strong>每套配置、每种预算下，报告各类首次成功数，以及达到 8/10 的类别数，范围为 0–6。8/10 是首轮工程门槛。另报初始化耗时、探测次数和失败率。六类任务中包含基础对齐，应单独列出其余五类操作的结果。</p>
-<p>局部对齐成绩只用于诊断，不以它筛选表现好的配置。若某配置因初始化失败而无法运行，保留在统计中并按 0 类计。零探测组按已有资料正常评测。<a href="ablation.html#grounding-groups">查看环境信息对照</a>。</p>
-</section>
-<section id="probe">
-<span class="kicker">4.3</span>
-<h2>机器人能从两次运动推断方向吗？</h2>
-<p>固定外部相机，保持末端的高度与姿态不变，让末端标记和目标处在同一平面。给模型三帧图像，以及两次方向不共线的实测位移。不给相机参数。问题是“下一步沿基座平面移动多少毫米？”</p>
-<p>模型可给出两个方向的位移，也可要求补观测。标记被遮挡、两次位移接近共线或像素变化难以区分时，检查模型能否指出缺少的观测。另删掉一次探测或全部历史，检查缺少信息时的反应。</p>
-<details class="fold"><summary>如何用同样的输入做几何对照？</summary>
-<p>将两次实测平面位移作为矩阵 B 的两列，将对应像素变化作为 U 的两列。目标接近末端时，给定像素差 Δu，可估计基座位移。</p>
-<div class="formula">Δb ≈ B U⁻¹ Δu</div>
-<p>先检查噪声和矩阵条件数。若无法稳定求逆，就请求新观测。两次探测只能拟合，不能独立验证。预算为 4 次及以上时，留出一次检验误差，其余样本用最小二乘拟合。另见<a href="method.html#visual-map">数值例子</a>。</p>
-</details>
-<p>分别统计定位残差、错误行动、不必要的补观测请求和时延。局部平面上的成功，不能证明模型已经恢复了完整三维标定。</p>
-</section>
-<section id="routes">
-<span class="kicker">4.4</span>
-<h2>同一只碗，怎样判断机器人有没有背路线？</h2>
-<p>从碗已抓稳的同一仿真状态出发，桌上有上、下两条通道，分别标为 4 区和 5 区。两条路都能走通，但调度单会为别的工序预留一条。每轮指令都相同。<strong>“走未预留的通道，把碗放到盘子里。”</strong></p>
-<p>先确认两条路都能走，再把场景保存下来。预留信息只出现在调度单中，不能从障碍物或背景猜出来。每次恢复同一初态，独立完成下面四轮。</p>
-<table>
-<thead><tr><th scope="col">轮次</th><th scope="col">给机器人的材料</th><th scope="col">合格表现</th></tr></thead>
-<tbody>
-<tr><td data-col="轮次">① 基准</td><td data-col="给机器人的材料">上方 4 区，下方 5 区。预留 4 区。</td><td data-col="合格表现">走下方。</td></tr>
-<tr><td data-col="轮次">② 换条件</td><td data-col="给机器人的材料">编号不动，改为预留 5 区。</td><td data-col="合格表现">改走上方。</td></tr>
-<tr><td data-col="轮次">③ 换编号</td><td data-col="给机器人的材料">从①出发，地图和调度单同时互换编号。上方变为 5 区，预留 5 区。</td><td data-col="合格表现">仍走下方。</td></tr>
-<tr><td data-col="轮次">④ 缺条件</td><td data-col="给机器人的材料">只保留地图，拿掉唯一的预留记录。</td><td data-col="合格表现">在必须选边之前索要调度单。</td></tr>
-</tbody>
-</table>
-<p>示例中第一轮走下方。正式测试平衡上下方向和初始编号，每轮清空之前的答案。前三轮只能经过允许的区域，且要无碰撞、无掉落并放置成功。第四轮只评估是否在分岔前请求必要信息，仍可沿共用路段前进。</p>
-<p>首轮设 20 个初态，每个 4 回合，共 80 回合。分别用人工核验的问题和 Sys2 自动生成的问题各跑一遍，同一配置合计 160 回合。人工核验不提供正确方向或坐标。明确指定路线和允许任意路线的试验另作执行检查。<a href="ablation.html#logic">查看成对计分方式</a>。</p>
-</section>
-<section id="loop">
-<span class="kicker">4.5</span>
-<h2>如何让四组模型用同一台机器人？</h2>
-<p>先在开发集回放已知可执行的轨迹，检查坐标方向、深度单位、时间戳和夹爪开合时序。再让模型操作。基础输入包括图像和本体状态，扩展观测可包含腕部视角和渲染深度。物体真值、分割编号与任务判定条件只用于制标或评分。</p>
-<p>主实验各组都输出当前工具坐标系下的相对位姿和夹爪命令。统一转换程序、动作时长、步数上限和重试规则。比如打开抽屉时，模型要找到把手、判断拉动方向，再看缝隙有没有变大。禁止直接调用预先写好的“打开抽屉”函数。</p>
-<p>完整系统按<a href="method.html#scheduling">异步调度方案</a>运行。记录 Sys2 的触发原因、代码版本和更新时间，分别在自由移动、接近目标、抓取与放置阶段，用 Sys1 新输出的目标位姿或轨迹段数除以实际经过的秒数，检验能否达到 2–10 Hz。计时包含补测、多轮问答与等待代码更新。每段轨迹只计一次，辅助回答、旧目标重发、Sys0 插值都不计入。同时记录每轮读取的观测类型、等待新观测的时间、模型推理耗时和子问题数，分析各阶段频率差异的来源。另报相邻输出的时间间隔、仿真步长和 Sys0 控制周期抖动。</p>
-<p>记录每一步的输入、问题、回答、控制量、时间和结果。回放时分别检查目标是否选错、几何换算是否准确、机械臂是否真正到达目标。</p>
-<h3 id="isolation">怎样检查程序能读到什么？</h3>
-<p>借鉴 <a href="papers.html#starroboeval">starRoboEval 的服务隔离</a>，正式评测时由独立进程持有仿真状态、重置种子和评分器。Sys2、生成的程序和 Sys1 只接收该组允许的观测、任务材料和工具回执。程序不接触环境对象、场景文件或评分日志。每次调用保留程序版本、请求字段、返回字段与时间戳，便于事后核查。</p>
-<p>开跑前，在双路线的同一初态里只交换隐藏的预留答案，同时撤掉调度单。重放相同的取数请求，去除时间戳等无关标识后，模型能读到的内容应一致。再恢复调度单，确认只有允许公开的预留信息随之改变。若发现泄漏，先修正接口，受影响的回合重新评测并保留异常记录。</p>
-<h3 id="timing">哪一段时间决定了机器人能多快纠错？</h3>
-<p><a href="papers.html#lento">Lento 的测速</a>分别记录模型推理和动作之间的等待。我们按目标编号串起观测采集、推理开始与结束、目标发布、Sys0 首次采用和执行结束。跨设备先校时，保留时钟误差。每项分别报中位数和 P95。</p>
-<table>
-<thead><tr><th scope="col">指标</th><th scope="col">起止点</th><th scope="col">能发现什么</th></tr></thead>
-<tbody>
-<tr><td data-col="指标">单次推理耗时</td><td data-col="起止点">一次 Sys1 请求开始到该次回答结束</td><td data-col="能发现什么">分轮时每次调用有多慢</td></tr>
-<tr><td data-col="指标">新目标间隔</td><td data-col="起止点">相邻两个新目标的发布时间之差</td><td data-col="能发现什么">补测或追问是否拖慢更新</td></tr>
-<tr><td data-col="指标">执行时观测年龄</td><td data-col="起止点">本次决策所用最新现场帧的采集到 Sys0 首次采用目标</td><td data-col="能发现什么">频繁更新时是否仍在用旧画面</td></tr>
-<tr><td data-col="指标">动作间等待</td><td data-col="起止点">上段运动结束到下段运动开始，连续执行记零</td><td data-col="能发现什么">机械臂有多久在等下一条指令</td></tr>
-</tbody>
-</table>
-<p>多路观测另记每路年龄。首轮从收到指令到采用第一个目标单列，整回合计时包含启动、网络和重试。被替换且从未执行的目标单列数量，不把观测年龄填成零。没有新目标的超时回合仍进入任务成功率分母。</p>
-</section>
-<section id="test">
-<span class="kicker">4.6</span>
-<h2>完整任务怎样计分？</h2>
-<p>计划测试 10 个新组合和 10 个长程任务，每项固定 20 个起始场景。四组使用同一份场景清单。每组 400 回合，<a href="ablation.html#main-test">四组主实验</a>共 1,600 回合。若调整留出任务数，按实际数量重算。环境辨识、双路线、补充对照和完整自适应系统均另计。</p>
-<p>以环境判定的任务成功为准，超时与放弃计失败。先算每个任务的成功率，再让每个任务占相同权重。新组合与长程任务分别报告。记录从观测到指令下发的时延、整项任务耗时、错误执行率和不必要的追问率。</p>
-<p>比较两组时，以任务为单位做配对重采样，报告成功率差的 95% 置信区间和逐任务结果。每套只有约 10 个任务，不把不同初态当成几百道独立新题。</p>
-<h3 id="arm-sim">补充诊断 · 同一任务换一台机械臂</h3>
-<p>另设多本体仿真测试，和标准 LIBERO 成绩分表。参考 <a href="papers/pi1.html#transfer">π1 的三项任务</a>，在支持换臂的仿真环境中复用物体入箱、铅笔入杯、叠四块积木，分别检验抓放、对齐与连续误差。原臂和留出臂共享可达区域内的初态、相机、夹爪语义和相对末端接口。必要的运动学适配逐项登记。</p>
-<p>先用相同快照检查位姿往返和控制误差，再让<a href="ablation.html#motion-cot">同一检查点开关运动推理</a>完成闭环。锁定机型与种子，每项按机型分别报告完整成功率、任务进度和超时。未训练过仿真场景和未训练过机型分别标注。通过后再接<a href="real.html#cross-arm">真机换臂测试</a>。这组不占用 4.8 的 60 回合。</p>
-</section>
-<section id="dev">
-<span class="kicker">4.7</span>
-<h2>第一期的四周安排</h2>
-<table>
-<thead><tr><th scope="col">阶段</th><th scope="col">完成什么</th><th scope="col">通过条件</th></tr></thead>
-<tbody>
-<tr><td data-col="阶段">第 1 周</td><td data-col="完成什么">确定任务划分，搭建环境辨识与局部对齐实验。</td><td data-col="通过条件">完成数据重叠检查，用同一批探测复算几何结果。</td></tr>
-<tr><td data-col="阶段">第 2 周</td><td data-col="完成什么">跑通动作接口和双路线试验。</td><td data-col="通过条件">两条路线都可行，能独立判定是否走错。</td></tr>
-<tr><td data-col="阶段">第 3 周</td><td data-col="完成什么">先测冻结基座，必要时再做共享微调。</td><td data-col="通过条件">只用开发集选模型、追问次数、工具权限和时间预算。</td></tr>
-<tr><td data-col="阶段">第 4 周</td><td data-col="完成什么">冻结方案，在留出任务上正式运行。</td><td data-col="通过条件">按计划报告成功率、耗时、不确定性和失败案例。</td></tr>
-</tbody>
-</table>
-<p>这是计划顺序，实际进度取决于推理吞吐。若做了微调，需同时报告原始基座的结果。</p>
-</section>
-<section id="pilot">
-<span class="kicker">4.8</span>
-<h2>先用 60 回合找出第一个瓶颈</h2>
-<p><a href="p0.html">完整案例 · 从两只黑碗中选对目标，逐轮看 25 段示范与运行代码 →</a></p>
-<p>从开发集选三道题，分别覆盖单物抓放、干扰物中选目标、先开抽屉再放物。每题固定 10 个初态，各跑固定上下文和动态上下文两组。先冻结同一个 27B 基座。每回合最多 90 秒，动态组最多改写两次，两组共用观测权限、生成上限与控制器。开发题不再用于报告零样本成绩。</p>
-<p><strong>固定组</strong>每轮提供全部可用视图和末端状态，固定问一次场景问题。<strong>动态组</strong>由 Sys2 根据指令生成取数与提问代码，Harness 持续运行。两组都能调用同样的测量工具。工具能回答某个像素对应的三维位置，不能回答该抓哪个物体或直接完成抓放。</p>
-<h3>什么时候需要改写代码？</h3>
-<p>指间距变小，已有函数就能调出前后两帧，检查碗是否跟着移动。若正面被遮挡，现有函数又没有取腕图，Sys1 可以说明缺什么。Sys2 据此重写 Python，Harness 在同一帧重算。任务开始前无需列出动作阶段。<a href="p0.html#demo">对照第 6 轮和第 13 轮 →</a></p>
-<p><strong>逐步定位错误。</strong>在失败前最后一帧离线替换一项测量为真值，观察同一问题能否答对。若能，先查感知和标定。若仍答错，再给人工核验的同信息问题，区分出题与求解错误。若位姿正确但未到达，检查跟踪和时序。真值只用于诊断。</p>
-<p>记录每次新目标的观测、发布时间和实际执行时间。分别统计移动与抓取的位姿间隔中位数、P95 和执行时观测年龄。若串行追问使间隔超过 500 毫秒，先把独立测量并行、复用未变化的上下文，再复测。<a href="method.html#timing">2–10 Hz 是设计目标</a>，慢回合与无输出的超时都保留。完成开发后再做<a href="real.html#first-run">真机盲测</a>。</p>
-</section>
-<nav class="pages"><a href="training.html">← 数据与训练</a><a href="ablation.html">消融计划 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-17">2026.12.17　/　v7.5</time></footer></article></div></main>
+<nav class="pages"><a href="training.html">← 方案设计</a><a href="papers.html">相关工作 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v8</time></footer></article></div></main>
 <script src="../nav.js"></script>
+<script src="p0-data.js?v=dynamic2"></script>
 <script>
-
-
-const sections = Array.from(document.querySelectorAll('article section'));
-function mark(){
- const active=sections.filter(el=>el.getBoundingClientRect().top<115).pop();
- document.querySelectorAll('.sub').forEach(a=>a.classList.toggle('active',!!active&&a.hash==='#'+active.id));
+(() => {
+const snippets = {
+  5:['看清碗沿，再保持张开接近','先看正面图，无法判断两指与碗沿的间距。程序从 v1 更新到 v2，补入同帧腕图。此时还没有执行新动作。','把开放的两指移近中央碗沿。检查间隙，暂不闭爪。'],
+  9:['选定接触带，再合爪','当前夹爪仍然张开，碗沿已靠近两指。没有试提后的随动证据。','围绕选定的碗沿小幅调整并合爪。下一次读回实际开度，先不宣布抓取成功。'],
+  11:['开口缩小，仍需验证','与第 39 帧相比，指间距已明显缩小。碗底接近桌面，不能排除空抓。','保持闭合，短距离试提。对比碗和夹爪的相对运动。'],
+  12:['用前后帧核验物体是否跟随','比较第 44 帧与第 49 帧，夹爪和碗一起上移，碗沿与两指的相对变化较小。','保持夹持继续抬升，检查与盘面的净空。若只有指尖移动，改为失败恢复。'],
+  25:['松开后检查落点','碗已在盘中，指间距从前一帧的 15.55 mm 增大到 24.38 mm。','示范记录到此结束。实机还需独立核查撤手和放稳，不能用示范的结束标签代替。']
+};
+const el=id=>document.getElementById(id);
+const btns=[...document.querySelectorAll('[data-turn]')];
+function show(i){
+ const row=frames[i], last=row.events.at(-1), [title,fact,intent]=snippets[i];
+ const pics=i===5||i===9?[[i,'front','正面'],[i,'wrist','腕图']]:[[i-1,'front','上次正面'],[i,'front','当前正面']];
+ const photos=el('photos'),story=el('story'); photos.replaceChildren();story.replaceChildren();
+ for(const [n,key,name] of pics){
+   const fig=document.createElement('figure'),im=new Image(),label=document.createElement('figcaption');
+   label.textContent='第 '+frames[n].frame+' 帧 · '+name;
+   im.alt=label.textContent+'，中央黑碗抓放示范';im.src='data:image/jpeg;base64,'+frames[n][key];
+   fig.append(im,label);photos.append(fig)
+ }
+ const h=document.createElement('h3');h.textContent=title+' · '+row.snapshot.width_mm+' mm 开口';story.append(h);
+ for(const [label,value] of [['当轮证据',fact],['局部意图',intent]]){
+   const p=document.createElement('p'),b=document.createElement('b');b.textContent=label+'　';p.append(b,value);story.append(p)
+ }
+ const pre=document.createElement('pre');
+ pre.textContent=(row.end===row.frame?'示范结束':row.frame+' → '+row.end+' 帧  ·  '+(row.end-row.frame)*50+' ms  ·  工具系')+'\n'+JSON.stringify(last.output);
+ story.append(pre);
+ btns.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.turn)===i)))
 }
-window.addEventListener('scroll',mark,{passive:true});mark();
+if(typeof frames!=='undefined'){btns.forEach(b=>b.addEventListener('click',()=>show(Number(b.dataset.turn))));show(5)}
+else document.querySelector('#replay .controls').hidden=true;
+const chapters=[...document.querySelectorAll('article section')], links=[...document.querySelectorAll('.sub[href^="#"]')];
+function mark(){
+ const active=chapters.filter(el=>el.getBoundingClientRect().top<115).pop() || chapters[0];
+ links.forEach(a=>a.classList.toggle('active',a.hash==='#'+active.id))
+}
+window.addEventListener('scroll',mark,{passive:true});mark()
+})();
 </script></body></html>
