@@ -58,7 +58,7 @@
 <div class="ref"><span class="indexno">12　/　弱视觉下的手内旋转</span><a href="https://arxiv.org/abs/2303.10880">arXiv 2303.10880 ↗</a></div>
 <h3>Rotating without Seeing</h3><p>用手上分布式二值接触和本体信息学习物体旋转。接触位置本身就能为调整手指提供线索。</p><p class="take"><b>D05</b>　在固定腕位下逐步减少外部视觉，比较仅接触状态与连续力。其传感器分布不同于五个指尖，只能作为任务设计参照。</p></section>
 <h2 id="tasks">下游任务与传感器选型</h2>
-<table><thead><tr><th scope="col">参考工作</th><th scope="col">可复用的实验设计</th></tr></thead><tbody><tr><td data-col="参考工作"><a href="https://dextacwam.github.io/">DexTacWAM</a></td><td data-col="可复用的实验设计">Tongs 任务用夹具夹小番茄，关注法向力。D05 可先换成可重复复位的海绵块，最终在新的易损物体上确认。</td></tr><tr><td data-col="参考工作"><a href="https://arxiv.org/abs/2505.06451">Adaptive Wiping</a></td><td data-col="可复用的实验设计">改变海绵和表面高度，测试力与力矩反馈驱动的擦拭适应性。D05 再加入握柄滑移和是否抵掌两个变量。</td></tr><tr><td data-col="参考工作"><a href="https://mcube.mit.edu/forceful-manipulation/">MIT MCube</a></td><td data-col="可复用的实验设计">安全瓶和拧螺母展示了力、摩擦和抓握约束。D05 可以比较普通旋盖与按压后再旋开的盖子。</td></tr><tr><td data-col="参考工作"><a href="https://inhandwriting.github.io/">In-Hand Writing</a></td><td data-col="可复用的实验设计">通过逐指触觉估计笔的手内位姿与外部接触，启发分别观察笔迹、笔杆滑移和笔尖断触。</td></tr><tr><td data-col="参考工作"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8671524/#Fig8">ILDA Hand</a></td><td data-col="可复用的实验设计">图 8b 展示了镊子转移小物体。可在移动前加入悬停，把起夹和保持两种失败分开。</td></tr><tr><td data-col="参考工作"><a href="https://arxiv.org/abs/2611.15981">DexRemo</a></td><td data-col="可复用的实验设计">将各指三轴力变换到统一腕坐标并保留指尖位姿。坐标转换仍保留每根手指，和汇总为六维腕部合量是两组不同对照。</td></tr></tbody></table>
+<table><thead><tr><th scope="col">参考工作</th><th scope="col">可复用的实验设计</th></tr></thead><tbody><tr><td data-col="参考工作"><a href="https://dextacwam.github.io/">DexTacWAM</a></td><td data-col="可复用的实验设计">Tongs 任务用夹具夹小番茄，关注法向力。D05 可先换成可重复复位的海绵块，最终在新的易损物体上确认。</td></tr><tr><td data-col="参考工作"><a href="https://arxiv.org/abs/2505.06451">Adaptive Wiping</a></td><td data-col="可复用的实验设计">改变海绵和表面高度，测试力与力矩反馈驱动的擦拭适应性。D05 再加入握柄滑移和是否抵掌两个变量。</td></tr><tr><td data-col="参考工作"><a href="https://mcube.mit.edu/forceful-manipulation/">MIT MCube</a></td><td data-col="可复用的实验设计">安全瓶和拧螺母展示了力、摩擦和抓握约束。D05 可以比较普通旋盖与按压后再旋开的盖子。</td></tr><tr><td data-col="参考工作"><a href="https://inhandwriting.github.io/">In-Hand Writing</a></td><td data-col="可复用的实验设计">通过逐指触觉估计笔的手内位姿与外部接触，启发分别观察笔迹、笔杆滑移和笔尖断触。</td></tr><tr><td data-col="参考工作"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8671524/#Fig8">ILDA Hand</a></td><td data-col="可复用的实验设计">图 8b 展示了镊子转移小物体。可在移动前加入悬停，把起夹和保持两种失败分开。</td></tr><tr><td data-col="参考工作"><a href="https://arxiv.org/abs/2611.15981">DexRemo</a></td><td data-col="可复用的实验设计">将各指三轴力变换到统一腕坐标并保留指尖位姿。保留指别和局部接触差异，便于追踪换指时各指的受力变化。</td></tr></tbody></table>
 <p>仿真起点及数据字段见<a href="training.html#simulation">手部预训练</a>。握柄与掌托的对照属于 D05 的实验建议。</p>
 <h2 id="ora">Ora 的面包夹演示能说明什么？</h2>
 <p><a href="https://github.com/amazon-far/Ora">Ora 官方仓库</a>将技术报告标为待发布。这里按公开代码与演示分析。模型把视觉定位、文字推理与动作放在同一条长上下文中，自行调度何时推理、何时控制。重点是持续交互中如何兼顾思考与动作时限。</p>
@@ -67,7 +67,7 @@
 <p>把面包夹测试分成未见夹具、未见物块、未见指令与目标盘组合，分别统计选对目标与夹持成功。再比较固定长度受力历史和按需保留首次接触、滑移、换指记录的变长上下文。统一推理预算，观察是否改善换指后的恢复。</p>
 <h2>可以检验的研究问题</h2>
 <p>已有工作覆盖臂手力触输入、触觉快速修正和手指动作分解。D05 可以在同一套双系统框架下，检验腕部合力与分指受力在不同接触阶段的互补性，以及这种互补性是否能迁移到左右角色互换和未见物体。</p>
-<p><a href="experiments.html#trials">查看配对实验设计 →</a>　<a href="code.html#sources">查看源码与数据接口 →</a></p>
+<p><a href="experiments.html#matrix">查看验证互补性的四组消融 →</a>　<a href="code.html#sources">查看源码与数据接口 →</a></p>
 
 <nav class="pages" aria-label="相邻章节"><a href="experiments.html">← 下游任务与消融</a><a href="code.html">参考代码 →</a></nav>
 </article></div>

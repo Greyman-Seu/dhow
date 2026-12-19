@@ -25,24 +25,25 @@
 <a href="code.html">06　参考代码</a>
 </nav></details>
 <article><div class="kicker">01　/　OVERVIEW　·　D05</div>
-<h1>灵巧手触觉与手内操作</h1><p class="intro">D05 在 D0 的基础上新增手部触觉分支，直接读取 Sharpa 灵巧手提供的各指尖接触力。研究重点是手内操作中，手指如何根据接触变化调整动作。</p>
+<h1>灵巧手触觉与手内操作</h1><p class="intro">D05 在 D0 的腕力反馈基础上，增加手部触觉分支，直接读取 Sharpa 灵巧手各指尖的接触力。我们研究腕力与指尖力在手内操作和双手协作中如何互补。</p>
 
 <section class="example">
 <img src="contact.svg?v=3" alt="三个指尖接触物体，调整各指受力使物体在手中旋转。" width="560" height="250">
-<div><h2>手腕不动，物体能转吗？</h2>
-<p>拇指和食指相向用力时，两股力可能抵消。腕部合力变化很小，指尖却能感到夹持力的变化。把各指的受力分开看，才能区分哪根手指在卸力，哪根手指正在接替它。</p></div></section>
+<div><h2>拧灯泡时，什么时候该松指，什么时候该停？</h2>
+<p>换指时，一根手指卸力，另一根接住灯泡，腕部合力可能变化很小。旋到尽头时，手指还握得很稳，腕部扭矩却可能升高。两种时刻需要不同的修正。</p></div></section>
+<p class="note"><strong>用四组消融检验互补性。</strong> 保持同一套臂手策略，分别使用无力反馈、仅腕力、仅指尖力和双路反馈。比较双路能否同时减少换指滑脱和到位后继续施力。<a href="experiments.html#matrix">查看四组实验 →</a></p>
 <h2 id="architecture">系统架构</h2>
 <p>保留一个上层动作专家，统一决定双臂和双手的动作。下层在同一时刻交换四路接触信息，再分别用一套臂头和一套手头修正左右两侧。</p>
-<figure class="arch"><a href="architecture.svg" aria-label="打开 D05 架构矢量原图"><img src="architecture.svg" width="1392" height="886" alt="系统一提供视觉语言缓存和臂手参考轨迹。系统零融合左右臂的腕力和左右手的各指受力，臂头输出位姿，手头输出关节残差。"></a>
-<figcaption><span>图 1　D05 架构草案，绿色为新增手部通路。</span><a href="architecture.svg">查看矢量原图 ↗</a></figcaption></figure>
+<figure class="arch"><a href="architecture.svg?v=2" aria-label="打开 D05 架构矢量原图"><img src="architecture.svg?v=2" width="1392" height="886" alt="系统一提供视觉语言缓存和臂手参考轨迹。系统零融合左右臂的腕力和左右手的各指受力，臂头输出位姿，手头输出关节残差。"></a>
+<figcaption><span>图 1　D05 架构草案，绿色为新增手部通路。</span><a href="architecture.svg?v=2">查看矢量原图 ↗</a></figcaption></figure>
 <p class="note"><strong>为什么左右手可以共享参数？</strong> 扶瓶的左手和旋盖的右手各自有一份参考轨迹、关节历史和指尖力。用同一套权重处理两份输入，仍然可以给出不同的动作。<a href="heads.html">比较三种动作头设计 →</a></p>
 <h2 id="d0">从 D0 到 D05</h2>
-<table><thead><tr><th scope="col">模块</th><th scope="col">D0 论文与公开实现</th><th scope="col">D05 拟验证的改动</th></tr></thead><tbody><tr><td data-col="模块">System 1</td><td data-col="D0 论文与公开实现">统一生成臂手轨迹，并保留视觉语言缓存。</td><td data-col="D05 拟验证的改动">关节布局适配 Sharpa，保留一轮联合决策，同时下发双侧的臂手参考。</td></tr><tr><td data-col="模块">System 0</td><td data-col="D0 论文与公开实现">依据轨迹、末端位姿和腕部力觉修正机械臂。手部跟随上层计划。</td><td data-col="D05 拟验证的改动">增加手指关节和指尖力历史。每次修正都让左右臂、左右手交换信息。</td></tr><tr><td data-col="模块">执行</td><td data-col="D0 论文与公开实现">机械臂跟随修正后的位姿，灵巧手执行上层关节目标。</td><td data-col="D05 拟验证的改动">每只手执行对齐的关节参考加残差。腕力预测只参与辅助学习。</td></tr></tbody></table>
+<table><thead><tr><th scope="col">模块</th><th scope="col">D0 论文与公开实现</th><th scope="col">D05 拟验证的改动</th></tr></thead><tbody><tr><td data-col="模块">System 1</td><td data-col="D0 论文与公开实现">统一生成臂手轨迹，并保留视觉语言缓存。</td><td data-col="D05 拟验证的改动">关节布局适配 Sharpa，保留一轮联合决策，同时下发双侧的臂手参考。</td></tr><tr><td data-col="模块">System 0</td><td data-col="D0 论文与公开实现">依据轨迹、末端位姿和腕部力觉修正机械臂。手部跟随上层计划。</td><td data-col="D05 拟验证的改动">增加手指关节和指尖力历史。每次修正都让左右臂、左右手交换信息。</td></tr><tr><td data-col="模块">执行</td><td data-col="D0 论文与公开实现">机械臂跟随修正后的位姿，灵巧手执行上层关节目标。</td><td data-col="D05 拟验证的改动">每只手执行对齐的关节参考加残差。四组消融均关闭腕力辅助预测。</td></tr></tbody></table>
 <p class="fine">D0 论文中，上下层决策分别为 10 Hz 和 40 Hz，手、臂的轨迹采样分别为 30 Hz 和 120 Hz。D05 的推理频率与执行频率需独立实测。参见 <a href="../../assets/d0/method.png">D0 原架构图</a>、<a href="https://arxiv.org/html/2612.02556#S2.F2">论文图 2</a> 与 <a href="../../posts/d0.html">D0 项目记录</a>。</p>
 <h2>从预训练到真机验证</h2>
-<p>先用 <a href="training.html">SharpaDex 与仿真轨迹</a>预训练手部动作头和接触编码器，再在搓纸杯、面包夹、拧灯泡等任务中微调。利用<a href="experiments.html#probe">同一把板擦的两种握法</a>，检验指尖力能否替代直接测得的腕力。</p>
+<p>先用 <a href="training.html">SharpaDex 与仿真轨迹</a>预训练手部动作头和接触编码器，再在搓纸杯、面包夹、拧灯泡等任务中微调。利用<a href="experiments.html#probe">同一把板擦的两种握法</a>，分别测量板面断触和握柄滑移，检验两路反馈能否同时改善施力与抓持。</p>
 <h2>研究目录</h2>
-<div class="jump"><a href="heads.html"><span class="indexno">02</span><span><b>动作头设计</b><small>两套共享参数怎样生成四路动作，什么时候需要拆头？</small></span><span class="arrow">→</span></a><a href="training.html"><span class="indexno">03</span><span><b>手部预训练</b><small>用 SharpaDex 和仿真数据训练哪些参数，如何构造修正目标？</small></span><span class="arrow">→</span></a><a href="experiments.html"><span class="indexno">04</span><span><b>下游任务与消融</b><small>从搓纸杯、面包夹和拧灯泡出发，检验腕力能否被替代。</small></span><span class="arrow">→</span></a><a href="papers.html"><span class="indexno">05</span><span><b>相关工作</b><small>哪些实验支持保留力的方向，哪些工作直接比较过解码器？</small></span><span class="arrow">→</span></a><a href="code.html"><span class="indexno">06</span><span><b>参考代码</b><small>运行三组 PyTorch 对照，查看 D0 与 Sharpa 的具体接口。</small></span><span class="arrow">→</span></a></div>
+<div class="jump"><a href="heads.html"><span class="indexno">02</span><span><b>动作头设计</b><small>两套共享参数怎样生成四路动作，什么时候需要拆头？</small></span><span class="arrow">→</span></a><a href="training.html"><span class="indexno">03</span><span><b>手部预训练</b><small>用 SharpaDex 和仿真数据训练哪些参数，如何构造修正目标？</small></span><span class="arrow">→</span></a><a href="experiments.html"><span class="indexno">04</span><span><b>下游任务与消融</b><small>通过四组对照，分析腕力与指尖力在不同接触阶段的互补性。</small></span><span class="arrow">→</span></a><a href="papers.html"><span class="indexno">05</span><span><b>相关工作</b><small>哪些实验支持保留力的方向，哪些工作直接比较过解码器？</small></span><span class="arrow">→</span></a><a href="code.html"><span class="indexno">06</span><span><b>参考代码</b><small>运行三组 PyTorch 对照，查看 D0 与 Sharpa 的具体接口。</small></span><span class="arrow">→</span></a></div>
 
 <nav class="pages" aria-label="相邻章节"><a href="../">← 项目记录</a><a href="heads.html">动作头设计 →</a></nav>
 </article></div>

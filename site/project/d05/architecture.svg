@@ -99,7 +99,7 @@ text{font-family:Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-s
 <text x="1146" y="405" text-anchor="start" class="s n">按目标时间执行</text>
 <text x="1146" y="436" text-anchor="start" class="t n">每个执行器一路指令</text>
 <text x="1156" y="509" text-anchor="start" class="b">左右臂位姿</text>
-<text x="1156" y="546" text-anchor="start" class="s">腕力预测仅作辅助</text>
+<text x="1156" y="546" text-anchor="start" class="s">消融时关闭力预测</text>
 <text x="1156" y="627" text-anchor="start" class="g">左右手关节目标</text>
 <text x="1156" y="666" text-anchor="start" class="s">参考关节角 + Δq</text>
 <rect x="12" y="728" width="624" height="145" rx="16" fill="#f2f7fc" stroke="#bfd5ea" stroke-width="1.8"/>
@@ -107,7 +107,7 @@ text{font-family:Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-s
 <text x="33" y="764" text-anchor="start" class="h">输出定义  /  每侧每个轨迹点</text>
 <rect x="30" y="800" width="276" height="55" rx="10" fill="#deedfb" stroke="#bdd8ef" stroke-width="1.8"/>
 <rect x="321" y="800" width="296" height="55" rx="10" fill="#e1f4ee" stroke="#a8d3c4" stroke-width="1.8"/>
-<text x="168" y="835" text-anchor="middle" class="s b">臂   ·   位姿 7 + 腕力 6</text>
+<text x="168" y="835" text-anchor="middle" class="s b">臂   ·   位姿 7 + 辅助位 6</text>
 <text x="469" y="835" text-anchor="middle" class="s g">手   ·   关节残差  Δq ∈ ℝᵈ</text>
 <rect x="652" y="728" width="728" height="145" rx="16" fill="#fffdf8" stroke="#e4d5b5" stroke-width="1.8"/>
 <path d="M653 781v-36q0 -16 16 -16h694q16 0 16 16v36Z" fill="#f1e7cf"/>

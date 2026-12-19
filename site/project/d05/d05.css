@@ -72,3 +72,15 @@ article pre{font-size:13px;padding:12px}
 .grips section{border-radius:9px;padding:15px 17px;background:#e7f0fa;color:#20567b}
 .grips section+section{background:#e1f2ed;color:#176055}
 .grips p{font-size:.925rem;margin:5px 0 0;color:var(--ink)}
+
+.feedback-grid tbody tr:last-child{background:#e8f5f1}
+.feedback-grid td b{font-family:var(--mono)}
+.feedback-grid tbody tr:last-child td{color:#126355}
+@media(min-width:761px){
+.feedback-grid td:first-child{width:30%}
+.feedback-grid th:nth-child(2),.feedback-grid th:nth-child(3){white-space:nowrap}
+}
+@media(max-width:760px){
+.feedback-grid tr{padding:10px}
+.feedback-grid td:nth-child(2),.feedback-grid td:nth-child(3){display:inline-block;margin-right:14px}
+}

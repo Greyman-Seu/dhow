@@ -28,33 +28,39 @@ def residual_target(q_now, future_commands, reference=None):
     return future_commands - reference
 
 
-def wrist_proxy(force, rotation, offset, valid, moment=None):
-    """Sum contact wrenches on ONE hand. Batch dimensions may include side.
+FEEDBACK = {
+    "Baseline": (False, False),
+    "F": (True, False),
+    "T": (False, True),
+    "FT": (True, True),
+}
 
-    force:   [...,5,3] external force ON hand, local N
-    rotation:[...,5,3,3] measurement frame -> wrist sensor frame
-    offset:  [...,5,3] wrist origin to measurement origin in wrist axes, m
-    valid:   [...,5] boolean measurement validity, NOT contact status
-    moment:  [...,5,3] local couple at measurement origin, N m, optional
-    Returns a [...,6] contact-only proxy and a full-coverage flag.
-    A missing sensor invalidates the aggregate. Valid zero is not missing.
-    Check sign and compensate the measured wrist trace separately.
+
+def mask_feedback(group, wrist, fingertips, wrist_valid, fingertip_valid):
+    """Mask BOTH sides before any history encoder or feature extraction.
+
+    Wrist readings [...,2,6] and fingertip readings [...,2,5,3] may have
+    different history lengths. Boolean validity omits the final feature axis.
+    Return both masked readings followed by their validity masks.
+    Use measured wrist data only. For missing sensors pass false validity.
+    Also disable all derived inputs from masked sensors, and exclude wrist
+    targets from flow inputs and supervision across all four conditions.
     """
-    if force.shape[-2:] != (5, 3) or offset.shape != force.shape:
-        raise ValueError("Expect five fingertip vectors per hand")
-    if rotation.shape != (*force.shape, 3) or valid.shape != force.shape[:-1]:
-        raise ValueError("Inconsistent transforms or masks")
-    def rotate(x):
-        return (rotation @ x.unsqueeze(-1)).squeeze(-1)
-    f = rotate(force)
-    tau = torch.linalg.cross(offset, f, dim=-1)
-    if moment is not None:
-        if moment.shape != force.shape:
-            raise ValueError("Inconsistent moment layout")
-        tau = tau + rotate(moment)
-    terms = torch.cat((f, tau), -1)
-    complete = (valid & torch.isfinite(terms).all(-1)).all(-1)
-    return terms.sum(-2).masked_fill(~complete[..., None], 0), complete
+    if group not in FEEDBACK:
+        raise ValueError(f"Expected one of {tuple(FEEDBACK)}, got {group!r}")
+    if wrist.shape[-2:] != (2, 6) or fingertips.shape[-3:] != (2, 5, 3):
+        raise ValueError("Expected bilateral wrist and five-finger vectors")
+
+    def select(x, valid, enabled):
+        if valid.dtype != torch.bool or valid.shape != x.shape[:-1]:
+            raise ValueError("Expected boolean validity per sensor reading")
+        keep = valid & torch.isfinite(x).all(-1) if enabled else torch.zeros_like(valid)
+        return x.masked_fill(~keep[..., None], 0), keep
+
+    use_f, use_t = FEEDBACK[group]
+    w, w_ok = select(wrist, wrist_valid, use_f)
+    t, t_ok = select(fingertips, fingertip_valid, use_t)
+    return w, t, w_ok, t_ok
 
 
 def check():
@@ -65,27 +71,25 @@ def check():
     y = u[:, None].expand(2, 6, 2, 22)
     torch.testing.assert_close(residual_target(q, y), torch.ones_like(y))
     assert not residual_target(q, y, y.clone()).any()
-    f = torch.zeros(2, 5, 3)
-    r = torch.zeros_like(f)
-    R = torch.eye(3).expand(2, 5, 3, 3).clone()
-    ok = torch.ones(2, 5, dtype=torch.bool)
-    # Opposing collinear forces create internal compression with zero net wrench.
-    f[0, 0, 0], f[0, 1, 0] = 3., -3.
-    r[0, 0, 0], r[0, 1, 0] = .02, -.02
-    # +2 N along local x becomes +2 N along wrist y with a 5 cm lever.
-    R[1, 0] = torch.tensor([[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]])
-    f[1, 0, 0], r[1, 0, 0] = 2., .05
-    w, complete = wrist_proxy(f, R, r, ok)
-    assert complete.all() and not w[0].any()
-    torch.testing.assert_close(w[1], torch.tensor([0.,2.,0.,0.,0.,.1]))
-    m = torch.zeros_like(f)
-    m[1, 0, 0] = .015
-    w6, _ = wrist_proxy(f, R, r, ok, m)
-    torch.testing.assert_close(w6[1, 4], torch.tensor(.015))
-    ok[1, 1] = False
-    w, complete = wrist_proxy(f, R, r, ok)
-    assert not complete[1] and not w[1].any()
-    print("SharpaDex slicing, residual targets and contact wrench tests OK")
+    w = torch.ones(2, 4, 2, 6)
+    tips = torch.ones(2, 6, 2, 5, 3)
+    w_ok = torch.ones(w.shape[:-1], dtype=torch.bool)
+    t_ok = torch.ones(tips.shape[:-1], dtype=torch.bool)
+    w[0, 0, 1, 1] = float("nan")
+    t_ok[0, 0, 0, 2] = False
+    tips[1, 0, 0, 1] = 0  # valid no-contact reading
+    for group in ("Baseline", "F", "T", "FT"):
+        a, b, aw, bt = mask_feedback(group, w, tips, w_ok, t_ok)
+        assert bool(aw.any()) == (group in ("F", "FT"))
+        assert bool(bt.any()) == (group in ("T", "FT"))
+        assert not aw[0, 0, 1] and not bt[0, 0, 0, 2]
+        assert not a[~aw].any() and not b[~bt].any()
+        torch.testing.assert_close(a[aw], w[aw])
+        torch.testing.assert_close(b[bt], tips[bt])
+        if group in ("T", "FT"):
+            assert bt[1, 0, 0, 1] and not b[1, 0, 0, 1].any()
+        print(group, "OK")
+    print("SharpaDex slices, residual targets and feedback masks OK")
 
 
 if __name__ == "__main__":

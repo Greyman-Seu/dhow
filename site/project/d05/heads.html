@@ -44,11 +44,11 @@ hand_v = hand_head(z[:, :, 2:]) # [B,H,2,d]</code></pre>
 <p>共享权重本身无法保证左右互换时输出也恰好互换。侧别嵌入、左右相机视角和训练分工都可能引入偏置。用<a href="experiments.html#trials">角色互换实验</a>检验模型有没有把“右手”记成“拧灯泡的手”。</p>
 <h2 id="flow">动作与监督</h2>
 <p>沿用 D0 的流匹配思路。每次去噪时，输出头给出归一化空间的速度场。经过积分、反归一化和目标解码后，才得到执行器的指令。</p>
-<table><thead><tr><th scope="col">每侧</th><th scope="col">预测对象</th><th scope="col">监督与解码</th></tr></thead><tbody><tr><td data-col="每侧">Arm Head</td><td data-col="预测对象">7 维相对位姿与 6 维腕部力和力矩。</td><td data-col="监督与解码">平移加单位四元数。解码时归一化四元数，将相对位姿还原到执行坐标系。腕力只作辅助目标。</td></tr><tr><td data-col="每侧">Hand Head</td><td data-col="预测对象">相对上层轨迹的 d 维关节残差。</td><td data-col="监督与解码">按目标时间对齐示教命令与上层参考，差值为训练目标。推理时把解码后的残差加回同一参考，再做关节限位和速率约束。</td></tr><tr><td data-col="每侧">可选辅助项</td><td data-col="预测对象">下一段时间各指尖的三轴力。</td><td data-col="监督与解码">只在有效观测上监督。先不加这一项，避免把新增传感器和新增损失的影响混在一起。</td></tr></tbody></table>
+<table><thead><tr><th scope="col">每侧</th><th scope="col">预测对象</th><th scope="col">监督与解码</th></tr></thead><tbody><tr><td data-col="每侧">Arm Head</td><td data-col="预测对象">7 维相对位姿与 6 维腕部力和力矩。</td><td data-col="监督与解码">平移加单位四元数。解码时归一化四元数，将相对位姿还原到执行坐标系。保留 D0 的 6 维腕力辅助槽位。<a href="experiments.html#matrix">四组反馈消融</a>均屏蔽这些槽位及其损失。</td></tr><tr><td data-col="每侧">Hand Head</td><td data-col="预测对象">相对上层轨迹的 d 维关节残差。</td><td data-col="监督与解码">按目标时间对齐示教命令与上层参考，差值为训练目标。推理时把解码后的残差加回同一参考，再做关节限位和速率约束。</td></tr><tr><td data-col="每侧">可选辅助项</td><td data-col="预测对象">下一段时间各指尖的三轴力。</td><td data-col="监督与解码">只在有效观测上监督。先不加这一项，避免把新增传感器和新增损失的影响混在一起。</td></tr></tbody></table>
 <pre tabindex="0"><code>Δq*(t) = q_demo_command(t) − q_ref(t)
 q_cmd(t) = limit(q_ref(t) + Δq_pred(t))</code></pre>
 <p>这里的 <code>t</code> 是目标执行时刻。参考来自采样时已经可用的 System 1 预测。每次都从该时刻的参考计算目标，避免逐帧累加残差造成漂移。若只有关节实测状态，需先核对时延和控制器跟踪误差。</p>
-<p class="note"><strong>先保证训练信号均衡。</strong> 位姿、腕力、手部残差分别归一化，按各自有效维度和有效时间点取均值，再加权求和。某批样本没有腕力标签时，屏蔽该项损失。手的自由度增加不应自动放大它的损失权重。</p>
+<p class="note"><strong>区分输入与训练目标。</strong> F 和 FT 读取决策时已到达的腕力。四组均只监督位姿和手部关节残差，按有效维度和时间点分别取均值，再加权求和。保持动作头、交互层与控制频率相同。</p>
 <h2 id="split">什么证据值得拆成四头？</h2>
 <table><thead><tr><th scope="col">实验现象</th><th scope="col">下一步</th></tr></thead><tbody><tr><td data-col="实验现象">单侧微调时另一只手也跟着动</td><td data-col="下一步">先关闭跨路注意力做对照，检查输入时间和示教耦合。四个独立输出头同样可能通过共享主干相互影响。</td></tr><tr><td data-col="实验现象">同步任务有优势，换手后表现下降</td><td data-col="下一步">平衡左右角色数据，校准对应关节及局部坐标，再比较左右共享和左右拼接。</td></tr><tr><td data-col="实验现象">只有手侧有持续差异</td><td data-col="下一步">在共享手头后加左右独立的小型适配层。两手结构或控制接口确实不同，可只拆手头，保留共享臂头。</td></tr><tr><td data-col="实验现象">臂与手均有稳定的双侧冲突</td><td data-col="下一步">在等参数预算、相同训练数据下，如果独立四头持续改善左右互换和未见物体表现，且能满足时延预算，再解除两类权重共享。</td></tr></tbody></table>
 <p>已有<a href="papers.html#coordination">双臂解码器对照</a>提示同步与异步操作可能偏好不同结构。D05 还需要验证这种差异能否迁移到双灵巧手。</p>
