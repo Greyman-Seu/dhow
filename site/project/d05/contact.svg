@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250">
+  <title>腕部力觉与指尖触觉</title>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#d5e1eb"/>
+    </pattern>
+    <g id="joint" stroke-width="1.5">
+      <circle r="14" fill="#f8fbff"/><circle r="9" fill="#b6cbdc"/><circle r="3" fill="#36546e"/>
+    </g>
+    <g id="finger" stroke="#34516b" stroke-width="1.7" stroke-linejoin="round">
+      <path d="M215 77 294 31Q300 28 310 30L377 41 374 67 317 60Q310 59 305 63L237 104Z" fill="#c3d6e6"/>
+      <path d="M228 80 300 39 372 49M250 84 295 57M322 50 359 56" fill="none" stroke="#728fa7"/>
+      <path d="M374 40 428 58Q446 65 446 79V86H398Q382 78 366 66Z" fill="#f8fbff"/>
+      <path d="M393 56 423 66Q433 69 434 77M393 71 409 78" fill="none" stroke="#90a8bf"/>
+      <path d="M399 82H446V86Q446 94 438 94H409Q399 94 399 82Z" fill="#ffaf75" stroke="#b4522c"/>
+      <path d="M409 86h2m6 0h2m6 0h2m6 0h2" stroke="#ac4727" stroke-width="3" stroke-linecap="round"/>
+      <use href="#joint" x="229" y="90"/><use href="#joint" x="305" y="45"/><use href="#joint" x="372" y="54"/>
+    </g>
+  </defs>
+  <rect width="560" height="250" fill="#e9eff5"/>
+  <rect width="560" height="250" fill="url(#grid)"/>
+  <path d="M26 125H534M423 20V230M143 25V225" stroke="#90a8bf" stroke-dasharray="4 5"/>
+  <g fill="#c3d6e6" stroke="#34516b" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M40 101 117 93V157L40 149Z"/>
+    <path d="M40 108H110V142H40" fill="#f8fbff"/>
+    <path d="M52 118H94M52 132H94" stroke="#95aec3"/>
+    <path d="M166 92 219 69Q247 65 247 91L233 125 247 159Q247 185 219 181L166 158Z" fill="#f8fbff"/>
+    <path d="M177 103 205 94 217 125 205 156 177 147Z"/>
+    <rect x="111" y="84" width="64" height="82" rx="6" fill="#b2c9dc"/>
+    <rect x="121" y="90" width="44" height="70" fill="#f8fbff"/>
+    <rect x="134" y="84" width="18" height="82" rx="2" fill="#ffaf75" stroke="#b4522c"/>
+    <path d="M143 95V155" stroke="#b4522c" stroke-dasharray="3 4"/>
+    <circle cx="423" cy="125" r="31" fill="#617f9b"/>
+    <circle cx="423" cy="125" r="23" fill="none" stroke="#aac2d8"/>
+    <path d="M416 125H430M423 118V132" stroke="#f8fbff"/>
+  </g>
+  <use href="#finger"/>
+  <use href="#finger" transform="translate(0 250) scale(1 -1)"/>
+  <g fill="none" stroke="#b4522c" stroke-width="1.6" stroke-linecap="round">
+    <path d="M143 74V50H83M451 87H484V58M451 163H484V87"/>
+    <circle cx="80" cy="50" r="3"/><circle cx="484" cy="55" r="3"/>
+  </g>
+  <g fill="#914122" font-size="16" font-family="system-ui, sans-serif" text-anchor="middle">
+    <text x="80" y="37">腕部力觉</text>
+    <text x="484" y="42">指尖触觉</text>
+  </g>
+</svg>

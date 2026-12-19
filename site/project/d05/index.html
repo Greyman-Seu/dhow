@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>D05 · 力触融合 · Dhow</title>
+  <link rel="icon" href="../../assets/dhow.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../project.css">
+  <style>
+    .overview { display:grid; grid-template-columns:4fr 5fr; gap:clamp(32px,6vw,76px); align-items:center; padding:clamp(58px,10vw,124px) 0 52px }
+    .overview img { display:block; width:100%; height:auto; border-radius:14px; border:1px solid var(--rule) }
+    .overview h1 { margin:12px 0 20px; text-wrap:balance }
+    .overview p { color:var(--muted); line-height:1.85; margin:14px 0 0; text-wrap:balance }
+    .overview p:last-child { color:var(--ink) }
+    @media(max-width:800px) {
+      .overview { grid-template-columns:1fr; padding:46px 0 0; gap:30px }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="top wrap">
+    <a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+    <div class="crumb"><a href="../">项目记录</a><i>/</i>D05</div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="overview">
+      <article>
+        <div class="kicker">04　/　研究项目</div>
+        <h1>D05 · 力触融合</h1>
+        <p>D05 延续 D0 的腕部力觉反馈，为灵巧手增加触觉分支，让机械臂和手指协同调整动作。</p>
+        <p>物体刚开始滑动时，机器人能否结合腕部受力和指尖接触的变化，及时稳住物体？</p>
+      </article>
+      <img src="contact.svg" width="560" height="250" alt="灵巧手抓握示意，橙色标出腕部力觉与指尖触觉的位置">
+    </div>
+    <nav class="pages" aria-label="相关页面">
+      <a href="../">← 项目记录</a>
+      <a href="../../posts/d0.html#next">回顾 D0 <span class="arrow">→</span></a>
+    </nav>
+    <footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer>
+  </main>
+</body>
+</html>
