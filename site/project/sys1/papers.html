@@ -127,10 +127,12 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <div class="group">评测与研究边界</div>
 <a class="sub" href="#starroboeval">7.25　starRoboEval</a>
 <a class="sub" href="#more">7.26　已有工作与研究边界</a>
+<div class="group">不定长上下文与实时控制</div>
+<a class="sub" href="#ora">7.27　Ora</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
 <article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>机器人操作的决策方式</h1><p class="intro">这些工作把感知、决策与执行分配给模型、程序和控制器。在 Dhow-S1 的设想中，Sys2 按任务编写收集证据的程序，Sys1 根据当前证据作出判断，Sys0 高频执行。</p>
-<section id="overview"><span class="kicker">7.1　/　23 篇论文</span>
+<section id="overview"><span class="kicker">7.1　/　23 篇论文与 1 个项目</span>
 <h2>谁在决定下一步动作？</h2>
 <p>点击论文名，查看图示、方法步骤、原文章节和对 Dhow-S1 的启发。图按主要决策方式组织，同一篇论文只出现一次，编号沿用目录。</p>
 <div class="paper-map" aria-label="论文关系图">
@@ -146,9 +148,10 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <div class="map-title"><b>Code as Policy</b>模型写出控制程序，由程序根据现场反馈选择动作。</div>
 <div class="pair"><a class="paper-node" href="#cap-x"><b>CaP-X</b><small>7.8</small><span>生成程序与可复用技能</span></a><span>闭环逻辑写在哪里？</span><a class="paper-node" href="#x-harness"><b>X-Harness</b><small>7.10</small><span>预先演化策略，失败时回调模型</span></a></div>
 </div>
+<div class="bookend tools" style="margin:12px 0"><a class="paper-node" href="#ora"><b>Ora</b><small>7.27</small><span>实时动作策略 · 不定长历史与关键观测保留，和 D07 对读</span></a></div>
 <div class="bookend"><a class="paper-node" href="#starroboeval"><b>starRoboEval</b><small>7.25</small><span>评测 · 统一观测权限，隔离仿真器和评分器</span></a></div></div>
-<p class="aside-note">同样写 Python，PyRUA-Coder 每轮生成一段动作，X-Harness 则可复用预先写好的策略。这里按典型配置归类，一篇论文也可能比较多种做法。实验数字取自原论文，文中的 Dhow-S1 对照均为研究设想。论文原图以 WebP 预览，另绘的示意图在图注中注明。</p>
-<details class="prior"><summary>按研究问题选读 · 25 个入口</summary><table>
+<p class="aside-note">同样写 Python，PyRUA-Coder 每轮生成一段动作，X-Harness 则可复用预先写好的策略。这里按典型配置归类，一篇论文也可能比较多种做法。实验数字取自原论文或项目方公布的结果，文中的 Dhow-S1 对照均为研究设想。论文原图以 WebP 预览，另绘的示意图在图注中注明。</p>
+<details class="prior"><summary>按研究问题选读 · 26 个入口</summary><table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
 <tr><td data-col="研究问题">每轮决策需要哪些证据？</td><td data-col="建议先读"><a href="#agentic-robotics">7.2&nbsp;Agentic Robotics 概述</a> · <a href="papers/agentic-robotics.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="method.html#context-selection">从信息状态中选择本轮上下文。</a></td></tr>
@@ -176,6 +179,7 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <tr><td data-col="研究问题">换一台机械臂，在线运动推理还有用吗？</td><td data-col="建议先读"><a href="#pi1">7.24&nbsp;π1 概述</a> · <a href="papers/pi1.html#transfer">逐机型结果 →</a></td><td data-col="回到 Dhow S1"><a href="ablation.html#motion-cot">分离训练和在线收益</a>，再做<a href="real.html#cross-arm">跨臂配对盲测</a>。</td></tr>
 <tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">7.25&nbsp;starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
 <tr><td data-col="研究问题">怎样单独检验动态构造上下文的作用？</td><td data-col="建议先读"><a href="#more">7.26&nbsp;已有工作与研究边界</a></td><td data-col="回到 Dhow S1"><a href="real.html#first-run">固定 Sys1 和工具权限，对比固定程序与按任务生成的程序。</a></td></tr>
+<tr><td data-col="研究问题">哪些历史值得保留，什么时候还要补测？</td><td data-col="建议先读"><a href="#ora">7.27&nbsp;Ora</a> · <a href="papers/ora.html#compare">D07 与 S1 的区别 →</a></td><td data-col="回到 Dhow S1">区分曾经见过的证据和从未观测到的条件。</td></tr>
 </tbody>
 </table></details></section>
 <section id="agentic-robotics" class="paper">
@@ -853,7 +857,20 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <p><strong>怎样单独检验动态出题？</strong>　Lento 和 PyRUA-Coder 已经展示了 27B 模型经过仿真后训练后可以在真机闭环操作。两者也会根据反馈更新后续行动。Dhow S1 还需回答，固定同一个 Sys1、设备记录、传感器权限与动作接口，只让 Sys2 针对新任务生成上下文程序，能否比固定程序更可靠地选出必要信息？先在<a href="libero.html#pilot">开发集</a>查明原因，再用<a href="real.html#first-run">未见组合盲测</a>判断能否迁移。</p>
 <p><strong>仍需验证的问题</strong>　当设备和任务都变化时，把环境辨识、按需提问和共享动作策略结合起来，能否在相同预算下提高闭环成功率？这些文献分别覆盖了其中的环节，不能据此认定整套方案已经有效或具有首创性。</p>
 </section>
-<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-17">2026.12.17　/　v26</time></footer></article></div></main>
+<section id="ora" class="paper">
+<div class="kicker">7.27　/　不定长上下文与实时控制　·　项目解读</div>
+<h2><a href="papers/ora.html">Ora</a> · 长时间操作中，哪些观测值得留下？</h2>
+<p class="method-lead">抓空后，策略需要记得方块仍在桌上的画面，未必需要回看每一帧接近动作。Ora 将整次双臂操作写进一段持续增长的多模态对话。模型根据新观测选择直接行动、短暂推理或结束任务。触发推理的观测会和推理一起保留下来，供后续决策回看。</p>
+<figure><a class="zoom" href="papers/figures/ora-context.svg" aria-label="放大 Ora 的记忆与控制时间轴"><img src="papers/figures/ora-context.svg" width="1000" height="586" loading="lazy" decoding="async" alt="Ora 如何保留关键轮次并预测下一段动作。绿色标出持续保留的证据和下一段动作的预测与执行。"><span>放大 ⤢</span></a><figcaption>Dhow 根据 <a href="https://ora-omni.github.io/">Ora 项目页</a>绘制。抓取过程是机制示例，底部时间轴按 30 Hz 的执行步标记。</figcaption></figure>
+<div class="method-detail"><h3>如何兼顾长历史和低延迟？</h3><ol class="method-steps">
+<li><h4>每轮只生成当前需要的内容</h4><p>Qwen3.5-9B 读取三路图像、机器人状态和用户输入。第一个输出 token 决定本轮类型。普通动作轮只需 5 个离散 token，冻结的 FSQ 解码器联合还原双臂未来 5 步的 100 个连续值。</p></li>
+<li><h4>让可回看的历史随事件增长</h4><p>全注意力保留指令、用户干预及推理轮与对应观测。普通轮的键值缓存随下一步到达而移除，递归层仍逐轮更新。训练时使用相同的可见性规则。累计处理百万 token 的交互序列，仍可限制每次直接回看的历史。</p></li>
+<li><h4>提前预测下一段动作</h4><p>机器人以 30 Hz 执行当前 5 步，策略约每 167 ms 更新一段动作。训练中保留误操作历史并屏蔽错误动作损失。仿真失败后，教师给出语言提示，Ora 自行产生恢复轨迹。</p></li>
+</ol></div>
+<p class="relation"><strong>与 D07 和 Dhow-S1 的关系</strong>　Ora 更接近中间版本 D07，交集在于<strong>不定长上下文</strong>。S1 另有一个核心问题。若已有画面都看不到孔口，延长历史仍无法确定对齐方向。Sys2 生成的程序可以补取侧视图或几何测量，Sys1 再据此判断。Ora 为 S1 提供历史管理的对照。</p>
+<nav class="links" aria-label="Ora 相关链接"><a href="papers/ora.html">完整解读 →</a><a href="papers/ora.html#memory">逐轮记忆</a><a href="papers/ora.html#compare">D07 与 S1</a><a href="papers/ora.html#hardware">算力与复现</a><a href="https://ora-omni.github.io/">项目主页 ↗</a><a href="#overview">↑ 关系图</a></nav>
+</section>
+<nav class="pages"><a href="real.html">← 真机迁移</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v27</time></footer></article></div></main>
 <dialog id="viewer" aria-label="论文原图预览"><div class="bar"><strong></strong><button type="button" id="scale">放大</button><a target="_blank" rel="noopener" id="original">原图 ↗</a><button id="dismiss" type="button">关闭 ×</button></div><div class="canvas"><img alt=""></div></dialog>
 <script src="../nav.js"></script>
 <script>

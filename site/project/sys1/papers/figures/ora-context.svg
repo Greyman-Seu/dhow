@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 586" width="1000" height="586" role="img" aria-labelledby="t d">
+<title id="t">Ora 怎样保留关键观测并持续控制双臂</title>
+<desc id="d">一段对话包含指令、普通动作、失败后的短推理和恢复动作。全注意力保留指令与推理轮的观测，普通轮只经递归状态影响后续。模型在当前动作块执行期间预测下一段五步动作。</desc>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#62798c"/></marker></defs>
+<style>text{font-family:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;fill:#1c354e;font-size:20px}.h{font-size:25px;font-weight:650}.m{font-size:18px;fill:#445e75}.g{fill:#106659;font-weight:600}.b{fill:#1d5591;font-weight:600}.a{stroke:#62798c;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1000" height="586" fill="white"/>
+<text x="30" y="44" class="h">一个回合里，哪些画面能留到下一次决策？</text>
+<g text-anchor="middle">
+<g fill="#e4f5ef" stroke="#96c8bb"><rect x="30" y="77" width="195" height="90" rx="12"/><rect x="476" y="77" width="260" height="90" rx="12"/></g>
+<g fill="#ebf3fc" stroke="#abc5de"><rect x="251" y="77" width="199" height="90" rx="12"/><rect x="762" y="77" width="208" height="90" rx="12"/></g>
+<path class="a" d="M225 122H249"/><path class="a" d="M450 122H474"/><path class="a" d="M736 122H760"/>
+<text x="128" y="112" class="g">任务指令</text><text x="128" y="143">拿起红色方块</text>
+<text x="350" y="112" class="b">常规观测</text><text x="350" y="143">合拢夹爪</text>
+<text x="606" y="112" class="g">触发推理的画面</text><text x="606" y="143">方块仍在桌上，抓空了</text>
+<text x="866" y="112" class="b">新观测</text><text x="866" y="143">调整后重试</text>
+<path class="a" d="M128 167V197"/><path class="a" d="M606 167V197"/>
+<rect x="30" y="200" width="706" height="62" rx="10" fill="#e4f5ef"/><text x="383" y="239" class="g">全注意力长期保留指令、短推理和对应观测</text>
+<path class="a" d="M866 167V197"/><rect x="762" y="200" width="208" height="62" rx="10" fill="#ebf3fc"/><text x="866" y="239" class="b">普通轮 KV 临时保留</text>
+<rect x="30" y="278" width="940" height="58" rx="10" fill="#f0f3f7"/><text x="500" y="314">Gated DeltaNet 每轮更新固定大小的递归状态，延续运动信息</text>
+</g>
+<path d="M30 363H970" stroke="#d9e2ea"/>
+<text x="30" y="405" class="h">同一时间轴上的推理与执行</text>
+<g class="m"><text x="213" y="444" class="m">t · 采集观测</text><text x="587" y="444" class="m">t + 5 · 约 167 ms</text></g>
+<text x="30" y="485">双臂执行</text><text x="30" y="544">策略预测</text>
+<rect x="210" y="455" width="375" height="47" rx="7" fill="#ebf3fc"/><rect x="593" y="455" width="377" height="47" rx="7" fill="#e4f5ef"/>
+<rect x="210" y="514" width="375" height="47" rx="7" fill="#e4f5ef"/><rect x="593" y="514" width="377" height="47" rx="7" fill="#f0f3f7"/>
+<g text-anchor="middle"><text x="397" y="486" class="b">当前 5 步 · t 至 t + 4</text><text x="782" y="486" class="g">下一段 · t + 5 至 t + 9</text>
+<text x="397" y="545" class="g">按需推理，生成下一段动作</text><text x="782" y="545">基于最新观测继续预测</text></g>
+</svg>

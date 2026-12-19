@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Ora · 不定长上下文与实时双臂控制 · Dhow S1</title>
+<meta name="description" content="解析 Ora 如何用选择性记忆保留关键观测、生成实时动作并训练失败恢复。区分 D07 的不定长上下文与 S1 的动态求解条件。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../s1.css?v=6">
+<style>
+article a,article code,article td{overflow-wrap:anywhere}
+article h1{font-size:clamp(1.78rem,3.25vw,2.32rem);text-wrap:pretty}
+article .source,figcaption,article caption{color:var(--muted);font-size:.88rem;line-height:1.7;text-align:left}
+article .source{margin:8px 0 12px}
+.external{display:flex;gap:5px 20px;flex-wrap:wrap;font-size:.92rem;margin-bottom:20px}
+figure{margin:18px 0}
+figcaption{margin-top:8px}
+figure img{display:block;width:100%;height:auto}
+.full{display:block;background:white;padding:8px;border:1px solid var(--rule);border-radius:10px;cursor:zoom-in}
+.note p,.take p{margin:0}
+.take{background:#ebf2fa;padding:15px 19px;border-radius:9px;margin:17px 0 24px}
+.take strong{color:#184975}
+.take .external{margin:7px 0 0}
+.take a{color:#154b77}
+article table{font-variant-numeric:tabular-nums}
+article caption{padding-bottom:8px}
+article td,article th{padding:10px 11px}
+.steps li{padding-left:5px;margin:12px 0}
+.steps li::marker{font:600 .96rem var(--mono);color:#225079}
+article .fold{margin:12px 0}
+article .scores td:not(:first-child),article .scores th:not(:first-child){text-align:right;white-space:nowrap}
+.scores tr:last-child{background:#eaf5f1}
+.scores tr:last-child td{color:#115e51;font-weight:620}
+.scores .gain{color:#166455;font-weight:600}
+.scores .drop{color:#983711;font-weight:600}
+@media(max-width:760px){
+ article td,article th{padding:3px 0}
+ article caption{display:block}
+ .take{padding:13px 15px}
+ .external{gap:4px 14px}
+ .full{padding:3px}
+ article .scores{display:table;font-size:.84rem}
+ article .scores caption{display:table-caption}
+ article .scores tbody{display:table-row-group}
+ article .scores thead{display:table-header-group}
+ article .scores tr{display:table-row}
+ article .scores td,article .scores th{display:table-cell;vertical-align:middle;padding:8px 4px;min-width:0;font-size:.84rem;border-bottom:1px solid var(--rule)}
+ article .scores td:before{display:none}
+}
+@media print{.take,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#ora">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Ora</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　项目解读</div>
+<a href="../papers.html#ora">← 相关工作总页</a>
+<a href="#main" aria-current="page">Ora</a>
+<a class="sub" href="#compare">01　D07 与 S1 的区别</a>
+<a class="sub" href="#memory">02　不定长上下文</a>
+<a class="sub" href="#control">03　推理与实时动作</a>
+<a class="sub" href="#training">04　多轮数据与纠错</a>
+<a class="sub" href="#rl">05　在线强化学习</a>
+<a class="sub" href="#test">06　记忆与补测对照</a>
+<a class="sub" href="#hardware">07　算力与复现</a>
+<div class="group">对照阅读</div>
+<a href="../papers.html#turborua">TurboRUA · 事件记忆</a>
+<a href="../papers.html#pi1">π1 · 运动级推理</a>
+<a href="../papers.html#x-harness">X-Harness · 策略程序</a>
+</nav></details>
+<article>
+<span class="kicker">7.27　/　RELATED WORK　·　2026.12</span>
+<h1>Ora 如何记住一次抓空，又跟上下一步动作？</h1>
+<p class="intro">夹爪合拢，方块却留在桌上。几轮之后，相机里只剩夹爪背面。此时要调整抓取位置，最有用的证据可能是抓空后那一帧。Ora 让每次操作的历史随交互增长，同时控制下一轮能直接回看的内容。</p>
+<p class="source" lang="en">Ora: Real-Time, Long-Context Robot Intelligence<br>Amazon FAR · UC Berkeley · CMU</p>
+<nav class="external" aria-label="项目资料"><a href="https://ora-omni.github.io/">官方项目页 ↗</a><a href="https://github.com/amazon-far/Ora">推理与评测代码 ↗</a><a href="https://huggingface.co/Amazon-FAR/Ora-BF16">模型权重 ↗</a><a href="https://huggingface.co/spaces/Amazon-FAR/Ora">仿真体验 ↗</a></nav>
+<div class="take"><p><strong>与 D07 最接近的是不定长上下文。</strong>一次任务要保留多少轮交互，取决于执行中发生了什么。Dhow-S1 还要判断当前证据能否支持决策，以及缺失的证据可以从哪里获得。</p></div>
+<p class="source">资料核对至 2026 年 12 月 19 日。官方技术报告、训练代码和完整强化学习基础设施仍待发布。下文的方法和数值来自项目方披露与公开推理实现。示意图、案例和对照实验为 Dhow 的分析。</p>
+<section id="compare"><span class="kicker">01　/　D07 &amp; DHOW S1</span>
+<h2>延长历史能解决哪一类问题？</h2>
+<p>设想机械臂准备插入一个零件。当前画面里，夹爪遮住了孔口。先问一个可以直接从记录中核实的问题，孔口曾经出现过吗？</p>
+<p><strong>见过，后来被挡住。</strong>机器人接近前拍到过孔口，工件始终固定。如果还能确定历史画面与当前末端之间的坐标关系，保留那一帧及当时的位姿就可能恢复对齐方向。固定最近几帧容易丢掉这条证据。这里体现了 D07 所关注的不定长上下文的价值。</p>
+<p><strong>从未见过。</strong>如果所有历史图像都被遮挡，孔口向左偏和向右偏可能产生相同的可见历史，却需要相反的修正动作。多放几帧相同视角，仍然无法区分两种情形。S1 关注的正是这种欠定问题。</p>
+<p>在 Dhow-S1 的构想中，Sys2 结合任务、环境规则和可用工具生成 Python 程序。程序可以补取侧视图、调用标定结果或计算相对偏差。Sys1 根据新证据决策，条件仍不足时反馈缺口。这里与 Ora 的联系限于多轮交互和记忆管理。D07 与 Ora 的共同点也只指上下文长度可变，二者是否使用相同的缓存、动作编码或训练方法，不能由此推断。</p>
+</section>
+<section id="memory"><span class="kicker">02　/　MEMORY</span>
+<h2>一段对话里，哪些轮次会留下？</h2>
+<p>Ora 把整次操作组织成原生多轮对话。大约每 167 毫秒，模型读入三路相机、分成 256 档的 20 维本体状态，以及可能出现的新指令。按项目页的示例分辨率，一轮约有 1,000 个观测 token。动作输出只有 5 个 token。长时间执行时，历史的大头来自视觉输入。</p>
+<figure><a class="full" href="figures/ora-context.svg" aria-label="放大 Ora 的记忆与控制时间轴"><img src="figures/ora-context.svg" width="1000" height="586" loading="lazy" decoding="async" alt="Ora 如何保留关键轮次并预测下一段动作。绿色标出持续保留的证据和下一段动作的预测与执行。"></a><figcaption>Dhow 根据 <a href="https://ora-omni.github.io/">Ora 项目页</a>绘制。抓取过程是机制示例，底部时间轴按 30 Hz 的执行步标记。</figcaption></figure>
+<h3>两种记忆各自保留什么</h3>
+<p>Qwen3.5-9B 的 24 层 Gated DeltaNet 在每轮更新固定大小的递归状态。过去的运动可以影响当前判断，但无法靠这个状态逐帧取回原图。另有 8 层全注意力，可以直接访问被保留轮次的键和值。Ora 把这部分缓存分成持久和临时两类。</p>
+<ol class="steps">
+<li><strong>收到任务指令。</strong>任务和后续用户干预长期保留。即使临时观测不断更新，模型仍有原始目标可查。</li>
+<li><strong>正常接近。</strong>模型读取当前画面，输出动作。下一步到来时，上次普通观测和动作从全注意力缓存中移除。递归状态已吸收这一轮的信息。</li>
+<li><strong>发现抓空。</strong>如果模型选择推理，触发推理的画面和推理文本会一起保留。它可以在后续重试时直接查看当时的证据。</li>
+<li><strong>继续执行。</strong>常规动作轮重新使用临时缓存。两段时长相同的操作，若发生干预和推理的次数不同，留下的历史也会不同。</li>
+</ol>
+<p>这个设计把思考时机和记忆选择联系起来。它也有一个潜在盲点。如果孔口短暂露出时策略直接行动，相关画面就未必进入持久缓存。可用这种情况检验单靠推理轮选择关键帧是否足够。</p>
+<h3>百万 token 如何理解</h3>
+<p>项目方报告可处理累计约 100 万 token、约 5–10 分钟的交互，时长随相机分辨率变化。训练时以 FlexAttention 掩码匹配部署时的缓存淘汰规则。操作累计处理的 token、当步全注意力可见的 token 和训练时打包的序列长度是三个不同的量。公开 Playground 的默认服务窗口为 131,072 token，不能据此把整段交互理解成始终可逐帧检索的百万 token 原始档案。</p>
+<nav class="external"><a href="https://github.com/amazon-far/Ora/blob/main/envs/sglang/README.md">流式会话与递归状态</a><a href="https://github.com/amazon-far/Ora/blob/main/docs/playground-quickstart.md">官方服务预设</a></nav>
+</section>
+<section id="control"><span class="kicker">03　/　CONTROL</span>
+<h2>为什么每秒决策约 6 次，却能执行 30 步？</h2>
+<p>每轮第一个 token 决定输出类型。动作码启动固定长度的动作生成，<code>&lt;think&gt;</code> 开启短推理，<code>&lt;|robot_task_done|&gt;</code> 表示结束。任务开始、子任务切换、用户干预和失败恢复时，模型可以用一两句带图像位置的推理说明判断，随后立即请求下一次动作生成。</p>
+<h3>把 100 个动作值编码为 5 个 token</h3>
+<p>每只手臂每步有 3 个平移量、6 个旋转表示分量和 1 个夹爪指令。双臂 5 步共有 100 个数。动作编码器先围绕静止位置归一化，并用 μ-law 压扩为微小运动分配更细的分辨率，再通过有限标量量化（FSQ）得到 5 个离散码。每个码有 4,096 种取值，合计 60 比特。部署时由冻结的约 1,260 万参数解码器联合还原整段动作。单个码不单独对应某个关节或某一帧。</p>
+<h3>用执行中的时间计算下一段</h3>
+<p>以 30 Hz 的控制帧计时。时刻 <i>t</i> 采集图像和实测末端状态，机器人继续执行已排好的 <i>t</i> 至 <i>t</i>+4 步。模型预测 <i>t</i>+5 至 <i>t</i>+9 的目标，每个目标都相对 <i>t</i> 的实测末端位姿表达。这给新一轮推理留出约 167 毫秒，也避免了块内逐步累加相对误差。</p>
+<p>项目方在单张 B200、BF16、TensorRT-LLM、DFlash2 推测解码和单请求下报告，动作块耗时中位数为 58.6 ms，任务中途的推理轮为 78.8 ms。两个中位数不能推出联合延迟的尾部表现。实机评估还应量从曝光到目标生效的时间、错过截止时间的比例和首次启动延迟。</p>
+<nav class="external"><a href="https://github.com/amazon-far/Ora/blob/main/ora/inference/trtllm/turn_protocol.py">首 token 路由</a><a href="https://github.com/amazon-far/Ora/blob/main/ora/models/tokenizers/fsq_action.py">动作编解码</a><a href="https://github.com/amazon-far/Ora/blob/main/ora/inference/streaming/session.py">会话调度</a></nav>
+</section>
+<section id="training"><span class="kicker">04　/　TRAINING</span>
+<h2>如何让模型从一次失败中学会恢复？</h2>
+<p>Ora 将约 13,000 小时机器人经验组织为约 80.8 万份训练文档。按机器人时长计，约 96% 来自近两千个任务的真实双臂遥操作，3% 来自仿真遥操作，1% 为合成数据。训练时还混合通用图文任务。自动标注利用子任务边界、机器人运动学和多相机目标跟踪，生成定位、解释、干预及问答。</p>
+<p>按文档标注类型统计，普通推理占 44%，用户引导占 21%，视频问答占 12%，视觉问答占 10%，反思占 7%，问答与 DAgger 占 3%，恢复续接占 2%。比例有取整。一个带推理的文档仍包含大量直接动作轮，因此 44% 不能解释成模型在 44% 的控制步上思考。</p>
+<h3>错误保留在历史里，动作监督分开处理</h3>
+<p>遥操作员没有夹住物体时，错误动作及其后果仍留在交互序列中，错误动作的损失被屏蔽。下一次成功调整有了真实的失败前因。另一个独立的数据增强操作会把约 10% 的动作轮按连续 2–6 步替换成掩码，让策略更多依靠图像变化和实测状态推断发生了什么。</p>
+<h3>Agentic DAgger 由谁完成纠错？</h3>
+<ol class="steps">
+<li>策略在仿真中自行操作。教师模型可读物体真值位姿、接触信息和失败检测结果，识别错误发生在哪里。</li>
+<li>仿真回退到失败附近。教师通过语言指出问题或引导下一次尝试，Ora 根据当时的观测自行生成恢复动作。</li>
+<li>把恢复片段重新标为用户干预或自我反思，加入多轮监督数据。教师知道的仿真真值应和学生部署时可见的证据分开记录。</li>
+</ol>
+<p>这提供了一种可供 S1 对照的数据构造方法。针对相同的失败前缀，一组直接给出教师的语言纠正，另一组只补充可实际获得的测量。比较两组恢复率，就能判断策略是否会利用新证据自主求解。这个对照是研究建议，Ora 公开的教师主要提供语言引导。</p>
+</section>
+<section id="rl"><span class="kicker">05　/　ON-POLICY RL</span>
+<h2>成功率提高，为什么主动结束反而减少？</h2>
+<p>动作和文字都由同一模型离散采样，每个输出 token 都能计算策略概率。项目方使用 Miles 和 SGLang 从中期训练检查点继续在线采样，用 Dr. GRPO 联合优化推理与动作。视觉编码器冻结，组大小 16，共更新 200 次。奖励只依据终局是否满足并保持目标。</p>
+<table class="scores"><caption>项目方给出的仿真成功率。每项任务用 20 个固定起点，末行为前两行合计。</caption><thead><tr><th>任务集</th><th>RL 前</th><th>RL 后</th></tr></thead><tbody>
+<tr><td>29 项 ABC</td><td>45.3%</td><td>72.6%</td></tr>
+<tr><td>75 项桌面推理</td><td>10.5%</td><td>36.2%</td></tr>
+<tr><td>全部 104 项</td><td>20.2%</td><td>46.3%</td></tr>
+</tbody></table>
+<p>这些任务族参与了训练。结果说明在线优化能够改善既定任务上的执行表现，无法据此推断换用未见机械臂的零样本成功率。</p>
+<p>另一组配对的 FP8 轨迹分析显示，求解期间每百个动作块的规划次数从 2.89 增至 4.40，达到目标之后从 2.00 降至 0.32。主动结束的比例却从 62.4% 降到 3.8%。当提前结束可能误判、及时停止又没有额外奖励时，维持成功状态直到超时也能得分。评测应把达成目标、保持目标、主动结束分别统计。</p>
+<p>通用能力也需要单看。项目方报告的九项视觉语言评测均值从原始 Qwen3.5-9B 的 70.3 降到 Ora 的 65.5，其中 RoboSpatial 从 61.1 降到 41.7。动作执行成功率和空间问答能力可能出现不同方向的变化。</p>
+<nav class="external"><a href="https://ora-omni.github.io/">项目方结果与轨迹</a><a href="https://github.com/amazon-far/Ora/blob/main/docs/workflows/evaluations.md">ABC 和视觉语言评测说明</a></nav>
+</section>
+<section id="test"><span class="kicker">06　/　COMPARISON</span>
+<h2>怎样把历史长度和补测能力分开测？</h2>
+<p>固定决策模型、动作接口、传感器权限、初始场景和总时间预算。对历史管理设置两组，一组只看最近固定轮数，另一组允许保留数量不定的关键观测。每组再分别使用固定取数程序和按任务生成的取数程序。这样可以单独比较历史管理与上下文构造的贡献。</p>
+<ol class="steps">
+<li><strong>证据出现过，仍然有效。</strong>接近前能看到孔口，随后遮挡。逐渐拉长遮挡时长，比较定位误差、恢复率和保留的视觉 token 数。</li>
+<li><strong>证据从未出现。</strong>保持历史画面一致，改变隐藏孔位，只有侧视或几何工具能区分。记录补测请求的准确率、取证成本及补测后的决策正确率。</li>
+<li><strong>证据出现过，已经过期。</strong>遮挡期间移动工件，测试模型是否继续依赖旧位置。分别统计过期证据导致的错误和有效证据被重复采集的次数。</li>
+</ol>
+<div class="take"><p><strong>如何读结果</strong>　第一组检验 D07 关注的不定长上下文。第二组检验 S1 能否获得历史里没有的信息。第三组要求模型判断何时应当放弃旧证据。三类任务分开报告，才能看清收益来自记忆、补测还是两者的配合。</p></div>
+</section>
+<section id="hardware"><span class="kicker">07　/　REPRODUCTION</span>
+<h2>64 张 A800 能复现到哪一步？</h2>
+<p>以 A800 80 GB 为例，9B 级 BF16 策略仅权重约 19 GB，单卡有容纳权重的空间。官方 Playground 对 BF16 和 FP8 列出的架构为 Hopper 或 Blackwell，混合 NVFP4 要求 Blackwell。A800 属于 Ampere，部署前应先验证推理内核、混合注意力和选择性缓存能否正确运行。B200 的实时数字不能直接外推。</p>
+<p>官方中期训练使用 256 张 H200、64 路上下文并行，把完整交互打包到 150 万 token 的训练序列。64 路是切分每条序列的并行度，另有模型状态、视觉激活、通信和批量吞吐的成本。只按 token 数除以卡数无法确定显存是否足够。</p>
+<p><strong>建议的验证顺序，尚无 A800 实测。</strong>先在单卡 BF16 环境核对一段固定交互的动作解码、缓存淘汰和输出一致性。再用短序列试训，逐步从 32K 扩到 128K，记录每卡峰值显存、有效吞吐和跨节点通信占比。百万 token 训练和在线强化学习的成本需要另外测量，公开权重与推理代码尚不足以原样复现训练流程。</p>
+<nav class="external"><a href="https://github.com/amazon-far/Ora/blob/main/docs/playground-quickstart.md#precision">GPU 与精度</a><a href="https://huggingface.co/collections/Amazon-FAR/ora">策略与推测解码权重</a><a href="https://github.com/amazon-far/Ora#training">训练代码发布状态</a></nav>
+</section>
+<nav class="pages"><a href="../papers.html#ora">← 返回相关工作</a><a href="../papers.html#turborua">对读 TurboRUA 的事件记忆 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-19">2026.12.19</time></footer>
+</article></div></main>
+<script src="../../nav.js"></script>
+<script>
+const sections = [...document.querySelectorAll('article section')];
+const anchors = [...document.querySelectorAll('.side a.sub')];
+function markSection() {
+  const current = sections.filter(item => item.getBoundingClientRect().top < 110).pop();
+  for (const link of anchors) link.classList.toggle('active', !!current && link.hash === '#' + current.id);
+}
+window.addEventListener('scroll', markSection, {passive:true});
+markSection();
+</script>
+</body></html>
+
