@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>D1 硬件与算法 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录　/　D1 硬件与算法</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html" aria-current="page">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<script defer src="../nav.js"></script>
+<article><div class="kicker">DHOW EYES　/　D1　·　打样前评估</div><h1>D1 硬件与算法</h1>
+<p class="intro">先用现有 Q3U 测出防抖、测深和时序的限制，再决定哪些问题需要定制硬件。D1 是给供应商的询价草案，尚未选定模组。</p>
+<div class="note"><b>当前动作</b>　先录改装前的静置、横摇和步行基准。改成同向双目后复测同一套动作。<a href="stereo.html#start">Q3U 采集清单 →</a></div>
+<p><a href="#spec">硬件目标</a>　<a href="#bandwidth">带宽核算</a>　<a href="#engine">自研算法</a>　<a href="#gate">打样决策</a></p>
+<h2 id="spec">01　硬件目标与随样证据</h2><p>机器人视觉优先，其次为 VR180 影像与远程临场。生成式重绘属于临场模式。各档独立报价，未确认的能力留空。<a href="d1-rfq.csv" download>下载供应商回填表 CSV ↓</a></p>
+<table><thead><tr><th>项目</th><th>D1 设计目标</th><th>供应商交付与验证</th></tr></thead><tbody>
+<tr><td data-col="项目">H01 · 光学</td><td data-col="D1 设计目标">双 1/1.3″ 或 1/1.7″ CMOS 评估，190°–200° 鱼眼，标称基线 65 mm。</td><td data-col="供应商交付与验证">提交整机外形、重量和光心图。分别报水平、垂直及共同有效视场、像圈直径、边缘遮挡。测 20 / 30 / 50 / 100 cm 细节和最近可用距离。</td></tr>
+<tr><td data-col="项目">H02 · 录像</td><td data-col="D1 设计目标">每眼有效读出目标 3840 × 3840，双眼合图 7680 × 3840，30 fps。60 fps 单独报价。</td><td data-col="供应商交付与验证">交未拼接原片和传感器读出表，注明插值、裁切、合并读出与黑角。用分辨率卡核查中心、边缘细节。</td></tr>
+<tr><td data-col="项目">H03 · 在线</td><td data-col="D1 设计目标">双眼合图目标 3840 × 1920 @ 60 和 5760 × 2880 @ 30，分别验证。</td><td data-col="供应商交付与验证">记录每眼画布、实际帧间隔、首帧、码率、延迟及温度。注明录像与图传并发时的降档行为。</td></tr>
+<tr><td data-col="项目">H04 · 曝光</td><td data-col="D1 设计目标">同源时钟与硬件同步触发。双眼曝光中点差绝对值 P95 ≤ 1 ms。优先短读出，另评估全局快门。</td><td data-col="供应商交付与验证">给触发时序图、逐眼帧计数、曝光起点与时长、读出方向和行周期。光学靶独立复核，单列 HDR 子曝光。</td></tr>
+<tr><td data-col="项目">H05 · 惯性</td><td data-col="D1 设计目标">六轴 IMU，目标陀螺仪与加速度计各 ≥ 1 kHz。与图像共享硬件时基。</td><td data-col="供应商交付与验证">提供采样时戳、单位、轴向、饱和与溢出标记、温度、有效带宽。给出冷启动、热机和重连漂移。</td></tr>
+<tr><td data-col="项目">H06 · 数据接口</td><td data-col="D1 设计目标">保留未拼接双鱼眼，分别开放 RAW、YUV、HEVC。可锁曝光、增益、白平衡，能关闭防抖与动态裁切。</td><td data-col="供应商交付与验证">分别给单抓、连续和并发模式。提交 SDK 示例、测试帧、黑电平、位深、Bayer 排列、色彩矩阵、步幅与曝光回读。</td></tr>
+<tr><td data-col="项目">H07 · 传输</td><td data-col="D1 设计目标">USB 3.2 Gen 2，Wi-Fi 6 或更高。H.265 10-bit 硬编码，支持低延迟配置。</td><td data-col="供应商交付与验证">用 Ubuntu 接收样例验证断开无线后仍可取流。注明协议、GOP、B 帧、关键帧请求和自动重连。无线另测。</td></tr>
+<tr><td data-col="项目">H08 · 存储与热</td><td data-col="D1 设计目标">内置存储与 microSD 扩展。目标外供电连续 60 分钟。</td><td data-col="供应商交付与验证">约定环境温度、外壳与风速，逐档记录功耗、丢帧、热降频、充放电和冷却后外参变化。保留硬件热保护。</td></tr>
+<tr><td data-col="项目">H09 · 平台</td><td data-col="D1 设计目标">Linux 或 Android，提供 SDK、BSP、驱动维护和固件恢复路径。</td><td data-col="供应商交付与验证">提交可复现构建、接口权限、版本兼容范围与授权边界。列出依赖厂商签名或闭源服务的功能。</td></tr>
+<tr><td data-col="项目">H10 · 量产标定</td><td data-col="D1 设计目标">每台保留镜头、机身和 IMU 的对应关系，出厂参数可读取、可追溯。</td><td data-col="供应商交付与验证">按序列号交内外参、行时序、温漂与误差报告。拆装、焦距或裁切改变时使旧标定失效。</td></tr>
+</tbody></table>
+<h2 id="bandwidth">02　USB 能传哪一档</h2><p>按双眼合图宽 × 高 × 帧率 × 每像素位数计算。NV12 按 8-bit 4:2:0，即 12 bit/px。下表仅计有效数据，未含对齐、传输协议和其他通道。</p>
+<table><thead><tr><th>双眼合图</th><th>NV12 净负载</th><th>10 Gb/s USB 方案</th></tr></thead><tbody>
+<tr><td data-col="双眼合图">3840 × 1920 @ 60</td><td data-col="NV12 净负载">5.31 Gb/s</td><td data-col="10 Gb/s USB 方案">优先测持续写入与主机拷贝</td></tr>
+<tr><td data-col="双眼合图">5760 × 2880 @ 30</td><td data-col="NV12 净负载">5.97 Gb/s</td><td data-col="10 Gb/s USB 方案">测持续吞吐和并发余量</td></tr>
+<tr><td data-col="双眼合图">7680 × 3840 @ 30</td><td data-col="NV12 净负载">10.62 Gb/s</td><td data-col="10 Gb/s USB 方案">超过标称速率，压缩或降档</td></tr>
+<tr><td data-col="双眼合图">7680 × 3840 @ 60</td><td data-col="NV12 净负载">21.23 Gb/s</td><td data-col="10 Gb/s USB 方案">机内录像另验编码和散热</td></tr>
+</tbody></table>
+<p>10-bit HEVC 的出口带宽按实测码率和峰值核算。RAW 需按传感器读出窗口与实际封包另算。Q3U 已测的 40 / 80 Mb/s 是编码目标，USB 协商速率无法证明连续 YUV 输出能力。<a href="q3u.html#capture">查看实测口径</a></p>
+<h2 id="engine">03　自研算法与交付边界</h2>
+<div class="flowline">设备适配 <i>→</i> 帧与时钟 <i>→</i> 标定与逐行校正 <i>→</i> 真实几何 / 稳定视图 <i>→</i> 三类应用</div>
+<table><thead><tr><th>模块</th><th>首版交付</th><th>验证依据</th></tr></thead><tbody>
+<tr><td data-col="模块">供应商</td><td data-col="首版交付">光学、同步触发、驱动、基础 ISP、编码与热设计。交付可独立调用的控制和回读接口。</td><td data-col="验证依据">同一测试台对照 RAW、YUV 与 HEVC，定位裁切、降噪和色差来源。</td></tr>
+<tr><td data-col="模块">设备适配</td><td data-col="首版交付">Q3Probe → <a href="design.html#frame">FrameBundle</a>，保留左右图、曝光、IMU、标定版本和断流原因。D1 更换底层适配器。</td><td data-col="验证依据">同一段离线回放两次，复核帧序、单位与缺口。</td></tr>
+<tr><td data-col="模块">联合标定</td><td data-col="首版交付">鱼眼内参、双目与 IMU 外参、时间偏移、读出时长。双眼共享曝光策略，灰卡拟合残余颜色差。</td><td data-col="验证依据">独立标定板、色卡与明暗切换。分别测中心和边缘。</td></tr>
+<tr><td data-col="模块">旋转防抖</td><td data-col="首版交付">CPU 离线参考实现先验证几何，再做 Metal / CUDA 单次采样。实时因果平滑与录像离线平滑分开。</td><td data-col="验证依据"><a href="stereo.html#rolling">逐行补偿</a>与<a href="tests.html#e02">同片段消融</a>。</td></tr>
+<tr><td data-col="模块">机器人视觉</td><td data-col="首版交付">在校正图上估深度，按目标局部细化，输出置信度、坐标和时间。</td><td data-col="验证依据"><a href="tests.html#near">20–100 cm 近场操作</a>与 RealSense 对照。</td></tr>
+<tr><td data-col="模块">VR180 影像</td><td data-col="首版交付">原片与 IMU 分开保留，逐眼输出同一稳定视向，导出带投影信息的立体视频。</td><td data-col="验证依据">头显复查近景重影、边界和水平漂移。</td></tr>
+<tr><td data-col="模块">远程临场</td><td data-col="首版交付">局域网 HEVC 直通，头显在稳定视向上叠加头动。可选 RTX 5090 重绘，只供观看。</td><td data-col="验证依据"><a href="world.html#trial">原画与重绘对照</a>，分别测转头响应和显示滞后。</td></tr>
+</tbody></table>
+<h2 id="gate">04　什么时候值得打样</h2>
+<ol><li><b>先定位瓶颈。</b> 若同一份原片经离线校准即可达标，先优化实时实现。若逐眼读出、触发时差、近焦或持续取流受硬件限制，整理原片和失败条件给供应商。</li>
+<li><b>先验开发板。</b> 对方用同规格模组交双眼同步样片、时戳与 IMU 日志。用 Q3U 同一套测试复跑，逐项比较 E01、E02 和近场误差。</li>
+<li><b>再评整机。</b> 单列开发费、标定工装、最低起订量、样机价、批量价与维护周期。先前的 3,000 元为 Q3U 验证预算，D1 成本待询价。沿用<a href="prototype.html#budget">原型阶段的试点条件</a>。</li></ol>
+<nav class="pages" aria-label="翻页"><a href="prototype.html">← 原型与预算</a><a href="design.html">系统与模块设计 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>

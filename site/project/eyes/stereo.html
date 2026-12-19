@@ -8,20 +8,84 @@
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-</head>
+<style>
+.rig-lab{border:1px solid var(--rule);border-radius:12px;background:white;padding:clamp(14px,3vw,23px);margin:20px 0}
+.rig-lab label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:.92rem}
+.rig-lab select{border:1px solid #bcc9d4;background:#fff;border-radius:6px;color:inherit;font:inherit;padding:4px 6px}
+.rig-lab input{accent-color:#216b76;width:100%}.rig-lab small{color:var(--muted);display:block;line-height:1.65}
+.rig-meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 0;border-top:1px solid var(--rule);margin-top:16px}
+.rig-meters b{font:600 clamp(.98rem,3vw,1.42rem) var(--mono);color:#165e70;display:block;margin-bottom:6px}
+.rig-eq{font: .91rem/1.85 var(--mono);padding:14px;background:#eaf0f6;overflow-wrap:anywhere;border-radius:8px}
+@media(max-width:500px){.rig-meters{grid-template-columns:1fr}.rig-meters div{display:flex;gap:10px;align-items:baseline}}
+</style></head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
 <div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　防抖与深度</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html" aria-current="page">防抖与深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<details open class="side"><summary>目录　/　防抖与深度</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html" aria-current="page">防抖与深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
 <script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>防抖与深度</h1><p class="intro">抑制步态带来的短时震动，保留机器人主动转向和真实坡度。用于定位的每个像素都要能回到原始相机坐标。</p>
+<article><div class="kicker">DHOW EYES　/　E02　·　算法设计</div><h1>双目防抖与深度</h1><p class="intro">抑制步态带来的短时震动，保留机器人主动转向和真实坡度。用于定位的每个像素都要能回到原始相机坐标。</p>
 <div class="note"><b>样机限制</b>　<a href="q3u.html#imu">380 帧开启请求均回报关闭</a>。保留固定投影的双目原片，使用约 1 kHz 的 IMU 事件试验软件防抖。先校正静止偏置和视觉时差，复测每眼读出方向。暂不宣称已完成运动补偿。</div>
-<h2>两路输出</h2><div class="flowline"><span>原始校正双目</span><i>→</i><span>视差与深度</span><i>→</i><span>机身坐标系</span></div><p>保留每台设备的内外参、采集时间和有效深度掩码。</p><div class="flowline"><span>姿态插值</span><i>→</i><span>逐眼重投影</span><i>→</i><span>稳定视图</span></div><p>两眼共享稳定方向，各自保留光心和投影参数。Sys1 在稳定图上选点后，先映射到同帧校正左图，再查询深度。</p><h2 id="rectify">从双鱼眼到校正双目</h2><ol><li>按取流尺寸、裁切和旋转模式建立标定版本。用 AprilGrid 覆盖近远、中心和边缘，拟合双眼内参、左右外参、相机与 IMU 旋转及机身安装变换。用未参与拟合的序列验证尺度和垂直残差。<a href="fisheye-depth.html#geometry">鱼眼模型选择</a></li><li>先取中央约 90° 的共同视场，投影到平行针孔相机。离线用 SGBM 建立基线，与高精度模型对照。在线先试每眼 960 × 540、10 Hz，低分辨率全局匹配后在目标区域细化。性能档和 1920 × 1080 几何验收档分别报告。</li><li>将左右主点对齐后，用 Z = f × B / d 计算校正左目光轴深度。焦距和视差用同一尺度的像素，基线用米。视差不足、越界或左右不一致时标记无效。扩展到侧面时按视区校正和三角化，将三维点统一到左目系再融合。鱼眼射线距离单独记录。</li></ol>
-<h2 id="rolling">卷帘校正与观看防抖</h2><p>先用固定快门横摇，分别估计每眼在各 HDR 档下的扫描方向和读出时长。按实际扫描顺序，把原始传感器首行到末行归一化为 r，行曝光中点为 t(r) = t_mid + (r − 0.5) × T_read。上下叠放的双鱼眼需要分眼计算。</p><p>扣除陀螺仪静止偏置，按行积分角速度，把左右视线旋转到同一参考时刻。用相同片段对照未补偿、整帧补偿和逐行补偿，比较直线弯曲、深度误差与覆盖。观看平滑只在此后执行。缺少可靠读出参数或 IMU 覆盖时关闭逐行补偿，记录退化状态。</p><h2>按扰动类型处理</h2><table><thead><tr><th>干扰类型</th><th>首版处理方法</th><th>需要守住的边界</th></tr></thead><tbody><tr><td data-col="干扰类型">旋转与滚转</td><td data-col="首版处理方法">估计相机到 IMU 的旋转和时间差，按曝光时刻重投影。双眼使用同一虚拟姿态，并保留各自光心。</td><td data-col="需要守住的边界">先从小幅补偿开始。同步误差过大则回退原图，避免左右眼错位。</td></tr>
+<p><a href="#start">采集清单</a>　<a href="#cal">对时</a>　<a href="#rolling">逐行校正</a>　<a href="#filter">姿态平滑</a>　<a href="#pair">双眼约束</a>　<a href="tests.html#e02">验收</a></p>
+<h2 id="start">01　先在原装 Q3U 上录什么</h2>
+<p>保留 V1.1.4.2 与 Q3Probe 1.8。逻辑相机 ID 2 的 HEVC 为左右并排，两半分别记 A、B。此时镜头朝前、后，不能据此评估同向立体效果。先录 3840 × 1920、24 fps，再以 6944 × 3472 复拍横摇。</p>
+<table><thead><tr><th>片段</th><th>采集动作 · 建议</th><th>检查项</th></tr></thead><tbody>
+<tr><td data-col="片段">S0 静置</td><td data-col="采集动作 · 建议">冷机与热机各 60 秒。刚性固定，拍静态纹理，记录温度。</td><td data-col="检查项">陀螺仪均值、方差、重复值与间隔，检查静止时画面漂移。</td></tr>
+<tr><td data-col="片段">S1 三轴转动</td><td data-col="采集动作 · 建议">每轴各 20 秒，先慢后快，往返并短暂停顿。A、B 各自对准有纹理的静止场景。</td><td data-col="检查项">用独立视觉旋转核对轴序、符号、外参和时间偏移。</td></tr>
+<tr><td data-col="片段">S2 横摇</td><td data-col="采集动作 · 建议">对垂直格栅做双向横摇，每档 3 次，比较 1/120、1/250、1/500 秒。</td><td data-col="检查项">分别估计读出方向和时长。区分几何倾斜与曝光拖影。</td></tr>
+<tr><td data-col="片段">S3 主动转头</td><td data-col="采集动作 · 建议">静止 3 秒，转动约 30° 后保持 3 秒，左右各 5 次。</td><td data-col="检查项">测跟随延迟、超调和最终角度误差。</td></tr>
+<tr><td data-col="片段">S4 步行</td><td data-col="采集动作 · 建议">同一路线记录直行、转弯、过坎。先各 20 秒筛参，参数冻结后再跑正式路线。</td><td data-col="检查项">比较残余抖动、裁切、模糊和处理时延。</td></tr>
+</tbody></table>
+<p>固定照明，先用 1/250 秒、ISO 1600，按亮度调整并记录。关闭自动裁切，验证防抖回读。保存原码流、逐帧曝光、帧号、IMU 原始事件与时标、温度和标定。<a href="q3u-results.json">14 段统计</a>只能作基线，缺少原片或事件序列时需重新采集。</p>
+<h2 id="cal">02　让图像与 IMU 对准同一时刻</h2>
+<ol><li><b>分眼建模。</b> 交替遮镜，记录画布到物理传感器的旋转、镜像和裁切。用<a href="q3u-intrinsics.json">原厂参数</a>初始化鱼眼模型，每档单独复核。IMU 为刚体坐标 B，镜头为 Cᵢ，R_AB 表示从 B 到 A 的旋转。</li>
+<li><b>校偏与积分。</b> 由 S0 的静止窗口估计零偏 b，角速度统一为 rad/s。按事件时间用相邻两次采样的均值减 b，积分四元数并归一化。仅在确认静止时慢更新偏置。加速度模长和方向稳定时才用重力约束俯仰、滚转。</li>
+<li><b>拟合外参与时差。</b> 用 S1 远景特征反投影为单位射线，鲁棒估计帧间旋转。先相关搜索时移，再联合拟合 R_BCᵢ 和时差，使同一时间窗的视觉与陀螺旋转残差最小。按会话拟合时钟斜率与偏移，留出反向动作复验。避免同时自由拟合多个等价的常量偏移。</li>
+<li><b>复核逐眼同步。</b> 使用同一驱动的两块光学计时靶，比较对应物理行曝光中点。Camera2 仅返回逻辑时戳，<a href="q3u.html#sync">同屏最佳偏移 0 帧</a>无法证明毫秒级同步。测量分辨率不够时保留未知。</li></ol>
+<h2 id="branches">03　几何和观看分开输出</h2><div class="flowline"><span>原始校正双目</span><i>→</i><span>视差与深度</span><i>→</i><span>机身坐标系</span></div><p>保留每台设备的内外参、采集时间和有效深度掩码。</p><div class="flowline"><span>姿态插值</span><i>→</i><span>逐眼重投影</span><i>→</i><span>稳定视图</span></div><p>两眼共享稳定方向，各自保留光心和投影参数。Sys1 在稳定图上选点后，先映射到同帧校正左图，再查询深度。</p><h2 id="rectify">改装后 · 从双鱼眼到校正双目</h2><ol><li>按取流尺寸、裁切和旋转模式建立标定版本。用 AprilGrid 覆盖近远、中心和边缘，拟合双眼内参、左右外参、相机与 IMU 旋转及机身安装变换。用未参与拟合的序列验证尺度和垂直残差。<a href="fisheye-depth.html#geometry">鱼眼模型选择</a></li><li>先取中央约 90° 的共同视场，投影到平行针孔相机。离线用 SGBM 建立基线，与高精度模型对照。在线先试每眼 960 × 540、10 Hz，低分辨率全局匹配后在目标区域细化。性能档和 1920 × 1080 几何验收档分别报告。</li><li>将左右主点对齐后，用 Z = f × B / d 计算校正左目光轴深度。焦距和视差用同一尺度的像素，基线用米。视差不足、越界或左右不一致时标记无效。扩展到侧面时按视区校正和三角化，将三维点统一到左目系再融合。鱼眼射线距离单独记录。</li></ol>
+<h2 id="rolling">04　先校正扫描造成的变形</h2>
+<p>按各眼物理读出顺序定义 r ∈ [0,1]。先把时戳映射到 IMU 时钟，标定每眼中心行曝光中点 tᵢ。若已验证时戳指首行曝光开始，则加半个读出时长和半个曝光时长。已是中点的记录不重复加。以左眼中心行曝光中点为整对参考时刻。</p>
+<div class="rig-eq">tᵢ(r) = tᵢ + (r − 0.5) · Tᵢ<br>R_WCᵢ(t) = R_WB(t) · R_BCᵢ<br>uᵢ = πᵢ( R_WCᵢ(tᵢ(r))ᵀ · R_WV · dᵥ )</div>
+<p>虚拟相机 V 的输出像素反投影为射线 dᵥ。R_WV 指向目标视角，πᵢ 为第 i 眼鱼眼投影。几何分支取参考时刻的校正方向，观看分支取平滑方向。两眼分别保留真实光心。公式仅修正旋转，近距离平移和物体自身运动仍会留下误差。</p>
+<ol><li>用 S2 左右横摇拟合 Tᵢ 和扫描方向。以静态格栅的校正参考为准，在不同转速上验证，按档位和眼序保存。暂用逻辑扫描差 5.90 / 23.58 ms 做量级估算。</li>
+<li>先以 r = 0.5 投影到源图，按源像素还原物理行，再用行时刻的姿态做球面插值并重投影。首版最多迭代 3 次，末次变化超过 0.25 px 时标无效。旋转过的合图可能沿列扫描。</li>
+<li>离线用浮点逐像素逆映射作参照，在线预计算射线表与行姿态表。GPU 合并去畸变、行补偿和视角变换，每个输出从源纹理采样一次。抽点对照 CPU 误差，单列边缘。</li></ol>
+<div class="rig-lab" id="skew"><b>运动误差估算　·　镜头 0 中心附近</b>
+<label>合图模式<select id="mode"><option>4K · 24 fps</option><option selected>7K · 24 fps</option></select></label>
+<label>横摇角速度 <output id="rateText">100 °/s</output><input id="speed" type="range" min="0" max="200" step="5" value="100"></label>
+<label>曝光<select id="shutter"><option value="120">1/120 秒</option><option value="250" selected>1/250 秒</option><option value="500">1/500 秒</option></select></label>
+<div class="rig-meters" aria-live="polite"><div><b id="scan">43.9 px</b><small>首末行位移量级</small></div><div><b id="blur">7.4 px</b><small>曝光内拖影量级</small></div><div><b id="bias">1.9 px</b><small>时差 1 ms 的位移</small></div></div>
+<small id="assume"></small><small>近轴近似 Δu ≈ f · |ω| · Δt。假设匀速纯旋转，三项分开读，不相加。读出时间使用逻辑回报，焦距取原厂缩放初值。数值不代表实拍残差。</small></div>
+<script>
+(function(){
+const by=id=>document.getElementById(id);
+function update(){
+ const [f,ms]=[[589.513,5.90],[1066.036,23.58]][by('mode').selectedIndex];
+ const rate=Number(by('speed').value),px=f*rate*Math.PI/180;
+ by('rateText').textContent=rate+' °/s';
+ for(const [name,dt] of [['scan',ms/1000],['blur',1/Number(by('shutter').value)],['bias',.001]])by(name).textContent=(px*dt).toFixed(1)+' px';
+ by('assume').textContent='f ≈ '+f.toFixed(1)+' px　·　扫描 '+ms.toFixed(2)+' ms';
+}
+by('skew').addEventListener('input',update);by('skew').addEventListener('change',update);update()
+})();
+</script>
+<h2 id="filter">05　保留主动转向，抑制短时抖动</h2>
+<p>在机身坐标系维护一条平滑轨迹。实时路径只用当前和过去的观测。每帧把真实朝向与上次虚拟朝向的差转到旋转向量空间，按时间常数更新，再转回旋转矩阵。第一帧与重连首帧从当前姿态初始化。</p>
+<div class="rig-eq">δ = log( R̂_prevᵀ · R_now )<br>α = 1 − exp(−Δt / τ)<br>R̂_now = R̂_prev · exp(α · δ)</div>
+<p>首轮在 S3、S4 扫 τ = 40 / 80 / 120 ms。检测到机身主动转向指令，或低频角速度持续同向时，缩短跟随时间常数。停转后平滑恢复，记录跟随延迟和回摆。无可靠重力观测时关闭地平线锁定。离线录像可用双向平滑，独立报告，实时链路不借用未来帧。</p>
+<h2 id="pair">06　两眼共享补偿，保留真实基线</h2>
+<p><b>共享一个目标方向仍可能产生垂直视差。</b> 两颗真实光心的连线不会随虚拟画面一起旋转。若虚拟相机横轴偏离基线，近物在两眼中的高度可能不同。不能直接拿稳定图套用静态视差公式。</p>
+<ul><li><b>测深。</b> 用实测光心连线定义校正横轴，正交化其余两轴。对两眼做参考时刻的行校正，保留固定几何。校正左图对应真实深度，禁止独立裁切、缩放或逐眼平滑。</li>
+<li><b>观看。</b> 将平滑目标按同一系数从原始朝向插值。用两眼有效像圈和边界网格共同检查，超界时逐步减弱补偿。用最近工作距离处的虚拟平面预检垂直视差，超标时限幅或回到原视向。仅在后续深度可靠时尝试虚拟光心平移和遮挡处理。</li>
+<li><b>选点。</b> 将稳定左图射线转回同帧校正左图。随帧传递几何版本、虚拟姿态、变换表索引、有效掩码与回退原因。对逆映射做像素往返测试。若未来移动虚拟光心，则必须依赖深度和可见性判断。</li></ul>
+<h3>运行时回退</h3>
+<p>缺少逐行参数或 IMU 未覆盖扫描窗口时，两眼同时关闭行补偿。若仍能可靠插值到参考时刻，可保留整帧旋转。时钟跳变、姿态失效或眼序不明时回到原片并重置滤波。几何、同步或坐标映射未通过时，不向机器人输出执行坐标。日志保留失败帧和原因。</p>
+<div class="note"><b>验收顺序</b>　先验证逐行校正能否减少格栅倾斜，再检查共同视场与双眼高度差，最后看走动中定位是否改善。<a href="tests.html#e02">查看 E02 对照表与门槛 →</a></div>
+<h2>07　按扰动类型处理</h2><table><thead><tr><th>干扰类型</th><th>首版处理方法</th><th>需要守住的边界</th></tr></thead><tbody><tr><td data-col="干扰类型">旋转与滚转</td><td data-col="首版处理方法">估计相机到 IMU 的旋转和时间差，按曝光时刻重投影。双眼使用同一虚拟姿态，并保留各自光心。</td><td data-col="需要守住的边界">先从小幅补偿开始。同步误差过大则回退原图，避免左右眼错位。</td></tr>
 <tr><td data-col="干扰类型">快门与模糊</td><td data-col="首版处理方法">优先改善固定和减震，记录曝光时间。有可靠行读出时间时再启用逐行校正。</td><td data-col="需要守住的边界">旋转补偿无法恢复曝光期间已丢失的细节。单列运动模糊和暗光失败率。</td></tr>
 <tr><td data-col="干扰类型">垂直颠簸</td><td data-col="首版处理方法">先用机械减震和较短曝光。后续用深度重投影测试小范围位移补偿。</td><td data-col="需要守住的边界">新露出的区域没有可靠观测时标记无效。生成式补全仅可用于观看实验。</td></tr>
-<tr><td data-col="干扰类型">主动转向</td><td data-col="首版处理方法">参考机身角速度和控制意图，放行持续运动。遥控车上锁定滚转，保留转弯和缓坡。</td><td data-col="需要守住的边界">滤波滞后会掩盖真实变化。记录阶跃响应时间和最终转向误差。</td></tr>
+<tr><td data-col="干扰类型">主动转向</td><td data-col="首版处理方法">参考机身角速度和控制意图，放行持续运动。遥控车上受限地补偿滚转，保留转弯和缓坡。</td><td data-col="需要守住的边界">滤波滞后会掩盖真实变化。记录阶跃响应时间和最终转向误差。</td></tr>
 </tbody></table><div class="note">固定 65 mm 为标称设计值。深度换算使用实测基线，头显显示对齐不改变原始拍摄基线。</div>
+<p>实现参考　<a href="https://developer.android.com/reference/android/hardware/camera2/CaptureResult#SENSOR_ROLLING_SHUTTER_SKEW">Camera2 行时序</a> · <a href="https://github.com/ethz-asl/kalibr/wiki/Camera-IMU-calibration">Kalibr 时空标定</a> · <a href="https://github.com/ethz-asl/kalibr/wiki/Rolling-Shutter-camera-calibration">卷帘标定</a> · <a href="https://github.com/gyroflow/gyroflow">Gyroflow 离线对照</a>。复用代码前逐项核对许可。</p>
 <nav class="pages" aria-label="翻页"><a href="design.html">← 系统与模块设计</a><a href="sys1.html">Sys1 接口 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
