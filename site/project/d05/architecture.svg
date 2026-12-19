@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1392" height="886" viewBox="0 0 1392 886" role="img" aria-labelledby="title desc">
+<title id="title">D05 双臂双手力触融合架构草案</title>
+<desc id="desc">系统一统一生成双臂与双手的参考轨迹。系统零读取缓存的视觉语言上下文、对齐的参考、腕力和 Sharpa 指尖力，四路特征交换信息后，通过左右共享的臂头与手头分别生成双臂位姿与双手关节修正。</desc>
+<style>
+text{font-family:Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#162f4b;font-size:22px;font-weight:600}
+.h{font-size:26px}.s{font-size:19px;font-weight:500}.t{font-size:18px;font-weight:500}.n{fill:#536782}.a{fill:#ad4b22}.b{fill:#216694}.g{fill:#106759}.white{fill:white}
+</style><defs>
+<marker id="m0" markerWidth="9" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#203957"/></marker>
+<marker id="m1" markerWidth="9" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#3480ac"/></marker>
+<marker id="m2" markerWidth="9" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b45428"/></marker>
+<marker id="m3" markerWidth="9" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#208272"/></marker>
+</defs><rect width="1392" height="886" fill="white"/>
+<rect x="12" y="12" width="253" height="698" rx="16" fill="#f2f7fc" stroke="#bfd5ea" stroke-width="1.8"/>
+<path d="M13 65v-36q0 -16 16 -16h219q16 0 16 16v36Z" fill="#d7e7f8"/>
+<text x="33" y="48" text-anchor="start" class="h">观测  /  Inputs</text>
+<rect x="281" y="12" width="826" height="698" rx="16" fill="#fff9f5" stroke="#ebcbb9" stroke-width="1.8"/>
+<path d="M282 65v-36q0 -16 16 -16h792q16 0 16 16v36Z" fill="#f5e0d2"/>
+<text x="302" y="48" text-anchor="start" class="h">D05  /  双系统策略</text>
+<rect x="1123" y="12" width="257" height="698" rx="16" fill="#f7f6fc" stroke="#d0cbe8" stroke-width="1.8"/>
+<path d="M1124 65v-36q0 -16 16 -16h223q16 0 16 16v36Z" fill="#e1def3"/>
+<text x="1144" y="48" text-anchor="start" class="h">输出  /  Actions</text>
+<text x="903" y="48" text-anchor="start" class="s a">研究方案  ·  待验证</text>
+<text x="33" y="114" text-anchor="start" class="">多视角图像</text>
+<text x="33" y="161" text-anchor="start" class="">任务指令</text>
+<text x="33" y="206" text-anchor="start" class="">状态与本体信息</text>
+<path d="M234 164H307" fill="none" stroke="#203957" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m0)"/>
+<text x="310" y="107" text-anchor="start" class="h">System 1   ·   臂手联合决策</text>
+<rect x="310" y="129" width="227" height="72" rx="10" fill="#e0f0ff" stroke="#b4d4f0" stroke-width="1.8"/>
+<text x="423.5" y="162.0" text-anchor="middle" class="">VLM</text>
+<text x="423.5" y="188.0" text-anchor="middle" class="s b">视觉语言上下文</text>
+<path d="M537 164H660" fill="none" stroke="#203957" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m0)"/>
+<text x="599" y="151" text-anchor="middle" class="s b">K/V</text>
+<rect x="664" y="129" width="393" height="72" rx="10" fill="#e0f0ff" stroke="#b4d4f0" stroke-width="1.8"/>
+<text x="860.5" y="162.0" text-anchor="middle" class="">统一动作专家</text>
+<text x="860.5" y="188.0" text-anchor="middle" class="s b">联合生成左右臂与手的参考轨迹</text>
+<path d="M425 201V237" fill="none" stroke="#3480ac" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#m1)"/>
+<path d="M861 201V237" fill="none" stroke="#b45428" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m2)"/>
+<rect x="310" y="240" width="227" height="70" rx="10" fill="#e0f0ff" stroke="#b4d4f0" stroke-width="1.8"/>
+<text x="423.5" y="272.0" text-anchor="middle" class="">缓存 VLM K/V</text>
+<text x="423.5" y="298.0" text-anchor="middle" class="s b">复用同一轮上下文</text>
+<rect x="664" y="240" width="393" height="70" rx="10" fill="#ffeadc" stroke="#efc6b2" stroke-width="1.8"/>
+<text x="860.5" y="272.0" text-anchor="middle" class="">臂手轨迹编码</text>
+<text x="860.5" y="298.0" text-anchor="middle" class="s a">按时间戳对齐位姿与关节参考</text>
+<path d="M1057 164H1149" fill="none" stroke="#203957" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m0)"/>
+<text x="1157" y="130" text-anchor="start" class="n">参考轨迹</text>
+<text x="1157" y="174" text-anchor="start" class="s">末端位姿  ×  2</text>
+<text x="1157" y="207" text-anchor="start" class="s">手指关节  ×  2</text>
+<text x="1157" y="258" text-anchor="start" class="s n">作为下层引导</text>
+<text x="1157" y="288" text-anchor="start" class="t n">保留生成时间与组号</text>
+<path d="M423 310V326H314V392" fill="none" stroke="#3480ac" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#m1)"/>
+<path d="M861 310V392" fill="none" stroke="#b45428" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#m2)"/>
+<text x="340" y="367" text-anchor="start" class="h">System 0   ·   接触反馈修正</text>
+<rect x="302" y="395" width="783" height="67" rx="10" fill="#ffeadc" stroke="#efc6b2" stroke-width="1.8"/>
+<text x="693.5" y="425.5" text-anchor="middle" class="">交互专家   ·   共享任务条件与轨迹引导</text>
+<text x="693.5" y="451.5" text-anchor="middle" class="s a">视觉语言缓存    +    臂手参考    +    带噪动作与流时间</text>
+<path d="M675 462V486" fill="none" stroke="#203957" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m0)"/>
+<rect x="31" y="252" width="214" height="190" rx="10" fill="#e6eff9" stroke="none" stroke-width="1.8"/>
+<text x="46" y="287" text-anchor="start" class="s b">示例任务</text>
+<text x="46" y="325" text-anchor="start" class="s">左手稳住灯座</text>
+<text x="46" y="358" text-anchor="start" class="s">右手拧灯泡</text>
+<path d="M50 394H122" fill="none" stroke="#3480ac" stroke-width="4" stroke-linejoin="round"/>
+<path d="M163 410A26 22 0 1 1 211 392" fill="none" stroke="#208272" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m3)"/>
+<text x="33" y="505" text-anchor="start" class="b">臂  ·  左 / 右</text>
+<text x="33" y="542" text-anchor="start" class="t">末端位姿与腕部六维力</text>
+<path d="M232 523H299" fill="none" stroke="#3480ac" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m1)"/>
+<rect x="302" y="487" width="213" height="76" rx="10" fill="#e0f0ff" stroke="#b4d4f0" stroke-width="1.8"/>
+<text x="408.5" y="522.0" text-anchor="middle" class="">臂历史编码</text>
+<text x="408.5" y="548.0" text-anchor="middle" class="s b">位姿基准与腕力</text>
+<text x="33" y="624" text-anchor="start" class="g">手  ·  左 / 右</text>
+<text x="33" y="662" text-anchor="start" class="t">关节与 Sharpa 指尖力</text>
+<path d="M232 643H299" fill="none" stroke="#208272" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m3)"/>
+<rect x="302" y="605" width="213" height="76" rx="10" fill="#e1f4ee" stroke="#94cec0" stroke-width="1.8"/>
+<text x="408.5" y="640.0" text-anchor="middle" class="">手历史编码</text>
+<text x="408.5" y="666.0" text-anchor="middle" class="s g">各指三轴力与关节</text>
+<rect x="563" y="489" width="225" height="191" rx="10" fill="white" stroke="#c4cfde" stroke-width="1.8"/>
+<text x="675" y="523" text-anchor="middle" class="">四路特征交互</text>
+<rect x="581" y="539" width="88" height="39" rx="6" fill="#e0f0ff" stroke="none" stroke-width="1.8"/>
+<text x="625" y="566" text-anchor="middle" class="s b">左臂</text>
+<rect x="581" y="588" width="88" height="39" rx="6" fill="#e1f4ee" stroke="none" stroke-width="1.8"/>
+<text x="625" y="615" text-anchor="middle" class="s g">左手</text>
+<rect x="682" y="539" width="88" height="39" rx="6" fill="#e0f0ff" stroke="none" stroke-width="1.8"/>
+<text x="726" y="566" text-anchor="middle" class="s b">右臂</text>
+<rect x="682" y="588" width="88" height="39" rx="6" fill="#e1f4ee" stroke="none" stroke-width="1.8"/>
+<text x="726" y="615" text-anchor="middle" class="s g">右手</text>
+<text x="675" y="660" text-anchor="middle" class="t n">同一时刻  ·  4 × 4</text>
+<path d="M515 525H560" fill="none" stroke="#3480ac" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m1)"/>
+<path d="M788 525H833" fill="none" stroke="#3480ac" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m1)"/>
+<path d="M1082 525H1149" fill="none" stroke="#3480ac" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m1)"/>
+<path d="M515 643H560" fill="none" stroke="#208272" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m3)"/>
+<path d="M788 643H833" fill="none" stroke="#208272" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m3)"/>
+<path d="M1082 643H1149" fill="none" stroke="#208272" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m3)"/>
+<rect x="836" y="487" width="246" height="76" rx="10" fill="#e0f0ff" stroke="#b4d4f0" stroke-width="1.8"/>
+<text x="959.0" y="522.0" text-anchor="middle" class="">Arm Head  ×  1</text>
+<text x="959.0" y="548.0" text-anchor="middle" class="s b">左右臂共享权重</text>
+<rect x="836" y="605" width="246" height="76" rx="10" fill="#e1f4ee" stroke="#94cec0" stroke-width="1.8"/>
+<text x="959.0" y="640.0" text-anchor="middle" class="">Hand Head  ×  1</text>
+<text x="959.0" y="666.0" text-anchor="middle" class="s g">左右手共享权重</text>
+<text x="1146" y="367" text-anchor="start" class="h">流积分与解码</text>
+<text x="1146" y="405" text-anchor="start" class="s n">按目标时间执行</text>
+<text x="1146" y="436" text-anchor="start" class="t n">每个执行器一路指令</text>
+<text x="1156" y="509" text-anchor="start" class="b">左右臂位姿</text>
+<text x="1156" y="546" text-anchor="start" class="s">腕力预测仅作辅助</text>
+<text x="1156" y="627" text-anchor="start" class="g">左右手关节目标</text>
+<text x="1156" y="666" text-anchor="start" class="s">参考关节角 + Δq</text>
+<rect x="12" y="728" width="624" height="145" rx="16" fill="#f2f7fc" stroke="#bfd5ea" stroke-width="1.8"/>
+<path d="M13 781v-36q0 -16 16 -16h590q16 0 16 16v36Z" fill="#d7e7f8"/>
+<text x="33" y="764" text-anchor="start" class="h">输出定义  /  每侧每个轨迹点</text>
+<rect x="30" y="800" width="276" height="55" rx="10" fill="#deedfb" stroke="#bdd8ef" stroke-width="1.8"/>
+<rect x="321" y="800" width="296" height="55" rx="10" fill="#e1f4ee" stroke="#a8d3c4" stroke-width="1.8"/>
+<text x="168" y="835" text-anchor="middle" class="s b">臂   ·   位姿 7 + 腕力 6</text>
+<text x="469" y="835" text-anchor="middle" class="s g">手   ·   关节残差  Δq ∈ ℝᵈ</text>
+<rect x="652" y="728" width="728" height="145" rx="16" fill="#fffdf8" stroke="#e4d5b5" stroke-width="1.8"/>
+<path d="M653 781v-36q0 -16 16 -16h694q16 0 16 16v36Z" fill="#f1e7cf"/>
+<text x="673" y="764" text-anchor="start" class="h">训练顺序  /  从 D0 初始化</text>
+<rect x="672" y="800" width="211" height="55" rx="10" fill="#fff" stroke="#e5cfb3" stroke-width="1.8"/>
+<text x="777.5" y="835" text-anchor="middle" class="s">真实与仿真预训练</text>
+<path d="M883 827h37" fill="none" stroke="#b45428" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m2)"/>
+<rect x="925" y="800" width="182" height="55" rx="10" fill="#fff" stroke="#e5cfb3" stroke-width="1.8"/>
+<text x="1016.0" y="835" text-anchor="middle" class="s">适配臂手参考</text>
+<path d="M1107 827h37" fill="none" stroke="#b45428" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#m2)"/>
+<rect x="1149" y="800" width="211" height="55" rx="10" fill="#fff" stroke="#e5cfb3" stroke-width="1.8"/>
+<text x="1254.5" y="835" text-anchor="middle" class="s">下游任务微调</text>
+</svg>

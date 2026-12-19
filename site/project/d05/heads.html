@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>双臂双手，用几个动作头？ · D05 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d05.css?v=1">
+<script defer src="../nav.js"></script>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">← 项目记录</a><i>/</i><a href="./">D05</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　02　动作头设计</summary>
+<nav aria-label="D05 章节"><div class="group">D05　/　研究方案</div><a href="./">01　研究概览</a>
+<a href="heads.html" aria-current="page">02　动作头设计</a>
+<a class="sub" href="#compare">2.1　三种实现</a>
+<a class="sub" href="#flow">2.2　动作与监督</a>
+<a class="sub" href="#split">2.3　何时拆分权重</a>
+<a href="training.html">03　手部预训练</a>
+<a href="experiments.html">04　下游任务与消融</a>
+<div class="group">文献与实现</div><a href="papers.html">05　相关工作</a>
+<a href="code.html">06　参考代码</a>
+</nav></details>
+<article><div class="kicker">02　/　ACTION HEADS　·　D05</div>
+<h1>双臂双手，用几个动作头？</h1><p class="intro">若左右硬件同构，首选两套权重、四路动作。臂头作用于左臂和右臂，手头作用于左手和右手。上层保留 D0 的统一动作专家。</p>
+
+<h2 id="compare">三种实现的差异</h2>
+<p>以左手扶灯座、右手拧灯泡为例。扶灯座的手需要维持稳定，拧灯泡的手要交替卸力和重新接触。两手需要知道对方的状态，同时保留各自的受力历史。</p>
+<fieldset class="selector"><legend>切换输出头布局</legend><input type="radio" id="shared" name="mode" checked><label for="shared">左右共享</label><input type="radio" id="paired" name="mode"><label for="paired">左右拼接</label><input type="radio" id="independent" name="mode"><label for="independent">四头独立</label><div class="case shared"><div class="sharedline">统一任务条件　·　四路特征交互</div><div class="streams"><div class="ah"><span>左臂特征</span><b>A</b><span>左臂动作</span></div><div class="ah"><span>右臂特征</span><b>A</b><span>右臂动作</span></div><div class="hh"><span>左手特征</span><b>H</b><span>左手动作</span></div><div class="hh"><span>右手特征</span><b>H</b><span>右手动作</span></div></div><p>两套参数，四路独立输出。臂头和手头各自保留左右轴，线性层只处理最后一个特征维。左右两侧的梯度共同更新同类头。</p><div class="stat"><code>shared</code><span>输出头参数　<strong>37,539</strong></span></div></div><div class="case paired"><div class="sharedline">统一任务条件　·　四路特征交互</div><div class="streams"><div class="ah"><span>双臂特征</span><b>A</b><span>双臂动作</span></div><div class="hh"><span>双手特征</span><b>H</b><span>双手动作</span></div></div><p>两套参数，两次联合预测。左、右特征先拼接，每个输出维都可以直接读取另一侧。输出层将左右位置固定在不同的维度上。</p><div class="stat"><code>paired</code><span>输出头参数　<strong>74,822</strong></span></div></div><div class="case independent"><div class="sharedline">统一任务条件　·　四路特征交互</div><div class="streams"><div class="ah"><span>左臂特征</span><b>Aₗ</b><span>左臂动作</span></div><div class="ah"><span>右臂特征</span><b>Aᵣ</b><span>右臂动作</span></div><div class="hh"><span>左手特征</span><b>Hₗ</b><span>左手动作</span></div><div class="hh"><span>右手特征</span><b>Hᵣ</b><span>右手动作</span></div></div><p>四套参数，四路独立输出。每个输出头只从本侧的目标获得直接监督，仍然保留上游四路交互和同一套任务条件。</p><div class="stat"><code>independent</code><span>输出头参数　<strong>75,078</strong></span></div></div></fieldset>
+<p class="fine">图中相同字母代表同一套权重。数字来自<a href="code.html#demo">可运行示例</a>，输入维度与隐藏宽度均为 128，单臂输出 13 维，单手示例为 22 维。只统计输出 MLP，不含交互模块和上游网络。</p>
+<h2>怎样让四路动作配合？</h2>
+<ol>
+<li><strong>每侧单独编码。</strong> 每只手保留自己的关节历史、五指受力、传感器有效位和上层参考。各侧分别标明左或右、臂或手。硬件身份固定，任务分工随指令和接触状态变化。</li>
+<li><strong>在同一个轨迹点交换信息。</strong> 将左臂、右臂、左手、右手排成四个 token，做一次带残差的自注意力。每个 token 保留本地信息，同时能读取其他三路。历史由前面的时序编码器处理。</li>
+<li><strong>按身体部位解码。</strong> 让臂头和手头各自对左右两侧做批量计算。这样可以用一次前向计算获得四路更新，无需串行调用四遍主干。</li>
+</ol>
+<pre tabindex="0"><code># z: [batch, horizon, 4, dim] after slot attention
+arm_v  = arm_head(z[:, :, :2])  # [B,H,2,13]
+hand_v = hand_head(z[:, :, 2:]) # [B,H,2,d]</code></pre>
+<p>共享权重本身无法保证左右互换时输出也恰好互换。侧别嵌入、左右相机视角和训练分工都可能引入偏置。用<a href="experiments.html#trials">角色互换实验</a>检验模型有没有把“右手”记成“拧灯泡的手”。</p>
+<h2 id="flow">动作与监督</h2>
+<p>沿用 D0 的流匹配思路。每次去噪时，输出头给出归一化空间的速度场。经过积分、反归一化和目标解码后，才得到执行器的指令。</p>
+<table><thead><tr><th scope="col">每侧</th><th scope="col">预测对象</th><th scope="col">监督与解码</th></tr></thead><tbody><tr><td data-col="每侧">Arm Head</td><td data-col="预测对象">7 维相对位姿与 6 维腕部力和力矩。</td><td data-col="监督与解码">平移加单位四元数。解码时归一化四元数，将相对位姿还原到执行坐标系。腕力只作辅助目标。</td></tr><tr><td data-col="每侧">Hand Head</td><td data-col="预测对象">相对上层轨迹的 d 维关节残差。</td><td data-col="监督与解码">按目标时间对齐示教命令与上层参考，差值为训练目标。推理时把解码后的残差加回同一参考，再做关节限位和速率约束。</td></tr><tr><td data-col="每侧">可选辅助项</td><td data-col="预测对象">下一段时间各指尖的三轴力。</td><td data-col="监督与解码">只在有效观测上监督。先不加这一项，避免把新增传感器和新增损失的影响混在一起。</td></tr></tbody></table>
+<pre tabindex="0"><code>Δq*(t) = q_demo_command(t) − q_ref(t)
+q_cmd(t) = limit(q_ref(t) + Δq_pred(t))</code></pre>
+<p>这里的 <code>t</code> 是目标执行时刻。参考来自采样时已经可用的 System 1 预测。每次都从该时刻的参考计算目标，避免逐帧累加残差造成漂移。若只有关节实测状态，需先核对时延和控制器跟踪误差。</p>
+<p class="note"><strong>先保证训练信号均衡。</strong> 位姿、腕力、手部残差分别归一化，按各自有效维度和有效时间点取均值，再加权求和。某批样本没有腕力标签时，屏蔽该项损失。手的自由度增加不应自动放大它的损失权重。</p>
+<h2 id="split">什么证据值得拆成四头？</h2>
+<table><thead><tr><th scope="col">实验现象</th><th scope="col">下一步</th></tr></thead><tbody><tr><td data-col="实验现象">单侧微调时另一只手也跟着动</td><td data-col="下一步">先关闭跨路注意力做对照，检查输入时间和示教耦合。四个独立输出头同样可能通过共享主干相互影响。</td></tr><tr><td data-col="实验现象">同步任务有优势，换手后表现下降</td><td data-col="下一步">平衡左右角色数据，校准对应关节及局部坐标，再比较左右共享和左右拼接。</td></tr><tr><td data-col="实验现象">只有手侧有持续差异</td><td data-col="下一步">在共享手头后加左右独立的小型适配层。两手结构或控制接口确实不同，可只拆手头，保留共享臂头。</td></tr><tr><td data-col="实验现象">臂与手均有稳定的双侧冲突</td><td data-col="下一步">在等参数预算、相同训练数据下，如果独立四头持续改善左右互换和未见物体表现，且能满足时延预算，再解除两类权重共享。</td></tr></tbody></table>
+<p>已有<a href="papers.html#coordination">双臂解码器对照</a>提示同步与异步操作可能偏好不同结构。D05 还需要验证这种差异能否迁移到双灵巧手。</p>
+
+<nav class="pages" aria-label="相邻章节"><a href="./">← 研究概览</a><a href="training.html">手部预训练 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-19">2026.12.19</time></footer>
+</main></body></html>

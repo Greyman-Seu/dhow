@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>指尖力能替代腕力吗？ · D05 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d05.css?v=1">
+<script defer src="../nav.js"></script>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">← 项目记录</a><i>/</i><a href="./">D05</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　04　下游任务与消融</summary>
+<nav aria-label="D05 章节"><div class="group">D05　/　研究方案</div><a href="./">01　研究概览</a>
+<a href="heads.html">02　动作头设计</a>
+<a href="training.html">03　手部预训练</a>
+<a href="experiments.html" aria-current="page">04　下游任务与消融</a>
+<a class="sub" href="#trials">4.1　任务与成功判据</a>
+<a class="sub" href="#probe">4.2　同一把板擦的对照</a>
+<a class="sub" href="#wrench">4.3　估计腕部受力</a>
+<a class="sub" href="#matrix">4.4　传感器消融</a>
+<a class="sub" href="#budget">4.5　先导试验预算</a>
+<div class="group">文献与实现</div><a href="papers.html">05　相关工作</a>
+<a href="code.html">06　参考代码</a>
+</nav></details>
+<article><div class="kicker">04　/　EXPERIMENTS　·　D05</div>
+<h1>指尖力能替代腕力吗？</h1><p class="intro">先做搓纸杯、面包夹和拧灯泡。优先增加夹持板擦擦白板，用两种握法改变载荷传递路径，再用按压式安全瓶盖检验轴向力和捏持的配合。以下均为待验证假设。</p>
+
+<nav class="pills" aria-label="实验快捷入口"><a href="training.html#pretrain">预训练组别</a><a href="#matrix">传感器对照</a><a href="#budget">采集预算</a></nav>
+<h2 id="trials">任务与成功判据</h2>
+<p>每项先从手已接触道具的状态开始，固定到达和初始抓取，缩短采集与复位时间。主实验测接触后的操作，完整抓取到放置另计。下表中的角度、时长和容差是建议起点，先用独立试采标定，再锁定评测协议。</p>
+<table><thead><tr><th scope="col">任务</th><th scope="col">采集与扰动</th><th scope="col">成功判据与诊断量</th></tr></thead><tbody><tr><td data-col="任务">01　搓纸杯</td><td data-col="采集与扰动">按单杯在指间旋转设计。杯壁贴两处色标，限制手腕代偿，换杯壁刚度与摩擦。</td><td data-col="成功判据与诊断量">杯子相对手掌转过 90° 并保持 1 秒，无掉落和永久折痕。记录相对角度、换指次数和最大压缩量。</td></tr><tr><td data-col="任务">02　面包夹</td><td data-col="采集与扰动">预先握住弹簧面包夹，从定位槽夹取可复位海绵块放入盘中。独立改变夹柄回弹与物块硬度。</td><td data-col="成功判据与诊断量">放入盘中，途中不掉落且最大压缩未越界。记录夹口开度、滑移和受压变形，避免把手柄受力直接当成物块夹力。</td></tr><tr><td data-col="任务">03　拧灯泡</td><td data-col="采集与扰动">用不通电的塑料螺纹道具。一手固定灯座，一手拧入。先从已啮合的固定圈数开始，再加入找正。</td><td data-col="成功判据与诊断量">达到标定深度并停止，灯座漂移未越界。记录有效转角、空转、换指滑脱和到底后继续施力的时长。</td></tr><tr><td data-col="任务">04　擦白板 · 优先新增</td><td data-col="采集与扰动">固定小白板，画同一道可擦线，使用带标记的小板擦。改变板面高度、握柄摩擦和是否抵掌。</td><td data-col="成功判据与诊断量">规定行程后擦除率至少 90%，板擦未脱手且柄相对手掌的滑移未越界。分别报告断触、滑移和过压。</td></tr><tr><td data-col="任务">05　按压旋盖 · 扩展</td><td data-col="采集与扰动">空的按压式安全瓶，先固定瓶身，已接触瓶盖。普通旋盖做对照，再换成需保持下压才能旋开的同类盖。</td><td data-col="成功判据与诊断量">在时限内脱扣并打开。记录下压中断、空转圈数、开盖耗时和瓶身漂移，最后再加另一手扶瓶。</td></tr><tr><td data-col="任务">06　持板写字 · 扩展</td><td data-col="采集与扰动">一手捏住小白板或黑板，另一手握笔沿模板画十字和圆。板角贴定位标记，变化握笔位置，左右手互换。</td><td data-col="成功判据与诊断量">在板坐标系计算缺笔比例、笔迹偏离和闭合误差。另测笔杆滑移、板面漂移，区分握笔失稳与断触。</td></tr><tr><td data-col="任务">07　镊子入盘 · 扩展</td><td data-col="采集与扰动">预握镊子，从定位槽夹起小硅胶粒，悬停 2 秒，移入浅盘松开。改变镊簧刚度和表面摩擦。</td><td data-col="成功判据与诊断量">分别统计夹起、悬停保持和入盘成功率。与面包夹组成工具尺度迁移对照，两者都偏向稳定夹持。</td></tr></tbody></table>
+<p>01–04 纳入首轮清单，05–07 单独做扩展测试。拧灯泡优先验证左右共享权重和角色互换。面包夹及镊子适合观察腕部合力变化不大时，指尖能否维持夹持。</p>
+<p class="fine">若“搓纸杯”实际指搓开嵌套杯，改成固定下杯、搓松上杯，记录只分离一只、无压溃和分离时长。嵌套分离与单杯旋转的任务标签和成功率应分开。</p>
+<h2 id="probe">最有区分度的对照，用同一把板擦</h2>
+<p>握柄滑移与擦除压力可以分别观察。先用固定白板简化复位，熟练后再让另一只手扶板。按“握法 × 握柄摩擦 × 板面高度”做配对，随机化顺序，避免策略只记住手腕高度。</p>
+<div class="grips"><section><b>A　纯指尖捏持</b><p>短柄只接触装有传感器的指尖。确保掌心、指根和指侧不承力。缓慢擦拭，观察各指合力能否恢复板面反力。</p></section><section><b>B　掌根分担载荷</b><p>同一柄增加可调掌托，掌根也传递推力，手指仍需防滑。固定手柄质量、目标轨迹与握持位置，用侧视视频或薄型开关核验抵掌。</p></section></div>
+<p>每种握法都试高、低两档握柄摩擦和两个板面高度，共 8 个条件。首批每格 2 次，按相同配置复位，所有模型共享条件编号。用板下独立测力装置记录法向压力，侧视相机跟踪柄与手掌相对位移。两者只做评测，均不输入策略。</p>
+<p class="note"><strong>关键比较。</strong> 分别计算 A 和 B 中“腕力加指尖力”相对“仅指尖力”的成功率增益。若 B 的增益更大，并伴随腕力重建误差增大，才更支持未被指尖感知的载荷这一解释。若掌托让动作更简单，要同时检查无力基线是否也提高。</p>
+<p><strong>双手持板扩展。</strong> 左手捏住板边，右手写字或擦除，之后互换。每次擦拭前重画统一线条，避免各模型自己写出的笔迹影响评分。此时用板上标记追踪板姿、笔迹和清除率，固定板下的测力装置不再适用。分别隐藏操作侧和扶板侧腕力，再隐藏双侧，检验另一只手是否代偿。</p>
+<p>若画线复位慢，可用带掌托的弹簧印章压到目标刻度。改变握柄摩擦和弹簧预紧量，比较压深误差与柄滑移。优先复用同一套握法对照，不把替代道具算作独立验证结果。</p>
+<h2 id="wrench">先估计腕力，再测试任务能否替代</h2>
+<p>相向的夹持力增大，腕部合力可能几乎不变。反过来，在缓慢运动、所有外部接触均经过传感指尖时，逐指力可解释相当部分腕部负载。对左右手分别计算，先统一坐标、作用力方向、时间戳和力矩参考点。</p>
+<pre tabindex="0"><code>fᵢ = Rᵢ Fᵢ
+F̂ = Σ fᵢ
+τ̂ = Σ (rᵢ × fᵢ + Rᵢ τᵢ)
+Ŵ = [F̂, τ̂]</code></pre>
+<p><code>Rᵢ</code> 将各指测量旋转到腕部传感器系，<code>rᵢ</code> 是腕部原点到该指测量参考点的位移。若只有三轴力，省略局部力矩项，力矩只能近似。若用六轴值，位置必须匹配局部力矩的参考点，避免重复计入力臂。参见<a href="https://manipulation-notes.github.io/mechanics/grasp-analysis.html">抓取矩阵</a>与<a href="code.html#contact">参考实现</a>。</p>
+<p>统一符号后，对实测腕部六维信号做零偏、手部自重及运动惯性补偿。先对静态已知载荷校验量纲和方向，再按接触阶段、运动速度和握法报告各轴 MAE、力向量误差（N）与力矩向量误差（N·m）。仅对有足够变化的轴补充 R²。高频差异需另做等带宽、等时延对照。</p>
+<p>把方程中的 <code>Ŵ</code> 作为显式物理基线。另用训练集拟合一个小模型，从指尖力历史与关节状态估计腕力，按新物体和新握法测试。额外使用过真实腕力标签的模型需单列。估得准和控制任务做得好是两项独立结果。</p>
+<h2 id="matrix">传感器消融</h2>
+<p>所有组固定视觉、指令、关节状态、上层参考与训练预算。W 表示每腕实测六维力与力矩，T 表示每手五指三轴力。四个主组单独训练或微调，使用相同的掩码接口。测试时突然拔掉传感器只用于故障鲁棒性评估。</p>
+<table><thead><tr><th scope="col">组别</th><th scope="col">输入变化</th><th scope="col">核心比较</th></tr></thead><tbody><tr><td data-col="组别">V</td><td data-col="输入变化">无 W，无 T，保留手部修正头。</td><td data-col="核心比较">和 D0 式手直接跟随上层的基线比较，测提高更新频率与新增分支的作用。</td></tr><tr><td data-col="组别">W</td><td data-col="输入变化">仅腕部反馈。</td><td data-col="核心比较">W 对 V 测腕力收益。WT 对 W 测知道每根手指分配后额外获得的收益。</td></tr><tr><td data-col="组别">T</td><td data-col="输入变化">仅逐指反馈。</td><td data-col="核心比较">T 对 V 测触觉收益。WT 对 T 测现有指尖力之外的真实腕力收益。</td></tr><tr><td data-col="组别">WT</td><td data-col="输入变化">腕力和指尖力同时输入。</td><td data-col="核心比较">比较 WT 与较好单路，分任务与阶段报告。</td></tr><tr><td data-col="组别">Ŵ</td><td data-col="输入变化">只输入按 T 的三轴力推算的合力与合力矩。六轴指尖数据另设对照。</td><td data-col="核心比较">Ŵ 对 T 检验汇总后丢失的逐指信息。Ŵ 对 W 检验物理重建的可用性。</td></tr><tr><td data-col="组别">T + Ŵ</td><td data-col="输入变化">保留 T，并将其推算量送入臂侧。</td><td data-col="核心比较">与 WT 对比，区分显式坐标聚合的帮助与腕部实测新信息。</td></tr></tbody></table>
+<p><strong>避免泄漏。</strong> 各组统一关闭腕力辅助损失，并从流匹配带噪目标中去掉或统一屏蔽腕力六维，杜绝未来腕力标签泄漏。腕力辅助预测的作用单独试验。隐藏腕力时，再屏蔽双腕历史和腕力派生特征。隐藏触觉时，同时移除接触位、历史、形变图和指力衍生统计。禁用额外关节力矩输入，统一底层控制器和安全保护。共享的预训练起点只支持比较下游在线信号需求。若主张全程无需触觉或腕力监督，需另训去除相应预训练信号的对照。</p>
+<p><strong>怎样解释“替代”？</strong> 按任务预先设定可接受的成功率损失，例如 5 个百分点。只有当 T 相对 WT 的差值单侧 95% 置信下界高于 −5 个百分点，且掉落、过压、耗时等指标也通过预设容差，才支持该工况下去掉腕力。若 T 与 WT 均未达到任务可用标准，或样本量不足，结论保留。</p>
+<p>用 <code>WT − W − T + V</code> 描述成功率尺度上的交互项，另报 WT 相对各单路的差值。互补收益与正交互是不同问题。按物体和试次配对，分别报告成功率、种子方差和按物体成组重采样的区间。</p>
+<h2 id="budget">先导试验预算</h2>
+<table><thead><tr><th scope="col">阶段</th><th scope="col">建议规模</th><th scope="col">决策</th></tr></thead><tbody><tr><td data-col="阶段">采集</td><td data-col="建议规模">4 个主任务各 20 条成功示教，共 80 条。另留失败与扰动恢复片段。擦板每格先 2 条，余下 4 条覆盖易滑条件。</td><td data-col="决策">先核验传感器顺序、对时、重建误差、回放与任务难度。示教全部同步采集 W 和 T，一次采集复用各组。</td></tr><tr><td data-col="阶段">预训练筛选</td><td data-col="建议规模">搓纸杯与面包夹，P0–P3，均输入 WT。每组每任务 10 次，共 80 次真机执行。</td><td data-col="决策">先筛预训练来源。P3 在 20 条示教档复用作下轮基准。</td></tr><tr><td data-col="阶段">传感器筛选</td><td data-col="建议规模">P3 固定，3 个已有任务各 10 个条件，擦板 16 个条件。4 个主组共 184 次，其中 20 次可复用。</td><td data-col="决策">两轮共 244 次不重复执行。仅作趋势筛查，不据此宣称等效。</td></tr><tr><td data-col="阶段">正式验证</td><td data-col="建议规模">在新物体和留出的握法上追加 Ŵ 与 T + Ŵ，扩展 3 个种子和 5、20、50 条示教档。</td><td data-col="决策">先根据配对结果的不一致比例和预设容差估计所需测试量，保留独立确认集。</td></tr></tbody></table>
+<p>若资源受限，先在擦板上做 T 与 WT 两组的配对试验，8 个条件各重复 2 次，共 32 次执行。保留每次的握法、独立压力、板擦滑移和腕力重建误差。</p>
+<div class="actions"><a href="pilot.csv" download>下载 244 次试验清单 ↓</a><a href="training.html#pretrain">查看 P0–P5</a></div>
+<p class="fine">清单只列待执行的试验与配对编号，结果列留空。实际采集前锁定独立评测物体、初始状态、阈值和条件，按配对块随机化策略顺序。复用的 20 次要求模型权重、种子、测试条件及判据一致。</p>
+<details class="more"><summary>动作头与训练频率的次级消融</summary><p>共用预训练编码器，三种读出头全部重新初始化并等量训练，或各自做等预算预训练。固定 WT 输入和解冻范围，比较<a href="heads.html">三种动作头</a>，分别开关显式跨路交互。先统一宽度，再把共享头宽度从 128 提高到 256，使三组输出头参数均接近 7.5 万。增加“相同下层更新频率但无触觉”和“有触觉但仅上层频率更新”对照。</p><p>选拧灯泡与双手扶板擦拭，交换左右职责。若要检验同步动作，补充双手共同搬杆。同步、异步分开报告，记录物体漂移、换手成功率和从采样到下发的 P50、P95 延迟。</p></details>
+<p><a href="papers.html#ora">面包夹与 Ora 的未见组合测试 →</a></p>
+<p><a href="papers.html#tasks">查看道具任务与传感器选型依据 →</a></p>
+
+<nav class="pages" aria-label="相邻章节"><a href="training.html">← 手部预训练</a><a href="papers.html">相关工作 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-19">2026.12.19</time></footer>
+</main></body></html>

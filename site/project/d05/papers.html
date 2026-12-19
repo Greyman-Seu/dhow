@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>相关工作 · D05 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d05.css?v=1">
+<script defer src="../nav.js"></script>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">← 项目记录</a><i>/</i><a href="./">D05</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　05　相关工作</summary>
+<nav aria-label="D05 章节"><div class="group">D05　/　研究方案</div><a href="./">01　研究概览</a>
+<a href="heads.html">02　动作头设计</a>
+<a href="training.html">03　手部预训练</a>
+<a href="experiments.html">04　下游任务与消融</a>
+<div class="group">文献与实现</div><a href="papers.html" aria-current="page">05　相关工作</a>
+<a class="sub" href="#coordination">5.1　双侧协调与分工</a>
+<a class="sub" href="#feedback">5.2　力触融合与修正</a>
+<a class="sub" href="#rotation">5.3　手内操作</a>
+<a class="sub" href="#tasks">5.4　任务与传感器</a>
+<a class="sub" href="#ora">5.5　Ora 与面包夹</a>
+<a href="code.html">06　参考代码</a>
+</nav></details>
+<article><div class="kicker">05　/　LITERATURE　·　D05</div>
+<h1>相关工作</h1><p class="intro">从双臂协调、力触融合和手内操作三个问题出发，整理 12 篇核心论文和 6 项实验参考。每篇分别列出原文方法或结论，以及 D05 可以验证的假设。</p>
+
+<nav aria-label="文献分类" class="pills"><a href="#coordination">双侧协调　04</a><a href="#feedback">力触融合　05</a><a href="#rotation">手内操作　03</a></nav>
+<p class="note">先读 <a href="#p250313916">IACE</a> 判断输出如何拆分，读 <a href="#p260308122">MoDE-VLA</a> 和 <a href="#p260617055">T-Rex</a> 确认已有工作的边界，再读 <a href="#p261225982">DextraVerse</a> 选择指尖力表示。</p>
+<h2 id="coordination">双侧协调与分工</h2><section class="paper" id="p250313916">
+<div class="ref"><span class="indexno">01　/　单解码器与分侧解码器</span><a href="https://arxiv.org/abs/2503.13916">arXiv 2503.13916 ↗</a></div>
+<h3>IACE</h3><p>在双臂局部编码器之间加入协调编码器。图 1 和第 IV-C 节比较左右拼接解码与分侧解码。8 个真实任务里，异步任务更偏向分侧，同步任务更偏向联合解码。</p><p class="take"><b>D05</b>　把两侧如何交换信息与最后是否共享权重分开消融。该工作没有直接比较两只灵巧手共享头和四个独立头。</p></section><section class="paper" id="p260923445">
+<div class="ref"><span class="indexno">02　/　共享配合与不同角色</span><a href="https://arxiv.org/abs/2609.23445">arXiv 2609.23445 ↗</a></div>
+<h3>BiRoAD</h3><p>把成对特征分解成交换左右后不变的部分，以及交换后变号的部分，分别表达共同动作与角色差异。</p><p class="take"><b>D05</b>　若左右共享头常常输出相似动作，可在头前加入成对特征的均值和差值，和仅用侧别嵌入做比较。</p></section><section class="paper" id="p260308541">
+<div class="ref"><span class="indexno">03　/　左右互换的一致性</span><a href="https://arxiv.org/abs/2603.08541">arXiv 2603.08541 ↗</a></div>
+<h3>EquiBim</h3><p>在训练时约束左右互换后的策略输出与动作变换保持一致。</p><p class="take"><b>D05</b>　先做真实的扶持手和操作手互换测试。镜像增强还要同步变换位姿、视觉、动作和触觉坐标，不能只交换数组。</p></section><section class="paper" id="p261208770">
+<div class="ref"><span class="indexno">04　/　手掌轨迹与多指拓扑</span><a href="https://arxiv.org/abs/2612.08770">arXiv 2612.08770 ↗</a></div>
+<h3>TopoDex</h3><p>全局专家预测手掌轨迹，局部专家结合手掌轨迹、骨骼连接和手指间关系生成手指运动，再映射到机器人命令。</p><p class="take"><b>D05</b>　手头可以显式读取同侧手腕轨迹。若多指换指困难，先比较逐指编码和整手展平编码，再决定是否增加解码器。</p></section><h2 id="feedback">力触融合与快速修正</h2><section class="paper" id="p261202556">
+<div class="ref"><span class="indexno">05　/　D05 的起点</span><a href="https://arxiv.org/abs/2612.02556">arXiv 2612.02556 ↗</a></div>
+<h3>SageVLA-D0</h3><p>上层统一生成臂手参考，下层复用视觉语言缓存，并结合轨迹、位姿与腕部受力修正机械臂。手跟随上层。</p><p class="take"><b>D05</b>　保留原始臂侧路径作为基准，增加带时间戳的手部参考和各指接触历史。先测手侧修正的独立增益。</p></section><section class="paper" id="p260308122">
+<div class="ref"><span class="indexno">06　/　臂与手按模态分工</span><a href="https://arxiv.org/abs/2603.08122">arXiv 2603.08122 ↗</a></div>
+<h3>MoDE-VLA</h3><p>第 III-D 节使用双臂共 14 维关节力矩和十指共 60 维六轴力与力矩，分路修正臂手动作。已有研究在同一策略中使用这两类接触信号。</p><p class="take"><b>D05</b>　D05 的臂侧输入是腕部六维力与力矩。对比严格分路与允许四路交互，检验腕部接触信息是否有助手指调整，反之亦然。</p></section><section class="paper" id="p260617055">
+<div class="ref"><span class="indexno">07　/　低频动作与快速触觉修正</span><a href="https://arxiv.org/abs/2606.17055">arXiv 2606.17055 ↗</a></div>
+<h3>T-Rex</h3><p>低频动作专家提供基础动作，高频触觉专家进行快速修正。触觉侧编码逐指力历史与形变，并采用分段流匹配。</p><p class="take"><b>D05</b>　先比较原生连续指尖力与力历史，不要求额外形变输入。D05 提议的关节残差是显式目标，和论文的分段流匹配要分别验证。</p></section><section class="paper" id="p250302881">
+<div class="ref"><span class="indexno">08　/　触觉反馈的时间尺度</span><a href="https://arxiv.org/abs/2503.02881">arXiv 2503.02881 ↗</a></div>
+<h3>Reactive Diffusion Policy</h3><p>慢速扩散策略预测潜在动作，快速解码器结合最新触觉细化动作。训练中使用非对称动作编码器与解码器。</p><p class="take"><b>D05</b>　固定同一段上层参考，只替换下层反馈频率。测试受力变化后多久出现有效纠正，区分高频读取与高频执行。</p></section><section class="paper" id="p260801824">
+<div class="ref"><span class="indexno">09　/　预测未来接触</span><a href="https://arxiv.org/abs/2608.01824">arXiv 2608.01824 ↗</a></div>
+<h3>ReTouch</h3><p>编码手指和局部接触区域，用运行时的触觉观测不断更新未来触觉预测，并据此调整动作片段。</p><p class="take"><b>D05</b>　可把短期指尖力预测作为后续辅助任务，单独检查预测能否提升滑移恢复表现。</p></section><h2 id="rotation">手内操作与触觉表示</h2><section class="paper" id="p261225982">
+<div class="ref"><span class="indexno">10　/　Sharpa 与三轴受力</span><a href="https://arxiv.org/abs/2612.25982">arXiv 2612.25982 ↗</a></div>
+<h3>DextraVerse</h3><p>在双臂灵巧手平台上比较触觉表示。表 2 的仿真中，保留力大小和方向的 T2 在三项模仿学习与三项单阶段强化学习任务上的均值均高于无触觉 T0。部分任务仍有较大方差。</p><p class="take"><b>D05</b>　直接保留指尖三轴力，比较仅模长和二值接触。论文证据来自输入表示实验，无法据此选定输出头数量。</p></section><section class="paper" id="p260907002">
+<div class="ref"><span class="indexno">11　/　Sharpa 手内旋转</span><a href="https://arxiv.org/abs/2609.07002">arXiv 2609.07002 ↗</a></div>
+<h3>WM-Craftnet</h3><p>用历史状态、指尖接触、深度视觉和先前命令等线索学习手内操作。公开部署示例把各指力模长阈值化，得到二值接触。</p><p class="take"><b>D05</b>　保留这条二值基线。在相同物体、目标角度和扰动下，检验三轴力能否更快识别失稳并恢复。</p></section><section class="paper" id="p230310880">
+<div class="ref"><span class="indexno">12　/　弱视觉下的手内旋转</span><a href="https://arxiv.org/abs/2303.10880">arXiv 2303.10880 ↗</a></div>
+<h3>Rotating without Seeing</h3><p>用手上分布式二值接触和本体信息学习物体旋转。接触位置本身就能为调整手指提供线索。</p><p class="take"><b>D05</b>　在固定腕位下逐步减少外部视觉，比较仅接触状态与连续力。其传感器分布不同于五个指尖，只能作为任务设计参照。</p></section>
+<h2 id="tasks">下游任务与传感器选型</h2>
+<table><thead><tr><th scope="col">参考工作</th><th scope="col">可复用的实验设计</th></tr></thead><tbody><tr><td data-col="参考工作"><a href="https://dextacwam.github.io/">DexTacWAM</a></td><td data-col="可复用的实验设计">Tongs 任务用夹具夹小番茄，关注法向力。D05 可先换成可重复复位的海绵块，最终在新的易损物体上确认。</td></tr><tr><td data-col="参考工作"><a href="https://arxiv.org/abs/2505.06451">Adaptive Wiping</a></td><td data-col="可复用的实验设计">改变海绵和表面高度，测试力与力矩反馈驱动的擦拭适应性。D05 再加入握柄滑移和是否抵掌两个变量。</td></tr><tr><td data-col="参考工作"><a href="https://mcube.mit.edu/forceful-manipulation/">MIT MCube</a></td><td data-col="可复用的实验设计">安全瓶和拧螺母展示了力、摩擦和抓握约束。D05 可以比较普通旋盖与按压后再旋开的盖子。</td></tr><tr><td data-col="参考工作"><a href="https://inhandwriting.github.io/">In-Hand Writing</a></td><td data-col="可复用的实验设计">通过逐指触觉估计笔的手内位姿与外部接触，启发分别观察笔迹、笔杆滑移和笔尖断触。</td></tr><tr><td data-col="参考工作"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8671524/#Fig8">ILDA Hand</a></td><td data-col="可复用的实验设计">图 8b 展示了镊子转移小物体。可在移动前加入悬停，把起夹和保持两种失败分开。</td></tr><tr><td data-col="参考工作"><a href="https://arxiv.org/abs/2611.15981">DexRemo</a></td><td data-col="可复用的实验设计">将各指三轴力变换到统一腕坐标并保留指尖位姿。坐标转换仍保留每根手指，和汇总为六维腕部合量是两组不同对照。</td></tr></tbody></table>
+<p>仿真起点及数据字段见<a href="training.html#simulation">手部预训练</a>。握柄与掌托的对照属于 D05 的实验建议。</p>
+<h2 id="ora">Ora 的面包夹演示能说明什么？</h2>
+<p><a href="https://github.com/amazon-far/Ora">Ora 官方仓库</a>将技术报告标为待发布。这里按公开代码与演示分析。模型把视觉定位、文字推理与动作放在同一条长上下文中，自行调度何时推理、何时控制。重点是持续交互中如何兼顾思考与动作时限。</p>
+<p>以公开的<a href="https://github.com/amazon-far/Ora/blob/c7198cb8c6ff0d595ae7601c99a8643bfa03511e/ora/data/robots.py#L220-L246">双臂接口</a>为例，输入顶视与左右腕相机、指令及 20 维双臂绝对状态。一个<a href="https://github.com/amazon-far/Ora/blob/c7198cb8c6ff0d595ae7601c99a8643bfa03511e/ora/models/tokenizers/fsq_action.py#L95-L130">动作片段</a>包含 5 个轨迹点，每侧为相对平移 3 维、相对旋转 6 维和夹爪 1 维，按 30 Hz 执行。D05 还需要分指控制和接触反馈。</p>
+<p>按<a href="https://github.com/ora-omni/ora-omni.github.io/blob/32419e445e60086803f755628fd5ab033fa4a270/gallery/index.json">官方演示标签</a>，<code>bread-tongs</code> 的任务、物体与组合均已见。<code>math-tongs</code> 是已见物体上的未见任务和组合。<code>conveyor-sort</code> 三项均未见。成功片段能说明个例，无法估计通用零样本成功率。</p>
+<p>把面包夹测试分成未见夹具、未见物块、未见指令与目标盘组合，分别统计选对目标与夹持成功。再比较固定长度受力历史和按需保留首次接触、滑移、换指记录的变长上下文。统一推理预算，观察是否改善换指后的恢复。</p>
+<h2>可以检验的研究问题</h2>
+<p>已有工作覆盖臂手力触输入、触觉快速修正和手指动作分解。D05 可以在同一套双系统框架下，检验腕部合力与分指受力在不同接触阶段的互补性，以及这种互补性是否能迁移到左右角色互换和未见物体。</p>
+<p><a href="experiments.html#trials">查看配对实验设计 →</a>　<a href="code.html#sources">查看源码与数据接口 →</a></p>
+
+<nav class="pages" aria-label="相邻章节"><a href="experiments.html">← 下游任务与消融</a><a href="code.html">参考代码 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-19">2026.12.19</time></footer>
+</main></body></html>

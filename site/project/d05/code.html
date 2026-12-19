@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>参考代码 · D05 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d05.css?v=1">
+<script defer src="../nav.js"></script>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">← 项目记录</a><i>/</i><a href="./">D05</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　06　参考代码</summary>
+<nav aria-label="D05 章节"><div class="group">D05　/　研究方案</div><a href="./">01　研究概览</a>
+<a href="heads.html">02　动作头设计</a>
+<a href="training.html">03　手部预训练</a>
+<a href="experiments.html">04　下游任务与消融</a>
+<div class="group">文献与实现</div><a href="papers.html">05　相关工作</a>
+<a href="code.html" aria-current="page">06　参考代码</a>
+<a class="sub" href="#demo">6.1　运行与自检</a>
+<a class="sub" href="#contact">6.2　指尖力与腕力</a>
+<a class="sub" href="#sources">6.3　源码定位</a>
+<a class="sub" href="#integration">6.4　接入 D0</a>
+</nav></details>
+<article><div class="kicker">06　/　IMPLEMENTATION　·　D05</div>
+<h1>参考代码</h1><p class="intro">用同一组输入切换三种输出头，检查形状、掩码与梯度。页面下半部分列出了 D0、Sharpa 与双臂对称性代码中可直接对照的位置。</p>
+
+<div class="actions"><a href="d05_heads.py" download>下载 d05_heads.py ↓</a><a href="#source">展开源码</a><a href="https://github.com/Greyman-Seu/dhow/blob/main/site/project/d05/d05_heads.py">GitHub ↗</a></div>
+<h2 id="demo">运行与自检</h2>
+<p>需 Python 和 PyTorch 2.x，CPU 即可运行。示例没有硬件依赖，也不会发送控制指令。</p>
+<pre tabindex="0"><code>python3 d05_heads.py</code></pre>
+<p>输入 <code>x</code> 为一次流匹配迭代的上游特征，形状 <code>[B,H,4,D]</code>。四路依次为左臂、右臂、左手、右手。<code>H</code> 表示轨迹点数。示例还接收最新的各指三轴力、逐指有效位和肢体有效位。</p>
+<pre tabindex="0"><code>from d05_heads import D05Heads, force3_sharpadex
+
+# For SharpaDex only. tactile: [B,60]
+f = force3_sharpadex(tactile)   # [B,2,5,3]
+model = D05Heads(mode=&quot;shared&quot;, dim=128, hand_dim=22, mix=True)
+arm_v, hand_v = model(x, f, finger_valid, active)</code></pre>
+<p class="fine">上面是接口调用示意，使用真实数据时先按训练集统计量缩放指尖力。完整自检在下载文件中，会自行生成输入。22 仅为示例，真实关节维度由所用控制接口决定。</p>
+<table><thead><tr><th scope="col">模式</th><th scope="col">仅输出头</th><th scope="col">含四路交互的示例模块</th><th scope="col">自检</th></tr></thead><tbody><tr><td data-col="模式"><code>paired</code></td><td data-col="仅输出头">74,822</td><td data-col="含四路交互的示例模块">144,070</td><td data-col="自检">通过</td></tr><tr><td data-col="模式"><code>shared</code></td><td data-col="仅输出头">37,539</td><td data-col="含四路交互的示例模块">106,787</td><td data-col="自检">通过</td></tr><tr><td data-col="模式"><code>independent</code></td><td data-col="仅输出头">75,078</td><td data-col="含四路交互的示例模块">144,326</td><td data-col="自检">通过</td></tr></tbody></table>
+<p>每种模式各测试打开和关闭四路注意力两种配置。样例输出的形状为 <code>[2,8,2,13]</code> 和 <code>[2,8,2,22]</code>。检查了反向传播、无效指尖读数、缺失的右侧输入，以及共享模式关闭显式交互时右手受力变化对其他输出的影响。</p>
+<p class="note"><strong>实现边界。</strong> 这是输出模块对照。真实系统还需提供视觉语言缓存、轨迹和历史编码、流时间与带噪动作特征、归一化统计量、流积分器和执行器保护。示例输出是速度场，无法直接下发给硬件。</p>
+<details id="source" class="more"><summary>完整源码　/　d05_heads.py</summary><pre tabindex="0"><code>&quot;&quot;&quot;D05 head ablation, runnable on CPU with PyTorch 2.x.
+
+At ONE flow-matching step, x is [B, H, 4, D] in LA, RA, LH, RH order.
+Each slot already contains local history, aligned Sys1 reference and context,
+the noisy trajectory and flow time. H indexes horizon points, not control ticks.
+Outputs are normalized FLOW velocities, never motor commands. The upstream
+encoders, solver, hardware driver and real observations are outside this demo.
+&quot;&quot;&quot;
+import torch
+from torch import nn
+
+MODES = (&quot;paired&quot;, &quot;shared&quot;, &quot;independent&quot;)
+
+
+def force3_sharpadex(tactile):
+    &quot;&quot;&quot;SharpaDex v1.0 only, left then right, thumb to little, local newtons.&quot;&quot;&quot;
+    if tactile.size(-1) != 60:
+        raise ValueError(&quot;Expected ten consecutive [Fx,Fy,Fz,Tx,Ty,Tz] blocks&quot;)
+    return tactile.unflatten(-1, (2, 5, 6))[..., :3]
+
+
+def mlp(n_in, width, n_out):
+    return nn.Sequential(nn.Linear(n_in, width), nn.SiLU(), nn.Linear(width, n_out))
+
+
+class Readout(nn.Module):
+    &quot;&quot;&quot;Two joint decoders, two side-shared decoders, or four untied decoders.&quot;&quot;&quot;
+    def __init__(self, mode, dim, width, hand_dim):
+        super().__init__()
+        self.mode = mode
+        if mode == &quot;paired&quot;:
+            self.arm = mlp(2 * dim, width, 2 * 13)
+            self.hand = mlp(2 * dim, width, 2 * hand_dim)
+        elif mode == &quot;shared&quot;:
+            self.arm = mlp(dim, width, 13)
+            self.hand = mlp(dim, width, hand_dim)
+        elif mode == &quot;independent&quot;:
+            self.arm = nn.ModuleList([mlp(dim, width, 13) for _ in range(2)])
+            self.hand = nn.ModuleList([mlp(dim, width, hand_dim) for _ in range(2)])
+        else:
+            raise ValueError(mode)
+
+    def decode(self, head, x):
+        if self.mode == &quot;paired&quot;:
+            return head(x.flatten(-2)).unflatten(-1, (2, -1))
+        if self.mode == &quot;shared&quot;:
+            return head(x)  # nn.Linear acts only on the last dimension
+        return torch.stack([head[s](x[..., s, :]) for s in range(2)], dim=-2)
+
+    def forward(self, z):
+        return self.decode(self.arm, z[:, :, :2]), self.decode(self.hand, z[:, :, 2:])
+
+
+class D05Heads(nn.Module):
+    def __init__(self, mode=&quot;shared&quot;, dim=128, width=128, hand_dim=22, mix=True):
+        super().__init__()
+        self.slot_id = nn.Parameter(0.02 * torch.randn(4, dim))
+        # 5 * (3 force components + 1 validity bit) per hand at the latest tick.
+        self.tip = nn.Linear(20, dim)
+        self.exchange = nn.MultiheadAttention(dim, 4, batch_first=True) if mix else None
+        self.heads = Readout(mode, dim, width, hand_dim)
+
+    def forward(self, x, force, finger_valid, active):
+        &quot;&quot;&quot;force [B,2,5,3] calibrated and scaled, finger_valid [B,2,5],
+        active [B,4] for available limbs. Both masks are boolean.
+        A missing finger is different from a valid zero-force contact reading.
+        &quot;&quot;&quot;
+        b, h, slots, d = x.shape
+        if slots != 4 or active.shape != (b, 4) or not active.any(-1).all():
+            raise ValueError(&quot;Require at least one active slot per sample&quot;)
+        if force.shape != (b, 2, 5, 3) or finger_valid.shape != (b, 2, 5):
+            raise ValueError(&quot;Bad fingertip shape&quot;)
+        ok = finger_valid &amp; torch.isfinite(force).all(-1)
+        f = force.masked_fill(~ok[..., None], 0)
+        feature = self.tip(torch.cat((f, ok[..., None].to(f.dtype)), -1).flatten(-2))
+        z = torch.cat((x[:, :, :2], x[:, :, 2:] + feature[:, None]), dim=2)
+        keep = active[:, None, :, None]
+        z = (z + self.slot_id).masked_fill(~keep, 0)
+        if self.exchange is not None:
+            tokens = z.reshape(b * h, 4, d)
+            pad = ~active.repeat_interleave(h, dim=0)
+            msg = self.exchange(tokens, tokens, tokens, key_padding_mask=pad,
+                                need_weights=False)[0]
+            z = (z + msg.reshape_as(z)).masked_fill(~keep, 0)
+        arm, hand = self.heads(z)
+        # Also mask padded dimensions in the training loss and in the solver.
+        return arm.masked_fill(~keep[:, :, :2], 0), hand.masked_fill(~keep[:, :, 2:], 0)
+
+
+def params(module):
+    return sum(p.numel() for p in module.parameters())
+
+
+def check():
+    torch.manual_seed(5)
+    torch.set_num_threads(1)
+    b, h, d, q = 2, 8, 128, 22  # example dimensions, not a hardware configuration
+    x = torch.randn(b, h, 4, d)
+    blocks = torch.arange(60.0).expand(b, -1)
+    assert force3_sharpadex(blocks)[0, 1, 0].tolist() == [30., 31., 32.]
+    force = torch.randn(b, 2, 5, 3)
+    ok = torch.ones(b, 2, 5, dtype=torch.bool)
+    ok[:, 0, 1] = False
+    active = torch.tensor([[True, True, True, True], [True, False, True, False]])
+    for mode in MODES:
+        for mix in (True, False):
+            model = D05Heads(mode, d, 128, q, mix)
+            arm, hand = model(x, force, ok, active)
+            assert arm.shape == (b, h, 2, 13) and hand.shape == (b, h, 2, q)
+            assert not arm[1, :, 1].any() and not hand[1, :, 1].any()
+            (arm.square().mean() + hand.square().mean()).backward()
+            assert all(p.grad is not None and torch.isfinite(p.grad).all()
+                       for p in model.parameters())
+            with torch.no_grad():
+                xx, ff = x.clone(), force.clone()
+                xx[1, :, 1::2] = float(&quot;nan&quot;)  # unavailable right-side tokens
+                ff[:, 0, 1] = 1e6              # invalid finger
+                ff[1, 1] = float(&quot;nan&quot;)        # unavailable right hand
+                aa, hh = model(xx, ff, ok, active)
+                torch.testing.assert_close(aa, arm)
+                torch.testing.assert_close(hh, hand)
+                if not mix and mode == &quot;shared&quot;:
+                    ff = force.clone()
+                    ff[0, 1] += 2
+                    aa, hh = model(x, ff, ok, active)
+                    torch.testing.assert_close(aa, arm)
+                    torch.testing.assert_close(hh[:, :, 0], hand[:, :, 0])
+                    assert not torch.allclose(hh[0, :, 1], hand[0, :, 1])
+            print(f&quot;{mode:11s} mix={str(mix):5s} heads={params(model.heads):6d} &quot;
+                  f&quot;total={params(model):6d} OK&quot;)
+    print(&quot;arm flow&quot;, tuple(arm.shape), &quot;hand residual flow&quot;, tuple(hand.shape))
+
+
+if __name__ == &quot;__main__&quot;:
+    check()</code></pre></details>
+<script>
+function showCode() {if(location.hash==='#source')document.getElementById('source').open=true}
+document.querySelector('a[href="#source"]').addEventListener('click',()=>{document.getElementById('source').open=true})
+showCode()
+window.addEventListener('hashchange',showCode)
+</script>
+<h2 id="contact">SharpaDex 切片与腕部受力估计</h2>
+<p>第二个脚本包含三个独立函数，分别提取左右手的状态、命令和十指受力，构造关节残差监督，以及按腕部传感器参考系汇总逐指力与力矩。使用前需要提供本体正向运动学的旋转矩阵和以米计的力臂。</p>
+<div class="actions"><a href="d05_contact.py" download>下载 d05_contact.py ↓</a><a href="experiments.html#wrench">查看力学假设</a></div>
+<pre tabindex="0"><code>python3 d05_contact.py</code></pre>
+<p>合成测试覆盖相向内力抵消、局部坐标旋转、5 cm 力臂上 2 N 产生 0.1 N·m、局部力矩换系与缺失指尖屏蔽。它只汇总可测接触，掌心接触及手部自重和惯性需分别处理。</p>
+<h2 id="sources">源码定位</h2>
+<p>链接固定到对应仓库提交。先从训练和推理共用的张量定义开始，再追到设备回调。</p>
+<table><thead><tr><th scope="col">代码位置</th><th scope="col">现有行为</th><th scope="col">D05 接入点</th></tr></thead><tbody><tr><td data-col="代码位置"><a href="https://github.com/Sage-PhysicalAI/SageVLA-D0/blob/eab826a7a12ef4a39e8e7b6ca5d6e3b287883a7b/src/lerobot/policies/sagevla_d0/sys1.py#L32-L56">D0 · sys1.py</a></td><td data-col="现有行为">上层状态与动作最大维数均为 98。</td><td data-col="D05 接入点">核对动作槽位与有效维，保留一份臂手联合轨迹。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/Sage-PhysicalAI/SageVLA-D0/blob/eab826a7a12ef4a39e8e7b6ca5d6e3b287883a7b/src/lerobot/policies/sagevla_d0/hand_layout.py#L36-L50">D0 · hand_layout.py</a></td><td data-col="现有行为">此提交已注册 Revo2 与 Wuji。</td><td data-col="D05 接入点">为 Sharpa 注册左右手映射，验证编码、解码和回放一致。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/Sage-PhysicalAI/SageVLA-D0/blob/eab826a7a12ef4a39e8e7b6ca5d6e3b287883a7b/src/lerobot/policies/sagevla_d0/sys0.py#L79-L151">D0 · sys0.py</a></td><td data-col="现有行为">用 13 维状态进行流匹配和积分。</td><td data-col="D05 接入点">将单一输出投影扩展为臂头与手头，分别建立加噪目标。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/Sage-PhysicalAI/SageVLA-D0/blob/eab826a7a12ef4a39e8e7b6ca5d6e3b287883a7b/src/lerobot/policies/sagevla_d0/sys0.py#L154-L215">D0 · condition</a></td><td data-col="现有行为">取上层臂槽位，转换相对位姿，按计划年龄计算时间偏移，编码腕力历史。</td><td data-col="D05 接入点">增加双侧索引、手部参考和指尖力历史，保留计划时间与批次轴。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/Sage-PhysicalAI/SageVLA-D0/blob/eab826a7a12ef4a39e8e7b6ca5d6e3b287883a7b/src/lerobot/policies/sagevla_d0/inference.py#L216-L246">D0 · inference.py</a></td><td data-col="现有行为">用最近末端位姿作为基准，读取腕力历史并采样。</td><td data-col="D05 接入点">同一决策时刻读取左右腕和手指的最新有效观测。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/Sage-PhysicalAI/SageVLA-D0/blob/eab826a7a12ef4a39e8e7b6ca5d6e3b287883a7b/deployment/runtime.py#L57-L95">D0 · runtime.py</a></td><td data-col="现有行为">上层手部计划和下层臂部计划分别按时间选取命令。</td><td data-col="D05 接入点">下层接管手部后，统一发布最终关节目标，避免两个线程同时写同一只手。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/sharpa-robotics/sharpa-manus-sdk/blob/b87bff567c82905dd591d91f08be59fb90a604df/retargeting_alg_release_V4.0/include/SharpaWaveSDK_4.6.6/sample/python/sharpa_tactile_callback.py#L16-L36">Sharpa · callback</a></td><td data-col="现有行为">示例回调读取 channel、ts 和 F6 字段。</td><td data-col="D05 接入点">用实机逐指验证左右映射。设备回调通道次序与数据集展平次序分别维护。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/sharpa-robotics/WM-Craftnet/blob/762f66231c92c53488f4293afbb5f227b4a4dec4/deploy/examples/wm_craftnet_infer.py#L809-L875">WM-Craftnet · 推理</a></td><td data-col="现有行为">从 F6 的前三项求模，按项目约定重排、缩放和二值化。</td><td data-col="D05 接入点">保留一份二值对照。连续力分支在求模之前取值，不照搬通道映射或阈值。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/sharpa-robotics/WM-Craftnet/blob/762f66231c92c53488f4293afbb5f227b4a4dec4/isaacgymenvs/tasks/wm_craftnet_rotation.py#L1530-L1600">WM-Craftnet · 旋转</a></td><td data-col="现有行为">仿真中的手内旋转任务。</td><td data-col="D05 接入点">结合任务的接触与运动状态，设计旋转量、物体漂移和掉落判定。</td></tr><tr><td data-col="代码位置"><a href="https://github.com/ZhangZhiyuanZhang/lerobot-equibim/blob/edbb246254ced27283a44ee2709f76eb9bdb6796/src/lerobot/policies/act/modeling_act.py#L42-L89">EquiBim · ACT</a></td><td data-col="现有行为">左右交换与特定机械臂的关节符号处理。</td><td data-col="D05 接入点">为当前本体单独定义坐标变换，单测两次镜像后恢复原动作。</td></tr></tbody></table>
+<h2 id="integration">接入 D0 时保留哪些维度？</h2>
+<p>D0 公开代码中的 <code>[B,4,50,13]</code> 依次为样本、同一上层计划下的四个下层决策窗口、每窗 50 个轨迹点、每点 13 个数。单侧位姿和腕力分别占 7 与 6 维。</p>
+<pre tabindex="0"><code># Training layout before the readout
+arm_target  [B, W, H, 2, 13]
+hand_target [B, W, H, 2, d]
+tokens      [B, W, H, 4, D]
+# Flatten only batch and decision window
+x = tokens.flatten(0, 1)  # [B*W, H, 4, D]</code></pre>
+<p><code>W</code> 是下层决策窗口数。每个窗口各自截取因果历史和可用参考，指尖力、有效位和其余条件也要同步合并前两维。推理时可以只有一个窗口。四个肢体的维度始终独立于时间窗口。</p>
+<p><a href="heads.html#flow">核对动作定义</a>　<a href="training.html#data">核对 Sharpa 数据字段</a></p>
+
+<nav class="pages" aria-label="相邻章节"><a href="papers.html">← 相关工作</a><a href="./">回到研究概览 ↑</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-19">2026.12.19</time></footer>
+</main></body></html>

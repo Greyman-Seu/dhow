@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>手部动作头预训练 · D05 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d05.css?v=1">
+<script defer src="../nav.js"></script>
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">← 项目记录</a><i>/</i><a href="./">D05</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　03　手部预训练</summary>
+<nav aria-label="D05 章节"><div class="group">D05　/　研究方案</div><a href="./">01　研究概览</a>
+<a href="heads.html">02　动作头设计</a>
+<a href="training.html" aria-current="page">03　手部预训练</a>
+<a class="sub" href="#data">3.1　数据接口</a>
+<a class="sub" href="#simulation">3.2　仿真与采样</a>
+<a class="sub" href="#training">3.3　参考与监督</a>
+<a class="sub" href="#pretrain">3.4　预训练消融</a>
+<a href="experiments.html">04　下游任务与消融</a>
+<div class="group">文献与实现</div><a href="papers.html">05　相关工作</a>
+<a href="code.html">06　参考代码</a>
+</nav></details>
+<article><div class="kicker">03　/　PRETRAINING　·　D05</div>
+<h1>手部动作头预训练</h1><p class="intro">以 D0 为起点，用 SharpaDex 和仿真轨迹预训练手部分支，先学习维持夹持、交替换指和接触后的关节修正，再用少量下游示教适配工具和物体。以下为训练方案，尚未启动训练。</p>
+
+<h2 id="data">Sharpa 数据接口</h2>
+<p>优先使用灵巧手原生输出的指尖力。每只手保留五根手指各自的三轴力，第一版用 15 个连续值描述一只手的受力，双手共 30 个。腕部六维力和力矩沿用独立传感器通道。</p>
+<table><thead><tr><th scope="col">来源</th><th scope="col">记录内容</th><th scope="col">接入方法</th></tr></thead><tbody><tr><td data-col="来源">实机回调</td><td data-col="记录内容">设备时间戳、手别、通道、原生指尖力、有效位。</td><td data-col="接入方法">逐指按压核对通道，检查单位、符号、零偏、饱和与丢帧。若接口提供 F6，按该 SDK 定义取力的前三项，保留其余项供后续比较。</td></tr><tr><td data-col="来源">SharpaDex v1.0</td><td data-col="记录内容">observation.tactile 为 60 维。先左后右，每手由拇指排到小指，每指依次为三轴力与三轴力矩。</td><td data-col="接入方法">按 [2,5,6] 重排后取每组前三维。力的单位为 N，原始坐标系是各指的 elastomer 局部系。</td></tr><tr><td data-col="来源">腕部力觉</td><td data-col="记录内容">真实腕部传感器的三轴力与三轴力矩。</td><td data-col="接入方法">统一参考点，完成零偏与工具重力补偿。单独记录有效位和相对时间。</td></tr></tbody></table>
+<p class="note"><strong>公开数据有一项容易误读。</strong> <a href="https://huggingface.co/datasets/Sharpa-Robotics/SharpaDex-v1.0">SharpaDex v1.0 数据卡</a>说明 <code>observation.state.tcp</code> 的 <code>6:12</code> 和 <code>18:24</code> 全为零。可用指尖力训练手部通路，需屏蔽这两段腕力输入和对应监督。完整力触融合实验要另采同步腕力。</p>
+<p>各指的局部坐标系会随手指转动。保留局部力时同时输入关节状态和指别。若要比较各指在手掌系的方向，用每一帧的正向运动学将力旋转到掌系，再做跨指聚合。不要直接把不同局部系的向量相加。</p>
+<h2 id="simulation">仿真和实机数据各教什么？</h2>
+<p><a href="https://sharpadex.sharpa.com.cn/">SharpaDex</a> 提供约 300 小时、30 fps 的双手示教。优先抽取接触建立、持物、换指和释放片段，保留一部分空手运动。每个采集季只读一种 LeRobot 导出格式，使用任务、采集季、回合号联合去重。按采集季分组切分，额外保留未见物体与未见任务族。</p>
+<pre tabindex="0"><code># SharpaDex v1.0, ... = batch and time
+q_obs = stack([state[..., 7:29], state[..., 36:58]], dim=-2)
+q_cmd = stack([action[..., 7:29], action[..., 36:58]], dim=-2)
+f_tip = tactile.unflatten(-1, (2, 5, 6))[..., :3]</code></pre>
+<p>两个手部切片各有 22 维，均为绝对关节角，单位为弧度。<code>action</code> 对应动作目标，<code>observation.state</code> 对应实测状态。训练前检查命令到状态的滞后、动作单位以及关节重排。数据集 30 fps 有效带宽有限，高频接触响应留给高频仿真与同步真机微调验证。</p>
+<table><thead><tr><th scope="col">仿真技能</th><th scope="col">可控制的扰动</th><th scope="col">要迁移的能力</th></tr></thead><tbody><tr><td data-col="仿真技能">球体与短圆柱手内旋转</td><td data-col="可控制的扰动">摩擦、半径、质量、惯量和初始姿态。</td><td data-col="要迁移的能力">在手腕约束下换指和维持接触，迁移到搓杯与拧灯泡。</td></tr><tr><td data-col="仿真技能">弹簧夹与软块</td><td data-col="可控制的扰动">弹簧刚度、夹柄摩擦、接触对象软硬、载荷变化。</td><td data-col="要迁移的能力">逐步夹紧、负载保持和松开，迁移到面包夹。先用弹簧近似，避免依赖高精度软体仿真。</td></tr><tr><td data-col="仿真技能">握柄受外载</td><td data-col="可控制的扰动">改变柄粗、扰动方向、外载大小，以及是否抵住掌根。</td><td data-col="要迁移的能力">对外部推力或转矩进行补偿，区分工具滑移和负载变化。</td></tr></tbody></table>
+<p>可从 <a href="https://github.com/sharpa-robotics/sharpa-rl-lab">Sharpa RL Lab</a> 的手内旋转和 <a href="https://ntumars.github.io/DextraVerse/simulation/">DextraVerse</a> 的重定向、双手持杆任务起步。弹簧夹和掌托握柄需要自行搭建。先由脚本或强化学习教师产生轨迹，导出关节目标、关节状态及每指接触量，保留纠偏成功的轨迹。教师可读真实物体状态，学生仅用真机可取的信号。</p>
+<p>仿真只在对应指尖感测区域累计接触。若引擎输出冲量，按物理时间窗换算平均力，再转换到与真机一致的坐标系与单位。对摩擦、传感器零偏、噪声、延迟和缺帧做随机化。先将两域对齐到相同物理时长，勿把重复采样计为新测量。</p>
+<h2 id="training">怎样构造手部动作目标？</h2>
+<p class="note"><strong>预训练范围。</strong> 默认训练逐指力编码器、手关节历史编码器、手部参考投影和左右共享的 Hand Head。预训练时冻结 D0 已有上层与臂侧权重，暂时旁路新增四路交互模块。若换用新的臂头，先用已有臂侧数据完成适配，避免冻结随机初始化的臂头。另留“只迁移末端 MLP”一组，验证收益究竟来自输出头还是感知编码。</p>
+<ol>
+<li><strong>先用因果参考预训练。</strong> 数据集缺少对应的 D0 预测。第一轮以当前关节角保持不变作为未来参考，学习短时动作变化。可再混入只基于过去状态的粗预测，并给出参考来源和年龄。只用训练折估计归一化统计量。</li>
+<li><strong>再适配真实参考。</strong> 用训练集拟合并冻结适配 Sharpa 的 System 1，在独立轨迹上生成参考，或使用交叉拟合。模拟推理延迟，选择本轮决策前已经就绪的计划。对每个目标时刻，把示教命令减去对应的参考关节角。所有对照组共用同一批上层预测。</li>
+<li><strong>学习关节修正。</strong> 每个样本按相同时间窗截取过去关节、力历史和未来指令，首轮可用过去 200 ms 与未来 200 ms。将标准化残差作为干净目标，沿用 D0 的流匹配训练方向。仿真缺少的视觉缓存和腕力要显式标记缺失。</li>
+<li><strong>下游微调。</strong> 加入同步真机腕力和手部反馈，训练四路交互层和手部分支。保持各组相同的解冻范围。若确需联合更新臂侧，再对所有组统一开放，并保留冻结臂侧对照。</li>
+</ol>
+<pre tabindex="0"><code>y(h)   = normalize(q_command(t+h) - q_reference(t+h))
+x_tau  = (1 - tau) * y + tau * noise
+target = noise - y</code></pre>
+<p class="fine">参考必须在决策时已知。禁止从未来示教命令低通滤波得到输入参考。若需要利用近期指令，须与实际部署的指令缓存和时间戳一致。<a href="code.html#contact">查看数据切片与参考构造代码 →</a></p>
+<h2 id="pretrain">预训练消融</h2>
+<table><thead><tr><th scope="col">组别</th><th scope="col">初始化</th><th scope="col">回答的问题</th></tr></thead><tbody><tr><td data-col="组别">P0</td><td data-col="初始化">保留相同 D0 初始化，新增手部分支随机初始化。</td><td data-col="回答的问题">仅靠下游示教的起点。</td></tr><tr><td data-col="组别">P1</td><td data-col="初始化">只用 SharpaDex 的动作和指尖力。</td><td data-col="回答的问题">真实接触经验带来多少收益？</td></tr><tr><td data-col="组别">P2</td><td data-col="初始化">只用仿真轨迹。</td><td data-col="回答的问题">随机外载和换指经验能否迁移？</td></tr><tr><td data-col="组别">P3</td><td data-col="初始化">每批按有效接触窗口 1:1 混合两域，作为起始配比。</td><td data-col="回答的问题">相同预训练步数下，仿真能否补充真实数据？</td></tr><tr><td data-col="组别">P4</td><td data-col="初始化">复用 P3 数据、时间窗和动作，预训练时屏蔽指尖力。下游恢复指尖力。</td><td data-col="回答的问题">增益来自更多动作，还是预训练阶段已学到力与动作的关系？</td></tr><tr><td data-col="组别">P5</td><td data-col="初始化">只从 P3 迁移手部输出 MLP，其余新增手部模块按 P0 初始化。</td><td data-col="回答的问题">只预训练最后一层输出模块够不够？</td></tr></tbody></table>
+<p>P1 至 P4 固定预训练更新次数、批量、轨迹窗和优化器。P0 不做这段预训练，另记总训练成本。P5 复用 P3 权重。每种初始化使用相同可见的腕力和指尖力做下游比较。单独改变传感器输入的实验见<a href="experiments.html#matrix">传感器消融</a>。</p>
+<p><strong>防止任务重合。</strong> 再做一版剔除相近任务的预训练。杯子类检查 <code>nest_cups</code> 和 <code>reorient_cup_upright</code>，旋拧类检查 <code>rotate_bottle_cap</code>、<code>tighten_bottle_cap</code> 和 <code>unscrew_bottle_cap</code>，擦拭类检查 <code>clean_plate_with_eraser</code>。相同技能、不同道具和跨技能迁移分开报告。</p>
+<p><strong>检验仿真中的力是否有用。</strong> 在 P3 的仿真子批次中，将相同技能、相近接触阶段与姿态的不同轨迹交换整段指尖力历史，保留真实数据、命令、掩码和训练步数。对比正确配对与错配，另以仿真指力置空为对照，避免把错误信号带来的干扰当成预训练增益。</p>
+<p>先在一项手内操作和一项工具操作上比较 P0、P1、P2、P3。每任务先采 20 条示教，5 条子集用于观察低数据表现。确认趋势后扩展至 50 条，加入 P4、P5，报告相同测试条件下的成功率曲线和达到既定成功率所需示教量。</p>
+<details class="more"><summary>示例时间轴　·　同一次修正能看见什么？</summary>
+<p>假设上层在 0 ms 观测，85 ms 返回参考。下层在 110 ms 决策，要执行 140 ms 的目标。此时参考年龄是 110 ms，目标相对当前还差 30 ms。下一轮计划若在 125 ms 才返回，本次不能使用。</p>
+<p>下层用 110 ms 前已到达的最新指力、腕力及历史，查询旧参考在 140 ms 的关节角。训练标签取该时刻示教命令与旧参考之差。参考过期或传感器失效时，记录失效并交给既有保护逻辑处理。</p></details>
+
+<nav class="pages" aria-label="相邻章节"><a href="heads.html">← 动作头设计</a><a href="experiments.html">下游任务与消融 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-19">2026.12.19</time></footer>
+</main></body></html>
