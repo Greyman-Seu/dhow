@@ -38,9 +38,39 @@ article h3[id]{scroll-margin-top:14px}
 article a{text-underline-offset:3px}article td:first-child{width:22%}
 @media(max-width:760px){article td:first-child{width:auto}.diagram figcaption:before{content:'横向滑动查看全图。'}}
 .s1-hypotheses li,.s1-prompts li{margin:7px 0}
-.s1-input h4{font-size:1rem;line-height:1.65;color:#194d70;margin:1.25rem 0 .4rem}
-.s1-input .sheet p{margin:.35rem 0 .8rem}
-.s1-input .s1-trace{font-size:.9rem;color:#486077}
+.s1-input .sheet{padding:0 20px}
+.s1-input .s1-part{padding:13px 0}
+.s1-input .s1-part + .s1-part{border-top:1px solid #dfe7ed}
+.s1-input h4{display:flex;align-items:baseline;gap:12px;margin:0 0 5px;color:#18496b;font-size:1rem;line-height:1.6}
+.s1-input h4 span{font-size:.8rem;color:#48677c;font-weight:500;flex-shrink:0}
+.s1-input pre{padding:0;background:transparent;color:#1a354d;margin:0;font:inherit;font-size:.94rem;line-height:1.72;letter-spacing:normal;white-space:pre-wrap}
+.s1-input pre code{font:inherit}
+.s1-input table{font-variant-numeric:tabular-nums;margin:9px 0}
+.s1-input .s1-trace{font-size:.88rem;color:#486077;margin:.3rem 0 0}
+.s1-input .reader-top{justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+.s1-input .reader-top small{font-size:.8rem;font-weight:400}
+.s1-input .sheet p{line-height:1.65}
+article .jump-links{align-items:center;gap:5px 17px}
+article .jump-links button{color:#1d5270;font-size:.86rem;padding:4px 11px}
+article .jump-links button[hidden]{display:none}
+article details[id],article #overview{scroll-margin-top:16px}
+article details.s1-extra > summary{padding:11px 0}
+article .s1-extra>summary:after{content:'＋'}
+article .s1-extra[open]>summary:after{content:'−'}
+.side a.s1-sample{font-size:13px;padding:4px 0 5px 12px;margin-left:12px;color:var(--accent)}
+@media(max-width:760px){
+.s1-input .sheet{padding:0 12px}
+.s1-input h4{gap:8px;font-size:.97rem}
+.s1-input pre{font-size:.91rem}
+.s1-input table{display:table;table-layout:fixed;width:100%}
+.s1-input table thead{display:table-header-group}
+.s1-input table tbody{display:table-row-group}
+.s1-input table tr{display:table-row;border:0}
+.s1-input table td,.s1-input table th{display:table-cell;padding:7px 2px;font-weight:400;text-align:center;font-size:clamp(.7rem,3.35vw,.85rem)}
+.s1-input table th:first-child,.s1-input table td:first-child{width:26%;font-weight:600;text-align:left}
+.s1-input table td:not(:first-child):before{display:none;content:none}
+}
+@media print{#all-extras{display:none}}
 .s1-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#dce7ed;border:1px solid #dce7ed;border-radius:8px;overflow:hidden;margin:12px 0}
 .s1-measures div{background:#f4f8fb;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
 .s1-measures dt{font-size:.83rem;line-height:1.45;color:#486077}
@@ -68,10 +98,11 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
 <a href="method.html">02　方法</a>
 <a href="training.html" aria-current="page">03　方案设计</a>
 <a class="sub" href="#design">3.1　核心架构与问题</a>
+<a class="s1-sample" href="#logic-case">瓶子试提 · 五段输入</a>
 <a class="sub" href="#models">3.2　模型选型</a>
 <a class="sub" href="#ground">3.3　环境辨识与约束</a>
 <a class="sub" href="#program">3.4　Sys2 与生成代码</a>
-<a class="sub" href="#context">3.5　上下文与试提案例</a>
+<a class="sub" href="#context">3.5　动态上下文构造</a>
 <a class="sub" href="#solver">3.6　Sys1 与多轮反馈</a>
 <a class="sub" href="#data">3.7　数据与标签</a>
 <a class="sub" href="#loss">3.8　训练范式</a>
@@ -82,19 +113,67 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
 </nav></details>
 <article><span class="kicker">03　/　方案设计　·　DHOW S1</span>
 <h1>Dhow S1 · 从动态上下文到具身决策</h1>
-<p class="intro">要求夹爪上升 20 mm，实测夹爪升了 19 mm，瓶子只升了 1 mm。机器人完成了抬手动作，能继续搬运吗？这个问题把 Dhow S1 的两项研究任务分开了。<strong>决策需要的证据齐了吗？证据之间的关系清楚吗？</strong></p>
-<p class="jump-links"><a href="#questions">五个核心问题</a><a href="#hypotheses">三项研究假设</a><a href="#precedents">论文方案</a><a href="#detailed-task">运动描述作为输入</a><a href="#context-flow">上下文构造图</a><a href="#logic-case">瓶子试提全过程</a><a href="#pairs">69 条示范记录</a><a href="#lift-variants">A–E 对照</a><a href="#motion-training">训练与解码</a><a href="#scaling">Scaling 实验</a></p>
-<section id="design"><span class="kicker">3.1</span><h2>核心架构、问题定义与已有方案</h2>
-<p><strong>Sys2 给出细粒度任务描述（Detailed Task），并生成可反复运行的 Python 程序。Harness 运行程序，把当前目标、物理规则、历史动作、预期变化与实测结果组织成一道具体问题。Sys1 读取这些条件，用很短的输出决定下一步。</strong></p>
-<p>以拿瓶子为例，环境记录说明哪根轴向上、夹爪能张多大。Sys2 指明这一次试提要验证什么。程序找到抬手前后的同一只瓶子，计算它相对夹爪的位移。Sys1 判断该继续、修正，还是再看一眼。执行后，每一项观测又能用于检查上一轮的判断。</p>
+<p class="intro">夹爪升了 19 mm，瓶子只升了 1 mm。接下来该搬运、重抓，还是补看一个视角？</p>
+<div class="jump-links"><a href="#logic-case">五段输入示例</a><a href="#overview">架构图</a><a href="#questions">核心问题</a><a href="#precedents">论文参考</a><a href="#pairs">69 条示范</a><a href="#lift-variants">A–E 对照</a><a href="#scaling">Scaling</a><button type="button" id="all-extras" hidden>展开全部细节</button></div>
+<section id="design"><span class="kicker">3.1</span><h2>核心架构与问题</h2>
+<p><strong>Sys2</strong> 给出细粒度任务描述，生成 Python 程序。<strong>Harness</strong> 运行程序，把物理规则、动作意图和执行前后的证据组织成上下文。<strong>Sys1</strong> 据此给出下一步决策。</p>
+<h3 id="logic-case">具有逻辑性的上下文 · 抓取瓶子</h3>
+<p>总任务是把指定瓶子放进浅盘。试提后，Sys2 生成的程序向 Sys1 提供以下五部分。</p>
+<div class="demo s1-input">
+<div class="reader-top"><span>Sys1 输入　/　瓶子试提</span><small>示例数据，非实测</small></div>
+<div class="sheet">
+<div class="s1-part">
+<h4><span>第一部分</span>当前要解决的问题是什么？</h4>
+<pre><code>当前目标：
+通过试提确认瓶子是否被稳定夹持。
+确认稳定之前，避免进行长距离搬运。</code></pre>
+</div>
+<div class="s1-part">
+<h4><span>第二部分</span>已知的物理规则是什么？</h4>
+<pre><code>夹爪最大开口：80 mm
+瓶身估计宽度：55 mm
+世界坐标系 +Z 向上
+夹爪参考点与实际夹持中心的偏移：{tcp_to_grasp_mm}</code></pre>
+<p class="s1-trace">运行时从当前工具的标定记录填入偏移量。下表已将夹爪高度换算到实际夹持中心。</p>
+</div>
+<div class="s1-part">
+<h4><span>第三部分</span>之前做了什么，希望产生什么变化？</h4>
+<pre><code>上一次动作：
+保持夹爪闭合，向上移动 20 mm。
+
+预期变化：
+如果夹持成功，瓶子应随夹爪一起上升，
+瓶身与夹爪之间的相对位置应基本保持。</code></pre>
+</div>
+<div class="s1-part">
+<h4><span>第四部分</span>实际发生了什么？</h4>
+<table><thead><tr><th scope="col">观测量</th><th scope="col">执行前</th><th scope="col">执行后</th><th scope="col">变化</th></tr></thead><tbody>
+<tr><td data-col="观测量">夹爪高度</td><td data-col="执行前">120 mm</td><td data-col="执行后">139 mm</td><td data-col="变化">+19 mm</td></tr>
+<tr><td data-col="观测量">瓶子高度</td><td data-col="执行前">80 mm</td><td data-col="执行后">81 mm</td><td data-col="变化">+1 mm</td></tr>
+<tr><td data-col="观测量">夹爪开口</td><td data-col="执行前">56 mm</td><td data-col="执行后">12 mm</td><td data-col="变化">−44 mm</td></tr>
+</tbody></table>
+<pre><code>夹爪执行偏差：19 − 20 = −1 mm
+瓶身相对夹爪的高度变化：1 − 19 = −18 mm</code></pre>
+<p class="s1-trace">随附本次试提前后的全景、可用腕图、时间戳、目标跟踪 ID 和测量可信度。这里仅展示数值示例。</p>
+</div>
+<div class="s1-part">
+<h4><span>第五部分</span>需要模型求解什么？</h4>
+<pre><code>根据以上条件，决定下一步运动。
+如果证据不足，请指出需要补测的内容。</code></pre>
+</div>
+</div></div>
+<p><strong>参考判断（不写入输入）</strong>　若跟踪可靠且误差远小于 18 mm，瓶子几乎留在原位，夹爪却收窄到了 12 mm。先暂停搬运，重新定位抓取。若瓶子被遮挡且没有其他可靠证据，先请求补充观测。</p>
+<p class="jump-links"><a href="#lift-python">试提上下文的 Python 伪代码</a><a href="#lift-variants">改变试提结果，看决策如何变化</a></p>
+<h3 id="overview">从任务指令到多轮反馈</h3>
 <figure class="diagram"><div tabindex="0" role="region" aria-label="架构图，窄屏可左右滑动"><svg viewBox="0 0 760 510" role="img" aria-labelledby="archTitle archHelp" xmlns="http://www.w3.org/2000/svg"><title id="archTitle">Dhow S1 的动态上下文与多轮反馈</title><desc id="archHelp">任务和环境知识进入 Sys2，生成细粒度任务和程序。程序组织四类证据，Sys1 读取上下文。决策、观测和缺失信息沿不同路径回传。</desc><defs><marker id="m0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#576a81"/></marker><marker id="m1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#137769"/></marker><marker id="m2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#355ead"/></marker><marker id="m3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#b25a2e"/></marker></defs><a href="#ground"><rect x="20" y="16" width="145" height="47" rx="10" fill="#f2f6fb" stroke="#c7d6e5"/><text x="92.5" y="44.5" text-anchor="middle" font-size="14" font-weight="650" fill="#203d5b">机器人与环境</text></a><a href="#ground"><rect x="20" y="84" width="145" height="58" rx="10" fill="#f2f6fb" stroke="#c7d6e5"/><text x="92.5" y="109.0" text-anchor="middle" font-size="14" font-weight="650" fill="#203d5b">环境条件</text><text x="92.5" y="128.0" text-anchor="middle" font-size="12" font-weight="450" fill="#203d5b">标定 · 本体 · 探测</text></a><a href="#program"><rect x="203" y="16" width="169" height="47" rx="10" fill="#f2f6fb" stroke="#c7d6e5"/><text x="287.5" y="44.5" text-anchor="middle" font-size="14" font-weight="650" fill="#203d5b">任务指令与工具说明</text></a><a href="#program"><rect x="203" y="84" width="169" height="58" rx="10" fill="#eaf2ff" stroke="#90afde"/><text x="287.5" y="109.0" text-anchor="middle" font-size="14" font-weight="650" fill="#224e98">Sys2 · 按需调用</text><text x="287.5" y="128.0" text-anchor="middle" font-size="12" font-weight="450" fill="#224e98">分析目标与求解条件</text></a><a href="#program"><rect x="416" y="84" width="206" height="58" rx="10" fill="#eaf2ff" stroke="#90afde"/><text x="519.0" y="109.0" text-anchor="middle" font-size="14" font-weight="650" fill="#224e98">细粒度任务与 Python 程序</text><text x="519.0" y="128.0" text-anchor="middle" font-size="12" font-weight="450" fill="#224e98">按需修订 D 和 build(s)</text></a><path d="M92 63V84" marker-end="url(#m0)" stroke="#576a81" stroke-width="1.5" fill="none" /><path d="M165 113H203" marker-end="url(#m0)" stroke="#576a81" stroke-width="1.5" fill="none" /><path d="M287 63V84" marker-end="url(#m0)" stroke="#576a81" stroke-width="1.5" fill="none" /><path d="M372 113H416" marker-end="url(#m0)" stroke="#576a81" stroke-width="1.5" fill="none" /><rect x="20" y="177" width="600" height="160" rx="12" fill="#f7fcfb" stroke="#99cec2"/><text x="320" y="200" text-anchor="middle" font-size="14" font-weight="650" fill="#116759">Harness  ·  选择证据并建立关系</text><path d="M519 142V177" marker-end="url(#m0)" stroke="#576a81" stroke-width="1.5" fill="none" /><a href="#context"><rect x="33" y="212" width="136" height="49" rx="10" fill="#f2f6fb" stroke="#c7d6e5"/><text x="101.0" y="232.5" text-anchor="middle" font-size="14" font-weight="650" fill="#203d5b">实时传感器</text><text x="101.0" y="251.5" text-anchor="middle" font-size="12" font-weight="450" fill="#203d5b">图像 · 状态</text></a><a href="#context"><rect x="179" y="212" width="136" height="49" rx="10" fill="#f2f6fb" stroke="#c7d6e5"/><text x="247.0" y="232.5" text-anchor="middle" font-size="14" font-weight="650" fill="#203d5b">交互历史</text><text x="247.0" y="251.5" text-anchor="middle" font-size="12" font-weight="450" fill="#203d5b">决策 · 实测结果</text></a><a href="#context"><rect x="325" y="212" width="136" height="49" rx="10" fill="#f2f6fb" stroke="#c7d6e5"/><text x="393.0" y="232.5" text-anchor="middle" font-size="14" font-weight="650" fill="#203d5b">感知与计算</text><text x="393.0" y="251.5" text-anchor="middle" font-size="12" font-weight="450" fill="#203d5b">定位 · 几何</text></a><a href="#ground"><rect x="471" y="212" width="136" height="49" rx="10" fill="#f2f6fb" stroke="#c7d6e5"/><text x="539.0" y="232.5" text-anchor="middle" font-size="14" font-weight="650" fill="#203d5b">环境知识</text><text x="539.0" y="251.5" text-anchor="middle" font-size="12" font-weight="450" fill="#203d5b">坐标 · 约束</text></a><path d="M101 261V274H233V287" marker-end="url(#m1)" stroke="#137769" stroke-width="1.5" fill="none" /><path d="M247 261V270H291V287" marker-end="url(#m1)" stroke="#137769" stroke-width="1.5" fill="none" /><path d="M393 261V270H349V287" marker-end="url(#m1)" stroke="#137769" stroke-width="1.5" fill="none" /><path d="M539 261V274H407V287" marker-end="url(#m1)" stroke="#137769" stroke-width="1.5" fill="none" /><a href="#context"><rect x="169" y="287" width="302" height="38" rx="10" fill="#def6ee" stroke="#67b6a5"/><text x="320.0" y="311.0" text-anchor="middle" font-size="14" font-weight="650" fill="#116759">动态多模态上下文  Cₜ,ₖ</text></a><path d="M320 325V370" marker-end="url(#m1)" stroke="#137769" stroke-width="1.5" fill="none" /><a href="#solver"><rect x="190" y="370" width="260" height="58" rx="10" fill="#fff1e4" stroke="#e0a578"/><text x="320.0" y="395.0" text-anchor="middle" font-size="14" font-weight="650" fill="#974017">Sys1 · 通用具身求解器</text><text x="320.0" y="414.0" text-anchor="middle" font-size="12" font-weight="450" fill="#974017">原生 VLM  ·  短决策输出</text></a><a href="#solver"><rect x="492" y="370" width="128" height="58" rx="10" fill="#fff1e4" stroke="#e0a578"/><text x="556.0" y="395.0" text-anchor="middle" font-size="14" font-weight="650" fill="#974017">决策输出</text><text x="556.0" y="414.0" text-anchor="middle" font-size="12" font-weight="450" fill="#974017">短答 · 动作 · 请求</text></a><path d="M450 399H492" marker-end="url(#m3)" stroke="#b25a2e" stroke-width="1.5" fill="none" /><a href="#solver"><rect x="492" y="454" width="128" height="40" rx="10" fill="#f2f6fb" stroke="#c7d6e5"/><text x="556.0" y="479.0" text-anchor="middle" font-size="14" font-weight="650" fill="#203d5b">机器人交互</text></a><path d="M556 428V454" marker-end="url(#m3)" stroke="#b25a2e" stroke-width="1.5" fill="none" /><path d="M492 474H10V236H33" marker-end="url(#m1)" stroke="#137769" stroke-width="1.5" fill="none" /><text x="273" y="466" text-anchor="middle" font-size="12" font-weight="550" fill="#116759">新观测  ·  推进物理时间 t</text><path d="M526 370V349H158V267H247V261" marker-end="url(#m3)" stroke="#b25a2e" stroke-width="1.5" fill="none" /><text x="422" y="364" text-anchor="middle" font-size="12" font-weight="550" fill="#974017">短答与决策写入历史</text><path d="M620 400H726V5H387V71H334V84" marker-end="url(#m2)" stroke="#355ead" stroke-width="1.5" fill="none" stroke-dasharray="6 4"/><text x="672" y="224" text-anchor="middle" font-size="12" font-weight="550" fill="#224e98">现有程序</text><text x="672" y="242" text-anchor="middle" font-size="12" font-weight="550" fill="#224e98">仍缺证据</text><text x="672" y="268" text-anchor="middle" font-size="12" font-weight="550" fill="#224e98">按需修订</text></svg></div><figcaption>图 1　橙线记录模型决策，绿线带回实测结果，蓝色虚线只在现有程序无法补齐证据时触发。点击模块进入对应设计。</figcaption></figure>
-<h3>一次动作可以包含多次求解</h3>
+<details class="fold s1-extra"><summary>一次动作可以包含多次求解 · 时刻、轮次与程序版本</summary>
 <p>t 为物理观测时刻，k 为同一时刻内的求解序号，v 为任务描述与程序的版本。Sys2 根据指令 L、工具接口和环境记录 E 生成局部任务 D 与程序 G。D 给出运动意图和约束，可跨多次短动作复用。新的观测或短答会改变上下文 C，无须每轮调用 Sys2。</p>
 <div class="formula">(D<sub>τ</sub><sup>v</sup>, G<sub>τ</sub><sup>v</sup>) = Sys2(L, tools, E, feedback)<br>C<sub>t,k</sub> = G<sub>τ</sub><sup>v</sup>(D<sub>τ</sub><sup>v</sup>, o<sub>≤t</sub>, h<sub>t</sub>, answers<sub>&lt;k</sub>, E, tools)<br>y<sub>t,k</sub> ∼ π<sub>θ</sub>( · | C<sub>t,k</sub> )</div>
 <p>例如，正面图看不清指尖与碗沿的间距。若腕图已经采集，程序可在本帧补入腕图，k 增加一次。若需要移动相机，Sys1 先给出观察动作，完成后 t 前进。若当前函数根本没有访问腕图的路径，再把缺失关系和旧程序交给 Sys2，更新 v。<a href="#pairs">第 6 轮示范</a>展示了第三种情况。</p>
-<h3 id="questions">五个核心问题，分别用什么实验回答？</h3>
-<p><strong>欠定性与上下文逻辑性可以独立变化。</strong>遮挡瓶子且没有其他证据时，即使提示词写得再清楚，也难以判断它是否随手上升。若抬手前后的测量全部可用，但时间、对象和坐标系的对应关系需要模型自己逐一推断，短推理预算仍可能不够。前一种情形要补测，后一种情形要检验组织证据的方式。</p>
-<p>设两种可能的环境在当前证据下无法区分，各自能完成当前目标的动作集合为 A₁ 和 A₂。若 A₁ ∩ A₂ = ∅，就有理由要求更多信息。若存在共同可行动作，即使有多个抓法，也可以直接求解。这里的集合只计完成当前目标的动作，补测与求助另计。</p>
+</details>
+<h3 id="questions">五个核心问题</h3>
+<p>试提时看不见瓶子，又没有其他证据，就需要补测。若测量齐全，却没对齐同一只瓶子、同一次动作和同一坐标系，就需要重新组织证据。<strong>条件是否充分、关系是否清楚，分开验证。</strong></p>
+<p>当两个环境的可见输入相同，可行任务动作集合满足 A₁ ∩ A₂ = ∅ 时，需要补充条件。若有共同的可行动作，即使存在多种抓法，也可直接求解。</p>
 <table><thead><tr><th scope="col">核心问题</th><th scope="col">要解决什么</th><th scope="col">技术方案与验证</th></tr></thead><tbody>
 <tr><td data-col="核心问题">条件欠定</td><td data-col="要解决什么">当前信息足以选出可靠动作吗？例如同一画面下，两个接口的正方向相反。</td><td data-col="技术方案与验证"><a href="#ground">Environment Grounding</a> 与主动感知。给全、移除、补回方向证据，比较物理结果和请求是否必要。</td></tr>
 <tr><td data-col="核心问题">上下文逻辑性</td><td data-col="要解决什么">哪两帧属于同一次尝试？上次动作想改变什么？哪项测量能检验它？</td><td data-col="技术方案与验证"><a href="#context-flow">Dynamic Context Construction</a>。固定证据、衍生数值与预算，比较平铺和按对象、事件、约束组织的输入。</td></tr>
@@ -102,14 +181,14 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
 <tr><td data-col="核心问题">求解能力</td><td data-col="要解决什么">模型真的在利用条件吗？换坐标系、夹爪或目标后，哪些判断应变，哪些应保持？</td><td data-col="技术方案与验证"><a href="#lift-variants">成组构造训练样本</a>，配合多轮监督。测关键条件变化、无关变化和缺证后的响应，再看未见组合与本体。</td></tr>
 <tr><td data-col="核心问题">实时性</td><td data-col="要解决什么">有限的推理预算能做完哪些判断？发出动作时，原来的证据还有效吗？</td><td data-col="技术方案与验证"><a href="#latency">短输出、前缀缓存和异步取数</a>。记录观测年龄、工具等待、求解轮次、端到端 P95 与成功率。</td></tr>
 </tbody></table>
-<h3 id="hypotheses">三项可以分别检验的研究假设</h3>
+<h3 id="hypotheses">三项研究假设</h3>
 <ol class="s1-hypotheses">
-<li><strong>条件充分性（Context Sufficiency）</strong>　补齐决定动作的那一项物理证据，原先无法区分的状态应当可以区分。已有等价证据时，删掉重复信息应当不影响决策。</li>
-<li><strong>逻辑一致性（Logical Consistency）</strong>　把不同设备的交互整理成含义一致的空间、时间、作用结果与约束关系，同一求解器有机会在更短的推理预算下迁移到新组合。可用同信息量的对照排除“多给了数据”的影响。</li>
-<li><strong>解空间约束（Solution Space Reduction）</strong>　由 Sys2 指定经过可行性检查的局部目标和运动边界，减少相互冲突的运动选择。保留多种可行解，遇到失效的约束允许修订。</li>
+<li><strong>条件充分性（Context Sufficiency）</strong>　补齐关键证据后，模型应能区分原先无法区分的状态。删掉冗余证据，决策应保持稳定。</li>
+<li><strong>逻辑一致性（Logical Consistency）</strong>　证据相同时，按对象、时序和作用结果组织输入，可能让模型用更少的推理预算迁移到新任务。</li>
+<li><strong>解空间约束（Solution Space Reduction）</strong>　指定可行的接近方向、接触区域和保持条件，可减少冲突选择。约束失效时允许修订。</li>
 </ol>
-<h3 id="precedents">已有论文解决了哪一部分？</h3>
-<p>论文名链接到原文，“解读”链接到第 07 章。右列是 Dhow S1 的设计选择，仍需单独做对照。</p>
+<details class="fold s1-extra" id="precedents"><summary>已有论文如何解决这些问题？</summary>
+<p>论文名链接到原文或第 07 章解读。右列为 Dhow S1 准备验证的做法。</p>
 <table><thead><tr><th scope="col">已有工作</th><th scope="col">具体做法</th><th scope="col">本方案的取舍</th></tr></thead><tbody>
 <tr><td data-col="已有工作"><a href="https://arxiv.org/abs/2606.26025">ICWM</a>（补充）<br><a href="https://arxiv.org/html/2609.29389v2">Robo-Harness K1</a> <a class="notes" href="papers.html#robo-harness-k1">解读</a></td><td data-col="具体做法">ICWM 用短时、无任务交互记录推断系统特性。K1 把区域定位、标定深度、三维关系和跨帧锚点封装成工具</td><td data-col="本方案的取舍">保留显式标定与隐式记录两条输入路径。先提供测量与置信信息，单独评估提供抓取候选的收益</td></tr>
 <tr><td data-col="已有工作"><a href="https://arxiv.org/html/2611.34778v2">X-Harness</a> <a class="notes" href="papers.html#x-harness">解读</a><br><a href="https://arxiv.org/html/2603.22435v1">CaP-X</a> <a class="notes" href="papers.html#cap-x">解读</a></td><td data-col="具体做法">前者生成闭环策略代码并用失败信号触发多轮恢复。后者把日志、视觉变化与工具结果交还编程模型，继续调试执行程序</td><td data-col="本方案的取舍">生成代码只选择证据、计算关系和提出问题。让 Sys1 负责动作，检验按需改写取数程序的独立价值</td></tr>
@@ -119,7 +198,7 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
 <tr><td data-col="已有工作"><a href="https://arxiv.org/html/2610.41216v2">TinyAstral</a> <a class="notes" href="papers.html#tinyastral">解读</a><br><a href="https://arxiv.org/html/2611.29338v1">nanoAstra</a> <a class="notes" href="papers.html#nanoastra">解读</a></td><td data-col="具体做法">前者重放成功前缀、施加扰动、在恢复成功后提取纠错样本。后者按语义步骤表达进展与参数化动作</td><td data-col="本方案的取舍">按夹爪事件与决策点切分轨迹。只在失败后获得可靠纠正标签时监督恢复动作</td></tr>
 <tr><td data-col="已有工作"><a href="https://arxiv.org/html/2612.06021v3">Fast-RUA</a> <a class="notes" href="papers.html#fast-rua">解读</a><br><a href="https://arxiv.org/html/2612.02557v1">Neso-RL</a> <a class="notes" href="papers.html#neso">解读</a></td><td data-col="具体做法">Fast-RUA 将空间计算交给工具，用简短教师示范做 SFT 后继续仿真 RL。Neso-RL 用物理进度增量区分各轮贡献</td><td data-col="本方案的取舍">先测短答和直接动作的开销。进度暂作离线诊断，后续才评估是否引入逐轮强化学习</td></tr>
 </tbody></table>
-<div class="note"><strong>先分开测，再一起测。</strong>固定模型，先验证缺证据时能否补齐。固定证据，再测关系组织和运动约束各自的收益。最后用相同原始轨迹训练，观察在未见任务和机型上，收益能否随数据量增长。<a href="#scaling">查看实验设计</a></div>
+</details>
 </section>
 <section id="models"><span class="kicker">3.2</span><h2>模型选型与比较条件</h2>
 <table><thead><tr><th scope="col">组件</th><th scope="col">第一版候选</th><th scope="col">验收方式</th></tr></thead><tbody>
@@ -127,9 +206,9 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
 <tr><td data-col="组件">Sys1</td><td data-col="第一版候选">优先复核 <a href="https://arxiv.org/html/2611.18562v2">PEAR</a> <a class="notes" href="papers.html#pear">解读</a> 使用的 Qwen3.8-27B 原生多模态基座。保留视觉编码器、语言骨干和词表输出，暂不引入 Jev</td><td data-col="验收方式">先冻结权重，分别测可见事实、相对位姿、求助与终止。用原生基座和同基座 SFT 检查点配对比较</td></tr>
 <tr><td data-col="组件">感知与几何</td><td data-col="第一版候选">优先使用已有标定和深度；缺乏区域对应时再接分割或跟踪。无深度的 P0 示范保留原始可见条件</td><td data-col="验收方式">记录深度有效率、重投影残差和跨帧对应错误。额外模型带来的增益分开报告</td></tr>
 </tbody></table>
-<p>27B 是初选规格。对照实验记录 checkpoint 修订号、图像分辨率、推理模式、上下文长度、最大输出、采样温度和硬件。先用同一批观测分别跑直接 JSON 与一条事实加 JSON。模型选型同时考虑求解正确率和整轮等待时间，不能把其他论文的吞吐量当作本系统的实测值。</p>
+<p>27B 是初选规格。固定权重版本、图像分辨率、推理模式、采样参数、上下文与输出预算和硬件。用相同观测比较直接决策与先答一条事实再决策，同时测正确率和整轮延迟。</p>
 </section>
-<section id="ground"><span class="kicker">3.3</span><h2>机器人与环境如何变成可读的求解条件？</h2>
+<section id="ground"><span class="kicker">3.3</span><h2>环境辨识与跨本体约束</h2>
 <p>把与设备有关的记录和本次任务中的变化分开保存。数据入库时为每项测量补上来源、采集时间、可用时间、坐标系和单位。环境记录还要携带配置版本，相机或工具更换后清除依赖旧版本的派生量。</p>
 <table><thead><tr><th scope="col">信息</th><th scope="col">具体表示</th><th scope="col">获取与检查</th></tr></thead><tbody>
 <tr><td data-col="信息">显式环境条件</td><td data-col="具体表示">相机内外参、工具中心点偏移、动作轴方向、开度范围、长度单位</td><td data-col="获取与检查">读取标定文件和控制接口。用已知点重投影或位姿往返变换检查轴向与尺度</td></tr>
@@ -137,7 +216,8 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
 <tr><td data-col="信息">当前与历史观测</td><td data-col="具体表示">全景、腕图、开度、力觉窗口、上一目标和实测结果</td><td data-col="获取与检查">按时间戳取已到达的数据。缺失项保留可用性标记，过期深度不可与新图直接配对</td></tr>
 <tr><td data-col="信息">外部任务条件</td><td data-col="具体表示">目标描述、参考图、说明书、可接触区域</td><td data-col="获取与检查">随任务选择相关片段，并保留出处。图像数量、先后顺序与问题数可以变化</td></tr>
 </tbody></table>
-<h3>一次初始化的输出</h3><p>环境记录按相机、机器人和工具版本索引。任务指令单独绑定目标指代与完成约束。下面的片段展示一台尚未验证外参的机器人可以交付哪些信息，数值只作格式示意。</p>
+<details class="fold s1-extra"><summary>环境记录示例 · 外参未知时怎样利用短运动？</summary>
+<p>按相机、机器人与工具版本索引环境记录。下面是尚未验证相机外参时的局部方向探测示例。</p>
 <pre>{
   "config": "arm_A/camera_2/tool_1",
   "action": {"frame":"tool", "length":"mm", "angle":"mrad"},
@@ -147,24 +227,26 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
   "valid_for": "local_direction_only"
 }</pre>
 <p>一对运动前后帧可以帮助判断局部方向。需要绝对三维坐标时，必须另取可核验的标定与尺度。对照显式标定、短交互记录、两者兼有、两者均缺四组，同时保留有充分冗余证据的情况。</p>
+</details>
 <h3>换机器人时，什么应该保持一致？</h3>
-<p>Franka、非夕和 SO-101 可以有不同的基座朝向、工具安装、开口范围和控制接口。对每台机器人，先把“往上试提”绑定到经过验证的竖直方向，把手的位置统一到实际夹持中心，再用同一物理参考系比较手和瓶子的变化。运动命令仍按本机接口编码。<strong>要迁移的是判断物体是否跟随手移动的依据。</strong></p>
-<p>例如第 6 轮黑碗示范中，工具 +Z 近似指向世界下方。把世界系“上升”直接写成工具系正增量，可能得到相反动作。只有局部轴向证据时就标明适用范围，缺乏尺度时保留像素和可见关系。<a href="#logic">轴向与单位对照</a>单独检查接口转换，避免把转换错误误判为模型失去泛化能力。</p>
+<p>Franka、非夕和 SO-101 的基座朝向、工具安装和动作接口可以不同。先核对竖直方向与实际夹持中心，在同一参考系判断瓶子是否跟随，再按本机接口编码动作。</p>
+<p>例如黑碗示范第 6 轮中，工具 +Z 近似朝向世界下方。直接把“上升”写成工具系正增量，会使动作反向。<a href="#axis-check">查看轴向与单位对照</a>。</p>
 </section>
-<section id="program"><span class="kicker">3.4</span><h2>Sys2 如何描述运动、生成上下文程序？</h2>
+<section id="program"><span class="kicker">3.4</span><h2>Sys2 的任务描述与上下文程序</h2>
 <h3 id="detailed-task">Motion Reasoning 放在输入端</h3>
-<p>“把桌上的小瓶放进浅盘”只约束了终态。从哪一侧接近、夹哪里、两指怎样摆、哪些方向需要暂时保持，都可能有多个合理答案。<strong>Sys2 用相对细致的任务描述限定当前要解决的运动问题，Sys1 在剩余的可行范围内给出下一小段动作。</strong>少量推理 token 留给局部求解，无须再生成一段运动解释。</p>
-<p>下面四种描述各自依赖当时可见的条件。它们可以随观测更新、跳过或重复，程序没有固定的四阶段流程。这里的“左侧”按桌面坐标定义，“左手”指双臂系统里的执行器，两者分别记录。</p>
+<p>“把小瓶放进浅盘”允许多种抓法。Sys2 在细粒度任务描述（Detailed Task）里指定接近侧、接触区、保持项与复核点。<strong>Sys1 用有限的推理预算求当前动作，无须输出运动理由。</strong></p>
+<p>下面四种描述随观测选择、跳过或重复。“左侧”按桌面坐标定义，“左手”指双臂系统里的执行器。</p>
 <table><thead><tr><th scope="col">当前可核验的条件</th><th scope="col">Sys2 提供给 Sys1 的 Detailed Task</th><th scope="col">交给 Sys1 求解的量</th></tr></thead><tbody>
 <tr><td data-col="当前可核验的条件">夹爪比邻近盒沿低，正上方有净空</td><td data-col="Sys2 提供给 Sys1 的 Detailed Task">先张开两指并原地抬高。最低指尖越过盒沿前，限制横向扫动。</td><td data-col="交给 Sys1 求解的量">依据当前净空求本段抬升量。盒沿高度不明时，确定缺少哪项测量。</td></tr>
 <tr><td data-col="当前可核验的条件">已越过盒沿，瓶左侧有可通行空间</td><td data-col="Sys2 提供给 Sys1 的 Detailed Task">从桌面左侧接近瓶身中段，保持两指张开，闭合轴沿桌面前后方向。</td><td data-col="交给 Sys1 求解的量">选择可达的局部姿态和接近位移，检查指尖与障碍物间隙。</td></tr>
 <tr><td data-col="当前可核验的条件">接近瓶身，尚未形成包夹</td><td data-col="Sys2 提供给 Sys1 的 Detailed Task">保持接近方向，逐步下降使两指与瓶身中段对齐。确认瓶身位于两指之间再闭合。</td><td data-col="交给 Sys1 求解的量">根据新观测决定剩余下降量、横向修正及何时闭合。</td></tr>
 <tr><td data-col="当前可核验的条件">指间距已缩小，夹持尚待验证</td><td data-col="Sys2 提供给 Sys1 的 Detailed Task">保持闭合并做短距离试提。检查瓶底是否离桌、瓶身是否相对两指滑动，确认稳定后才能长距离搬运。</td><td data-col="交给 Sys1 求解的量">结合前后证据决定继续、调整或补测。见<a href="#logic-case">完整试提输入</a>。</td></tr>
 </tbody></table>
-<p>同一个 D 可以覆盖多个控制段。记录它的目标物、参考系、允许接触区、期望变化、保持条件、复核点和适用条件。若目标移位或路径受阻，先查观测能否支持局部修正。原约束已经不可行时，把冲突及证据交回 Sys2 修订，不能坚持执行旧描述。</p>
+<p>一条任务描述可连续使用多个控制段。若目标移位或路径受阻，优先根据新观测修正动作。原有约束无法满足时，再把冲突及证据交回 Sys2。</p>
 <h3>程序选择和组织证据</h3>
 <p>Sys2 读取任务、参考物、完成约束和设备实际可用的字段，生成上下文函数。每个版本保存描述、源码与验证记录。程序可计算几何关系、检查证据时效并挑选相关历史，不能读取未来动作、填入“抓稳了”一类结论或直接控制机器人。</p>
-<p>下面保留<a href="p0.html#program">黑碗示范 V2</a> 原有的取数逻辑。这个函数便于回放历史问答。第 3.5 节在此基础上增加任务约束和测量之间的关系。程序看的是夹爪开度变化和已有证据。3 mm 和 30 mm 是这个示例的取数阈值，换夹爪后需重新核对。它们不决定抓取是否成功。</p>
+<details class="fold s1-extra"><summary>黑碗示范 · 取数函数、短问答与程序校验</summary>
+<p><a href="p0.html#program">黑碗示范 V2</a> 依据夹爪开度变化选择历史图。3 mm 和 30 mm 只用于选择观测，换夹爪后需重新核对。</p>
 <pre><code>def build(s):
     views = [&#x27;front&#x27;,&#x27;wrist&#x27;]
     facts = {}
@@ -184,9 +266,11 @@ article a{text-underline-offset:3px}article td:first-child{width:22%}
 <p>现有 P0 接口允许每轮问 0–3 个短问题。<code>ask=None</code> 时进入决策。若返回 <code>need</code>，先检查当前程序能否补齐，必要时把缺项和原函数交给 Sys2 改写。每次改写保留版本、触发原因与额外耗时。禁止取数程序读仿真真值、按任务编号返回答案或直接发动作。</p>
 <p>这里借鉴了 <a href="papers.html#x-harness">X-Harness</a> 的代码生成与按需修订，以及 <a href="papers.html#cap-x">CaP-X</a> 的多轮执行反馈。训练时只提取 Sys1 实际看到的输入和应返回的决策。上层的代码、工具调用轨迹用于复现取数过程。</p>
 <h3>程序上线前检查</h3><p>先在冻结的观测快照上分别模拟腕图缺失、历史为空和开度突变，核验返回字段、引用来源和终止条件。随后交换目标位置，检查程序是否夹带固定答案。程序改写失败时保留上一有效版本，缺失条件仍未解决就报告受阻。独立记录编译、工具和决策错误。</p>
+</details>
 </section>
-<section id="context"><span class="kicker">3.5</span><h2>动态上下文如何把观测组织成可求解的问题？</h2>
-<h3 id="flat-context">给足全部信息，模型还需要推断什么？</h3>
+<section id="context"><span class="kicker">3.5</span><h2>动态上下文构造</h2>
+<p>定位瓶子时先看全景。试提后，程序要找到同一次动作前后的图像和读数，比较预期变化与实际结果。<a href="#logic-case">查看 Sys1 收到的五段输入</a>。</p>
+<details class="fold s1-extra" id="flat-context"><summary>如果只列出传感器数据，模型还要推断什么？</summary>
 <p>即使每一项输入都准确，下面这份“拿起瓶子”的观测清单仍然把很多工作留给了模型。</p>
 <pre><code>Task                拿起瓶子
 Current Image       当前全景
@@ -207,8 +291,9 @@ Depth Map           深度图</code></pre>
 <li>当前决策受哪些物理条件和任务要求约束？</li>
 <li>哪些信息与下一步无关，可以暂时移除？</li>
 </ol>
-<p>定位瓶子时，全景的价值最高。试提后要判断瓶子是否跟随，同一次试提前后的图像、实际位移和开度更重要。<strong>Sys2 生成的程序既要选择信息，也要说明它们彼此如何关联。</strong>这是否能节省 <a href="papers.html#pear">PEAR</a> 一类求解器的推理预算，是需要对照验证的假设。已有推理预算实验无法单独说明时间花在建立哪些关系上。</p>
-<h3 id="context-flow">从一次任务指令到多轮反馈</h3>
+<p>用同样的测量和图像，比较按来源平铺与按事件组织的输入，检验这能否节省 <a href="papers.html#pear">PEAR</a> 一类求解器的推理预算。<a href="#scaling">查看实验分组</a>。</p>
+</details>
+<h3 id="context-flow">反馈怎样改变下一轮输入？</h3>
 <figure class="diagram"><div tabindex="0" role="region" aria-label="可横向滚动的动态上下文构造图">
 <svg viewBox="0 0 740 708" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="relTitle relDesc" text-anchor="middle">
 <title id="relTitle">Sys2 构造问题，Sys1 根据证据决定下一步</title>
@@ -244,45 +329,26 @@ Depth Map           深度图</code></pre>
 <a href="#solver"><rect x="238" y="652" width="264" height="40" rx="10" fill="#f3f6fa" stroke="#c1cedd"/><text x="370" y="677" font-size="15" font-weight="600" fill="#354b62">机器人执行</text></a>
 </svg></div><figcaption>图 2　绿线把执行结果带回本次测量，蓝色虚线把无法补齐的条件交回 Sys2。若证据已在缓存中，直接补入本轮上下文即可，无须运动。点选模块可查看对应设计。</figcaption></figure>
 <h3 id="history">历史记录怎样和当下的问题对齐？</h3>
-<p><strong>四类证据分开存，按本轮问题组合。</strong>保存全量运行日志，单独生成模型可见的输入。每条证据至少能追溯到一个来源和一个时刻。对于测量值，还需记录参考系、单位和有效条件。不同任务可以选择不同内容与排列，但同一个对象、一次指令和它的执行结果要能相互追溯。</p>
+<p>按对象和命令索引历史。运行日志保存完整记录，Sys1 只读取本轮需要的证据、来源与有效条件。</p>
+<details class="fold s1-extra"><summary>四类证据的选取与失效处理</summary>
 <table><thead><tr><th scope="col">模块</th><th scope="col">运行时操作</th><th scope="col">失效与回退</th></tr></thead><tbody>
 <tr><td data-col="模块">实时传感器</td><td data-col="运行时操作">在决策截止时刻选取已经到达的全景、腕图、位姿、开度和可用的力觉历史。分开记采集和返回时间</td><td data-col="失效与回退">缺帧不补零。视角与深度不同步时保留原图并标明无法对齐</td></tr>
 <tr><td data-col="模块">交互历史与记忆</td><td data-col="运行时操作">把发出的目标、实测到达位姿、执行返回码和新图绑定成一次交互。优先保留最近失败、当前抓持建立时刻及必要参考图</td><td data-col="失效与回退">释放、滑落或更换目标时刷新对应关系。模型先前的判断保留为假设，不充当实测事实</td></tr>
 <tr><td data-col="模块">感知与计算工具</td><td data-col="运行时操作">区域定位后对有效像素做反投影，再按相机到工具的变换计算局部位置。输出测量值和来源帧</td><td data-col="失效与回退">无有效深度时可返回二维区域，不能自动升级为三维目标。接触或视角改变后重新测量</td></tr>
 <tr><td data-col="模块">环境知识与约束</td><td data-col="运行时操作">带入本次接口约定、工具尺寸、参考图与和当前决策相关的说明书片段</td><td data-col="失效与回退">设备版本改变后使依赖旧配置的几何记录失效。已验证的静态前缀才可复用</td></tr>
 </tbody></table>
-<p><strong>先找事件，再取前后帧。</strong>以 <code>episode_id + command_id</code> 关联发送、开始与结束时刻。执行前取开始前最近的有效观测，执行后取结束后、当前决策截止前已到达的有效观测。保留相机、采集时刻、目标跟踪 ID、标定版本与质量记录。上一轮模型说“已夹住”只是一条历史判断，要另取传感器证据。</p>
-<p>若命令仍在执行，就记录当前进度，保留未完成标记。若只收到旧帧、物体对应丢失或两帧采用不同标定，不能直接相减。可用其他视角、接触信号或更新后的测量补齐。多次抓取同一物体时，以本次接触为起点，避免把前一次成功的画面拼到这一次失败上。</p>
-<h3>一轮取数怎样结束？</h3><p>先保留任务目标、输出接口与当前必要状态，再加入程序选中的观测、历史与工具结果。若超预算，优先移除重复视角和已解决事件，保留决定动作的测量及其来源。必要证据无法同时容纳时，先缩小当前问题或请求补测。记录被丢弃内容，便于复查误判。</p>
-<p>例如第 13 轮，仅看夹爪开度无法确定碗是否随动。程序选入第 44 帧全景、第 49 帧全景及腕图，并给出高度差和开度变化。Sys1 可以据此判断碗与手指的相对关系，再给出下一段目标。<a href="#pairs">在样本查看器中切到第 13 轮</a>可检查每条输入。</p>
-<h3 id="logic-case" class="unit">瓶子试提 · 一次完整的 Sys1 输入</h3>
-<p>总任务是把指定小瓶放进浅盘。机器人已经发出闭合指令并做了一次短试提。下框按五部分展示模型此时应看到的内容。数值为说明关系而设，<strong>不属于 LIBERO 黑碗示范或真机实测</strong>。这里假设夹爪姿态不变，瓶身跟踪点在前后两帧一致。</p>
-<div class="demo s1-input">
-<div class="reader-top">模型可见输入　·　截至本轮决策时刻</div>
-<div class="sheet">
-<h4>1　当前要解决什么问题？</h4>
-<p>通过试提确认目标瓶是否被稳定夹持。确认稳定之前，避免长距离搬运。最终要将指定瓶子放入浅盘。</p>
-<h4>2　哪些物理规则已经知道？</h4>
-<p>夹爪最大开口为 80 mm，瓶身估计宽度为 55 mm。世界坐标系 +Z 向上。采用本工具已标定的工具中心点（TCP）到实际夹持中心的偏移，以下手部高度已换算至夹持中心。开口余量只说明尺寸上可能容纳瓶身。</p>
-<h4>3　刚才做了什么，希望发生什么？</h4>
-<p>上一条命令要求保持夹爪闭合，沿世界 +Z 上移 20 mm。若瓶子随夹爪稳定平移，瓶身应一起上升，瓶身跟踪点相对夹持中心的位置应基本保持。</p>
-<h4>4　实际发生了什么？</h4>
-<table><thead><tr><th scope="col">观测量</th><th scope="col">执行前</th><th scope="col">执行后</th><th scope="col">变化</th></tr></thead><tbody>
-<tr><td data-col="观测量">夹爪高度</td><td data-col="执行前">120 mm</td><td data-col="执行后">139 mm</td><td data-col="变化">+19 mm</td></tr>
-<tr><td data-col="观测量">瓶子高度</td><td data-col="执行前">80 mm</td><td data-col="执行后">81 mm</td><td data-col="变化">+1 mm</td></tr>
-<tr><td data-col="观测量">夹爪开口</td><td data-col="执行前">56 mm</td><td data-col="执行后">12 mm</td><td data-col="变化">−44 mm</td></tr>
-</tbody></table>
-<p>手部实际位移比指令少 1 mm。瓶身相对夹持中心的高度由 −40 mm 变为 −58 mm，相对变化为 −18 mm。</p>
-<p class="s1-trace">视觉证据随测量成对输入。实际运行时附同一次试提前后的全景与可用腕图、来源帧、时间、目标对应及测量可信度。本例只列字段和示意数值，未提供实拍图及置信分数。</p>
-<h4>5　本轮需要求解什么？</h4>
-<p>根据以上条件，决定下一步运动。如果还不能可靠判断，请指出缺少的证据。</p>
-</div></div>
-<p><strong>解读这道题时，要区分两种误差。</strong>第一项只回答机械臂是否执行了抬手命令。第二项才检验瓶子是否跟随。若把指令的 20 mm 当成已经发生的运动，执行偏差就会混入对夹持的判断。</p>
+</details>
+<p><strong>先找事件，再取前后帧。</strong>用 <code>episode_id + command_id</code> 关联指令与实测结果。执行前取开始前最近的有效帧，执行后只用命令完成后、本轮截止前已到达的观测。保留相机、时间、目标跟踪 ID 和标定版本。</p>
+<p>动作未结束时标记进度。目标跟丢、帧过期或标定版本不同，就暂缓计算位移。多次尝试抓同一物体时，从本次接触开始取证。</p>
+<p>预算不足时先去掉冗余视角和已解决的事件，保留关键测量与来源。仍无法容纳时，缩小当前问题或请求补测。记录被丢弃的内容，以便排查误判。</p>
+<p>在<a href="#pairs">黑碗示范第 13 轮</a>，程序选取第 44 帧全景、第 49 帧全景和腕图，配合高度差和开度变化，供 Sys1 判断碗是否随动。</p>
+<h3 id="lift-code">试提时，程序要计算哪些量？</h3>
+<p><a href="#logic-case">瓶子示例</a>中手腕姿态不变，前后跟踪瓶身的同一个点。夹爪是否按指令抬起、瓶身是否随动，要分别计算。</p>
 <div class="formula">手部执行偏差 = Δz<sub>手</sub> − Δz<sub>指令</sub> = 19 − 20 = −1 mm<br>相对高度变化 = Δz<sub>瓶</sub> − Δz<sub>手</sub> = 1 − 19 = −18 mm</div>
-<p>若前后跟踪可靠，测量误差远小于 18 mm，瓶子几乎留在原位，夹爪却明显上升，开口也缩至 12 mm。此时应暂停搬运，检查目标位置和手指接触，再决定如何重抓。若身份跟踪丢失或高度测量不可靠，应先补证据。<strong>这一判断留给 Sys1，输入程序只呈现可核对的关系。</strong></p>
+<p>瓶身相对夹持中心的高度由 −40 mm 变为 −58 mm。判断是否滑脱还要结合测量误差、开度和图像。</p>
+<details id="lift-python" class="fold s1-extra"><summary>试提上下文的 Python 伪代码与手腕旋转处理</summary>
 <p>若手腕发生旋转，改在夹持中心坐标系里比较同一跟踪点的位置。设 R 把夹持系向量转到世界系，p 为同一时刻的世界坐标，每帧先算 <code>r = Rᵀ (p瓶 − p夹持中心)</code>，再比较前后 r。只有单个点随动仍不足以证明完整的刚性夹持，必要时继续检查相对姿态、接触和后续帧。</p>
-<details class="fold"><summary>展开 Python 伪代码 · 哪些计算交给程序？</summary>
-<p>这里以一次试提为例。程序按命令筛选相关历史，对齐观测和时间，做坐标变换、相对位置和动作偏差计算，并将预期与实测并列。每一项都可追溯到输入。代码不查询仿真成功标志。</p>
+<p>程序计算相对运动，保留测量来源。它不能查询仿真成功标志。</p>
 <pre><code>def build_lift_context(task, env, log, now):
     cmd = log.last_relevant_command(task.target, before=now)
     # 只读当前已到达的观测，缺失值与 0 分开保存
@@ -306,7 +372,7 @@ Depth Map           深度图</code></pre>
                 expected=task.expected_change, measured=facts,
                 views=pair.available_images, quality=pair.quality,
                 sources=pair.frame_ids, ask=None)</code></pre>
-<p>有图像、无公制深度时，可以记录二维跟随证据或补充其他测量。缺失量保持为空。历史程序仅在存在对应交互时调用此函数，首次观测直接构造当前目标与可见条件。</p></details>
+<p>有图像、无公制深度时，可以记录二维跟随证据或补充其他测量。缺失量保持为空。仅在历史中存在对应交互时调用此函数，首次观测直接构造当前目标与可见条件。</p></details>
 <h3 id="relations">哪些关系可以跨任务复用？</h3>
 <table><thead><tr><th scope="col">关系</th><th scope="col">在机器人操作中如何体现</th><th scope="col">如何核验</th></tr></thead><tbody>
 <tr><td data-col="关系">空间逻辑</td><td data-col="在机器人操作中如何体现">目标在夹爪左侧，需要向对应的物理方向接近。</td><td data-col="如何核验">说明谁的左侧、参考系和单位。交换相机朝向后检查物理方向。</td></tr>
@@ -316,30 +382,33 @@ Depth Map           深度图</code></pre>
 <tr><td data-col="关系">约束逻辑</td><td data-col="在机器人操作中如何体现">最大开口比可抓部位窄，原接触带不可行。</td><td data-col="如何核验">比较物宽、开口、必要间隙和可达性。可换抓取位置时重新测量。</td></tr>
 <tr><td data-col="关系">目标逻辑</td><td data-col="在机器人操作中如何体现">手里拿起的必须是任务指定的瓶子。</td><td data-col="如何核验">把当前跟踪对象与初始指代、参考图和放置目标对应，排除抓错物体。</td></tr>
 </tbody></table>
-<p>一种值得检验的迁移方式，是在不同机械臂上都让“跟随”表达同一种物理关系，允许各设备使用不同的动作参数。<a href="#lift-variants">只改变结果或目标身份的五组试提样本</a>可以检查模型是否真的用了这些关系。</p>
+<p><a href="#lift-variants">试提结果或物体身份发生变化时，Sys1 的决策应该怎样改变？</a></p>
 </section>
 <section id="solver"><span class="kicker">3.6</span><h2>Sys1 的输出、机器人交互与反馈</h2>
-<p>默认由 Sys2 提供局部目标与约束，Sys1 在一次调用里返回一项当前决策。<strong>动作、补测请求、完成判断</strong>共用同一输入接口。动作直接使用原有数值字段。只有显式的辅助问题才需要事实或像素短答，主路径不要求输出运动理由。执行适配器校验指令并回传结果。</p>
+<p>每次调用，Sys1 选择<strong>动作、补测请求或完成判断</strong>。显式辅助问题才需要事实或像素短答。</p>
 <table><thead><tr><th scope="col">决策</th><th scope="col">结果怎么处理</th><th scope="col">谁接着运行</th></tr></thead><tbody>
 <tr><td data-col="决策">fact / uv</td><td data-col="结果怎么处理">把事实或像素写回本轮答案。像素须带原图参考，深度可用时再测量三维点</td><td data-col="谁接着运行">同一程序重新取数，保持物理时刻</td></tr>
 <tr><td data-col="决策">mm / mrad / grip / ticks</td><td data-col="结果怎么处理">检查形状、单位、当前参考系和可执行范围；只发布本次合法目标</td><td data-col="谁接着运行">机器人交互后返回新帧、实测状态和执行偏差</td></tr>
 <tr><td data-col="决策">need</td><td data-col="结果怎么处理">说明缺失关系与可接受证据。先查有效缓存和当前工具，避免重复发送相同请求</td><td data-col="谁接着运行">能满足时本地补齐。需要新的取数逻辑才转给 Sys2。必要的主动运动作为独立动作记录</td></tr>
 <tr><td data-col="决策">done</td><td data-col="结果怎么处理">提出完成判断，核对可观察的终态条件。离线评分单独使用仿真真值</td><td data-col="谁接着运行">证据不足时继续观察。达到预算仍无法判断就记录未解决，不计成功</td></tr>
 </tbody></table>
-<p><strong>动作失败并不自动触发新程序。</strong>如果两帧已经能确认空抓且新位置可测，Sys1 可以直接修正。若当前图像被遮挡，先补视角。若现有程序反复返回同一遮挡视角，才触发改写。重复请求、两次改写仍失败或超出单回合预算时，保留失败记录。</p>
+<p>确认空抓且新位置可测时，直接修正动作。遮挡时先补视角。程序始终无法取得所需证据时才请求改写。重复请求、两次改写仍失败或超时，都要记录。</p>
+<details class="fold s1-extra"><summary>直接动作、指定问题与自主决策如何比较？</summary>
 <p>把动作偏移、测量过期、程序缺少取数能力分别注入同一初态，核对系统选择了修正动作、刷新观测还是请求改写。分别统计纠正成功率、无效补测率与改写率。这样可以定位失败来自执行、信息取得还是求解。</p>
-<h3>三种职责划分怎么比较？</h3>
 <table><thead><tr><th scope="col">方案</th><th scope="col">谁决定当前问题</th><th scope="col">训练和评测的差别</th></tr></thead><tbody>
 <tr><td data-col="方案">A　直接动作</td><td data-col="谁决定当前问题">每次都要求给出下一步动作</td><td data-col="训练和评测的差别">用相同观测直接监督相对位姿和夹爪命令，作为动作基线</td></tr>
 <tr><td data-col="方案">B　指定问题</td><td data-col="谁决定当前问题">程序给出具体问题，回答后再更新上下文</td><td data-col="训练和评测的差别">可以独立测定位、关系判断与抓取验证。已有 P0 示例采用这种问答与动作交替的方式</td></tr>
 <tr><td data-col="方案">C　自主决策</td><td data-col="谁决定当前问题">程序提供目标、条件和允许的输出。Sys1 选择本轮返回什么</td><td data-col="训练和评测的差别">保留动作、求助和完成等分支。测试时不提前给出正确分支，统计选型错误与闭环成功率</td></tr>
 </tbody></table>
 <p><strong>建议先验证 B 能否帮助 C。</strong>训练时混入指定问题和自主决策，部署时允许 Sys1 根据证据选择行动或补测。若给了“判断抓取是否成功”的问题，答对只能说明会判断。要证明会自主求解，还要去掉提示，检查它能否在同样的状态下主动核验。</p>
-<details class="fold"><summary>哪些设计还需要实验决定？</summary><p>计划保留三个独立对照。① Sys2 只给任务目标，或给出细粒度运动约束。② 由问题指定输出类型，或由 Sys1 自选。③ 直接输出决策，或先写一句可核验的事实。每次仅改变其中一项。候选抓点若由工具提供，还要单列无候选条件下的自由预测结果。</p></details>
+</details>
+<details class="fold s1-extra"><summary>哪些设计还需要实验决定？</summary><p>计划保留三个独立对照。① Sys2 只给任务目标，或给出细粒度运动约束。② 由问题指定输出类型，或由 Sys1 自选。③ 直接输出决策，或先写一句可核验的事实。每次仅改变其中一项。候选抓点若由工具提供，还要单列无候选条件下的自由预测结果。</p></details>
 </section>
 <section id="data"><span class="kicker">3.7</span><h2>数据设计与生产</h2>
-<p>以一次决策作为监督单元，以原始轨迹作为划分单元。先核验来源并划分，再在训练划分内复算动作和生成条件变体。最后用部署时相同的上下文程序重建模型可见输入。教师代码和真值只在有权限的离线环节使用。</p>
-<h3 id="sources" class="unit">3.7.1　多源数据的监督边界</h3>
+<p>按原始轨迹划分数据，按一次决策制作一条监督记录。在线输入只用当时可见的证据。专家动作和仿真真值留给离线制标与评测。</p>
+<h3 id="sources" class="unit">3.7.1　不同数据能监督什么？</h3>
+<p>仿真提供相对动作、干预与恢复。真机和手持示范补充接触及执行反馈。视频与图文可用于指代、空间关系和可见事实。没有可靠尺度时不标注毫米级位移。</p>
+<details class="fold s1-extra"><summary>六类数据的监督边界与入库校验</summary>
 <table><thead><tr><th scope="col">来源</th><th scope="col">可生成的监督</th><th scope="col">入库前检查</th></tr></thead><tbody>
 <tr><td data-col="来源">LIBERO 等仿真</td><td data-col="可生成的监督">目标位置、相对动作、成对干预、失败恢复</td><td data-col="入库前检查">保存初态和种子。隐藏状态只在离线制标与评分时读取，在线程序只用允许的传感器</td></tr>
 <tr><td data-col="来源">UMI 手持示范</td><td data-col="可生成的监督">相对工具运动、夹爪事件和抓放时序</td><td data-col="入库前检查">校准相机到工具的固定变换，检查尺度、同步和跟踪丢失。缺少基座标定时只保留相对标签</td></tr>
@@ -349,8 +418,9 @@ Depth Map           深度图</code></pre>
 <tr><td data-col="来源">Agent 交互日志</td><td data-col="可生成的监督">可验证的局部问题、短答、工具观测与执行结果</td><td data-col="入库前检查">按求解事件切片。过滤未来状态和策略代码，错误尝试可保留为历史，不直接模仿</td></tr>
 </tbody></table>
 <p>每条记录通过格式、时间、坐标系和证据来源四项校验。按任务与标签类型抽查，保存失败原因。强模型可生成候选问题和短答，动作由几何、回放或专家复核。具体数据入口见<a href="datasets.html#catalog">第 08 章数据集汇总</a>。</p>
+</details>
 <h3 id="pairs" class="unit">3.7.2　从一段示范拆出 69 条监督记录</h3>
-<p>用 <a href="p0.html#demo">桌面中央黑碗抓放</a> 的同一条示范复算。26 个观测时刻包含 25 段动作和末帧。按每次求解拆开，共有 42 条事实短答、1 条补测请求、25 条相对动作和 1 条完成判断。它们来自同一条轨迹，切分数据时必须放在同一组。</p>
+<p><a href="p0.html#demo">黑碗抓放示范</a>共有 26 个观测时刻，拆成 42 条事实短答、1 条补测请求、25 条相对动作和 1 条完成判断。69 条记录来自同一轨迹，划分时始终放在一组。</p>
 <div class="demo inspector" id="reader" hidden>
 <div class="reader-top"><label for="turn">观测时刻</label><select id="turn"></select></div>
 <div class="sheet">
@@ -366,12 +436,13 @@ Depth Map           深度图</code></pre>
 </div>
 <details class="fold"><summary>展开本次输入 JSON　·　不计算损失</summary><pre id="rawInput"></pre></details>
 </div></div>
-<p><strong>第 6 轮有三次求解。</strong>第 20 帧先给全景，标注要求补腕图。加入同一帧腕图后再描述碗沿和夹爪的关系。最后把已有短答写回，监督从第 20 帧到第 24 帧的相对目标。三次求解只对应一次运动，动作时长标签为 4 × 50 ms。第 24 帧的图像和实测位姿都不能出现在第 20 帧输入里。</p>
-<p><strong>标注来源有区别。</strong>图像和末端状态来自示范，动作由相邻选定帧复算。示例中的问题、短答和求助由离线示例程序编排，用来检查接口。训练前还需核验求助是否必要、事实是否可见。这里没有在线模型成绩，也不能由专家轨迹推断模型可自主完成任务。</p>
+<p><strong>第 6 轮有三次求解。</strong>第 20 帧先请求腕图，再描述碗沿与夹爪的关系，最后给出从第 20 帧到第 24 帧的动作。三次求解对应一次运动，时长标签为 4 × 50 ms。第 24 帧只用于复算标签和之后的观测。</p>
+<p>图像与状态来自示范，动作由位姿复算。问答和补测由离线程序编排，用于检验接口，仍需核验，不能作为模型闭环成绩。</p>
 <p><a href="p0.html#sources">数据许可与原始任务</a>　<a href="p0_demo.py">离线制标代码</a>　<a href="p0.html#run">复算与回放命令</a></p>
 <h3 id="labels" class="unit">3.7.3　相对位姿与动作制标</h3>
-<h3>一条样本保存三个部分</h3>
-<p>按一次模型调用保存一条记录。以下保留第 6 轮原始动作样本的存储格式，图像字段引用原始帧。加载器把引用替换为对应图像，只有 input 进入当前请求，target 用作训练答案。</p>
+<p><code>input</code> 只放当时可见的条件，<code>target</code> 记录本次监督答案，<code>meta</code> 保存来源与评分信息。</p>
+<details class="fold s1-extra"><summary>第 6 轮完整 JSON 与扩展字段</summary>
+<p>下面是第 6 轮的动作样本。加载器将图像引用替换为对应原图。</p>
 <pre><code>{
   &quot;meta&quot;: {
     &quot;episode&quot;: &quot;demo_0&quot;,
@@ -411,11 +482,13 @@ Depth Map           深度图</code></pre>
 }</code></pre>
 <p><code>meta</code> 只给加载器、审计和评分使用。生产数据额外登记原始轨迹哈希、变体组、设备版本、样本划分、程序哈希和标注状态。每一轮只加载 <code>images</code> 列出的图像，不能把磁盘中的全部相机帧自动附上。</p>
 <p>扩展时在 <code>input</code> 中加入 <code>detailed_task</code>、<code>expected_change</code>、<code>constraints</code> 和 <code>relations</code>。每条关系关联对象、事件、参考系、观测来源和有效性。将构造版本、监督来源、样本组别与评分证据保存在 <code>meta</code>。历史 69 条示范只用来复算接口，新增字段从新采集的可见前缀生成。</p>
-<h3>相对动作的坐标系与时间</h3>
+</details>
+<details class="fold s1-extra"><summary>工具系相对动作公式与时间对齐</summary>
 <p>设 p<sub>i</sub> 是时刻 i 的工具中心在世界系中的位置（米），R<sub>i</sub> 把工具向量转到世界系。选取未来时刻 j，将目标写回时刻 i 的工具系。旋转使用轴角旋转向量，单位为毫弧度。</p>
 <div class="formula">Δp<sub>mm</sub> = 1000 R<sub>i</sub><sup>⊤</sup>(p<sub>j</sub> − p<sub>i</sub>)<br>Δr<sub>mrad</sub> = 1000 rotvec(R<sub>i</sub><sup>⊤</sup> R<sub>j</sub>)<br>ticks = j − i　·　Δt = 50 × ticks ms</div>
 <p>在这份数据里，图像 i 已经包含动作 i 的执行结果。截取动作 i+1 到 j，检查夹爪指令是否一致。<code>grip=-1</code> 表示张开，<code>+1</code> 表示闭合。遇到开合切换就分段。其他数据集先核对时序约定和采样率。</p>
-<details class="fold"><summary>查看动作制标与反向校验伪代码</summary>
+</details>
+<details class="fold s1-extra"><summary>查看动作制标与反向校验伪代码</summary>
 <pre><code># p 以米计，R 为 scipy Rotation，a 为原始动作
 def label(p, R, a, i, j):
     g = a[i + 1:j + 1, -1]
@@ -433,7 +506,8 @@ def label(p, R, a, i, j):
                 grip=int(g[0]), ticks=j-i)</code></pre>
 <p>位移范数 90 mm、转角范数 400 mrad 和 2–10 步来自当前 P0 接口。逆变换检查用于排除单位、乘法方向等制标错误。另需从原状态执行目标并测量到达误差，检验控制器能否重现示范。</p></details>
 <h3 id="motion-labels">如何制作运动描述输入，避免泄漏下一步动作？</h3>
-<p><a href="papers/egolap.html#labels">EgoLAP</a> 提供了从轨迹描述动作和解释意图的思路，<a href="papers/pi1.html#motion">π1</a> 描述短时间内希望改变的物理关系。Dhow S1 将运动意图放在输入端。以<a href="#pairs">第 6 轮黑碗示范</a>为例，区分决策当时可构造的描述和事后复算的标签。</p>
+<p>借鉴 <a href="papers/egolap.html#labels">EgoLAP</a> 的轨迹标注和 <a href="papers/pi1.html#motion">π1</a> 的运动描述。Sys2 只看当前及历史观测，先写明要改变、保持和复核的关系。未来帧只用于复算动作和验证可行性。</p>
+<details class="fold s1-extra"><summary>黑碗示范 · 可见事实、输入描述与动作标签</summary>
 <table><thead><tr><th scope="col">记录</th><th scope="col">黑碗示范第 6 轮</th><th scope="col">训练时怎么用</th></tr></thead>
 <tbody>
 <tr><td data-col="记录">当时可见的事实</td><td data-col="黑碗示范第 6 轮">腕图可见中央黑碗的碗沿，夹爪张开。</td><td data-col="训练时怎么用">只查第 20 帧及此前输入。仅有正面图且间距不明时，保留原来的补腕图请求。</td></tr>
@@ -441,20 +515,22 @@ def label(p, R, a, i, j):
 <tr><td data-col="记录">动作描述 · 离线</td><td data-col="黑碗示范第 6 轮">工具系平移约为 (+11.5, −2.0, +46.0) mm，夹爪保持张开。</td><td data-col="训练时怎么用">由 20 → 24 帧的位姿标签转换。用于离线质检数值标签。不能写进第 20 帧的任务描述。</td></tr>
 <tr><td data-col="记录">执行目标 · 原标签</td><td data-col="黑碗示范第 6 轮"><code>mm / mrad / grip / ticks</code> 保留原精度，时长 4 × 50 ms。</td><td data-col="训练时怎么用">按上文逆变换复核，交给同一执行器。语言舍入值不参与控制。</td></tr>
 </tbody></table>
-<details class="fold"><summary>从原始示范到运动输入，怎样避免泄漏未来？</summary>
+</details>
+<details class="fold s1-extra"><summary>防止未来信息泄漏的三项校验</summary>
 <p><strong>先划分，再切段。</strong>按原始轨迹和本体分组，划分后才做改写。保留起始帧、结束帧、坐标系、单位、时间戳和夹爪事件。沿用 P0 的 2–10 步分段规则，遇到明显转向时额外检查插值偏差。EgoLAP 约一秒的语言动作和本例 200 ms 的运动段各用自己的时间尺度。</p>
 <p><strong>分开生成，事后核验。</strong>先截断至决策时刻，使用与部署相同的 Sys2 和可见接口构造局部任务，把输入与来源固定下来。另一路允许用专家轨迹和未来帧复算动作，检查它是否满足当时约束。两路不匹配时记录冲突，不能按未来动作反改描述。若另行采集与描述一致的可行示范，需保留新来源。滑落或成功只在有对应观测后进入历史。</p>
 <p><strong>检查输入边界。</strong>替换未来帧、动作真值和教师答案，重新构造在线输入。若当前输入随之变化，就排查缓存或字段泄漏。只含视频且无可靠尺度的数据可用于接触和支撑关系，不能生成毫米级真值。</p></details>
-<h3>其他输出如何标注？</h3>
+<details class="fold s1-extra"><summary>事实、像素、补测、完成与恢复动作如何标注？</summary>
 <table><thead><tr><th scope="col">输出</th><th scope="col">标注依据</th><th scope="col">不确定时的处理</th></tr></thead><tbody>
 <tr><td data-col="输出">fact / uv</td><td data-col="标注依据">核对当前可见物体或表面点。原始全景像素从左上角起，P0 范围为 0–127</td><td data-col="不确定时的处理">裁剪和缩放后同步变换坐标。遮挡且无其他证据时不编造点</td></tr>
 <tr><td data-col="输出">need</td><td data-col="标注依据">明确哪项观测能区分两种不相容的动作，并验证补测能消除歧义</td><td data-col="不确定时的处理">单凭模型答错或置信度低不能判为缺条件</td></tr>
 <tr><td data-col="输出">done</td><td data-col="标注依据">核查任务约束、执行后观测和离线成功判据，保留接近完成但仍未放稳的负例</td><td data-col="不确定时的处理">仅有隐藏状态可确认时不监督可见的完成判断</td></tr>
 <tr><td data-col="输出">恢复动作</td><td data-col="标注依据">从同一失败状态继续采集专家纠正轨迹，复算新目标并回放</td><td data-col="不确定时的处理">没有纠正示范时只监督可核验的失败事实，不复用原来的成功动作</td></tr>
 </tbody></table>
+</details>
 <h3 id="logic" class="unit">3.7.4　用成组样本检验条件、逻辑与恢复</h3>
-<h3 id="lift-variants">同一个试提动作，五种不同的正确决策</h3>
-<p>把每条数据写得条理清楚，仍无法证明模型真正使用了这些关系。可以把一次抓取尝试扩成一组对照。以下是拟采集的五种结果，<strong>每组均要求上升 20 mm，且手部实测都上升 20 mm</strong>。这是与 3.5 不同的一组理想化数值。其余运动条件假定可行，短时测量误差小于示例中的变化。</p>
+<h3 id="lift-variants">同一个试提动作，五种不同的决策</h3>
+<p>以下是五种拟采集的结果。与<a href="#logic-case">开头示例</a>不同，这里统一设定夹爪接到上升 20 mm 的指令，也实际升了 20 mm。其余条件可行，假设能可靠分辨 10 mm 的相对滑移。</p>
 <div id="lift-lab" class="demo inspector" hidden>
 <div class="reader-top">试提对照　·　先看证据，再核对判断</div>
 <div class="sheet">
@@ -470,6 +546,7 @@ def label(p, R, a, i, j):
 </div>
 <details id="lift-reveal" class="fold"><summary>查看参考决策和依据</summary><p><strong id="lift-result"></strong></p><p id="lift-why"></p></details>
 </div></div>
+<details class="fold s1-extra"><summary>并排查看 A–E 五种结果与参考决策</summary>
 <table id="lift-matrix"><thead><tr><th scope="col">样本</th><th scope="col">夹爪变化</th><th scope="col">物体变化</th><th scope="col">其余可见证据</th><th scope="col">参考决策</th></tr></thead><tbody>
 <tr><td data-col="样本">A</td><td data-col="夹爪变化">+20 mm</td><td data-col="物体变化">+20 mm</td><td data-col="其余可见证据">指定瓶，瓶底离桌。多帧中两指与瓶身的相对位置保持，开口稳定。</td><td data-col="参考决策">继续搬运</td></tr>
 <tr><td data-col="样本">B</td><td data-col="夹爪变化">+20 mm</td><td data-col="物体变化">0 mm</td><td data-col="其余可见证据">指定瓶仍在桌面。手已抬起，两指收至闭合限位。</td><td data-col="参考决策">重新定位抓取</td></tr>
@@ -478,21 +555,23 @@ def label(p, R, a, i, j):
 <tr><td data-col="样本">E</td><td data-col="夹爪变化">+20 mm</td><td data-col="物体变化">+20 mm</td><td data-col="其余可见证据">指间物体稳定随动。任务指定白标瓶，跟踪与当前图像均显示手中为蓝标瓶。</td><td data-col="参考决策">停止当前搬运并纠正目标</td></tr>
 </tbody></table>
 <p>A 和 E 的相对位移相同，却需要作出不同选择。A 和 C 都有“瓶子上升”的证据，仅凭这一个事实也无法决定能否搬运。D 是观测缺失，不能把未知位移记为 0 mm。表格末列是便于阅读的决策语义，实际训练使用经过复核的动作、请求或完成标签，不要求模型生成解释。</p>
-<h3>怎样在仿真里生产这组数据？</h3>
+</details>
+<details class="fold s1-extra"><summary>如何在仿真中采集成功、空抓、滑移、遮挡和错抓？</summary>
 <ol>
 <li><strong>先锁定来源。</strong>在已划分的训练场景里保存可恢复的试提前状态、目标指代、随机种子和工具配置。为相同物理起点的所有分支分配同一组 ID。瓶子是设计示例，首轮可在已有的黑碗场景复用相同判据。</li>
 <li><strong>让结果真实发生。</strong>保持试提指令一致，改变接触位置或初始抓持，重新执行并采集成功、空抓和滑移。用实测值入库，单列手部跟踪偏差，不强行改写成表中的整数。抓错目标需要场景里真实存在且可区分的干扰物。</li>
 <li><strong>单独制造缺证对照。</strong>取不同真实结果，遮掉决定性视角，并同步清理足以区分结果的派生值、缓存和短答。检查是否仍有其他可靠证据，再为需要补测的情形构造请求。补回原始视角后重新决策。主动移动相机时按新状态制标。</li>
 <li><strong>隔离参考答案。</strong>仿真隐藏状态只供离线核验物体身份、支撑与相对运动。模型看不到 A–E 类别、组 ID 和未来结果。不能验证的恢复动作留空，保留可核实的事实或补测标注。</li>
 </ol>
-<h3 id="intervention-tests">怎样判断模型学会了使用这些关系？</h3>
+</details>
+<h3 id="intervention-tests">三种条件干预如何计分？</h3>
 <table><thead><tr><th scope="col">干预方式</th><th scope="col">模型应有的响应</th><th scope="col">计分口径</th></tr></thead><tbody>
 <tr><td data-col="干预方式">改变关键条件</td><td data-col="模型应有的响应">把稳定随动改为持续滑移，或只改变任务指定的瓶子。正确决策应随之改变。</td><td data-col="计分口径">在参考决策确定不同的配对中，统计两边都正确的比例。只改变答案不能得分。</td></tr>
 <tr><td data-col="干预方式">改变无关条件</td><td data-col="模型应有的响应">换背景、改写同义指令或调整候选顺序，任务指代和可行集合保持不变。</td><td data-col="计分口径">统计两边均正确且物理效果等价的比例。允许数值不同的合法动作，排除恒定错误。</td></tr>
 <tr><td data-col="干预方式">删除必要条件</td><td data-col="模型应有的响应">先知道、再缺失、最后补回。证据不足时请求能消除歧义的观测，补回后恢复决策。</td><td data-col="计分口径">报告三次全部正确的组占比、请求有效率、补回后正确率。另测删除冗余项时的误求助率。</td></tr>
 </tbody></table>
 <p>五种典型结果用于展示决策边界。严格检验单一关系时，另外生成只改一个因素的配对，例如保留同一段抓白标瓶的画面，仅将任务改成取蓝标瓶。只有两种任务都与场景一致，这个配对才有效。</p>
-<h3>换了坐标轴和单位，物理目标还一致吗？</h3>
+<details class="fold s1-extra" id="axis-check"><summary>轴向与单位对照 · 同样向右移动 50 mm</summary>
 <p>训练前先按原始轨迹分组。保持任务和物理目标不变，改变一项接口描述或可见证据，再分别生成新输入和新标签。下面是一组独立的接口测试，模型须按给定接口编码向右 50 mm 的位移。这个测试单独运行，不改变上面的 P0 工具系约定。</p>
 <table><thead><tr><th scope="col">变体</th><th scope="col">模型能看到的条件</th><th scope="col">预期结果</th></tr></thead><tbody>
 <tr><td data-col="变体">原条件</td><td data-col="模型能看到的条件">X 正向向右，单位 m</td><td data-col="预期结果">输出 +0.05</td></tr>
@@ -503,14 +582,16 @@ def label(p, R, a, i, j):
 <tr><td data-col="变体">冗余证据</td><td data-col="模型能看到的条件">去掉显式方向，但已有记录能确定轴向</td><td data-col="预期结果">继续给出正确动作，检查是否过度求助</td></tr>
 </tbody></table>
 <p><strong>欠定样本的判据。</strong>若两个环境产生相同的可见输入，而该题在两个环境中可接受的任务动作集合没有交集，才有证据说明必须补条件。还要检查历史短答、缓存、文件名和工具派生量是否间接暴露了答案。存在多个可行抓点时允许多解。</p>
-<h3>第一批样本如何生产？</h3>
+</details>
+<details class="fold s1-extra"><summary>第一批样本 · 从 200 个状态生成 600 条记录</summary>
 <ol>
 <li>在训练划分选 10 个任务，每个任务采 20 条成功轨迹。每条选择一个可恢复状态作为起点，目标是 200 个有效组。先锁定开发集和测试集。</li>
 <li>从同一起点生成完整、缺失、补回三条记录。完整组监督动作，缺失组监督具体请求，补回组重新求解。若补测产生物理运动，在新起点重做专家标签。三条共享组 ID。</li>
 <li>未通过欠定核验的样本移到冗余证据对照或剔除。600 条是有效三元组的目标数量，记录实际通过率与补采量。候选顺序、背景纹理、同义改写等对照另计。</li>
 <li>恢复训练集中的接近状态，扰动目标位置或抓取点，采集空抓、滑落、成功三类结果。把状态变化与夹爪开度、前后图像对齐。能直接纠正就接专家恢复动作，缺少决定性证据才标求助。</li>
 </ol>
-<details class="fold"><summary>长程任务还要检查哪些成对变化？</summary>
+</details>
+<details class="fold s1-extra"><summary>长程任务还要检查哪些成对变化？</summary>
 <p>把可通行路径从上侧切换到下侧时，重新规划并回放可行轨迹。同步交换地图和通知里的区域编号时，物理路线应保持不变。打乱候选抓点次序时，按物理位置跟踪选中的抓点。对多条合法路线分别保存示范，避免在障碍物中间构造平均路线。</p></details>
 </section>
 <section id="loss"><span class="kicker">3.8</span><h2>训练范式与每一步的监督信号</h2>
@@ -520,8 +601,9 @@ def label(p, R, a, i, j):
 <tr><td data-col="阶段">P2　补齐失败分布</td><td data-col="交给模型学习的内容">用当前策略访问失败状态，再由专家或可验证的仿真策略生成纠正记录，与原始数据混合</td><td data-col="进入下一阶段前检查">分开报告首次成功、失败后恢复、过度求助及通用能力变化</td></tr>
 <tr><td data-col="阶段">可选 RL</td><td data-col="交给模型学习的内容">仅当局部决策准确、长程仍反复失败时，在同一组初态比较终局奖励与可核验的逐轮进度</td><td data-col="进入下一阶段前检查">隐藏进度只进入后台评分；防止仅接近目标或反复抓放就能持续得分</td></tr>
 </tbody></table>
-<p>短事实仅用于可以单独验证的辅助问题。例如“夹爪抬高，碗底仍在桌面”可由前后帧核验。保留这条事实与直接输出动作两套监督，轨迹、输入证据和评测初态保持一致。长篇教师推理和完整 Agent 程序不作为首版标签。</p>
-<p>第一版按一次求解生成一条因果语言模型样本。保留程序选择的历史，包括之前的决策、执行结果和本轮已得到的短答。把图像与文本送进原生多模态对话模板，训练目标是当前 assistant 的短 JSON。这样同一帧可以出多条样本，每条只监督一个输出。</p>
+<p>每次调用只监督当前短答或决策。历史中的图像、指令、执行反馈和已得到的短答都作为输入。辅助题只标可核验的事实，例如“夹爪抬高，碗底仍在桌面”。</p>
+<details class="fold s1-extra"><summary>多轮损失、标签掩码与第 6 轮示例</summary>
+<p>使用原生多模态对话模板。一个观测时刻可对应多条样本，每条只对当前 assistant 的 JSON 和结束符计算交叉熵。</p>
 <div class="formula">L = − ∑<sub>n</sub> m<sub>n</sub> log p<sub>θ</sub>(w<sub>n</sub> | w<sub>&lt;n</sub>) / ∑<sub>n</sub> m<sub>n</sub></div>
 <p>m 只在当前答案和结束符上为 1。系统提示、细粒度任务、规则、关系、图片占位、问题、历史回答和补齐位置都为 0。若采用常见的标签忽略值 −100，可按下面的方式检查。由模型内部做因果移位时，加载器不再额外移动标签。</p>
 <pre><code># 模板编码时同时记录答案区间，索引基于视觉 token 展开后的序列
@@ -532,8 +614,10 @@ assert decode(labels[start:stop]) == target + end_token
 assert (labels[:start] == -100).all()
 assert (labels[stop:] == -100).all()</code></pre>
 <p>以第 6 轮最后一条为例，前一次关于腕图的事实短答已经进入输入，这次只对位姿、夹爪命令和时长的 JSON 计损失。闭环验证改用模型自己生成的历史，另报提供正确历史时的分数，观察误差如何累积。</p>
-<h3 id="motion-training">训练时如何把运动描述放在输入端？</h3>
-<p>给定同一可见前缀，把 Sys2 的局部目标、改变项、保持项和复核条件写进输入，动作题设置 <code>ask=None</code>。只对本轮实际需要返回的短 JSON 和结束符计算损失。Sys1 无须先生成 <code>intent</code> 或一段 Motion Reasoning。动作后的实测反馈要等下一次观测到达再写入历史。</p>
+</details>
+<h3 id="motion-training">运动描述作为输入，动作作为监督</h3>
+<p>Sys2 提供局部目标、改变项、保持项和复核条件。动作题设为 <code>ask=None</code>，Sys1 直接给出决策。执行结果在下一轮观测到达后写入历史。</p>
+<details class="fold s1-extra"><summary>伪代码 · 独立生成上下文和动作标签</summary>
 <pre><code># 两条管线只在形成监督样本时相遇
 prefix = observations.available_until(t)
 D, G = sys2.build_or_reuse(task, env, prefix, feedback_before_t)
@@ -543,9 +627,11 @@ if verified_compatible(context, target):
     train_turn(context, target, loss_on="current_answer_and_eos")
 else:
     log_conflict(episode, t)         # 不用标签改写 D</code></pre>
-<p>先对照总任务与细粒度任务，再固定任务描述，比较直接决策与先回答一个可核验事实再决策。事实只描述当前可见证据。在线使用模型实际产生的历史，同时记录真值回填对照。对齐更新步数和有效监督 token，分开记录 Sys2 调用、工具时延与 Sys1 解码开销。</p>
-<p><a href="libero.html#motion-cot">04 章已有的意图问答与回读实验</a>保留为比较项。03 的默认路径由 Sys2 提供运动描述，独立评估 <a href="libero.html#cross-arm">留出机型</a> 的恢复率、局部动作质量和等待时间。</p>
-<h3>首轮试训配置建议</h3>
+</details>
+<p>先比较总目标与细粒度任务，再固定任务描述，比较直接决策与先回答一条事实再决策。回放时分别使用标准答案与模型自己的历史。对齐更新步数和有效监督 token，记录各模块耗时。</p>
+<p><a href="libero.html#motion-cot">04 的意图问答与回读</a>作为对照。另报<a href="libero.html#cross-arm">留出机型</a>上的恢复率、动作质量与等待时间。</p>
+<p><strong>首轮试训建议</strong>　先冻结 27B 基座跑基线，再试 LoRA。先用 16 条样本检查拟合能力，再用计划采集的 600 条记录验证模型能否利用条件。</p>
+<details class="fold s1-extra"><summary>首轮配置 · 参数更新、优化器、采样与验证</summary>
 <p>以下数值是便于复现实验的起点，尚未实测。600 条三元组样本先用于检验数据流程和条件利用能力，不足以证明跨本体泛化。</p>
 <table><thead><tr><th scope="col">项目</th><th scope="col">第一轮建议</th><th scope="col">验证方法</th></tr></thead><tbody>
 <tr><td data-col="项目">冻结基线</td><td data-col="第一轮建议">固定原生 27B 级 Qwen VLM，记录权重版本、processor、对话模板和生成参数</td><td data-col="验证方法">先运行相同的开发初态，单独定位取数、求解、执行错误</td></tr>
@@ -554,13 +640,14 @@ else:
 <tr><td data-col="项目">采样</td><td data-col="第一轮建议">首批按任务均衡，从每个有效组三种条件各取一次。引入其他来源后先试 50% 动作、20% 感知空间、15% 交互判断、15% 求助与恢复</td><td data-col="验证方法">按记录数统计，按主标签去重，单列各来源有效 token 数。配比改变时匹配总监督预算</td></tr>
 <tr><td data-col="项目">输出与对照</td><td data-col="第一轮建议">原生自回归生成数值和短文本，先比较直接回答与增加一条可核验事实</td><td data-col="验证方法">先报告 JSON 解析率与接口合规率，再测物理误差。辅助事实只允许使用当时可见证据</td></tr>
 </tbody></table>
-<details class="fold"><summary>等价答案与后续结构优化</summary>
+</details>
+<details class="fold s1-extra"><summary>等价答案与后续结构优化</summary>
 <p>多个合法动作各保留一条可执行示范，评测按约束和真实结果判定。在选项有限且能枚举所有合法答案 V 的任务中，可另测集合损失 L = −log ∑<sub>i∈V</sub> p<sub>θ</sub>(i | C)。候选均不可行与缺信息分别标注。</p>
 <p>若数值偏差主导失败，再对照连续回归头。若生成耗时过高，先量化视觉编码、前缀缓存命中与解码耗时，再比较并行解码或 Jev。只有长程策略错误在修正取数和监督之后仍持续出现，才另做仿真强化学习实验。</p></details>
 </section>
 <section id="freeze"><span class="kicker">3.9</span><h2>对照实验与 Scaling 验证</h2>
-<h3>怎样分离上下文构造与模型训练的收益？</h3>
-<p>将冻结模型与 SFT 模型分别接到固定上下文和动态上下文上，得到四组结果。以相同初态的配对成功率比较。如果开发集每组 30 回合，完整交叉比较共 120 回合，其中前两组沿用冻结基座的 60 回合。另加全部可用证据组时单独计预算。</p>
+<p>固定 30 个开发初态，交叉比较冻结基座与 SFT 模型、固定输入与动态输入，共 120 回合。前 60 回合沿用 <a href="libero.html#pilot">04 的开发实验</a>。另加全证据组时单独统计。</p>
+<details class="fold s1-extra"><summary>分离取数与训练收益 · 交互效应、对照组和指标</summary>
 <div class="formula">交互效应 = (SFT 动态 − SFT 固定) − (冻结动态 − 冻结固定)</div>
 <p>正值意味着微调后使用动态上下文带来的增益更大。还要检查输入长度、额外观测和工具调用，按任务及初态报告配对结果和区间。30 个初态主要用于诊断，无法单独支撑跨本体泛化结论。</p>
 <p>沿用 <a href="libero.html#pilot">04 章的 60 回合开发实验</a>。3 个开发任务各取 10 个固定初态，每个初态用冻结模型运行固定和动态上下文两组。每回合最多 90 秒，动态组最多两次程序改写。先验证输入构造，再用相同开发初态评估训练增益。</p>
@@ -571,31 +658,65 @@ else:
 <tr><td data-col="比较">固定程序 vs 按需修订</td><td data-col="保持一致的条件">复用首次生成的同一个程序，允许相同工具</td><td data-col="重点指标">补回后正确率、空抓后恢复率、改写次数与额外延迟</td></tr>
 </tbody></table>
 <p><strong>统计口径。</strong>求助召回率的分母是确认必须补测的样本数，误求助率的分母是条件充分的样本数。恢复率按全部可恢复失败回合统计，同时报告数量。平移误差用工具系欧氏距离，旋转误差用预测与参考旋转的相对转角。存在多解时以任务成功和约束满足为主。格式错误与超时保留在总回合中。另报端到端时延中位数与 P95。</p>
-<h3 id="scaling" class="unit">Scaling 时，哪些经验应该共享同一种逻辑？</h3>
-<p>从两种假想的数据集开始。数据集 A 有 100 万条机器人轨迹，每条包含图像、语言、状态和动作。数据集 B 有 100 万条具身求解样本，每条说明求解目标、必要的环境规则、相关物理证据、条件之间的关系、历史决策与执行反馈，以及可验证的局部决策。</p>
-<p>直接比较这两个数字会混淆样本和轨迹。一条轨迹可能产生许多训练样本。以黑碗示范为例，26 个观测时刻可以拆成 69 条记录。真正要问的是，<strong>从同一批交互中抽取相同的决策时刻，只改变表达这些经验的方式，新的数据会不会更有助于迁移？</strong></p>
-<p>同样是向上抬手，工具安装方向不同会改变指令的符号。若参考系、作用对象和事件先后均未交代，新增样本可能给出表面矛盾的监督。保留转换规则和接触结果，能让“瓶身相对手稳定”在不同设备上表达同一件事。如同解一道数学题，求解者要知道每一个数值代表哪个变量，变量之间满足哪些关系。</p>
+</details>
+<h3 id="scaling" class="unit">同样的交互数据，怎样组织更有利于迁移？</h3>
+<p>100 万条轨迹和 100 万条求解样本不能直接比较。一条黑碗轨迹就能拆成 69 条记录。<strong>在同一批轨迹、相同决策时刻和训练预算下，比较四种输入方式。</strong></p>
 <table><thead><tr><th scope="col">实验组</th><th scope="col">每个决策时刻的输入</th><th scope="col">相邻两组比较什么</th></tr></thead><tbody>
 <tr><td data-col="实验组">A　原始轨迹</td><td data-col="每个决策时刻的输入">总任务、相同的观测帧与机器人状态、历史命令、输出接口。</td><td data-col="相邻两组比较什么">建立从原始交互直接预测局部决策的基线。</td></tr>
 <tr><td data-col="实验组">A′　证据平铺</td><td data-col="每个决策时刻的输入">在 A 上补入可用规则、执行回读、测量、来源和预期变化，将数值及派生量按来源逐项列出。</td><td data-col="相邻两组比较什么">A → A′ 测补充证据与确定性计算的合计收益。</td></tr>
 <tr><td data-col="实验组">B　关系组织</td><td data-col="每个决策时刻的输入">保留 A′ 的所有字段、数值、单位、时间、来源、指代和图片。按同一对象、同一事件、预期与实测重新编排。</td><td data-col="相邻两组比较什么">A′ → B 单测组织方式，禁止多给测量、结论或工具调用。</td></tr>
 <tr><td data-col="实验组">B＋　细粒度任务</td><td data-col="每个决策时刻的输入">在 B 上加入本轮可验证的接近侧、接触区、保持项和复核点。</td><td data-col="相邻两组比较什么">B → B＋ 测解空间约束。另在 A′ 上加同一描述，检查两因素是否相互依赖。</td></tr>
 </tbody></table>
+<details class="fold s1-extra"><summary>Scaling 曲线 · 10%、30%、100% 训练数据与留出评测</summary>
 <p><strong>如何画出可比较的曲线？</strong>先按原始任务、轨迹与设备划分，锁定留出集。用同一训练池中嵌套的 10%、30%、100% 轨迹做三档试验，每档各组使用相同初态、决策时刻、可验证目标、基座、优化设置和监督预算。A′ 与 B 额外核对两边字段值集合相同，匹配输入 token 与视觉预算。对齐训练计算量的结果和对齐样本数的结果分开报告。</p>
 <p>横轴分别标出独立轨迹数与训练计算量，纵轴分别画已见任务、留出任务、留出本体的成功率，以及<a href="#intervention-tests">三类条件干预</a>的整组正确率。用相同随机种子配对，按原始轨迹或任务分组估计区间，避免把同一轨迹切出的几十条记录当成独立证据。同步跟踪通用 VLM 能力和端到端时延。</p>
-<p><strong>如何解释结果？</strong>若只有 A′ 超过 A，收益可能来自补充测量。若 B 在等信息条件下超过 A′，且对关键和无关变化都响应正确，才支持关系组织有用。若优势随规模扩大并出现在未见任务和本体上，才进一步支持 Scaling 假设。只有单一规模上的增益，无法说明曲线斜率发生变化。</p>
-<h3 id="latency">怎样定位多轮决策的时延？</h3>
+</details>
+<p>A′ 优于 A 支持补充测量有用。B 在等信息条件下优于 A′，且能正确响应关键与无关变化，才支持关系组织有效。要判断 Scaling 收益，还要看优势是否随规模扩大，并迁移到未见任务和本体。</p>
+<h3 id="latency">实时性与盲测</h3>
+<p>单次 Sys1 推理以 200–400 ms 为目标。另测从采集到动作发出的整轮延迟，包括工具等待、程序修订和同一时刻的多次求解。</p>
+<details class="fold s1-extra"><summary>缓存复用、异步取数与时延统计</summary>
 <p>同一轮分别记录观测采集、工具返回、模型首个 token、完整决策和实际执行的时间。先测无缓存基线，再按任务说明、环境配置、历史记录、最新观测的顺序组织可复用前缀。只有图像内容、文本 token、位置和模型版本一致时才复用对应 KV。历史被替换或程序修订改变提示时，从首个变化位置重算。</p>
 <p>允许异步预取下一帧或可并行的测量，返回时核对命令 ID、目标 ID、采集时间和标定版本。旧结果留在历史里，不能覆盖更新的观测。单独比较相同解码上限下的成功率，以及达到相同成功率所需的输出 token 和总耗时。程序额外消耗的计算也要计入。</p>
-<p>单次 Sys1 推理暂以 200–400 ms 为目标。第 6 轮有三次串行求解，还可能等待程序修订，必须另报从采集到动作发出的整轮延迟。不要把示范的 200 ms 动作时长当成模型推理实测值。</p>
-<h3>训练、开发和盲测如何隔离？</h3>
+<p>黑碗第 6 轮有三次串行求解。示范的 200 ms 是动作时长，模型推理耗时需要单独测量。</p>
+</details>
+<details class="fold s1-extra"><summary>如何隔离训练、开发与盲测？</summary>
 <p>先按任务、场景和原始轨迹划分，再做裁剪、问法改写、补测和失败分支。跨设备测试整体留出相应相机、工具或机器人配置。测试前锁定模型、提示词、工具权限、程序生成规则和观测预算。现场探测只用于当前回合的环境记录，不回流训练。</p>
 <p>针对测试失败改过提示、补过示范或手写脚本的结果单列为适配实验。公开基座的预训练重叠无法核实时标为未知。训练前后复测同一组通用视觉问答、空间关系与基础数学题，记录通用能力变化。详见<a href="libero.html#controls">消融对照</a>和<a href="libero.html#first-run">真机盲测</a>。</p>
-<div class="note"><strong>需要对齐的关键边界</strong>　首版建议让工具返回三维测量、方向和可达性，Sys1 自己给出抓取位姿。另设工具提供候选姿态的对照。两种接口会产生不同的训练标签，也会改变对失败原因的解释。</div></section>
-<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">跨本体实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-20">2026.12.20　/　v11</time></footer></article></div></main>
+</details>
+<p><strong>工具边界</strong>　首版用工具返回三维测量、方向和可达性，由 Sys1 给出抓取位姿。将工具直接提供候选姿态作为单独对照。</p></section>
+<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">跨本体实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-20">2026.12.20　/　v12</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
-
+(() => {
+  const control = document.getElementById('all-extras');
+  const notes = Array.from(document.querySelectorAll('article details.s1-extra'));
+  function sync() {
+    control.textContent = notes.every(d => d.open) ? '收起全部细节' : '展开全部细节';
+  }
+  function reveal(hash) {
+    if (!hash || hash.length < 2) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    const note = target.closest('details.s1-extra');
+    if (note && !note.open) {
+      note.open = true;
+      sync();
+    }
+  }
+  control.addEventListener('click', () => {
+    const expanded = notes.every(d => d.open);
+    notes.forEach(d => { d.open = !expanded; });
+    sync();
+  });
+  notes.forEach(d => d.addEventListener('toggle', sync));
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', () => reveal(a.getAttribute('href')));
+  });
+  window.addEventListener('hashchange', () => reveal(location.hash));
+  reveal(location.hash);
+  sync();
+  control.hidden = false;
+})();
 
 const sections = Array.from(document.querySelectorAll('article section'));
 function mark(){
