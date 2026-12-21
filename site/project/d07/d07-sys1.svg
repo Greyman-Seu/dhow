@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1270" viewBox="0 0 1800 1270" role="img" aria-labelledby="title description"><title id="title">D07 多轮交错的多模态操作策略（研究设计）</title><desc id="description">一轮内可以先预测目标框，再用动作标记的隐藏状态生成连续动作。多轮共享主干和解码器，视频分支按模板选用。</desc>
+<rect x="0" y="0" width="1800" height="1270" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
+<g id="heading">
+<text x="52" y="68" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="46" fill="#2458B2">D07</text>
+<line x1="165" y1="33" x2="165" y2="75" stroke="#C5D1DD" stroke-width="2" stroke-dasharray="none" />
+<text x="194" y="68" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="40" fill="#172B40">多轮交错的多模态操作策略</text>
+<text x="1748" y="63" text-anchor="end" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="24" fill="#50647B">Sys1    /    共享主干与独立解码器</text>
+<line x1="52" y1="98" x2="1748" y2="98" stroke="#C5D1DD" stroke-width="1.8" stroke-dasharray="none" />
+</g>
+<g id="timeline">
+<text x="52" y="143" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">01    多轮交互</text>
+<text x="1748" y="142" text-anchor="end" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#50647B">每轮选择一个预定义模板。蓝框所示的抓取轮次在下方展开。</text>
+<rect x="52" y="166" width="490" height="134" rx="14" fill="#F2F5F9" stroke="none" stroke-width="2.6"/>
+<text x="75" y="204" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">t − 1     记住目标</text>
+<text x="75" y="240" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#50647B">参考图 + 指令</text>
+<text x="75" y="278" text-anchor="start" font-weight="700" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="24" fill="#172B40">Text</text>
+<line x1="551" y1="233" x2="579" y2="233" stroke="#657B94" stroke-width="3" stroke-dasharray="none" />
+<path d="M575 226l12 7l-12 7z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#657B94"/>
+<rect x="596" y="166" width="608" height="134" rx="14" fill="#E9F1FF" stroke="#265DC1" stroke-width="2.6"/>
+<text x="619" y="204" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#2458B2">t     定位并抓取</text>
+<text x="619" y="240" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#50647B">历史 + 当前图像 + 机器人状态</text>
+<text x="619" y="278" text-anchor="start" font-weight="700" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="24" fill="#2458B2">Think  →  BBox  →  Action</text>
+<line x1="1213" y1="233" x2="1241" y2="233" stroke="#657B94" stroke-width="3" stroke-dasharray="none" />
+<path d="M1237 226l12 7l-12 7z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#657B94"/>
+<rect x="1258" y="166" width="490" height="134" rx="14" fill="#F2F5F9" stroke="none" stroke-width="2.6"/>
+<text x="1281" y="204" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">t + 1     检查夹持</text>
+<text x="1281" y="240" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#50647B">新图像 + 力觉文本 + 触觉文本</text>
+<text x="1281" y="278" text-anchor="start" font-weight="700" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="24" fill="#172B40">Motion  →  Video  →  Action</text>
+<line x1="900" y1="300" x2="900" y2="332" stroke="#2458B2" stroke-width="2.8" stroke-dasharray="none" />
+<path d="M893 329h14l-7 12z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2458B2"/>
+</g>
+<g id="context">
+<text x="52" y="361" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">02    当前轮的输入与输出顺序</text>
+<text x="1748" y="360" text-anchor="end" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#50647B">力觉和触觉按需转成文字，与指令共用分词器</text>
+<rect x="52" y="389" width="1696" height="105" rx="12" fill="#F2F5F9" stroke="none" stroke-width="1.6"/>
+<text x="268.5" y="431" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">历史与指令</text>
+<text x="268.5" y="469" text-anchor="middle" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">历史轮次、已执行动作、当前任务</text>
+<text x="700" y="431" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">视觉输入</text>
+<text x="700" y="469" text-anchor="middle" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">当前帧、腕部视角、局部特写</text>
+<line x1="485" y1="410" x2="485" y2="474" stroke="#C5D1DD" stroke-width="1.6" stroke-dasharray="none" />
+<text x="1129.5" y="431" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">物理观测文本</text>
+<text x="1129.5" y="469" text-anchor="middle" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">受力方向、趋势、指尖接触变化</text>
+<line x1="915" y1="410" x2="915" y2="474" stroke="#C5D1DD" stroke-width="1.6" stroke-dasharray="none" />
+<text x="1546" y="431" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">可选空间提示</text>
+<text x="1546" y="469" text-anchor="middle" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">外部提供的框或点</text>
+<line x1="1344" y1="410" x2="1344" y2="474" stroke="#C5D1DD" stroke-width="1.6" stroke-dasharray="none" />
+<line x1="900" y1="494" x2="900" y2="517" stroke="#50647B" stroke-width="2.8" stroke-dasharray="none" />
+<path d="M893 514h14l-7 12z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#50647B"/>
+</g>
+<g id="backbone">
+<rect x="52" y="527" width="1696" height="249" rx="15" fill="#172B40" stroke="none" stroke-width="1.6"/>
+<text x="82" y="573" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="29" fill="#FFFFFF">共享多模态 Transformer（因果注意力）</text>
+<text x="1715" y="572" text-anchor="end" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#D4E3F1">同一轮内，后面的标记可以读取前面的预测结果</text>
+<rect x="83" y="633" width="257" height="103" rx="10" fill="#F2F5F9" stroke="none" stroke-width="1.6"/>
+<text x="211.5" y="675" text-anchor="middle" font-weight="700" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="25" fill="#172B40">Context</text>
+<text x="211.5" y="713" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#172B40">本轮输入前缀</text>
+<line x1="346" y1="686" x2="370" y2="686" stroke="#CEDBE7" stroke-width="3" stroke-dasharray="none" />
+<path d="M366 679l12 7l-12 7z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#CEDBE7"/>
+<rect x="384" y="633" width="283" height="103" rx="10" fill="#F4F0FB" stroke="none" stroke-width="1.6"/>
+<text x="525.5" y="675" text-anchor="middle" font-weight="700" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="25" fill="#695398">&lt;think&gt;</text>
+<text x="525.5" y="713" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#695398">任务或运动推理</text>
+<line x1="673" y1="686" x2="698" y2="686" stroke="#CEDBE7" stroke-width="3" stroke-dasharray="none" />
+<path d="M694 679l12 7l-12 7z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#CEDBE7"/>
+<rect x="712" y="633" width="306" height="103" rx="10" fill="#F4F0FB" stroke="none" stroke-width="1.6"/>
+<text x="865" y="675" text-anchor="middle" font-weight="700" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="25" fill="#695398">&lt;bbox&gt;</text>
+<text x="865" y="713" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#695398">目标框坐标</text>
+<line x1="1024" y1="686" x2="1050" y2="686" stroke="#80D8C9" stroke-width="3" stroke-dasharray="6 4" />
+<path d="M1046 679l12 7l-12 7z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#80D8C9"/>
+<rect x="1064" y="633" width="296" height="103" rx="10" fill="#173F4D" stroke="#72D8C6" stroke-width="2.4" stroke-dasharray="9 7" />
+<text x="1212" y="675" text-anchor="middle" font-weight="700" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="23" fill="#A1F1DB">&lt;/video&gt;&lt;video&gt;</text>
+<text x="1212" y="713" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#A1F1DB">可选前瞻特征</text>
+<line x1="1366" y1="686" x2="1391" y2="686" stroke="#80D8C9" stroke-width="3" stroke-dasharray="6 4" />
+<path d="M1387 679l12 7l-12 7z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#80D8C9"/>
+<rect x="1405" y="633" width="314" height="103" rx="10" fill="#E9F1FF" stroke="none" stroke-width="1.6"/>
+<text x="1562" y="675" text-anchor="middle" font-weight="700" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="23" fill="#2458B2">&lt;action&gt;&lt;/action&gt;</text>
+<text x="1562" y="713" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#2458B2">动作特征</text>
+<path d="M865 633V608H1562V624" stroke="#C2D9FF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M1555 622l7 11l7 -11z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#C2D9FF"/>
+<rect x="1085" y="590" width="260" height="34" rx="1" fill="#172B40" stroke="none" stroke-width="1.6"/>
+<text x="1215" y="615" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#DCEAFF">本轮跳过视频标记</text>
+</g>
+<g id="features">
+<path d="M525 736V753H865V736" stroke="#D4C6F2" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<line x1="695" y1="753" x2="695" y2="776" stroke="#D4C6F2" stroke-width="2.7" stroke-dasharray="none" />
+<line x1="1212" y1="736" x2="1212" y2="776" stroke="#7AD9C4" stroke-width="2.7" stroke-dasharray="8 5" />
+<line x1="1562" y1="736" x2="1562" y2="776" stroke="#92BFFF" stroke-width="2.7" stroke-dasharray="none" />
+<line x1="695" y1="776" x2="695" y2="852" stroke="#695398" stroke-width="2.8" stroke-dasharray="none" />
+<path d="M688 849h14l-7 12z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#695398"/>
+<line x1="1562" y1="776" x2="1562" y2="852" stroke="#2458B2" stroke-width="2.8" stroke-dasharray="none" />
+<path d="M1555 849h14l-7 12z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2458B2"/>
+<line x1="1212" y1="776" x2="1212" y2="852" stroke="#007A71" stroke-width="2.7" stroke-dasharray="8 5" />
+<path d="M1205 849l7 12l7 -12z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#007A71"/>
+<rect x="549" y="795" width="292" height="40" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
+<text x="695" y="824" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#695398">逐步预测文本与坐标</text>
+<rect x="1081" y="795" width="262" height="40" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
+<text x="1212" y="824" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#007A71">Zᵥ = H[Iᵥ]</text>
+<rect x="1429" y="795" width="266" height="40" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
+<text x="1562" y="824" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#2458B2">Zₐ = H[Iₐ]</text>
+<text x="52" y="826" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">03    特征读出与监督</text>
+</g>
+<g id="heads">
+<rect x="52" y="862" width="328" height="238" rx="12" fill="#F2F5F9" stroke="none" stroke-width="1.6"/>
+<text x="76" y="907" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#172B40">按轮计算损失</text>
+<text x="76" y="952" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">各轮共用主干和解码头</text>
+<text x="76" y="991" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">只监督有标签的输出</text>
+<text x="76" y="1030" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">外部提示只作输入</text>
+<text x="76" y="1069" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">先输出动作也可跳过前瞻</text>
+<rect x="404" y="862" width="614" height="238" rx="12" fill="#F4F0FB" stroke="none" stroke-width="1.6"/>
+<text x="711" y="907" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="28" fill="#695398">LM Head</text>
+<text x="711" y="945" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#695398">监督目标为短推理、文本与坐标序列</text>
+<rect x="431" y="966" width="198" height="114" rx="7" fill="#FFFFFF" stroke="#DDD4ED" stroke-width="1.6"/>
+<rect x="454" y="1001" width="34" height="44" rx="4" fill="#AABAC8" stroke="none" stroke-width="1.6"/>
+<circle cx="532" cy="1022" r="22" fill="#E88843"/>
+<rect x="576" y="997" width="30" height="51" rx="6" fill="#93AEB7" stroke="none" stroke-width="1.6"/>
+<rect x="502" y="992" width="60" height="60" rx="1" fill="none" stroke="#695398" stroke-width="3"/>
+<text x="652" y="995" text-anchor="start" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" fill="#172B40">目标框由模型预测</text>
+<text x="652" y="1032" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">同轮交给后续动作标记</text>
+<text x="652" y="1067" text-anchor="start" font-weight="400" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#50647B">也可单独输出点或框</text>
+<rect x="1042" y="862" width="340" height="238" rx="12" fill="#E5F6F2" stroke="#007A71" stroke-width="2" stroke-dasharray="9 7" />
+<text x="1212" y="907" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" fill="#007A71">Video Decoder</text>
+<text x="1212" y="945" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#007A71">可选 · 预测未来视觉特征</text>
+<rect x="1056" y="963" width="99" height="107" rx="5" fill="#FFFFFF" stroke="#BEDCD4" stroke-width="1.5"/>
+<rect x="1063" y="1051" width="85" height="6" rx="2" fill="#C5D9DF" stroke="none" stroke-width="1.6"/>
+<circle cx="1105" cy="1033" r="15" fill="#E88843"/>
+<rect x="1092" y="967" width="26" height="49" rx="2" fill="#254B5D" stroke="none" stroke-width="1.6"/>
+<path d="M1087 1034v-20h36v20" stroke="#007A71" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="1162" y="963" width="99" height="107" rx="5" fill="#FFFFFF" stroke="#BEDCD4" stroke-width="1.5"/>
+<rect x="1169" y="1051" width="85" height="6" rx="2" fill="#C5D9DF" stroke="none" stroke-width="1.6"/>
+<circle cx="1211" cy="1018" r="15" fill="#E88843"/>
+<rect x="1198" y="967" width="26" height="34" rx="2" fill="#254B5D" stroke="none" stroke-width="1.6"/>
+<path d="M1193 1019v-20h36v20" stroke="#007A71" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="1268" y="963" width="99" height="107" rx="5" fill="#FFFFFF" stroke="#BEDCD4" stroke-width="1.5"/>
+<rect x="1275" y="1051" width="85" height="6" rx="2" fill="#C5D9DF" stroke="none" stroke-width="1.6"/>
+<circle cx="1317" cy="1002" r="15" fill="#E88843"/>
+<rect x="1304" y="967" width="26" height="18" rx="2" fill="#254B5D" stroke="none" stroke-width="1.6"/>
+<path d="M1299 1003v-20h36v20" stroke="#007A71" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="1406" y="862" width="342" height="238" rx="12" fill="#E9F1FF" stroke="none" stroke-width="1.6"/>
+<text x="1577" y="907" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" fill="#2458B2">Action Decoder</text>
+<text x="1577" y="945" text-anchor="middle" font-weight="500" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#2458B2">从标记特征解码动作段</text>
+<line x1="1435" y1="1054" x2="1715" y2="1054" stroke="#A6BFD9" stroke-width="1.4" stroke-dasharray="none" />
+<line x1="1435" y1="965" x2="1435" y2="1054" stroke="#A6BFD9" stroke-width="1.4" stroke-dasharray="none" />
+<line x1="1504" y1="968" x2="1504" y2="1053" stroke="#CBD9F0" stroke-width="1.4" stroke-dasharray="4 5" />
+<line x1="1573" y1="968" x2="1573" y2="1053" stroke="#CBD9F0" stroke-width="1.4" stroke-dasharray="4 5" />
+<line x1="1642" y1="968" x2="1642" y2="1053" stroke="#CBD9F0" stroke-width="1.4" stroke-dasharray="4 5" />
+<path d="M1435 1042 L1465 1042 L1495 1042 L1525 1042 L1555 1035 L1585 1021 L1615 1000 L1645 982 L1675 976 L1705 975" stroke="#2458B2" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<circle cx="1435" cy="1042" r="3.8" fill="#2458B2"/>
+<circle cx="1465" cy="1042" r="3.8" fill="#2458B2"/>
+<circle cx="1495" cy="1042" r="3.8" fill="#2458B2"/>
+<circle cx="1525" cy="1042" r="3.8" fill="#2458B2"/>
+<circle cx="1555" cy="1035" r="3.8" fill="#2458B2"/>
+<circle cx="1585" cy="1021" r="3.8" fill="#2458B2"/>
+<circle cx="1615" cy="1000" r="3.8" fill="#2458B2"/>
+<circle cx="1645" cy="982" r="3.8" fill="#2458B2"/>
+<circle cx="1675" cy="976" r="3.8" fill="#2458B2"/>
+<circle cx="1705" cy="975" r="3.8" fill="#2458B2"/>
+<path d="M1435 978 L1465 983 L1495 1000 L1525 1020 L1555 1036 L1585 1042 L1615 1042 L1645 1042 L1675 1042 L1705 1042" stroke="#CA622D" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<circle cx="1435" cy="978" r="3.8" fill="#CA622D"/>
+<circle cx="1465" cy="983" r="3.8" fill="#CA622D"/>
+<circle cx="1495" cy="1000" r="3.8" fill="#CA622D"/>
+<circle cx="1525" cy="1020" r="3.8" fill="#CA622D"/>
+<circle cx="1555" cy="1036" r="3.8" fill="#CA622D"/>
+<circle cx="1585" cy="1042" r="3.8" fill="#CA622D"/>
+<circle cx="1615" cy="1042" r="3.8" fill="#CA622D"/>
+<circle cx="1645" cy="1042" r="3.8" fill="#CA622D"/>
+<circle cx="1675" cy="1042" r="3.8" fill="#CA622D"/>
+<circle cx="1705" cy="1042" r="3.8" fill="#CA622D"/>
+<text x="1492" y="1085" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="19" fill="#CA622D">夹爪开度</text>
+<text x="1641" y="1085" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="19" fill="#2458B2">末端高度</text>
+</g>
+<g id="execution">
+<line x1="1577" y1="1100" x2="1577" y2="1126" stroke="#2458B2" stroke-width="2.8" stroke-dasharray="none" />
+<path d="M1570 1123h14l-7 12z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2458B2"/>
+<rect x="52" y="1136" width="1696" height="87" rx="11" fill="#172B40" stroke="none" stroke-width="1.6"/>
+<text x="1546" y="1189" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#FFFFFF">执行连续动作</text>
+<line x1="1296" y1="1180" x2="1364" y2="1180" stroke="#A6CAFE" stroke-width="2.7" stroke-dasharray="none" />
+<path d="M1301 1172l-13 8l13 8z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#A6CAFE"/>
+<text x="1114" y="1189" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#FFFFFF">记录实际执行结果</text>
+<line x1="868.5" y1="1180" x2="936.5" y2="1180" stroke="#A6CAFE" stroke-width="2.7" stroke-dasharray="none" />
+<path d="M873.5 1172l-13 8l13 8z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#A6CAFE"/>
+<text x="691" y="1189" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#FFFFFF">获取新观测</text>
+<line x1="441.5" y1="1180" x2="509.5" y2="1180" stroke="#A6CAFE" stroke-width="2.7" stroke-dasharray="none" />
+<path d="M446.5 1172l-13 8l13 8z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#A6CAFE"/>
+<text x="260" y="1189" text-anchor="middle" font-weight="700" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#FFFFFF">进入下一轮</text>
+</g>
+</svg>

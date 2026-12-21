@@ -2,26 +2,27 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="查看训练数据、采集清单、计分规则和论文源码。">
-<title>数据与代码 · SageVLA-D07 · Dhow</title>
+<meta name="description" content="多轮训练样本字段、时间和监督来源，真机逐次清单与八章引用资料。">
+<title>训练数据与实验代码 · SageVLA-D07 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=3">
+<link rel="stylesheet" href="d07.css?v=4">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　08　数据与代码</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
 <a href="index.html">01　想法与动机</a>
-<a href="method.html">02　输入与输出模板</a>
-<a href="training.html">03　历史与短 CoT</a>
+<a href="method.html">02　模型架构与模板</a>
+<a href="training.html">03　数据与多轮训练</a>
 <a href="dexjoco.html">04　仿真评测</a>
 <a href="ablation.html">05　消融计划</a>
 <a href="real.html">06　真机评测</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html" aria-current="page">08　数据与代码</a>
 <a class="sub" href="#s8-1">8.1　数据来源</a>
+<a class="sub" href="#schema">多轮记录字段</a>
 <a class="sub" href="#s8-2">8.2　多任务训练</a>
 <a class="sub" href="#s8-3">8.3　验证顺序</a>
 <a class="sub" href="#trials">八项任务实验包</a>
@@ -31,20 +32,31 @@
 <article>
 <span class="kicker">08　/　DATA & CODE　·　SageVLA-D07</span>
 <h1>训练数据与实验代码</h1>
-<p class="intro">先用同一批示教构造多种输入，按回合切分后再生成模板。保留每条样本从何而来、哪些字段在决策时可见。</p>
-<div class="quick"><a href="#trials">八项任务实验包 ↓</a><a href="#s8-4">原 Z1 计分工具 ↓</a><a href="#s8-5">文献与源码 ↘</a></div>
+<p class="intro">从原始回合到多轮样本，每个观测、提示、预测和执行结果都保留来源与时间。实验包提供真机采集与计分计划，尚未包含模型成绩。</p>
+<div class="quick"><a href="#schema">训练记录</a><a href="#trials">实验包 ↓</a><a href="#s8-4">原 Z1 工具 ↓</a><a href="d07-sys1.svg">架构图 ↗</a><a href="#s8-5">文献与源码</a></div>
 <section id="s8-1"><span class="kicker">8.1　/　数据来源</span><h2>第一批数据</h2>
 <table><thead><tr><th scope="col">来源</th><th scope="col">可构造的样本</th><th scope="col">使用约束</th></tr></thead><tbody><tr><td data-col="来源">D0 C350</td><td data-col="可构造的样本">作为共享初始化起点，记录配置与校验值。</td><td data-col="使用约束">先确认是哪个训练阶段、是否已见评测任务和词表版本。</td></tr><tr><td data-col="来源">DexJoCo 训练回合</td><td data-col="可构造的样本">当前观察、历史子序列、动作目标、短期未来帧。</td><td data-col="使用约束">同一轨迹的衍生样本不能跨训练与测试。公开 D0 适配权重仅用于管线自检。</td></tr><tr><td data-col="来源">仿真重放</td><td data-col="可构造的样本">目标框、局部视图、事件计数与成对历史。</td><td data-col="使用约束">特权信息用于监督或评分。自动裁剪用可部署定位器，真值裁剪单独标注。</td></tr><tr><td data-col="来源">真机对照采集</td><td data-col="可构造的样本">重复夹合、改令、局部遮挡。</td><td data-col="使用约束">动作时间戳、真实输入和独立判分视频分轨保存。</td></tr></tbody></table>
+</section>
+<section id="schema"><span class="kicker">DATA FORMAT</span><h2>哪些字段能进入模型？</h2>
+<p>建议每条交互记录保存回合、轮次和观测截止时间。训练时按回合排序、切分并拼接。执行时只追加已完成的交互。以下是训练字段约定，与评测员使用的 CSV 分开。</p><table><thead><tr><th scope="col">字段</th><th scope="col">记录内容</th><th scope="col">训练约束</th></tr></thead><tbody>
+<tr><td data-col="字段">episode / turn</td><td data-col="记录内容">轨迹编号、轮次、任务条件、划分、观测时刻。</td><td data-col="训练约束">同一回合和派生样本在同一划分。先划分再切窗口。</td></tr>
+<tr><td data-col="字段">observations</td><td data-col="记录内容">源帧与时间、相机、局部裁剪、状态、外部框或点及坐标系。</td><td data-col="训练约束">输入可变长。单独标出外部提示、模型输出和人工上界。</td></tr>
+<tr><td data-col="字段">physical_text</td><td data-col="记录内容">腕力与触觉两个可选字段。带时间窗、单位、坐标系、缺测状态及来源。</td><td data-col="训练约束">文本由截止时间以前的数据自动生成。原始力触觉记录只供离线核对。</td></tr>
+<tr><td data-col="字段">request</td><td data-col="记录内容">模板编号、历史长度、裁剪与物理文本开关、预定输出顺序。</td><td data-col="训练约束">选择器不能读取评测答案。冻结候选表和开发集选出的映射。</td></tr>
+<tr><td data-col="字段">targets / mask</td><td data-col="记录内容">标注文字、框、示教动作和未来帧，逐轮保存读出位置和监督掩码。</td><td data-col="训练约束">输入无损失，目标按类型计分。当前动作和未来图像不能出现在当前条件里。</td></tr>
+<tr><td data-col="字段">prediction / executed</td><td data-col="记录内容">模型中间预测、拟执行动作段、已执行部分、耗时与回退原因。</td><td data-col="训练约束">下一轮只回填已得到的预测和实际执行结果。</td></tr>
+</tbody></table><p>检查时间边界时，保持当前输入不变，替换未来图像和真值动作。当前动作预测在固定噪声下应保持不变。替换已经发生的关键线索时，决策应按任务要求改变。<a href="training.html#s3-2">对照多轮样本 →</a></p>
 </section>
 <section id="s8-2"><span class="kicker">8.2　/　多任务训练</span><h2>五类任务怎么训练？</h2>
 <p>先固定动作监督。对同一条示教，先按回合划分，再在每次访问时抽一份与现有标签兼容的模板，避免有更多标注的轨迹重复获得动作权重。若训练同一动作的多份模板，按份数平分样本权重。其他任务按标签可用性采样，缺失标签不计算损失。文字与框坐标使用相应目标 token 的交叉熵，动作沿用有效维度掩码下的流匹配损失，前瞻先回归固定视觉编码器的短期未来表示。Goal Image 的具体生成接口留待确定。</p>
 <p>混合训练时记录各任务实际采样占比、有效监督量、动作验证集回退和计算成本。主实验对齐动作样本数，另给出训练算力对齐的结果。优先验证多任务是否反过来改善动作。</p>
 </section>
 <section id="s8-3"><span class="kicker">8.3　/　验证顺序</span><h2>第一轮落地顺序</h2>
-<table><thead><tr><th scope="col">阶段</th><th scope="col">先交付的证据</th><th scope="col">出现问题时先查什么</th></tr></thead><tbody><tr><td data-col="阶段">一　接口</td><td data-col="先交付的证据">锁定 C350、数据来源和目标留出清单。跑通 A0、A1 与 R0 的独立记录。</td><td data-col="出现问题时先查什么">单样本和混合长度是否一致，改变标签会不会影响动作。</td></tr><tr><td data-col="阶段">二　上下文</td><td data-col="先交付的证据">先做 H0/H1 和 I0/I1 的离线配对，再执行闭环。</td><td data-col="出现问题时先查什么">短历史、缺失事件、时间戳与单帧捷径。</td></tr><tr><td data-col="阶段">三　输出</td><td data-col="先交付的证据">T0/T1/T2 对照。保留字段解析结果、实际动作和每段时延。</td><td data-col="出现问题时先查什么">给定字段混入自生成评测，或模型完全忽略中间字段。</td></tr><tr><td data-col="阶段">四　泛化</td><td data-col="先交付的证据">按清单采训练示教，开发集锁定策略。同一布局复位，评测已见和未见配对。</td><td data-col="出现问题时先查什么">模型选型是否看过测试目标，控制任务本身能否完成。</td></tr></tbody></table>
+<table><thead><tr><th scope="col">阶段</th><th scope="col">先交付的证据</th><th scope="col">出现问题时先查什么</th></tr></thead><tbody><tr><td data-col="阶段">一　接口</td><td data-col="先交付的证据">锁定 C350、数据来源和目标留出清单。分开记录 A0、A1、A1b、R1 与论文原配方 R0。</td><td data-col="出现问题时先查什么">单样本和混合长度是否一致，改变标签会不会影响动作。</td></tr><tr><td data-col="阶段">二　上下文</td><td data-col="先交付的证据">先做 H0/H1 和 I0/I1 的离线配对，再执行闭环。</td><td data-col="出现问题时先查什么">短历史、缺失事件、时间戳与单帧捷径。</td></tr><tr><td data-col="阶段">三　输出</td><td data-col="先交付的证据">T0/T1/T2 对照。保留字段解析结果、实际动作和每段时延。</td><td data-col="出现问题时先查什么">给定字段混入自生成评测，或模型完全忽略中间字段。</td></tr><tr><td data-col="阶段">四　泛化</td><td data-col="先交付的证据">按清单采训练示教，开发集锁定策略。同一布局复位，评测已见和未见配对。</td><td data-col="出现问题时先查什么">模型选型是否看过测试目标，控制任务本身能否完成。</td></tr></tbody></table>
 <p>若要测新配对与历史回指，训练前一并锁定两份测试清单。新顺序测试单独报告。视觉前瞻和单双专家随后补充。每一步独立记录负结果，避免把所有变化合并成一个 D07 与 D0 的差值。</p>
 </section>
-<section id="trials"><span class="kicker">下载　/　D07 v0.3</span><h2>八项任务的逐次清单</h2>
+<section id="trials"><span class="kicker">下载　/　沿用 v0.3 实验包</span><h2>八项任务的逐次清单</h2>
+<p>本轮保留试次编号、数据划分与计分。新增的物理文本诊断和按任务配置对照均独立记录，不改动原始清单。T08 的四个起点与两个左右排列合成八个布局。</p>
 <div class="kit"><a href="D07-Trials.zip" download class="download">下载八项任务实验包 <span>ZIP ↓</span></a><a href="real.html#tasks">在线查任务卡</a><a href="ablation.html#budget">选消融预算</a></div>
 <p>解压后用浏览器打开 <code>D07-Taskbook.html</code>，可离线查任务与导出 CSV。压缩包还包含逐行清单、评分说明和原配对表。结果栏为空。</p>
 <table><thead><tr><th scope="col">文件</th><th scope="col">记录</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-col="文件">01-pilot.csv</td><td data-col="记录">62 次</td><td data-col="用途">校准触发点、夹具和评测指标，排除 T08。</td></tr>
@@ -74,10 +86,12 @@
 <li id="ref32"><span>[32]</span><div><a href="https://www.pi.website/download/pi1.pdf#page=6">π1 · 任务与运动两级推理 ↗</a><small>参考先推至边缘再抓取的运动示例。D07 自行设计双托台与四格留出。</small></div></li>
 <li id="ref33"><span>[33]</span><div><a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_ActiveVLA_Injecting_Active_Perception_into_Vision-Language-Action_Models_for_Precise_3D_CVPR_2026_paper.pdf">ActiveVLA · CVPR 2026 ↗</a><small>原文研究主动视角与三维放大。T06 只取同源图像的二维特写。</small></div></li>
 <li id="ref34"><span>[34]</span><div><a href="https://arxiv.org/pdf/2603.01229#page=6">RMBench · 表 I ↗</a><small>九任务设置、单任务示教及评测数量、基线监督差异。</small></div></li>
-<li id="ref35"><span>[35]</span><div><a href="https://shulin16.github.io/robomemo/">RoboMemo · 表 2 ↗</a><small>九任务分组、EventVLA 视觉锚点版本和 RoboMemo 报告值。</small></div></li></ol>
+<li id="ref35"><span>[35]</span><div><a href="https://shulin16.github.io/robomemo/">RoboMemo · 表 2 ↗</a><small>九任务分组、EventVLA 视觉锚点版本和 RoboMemo 报告值。</small></div></li>
+<li id="ref36"><span>[36]</span><div><a href="https://arxiv.org/html/2612.05733v1">AWARE · Think Less, Act Better ↗</a><small>§III 和 §IV　按动作预测筛选推理字段，比较自适应与固定推理预算。</small></div></li>
+<li id="ref37"><span>[37]</span><div><a href="https://arxiv.org/html/2603.15169v1">ForceVLA2 · 力觉提示与混合力位控制 ↗</a><small>§3.1–3.2　区分长时任务提示与短时连续力反馈。</small></div></li></ol>
 </section>
 <nav class="pages" aria-label="相邻章节"><a href="papers.html">← 相关工作</a><a href="./">D07 首页 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.3</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.4</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
 <script src="d07.js"></script>

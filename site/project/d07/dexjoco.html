@@ -2,21 +2,22 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="RMBench 记忆任务、DexJoCo 灵巧操作与受控历史诊断。">
+<meta name="description" content="使用 RMBench 与 DexJoCo 检验基础能力，独立扩展任务比较同一模型的不同工作模板。">
 <title>仿真评测 · SageVLA-D07 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=3">
+<link rel="stylesheet" href="d07.css?v=4">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　04　仿真评测</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
 <a href="index.html">01　想法与动机</a>
-<a href="method.html">02　输入与输出模板</a>
-<a href="training.html">03　历史与短 CoT</a>
+<a href="method.html">02　模型架构与模板</a>
+<a href="training.html">03　数据与多轮训练</a>
 <a href="dexjoco.html" aria-current="page">04　仿真评测</a>
+<a class="sub" href="#protocol">两组仿真分工</a>
 <a class="sub" href="#rm">Table 2　RMBench</a>
 <a class="sub" href="#dx">Table 3　DexJoCo</a>
 <a class="sub" href="#s4-1">4.1　标准评测</a>
@@ -30,8 +31,14 @@
 <article>
 <span class="kicker">04　/　SIMULATION　·　SageVLA-D07</span>
 <h1>记忆与灵巧操作，分两套基准评测</h1>
-<p class="intro">RMBench 检验需要过去信息的决策，DexJoCo 检验基础灵巧操作。两套基准各自排名。扩展任务单独用于机制诊断。</p>
+<p class="intro">标准任务用来比较不同方法，受控扩展用来检验配置选择。历史、特写和运动策略分别改动。每套基准内统一模型权重，公开成绩和新协议复测分列。</p>
 <div class="quick"><a href="real.html#table1">Table 1 真机</a><a href="#rm">Table 2 RMBench</a><a href="#dx">Table 3 DexJoCo</a><a href="ablation.html">消融计划</a></div>
+<section id="protocol"><span class="kicker">EVALUATION</span><h2>哪些结果能回答配置问题？</h2>
+<table><thead><tr><th scope="col">平台</th><th scope="col">标准对比</th><th scope="col">同权重诊断</th></tr></thead><tbody>
+<tr><td data-col="平台">RMBench</td><td data-col="标准对比">九个任务分别计分，报告两组记忆任务与总均值。</td><td data-col="同权重诊断"><a href="ablation.html#history-sim">改变历史长度与取帧</a>，记录决策线索是否还在输入中。</td></tr>
+<tr><td data-col="平台">DexJoCo</td><td data-col="标准对比">十一项标准灵巧操作，只评 Sys1。</td><td data-col="同权重诊断"><a href="ablation.html#reason-sim">夹钳计数与提桶扩展</a>，比较特写、任务推理和运动推理。</td></tr>
+</tbody></table><p>用独立开发布局选模板后，在新布局上运行<a href="ablation.html#config">配置对照</a>。若两套基准分别训练了检查点，只能在各自检查点内比较。扩展任务的模板收益单独报告，不并入标准榜单均值。</p>
+</section>
 <section id="rm"><span class="kicker">TABLE 2　/　RMBench</span><h2>九个记忆任务，按任务等权比较</h2>
 <p>五项 M(1) 和四项 M(n) 分开报分，总均值按九项计算。计划每任务用 50 条示教、100 次闭环评测。标注额外子任务监督、历史预训练和输入接口，文献值与同协议复测分区展示。<sup><a href="datasets.html#ref34">[34]</a><a href="datasets.html#ref35">[35]</a></sup></p>
 <div class="d07scroll" tabindex="0" role="region" aria-label="表 2 RMBench 九任务成功率百分比"><table class="d07num" aria-label="表 2 RMBench 九任务成功率百分比"><thead><tr><th scope="col">方法</th><th scope="col">来源</th><th scope="col">M(1) ↑</th><th scope="col">M(n) ↑</th><th scope="col">均值 ↑</th></tr></thead><tbody><tr><td data-col="方法">ACT</td><td data-col="来源">原论文</td><td data-col="M(1) ↑">6.8</td><td data-col="M(n) ↑">4.8</td><td data-col="均值 ↑">5.9</td></tr>
@@ -86,8 +93,8 @@
 <p><strong>成对正确率</strong>等于两个分支都执行正确的配对数除以有效配对总数。若模型每次都继续夹，在标签平衡时单条准确率可达 50%，成对正确率仍为 0。对随机策略使用相同采样噪声做配对并跨种子复测。</p>
 <p>另记录单支正确率、少夹率、过夹率、初始抓持失败率与动作首包耗时。固定同一批配对编号，用成对重采样给出差值区间。确认集的种子和物体不参与选择模板。</p>
 </section>
-<nav class="pages" aria-label="相邻章节"><a href="training.html">← 历史与短 CoT</a><a href="ablation.html">消融计划 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.3</time></footer>
+<nav class="pages" aria-label="相邻章节"><a href="training.html">← 数据与多轮训练</a><a href="ablation.html">消融计划 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.4</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
 <script src="d07.js"></script>

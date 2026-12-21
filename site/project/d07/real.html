@@ -2,20 +2,20 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="D07 八项真机任务、主对比表、未见组合与试验预算。">
+<meta name="description" content="用八项真实机器人任务比较不同策略，留出记忆选卡与推卡取件组合。力觉和触觉文本另作诊断。">
 <title>真机评测 · SageVLA-D07 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=3">
+<link rel="stylesheet" href="d07.css?v=4">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　06　真机评测</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
 <a href="index.html">01　想法与动机</a>
-<a href="method.html">02　输入与输出模板</a>
-<a href="training.html">03　历史与短 CoT</a>
+<a href="method.html">02　模型架构与模板</a>
+<a href="training.html">03　数据与多轮训练</a>
 <a href="dexjoco.html">04　仿真评测</a>
 <a href="ablation.html">05　消融计划</a>
 <a href="real.html" aria-current="page">06　真机评测</a>
@@ -27,6 +27,7 @@
 <a class="sub" href="#s6-3">6.3　历史与改令</a>
 <a class="sub" href="#s6-4">6.4　新顺序与新任务</a>
 <a class="sub" href="#s6-5">6.5　可选扩展</a>
+<a class="sub" href="#contact">独立接触诊断</a>
 <a class="sub" href="#s6-6">6.6　部署开销</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html">08　数据与代码</a>
@@ -37,7 +38,7 @@
 <p class="intro">样卡已经收走，两张硬卡都平放在托台上。机器人要记住取哪张卡，判断从哪侧推出卡边，再捏住送进白盒。八项真机任务把这些能力分开测，最后留出一次组合检验。</p>
 <div class="quick"><a href="#table1">真机主表</a><a href="#tasks">八项任务卡</a><a href="#s6-2">采集与评测预算</a><a href="ablation.html#budget">真机消融怎么省</a></div>
 <section id="table1"><span class="kicker">TABLE 1　/　跨方法对比</span><h2>同一台机器人，八项闭环成功率</h2>
-<p>每行代表一套完整策略。先在开发集锁定模型、抓放时限与推理配置。D07 使用预先选好的固定模板，GPT 选择模板的整套系统单独比较。</p>
+<p>每行代表一套完整策略。首轮八项统一关闭额外的力触觉文本，固定常规底层控制，不接入力觉 Sys0。在开发集锁定模型、抓放时限与推理配置。D07 主表使用同一个固定模板，记录模板编号与输入参数。T08 不参与任何选型。按任务配置与 GPT 选择另列在<a href="ablation.html#config">仿真配置对照</a>，不与这行成绩混合。</p>
 <div class="d07scroll" tabindex="0" role="region" aria-label="表 1 真机跨方法比较"><table class="d07num" aria-label="表 1 真机跨方法比较"><thead><tr><th scope="col">方法</th><th scope="col"><a href="#T01" title="未见配对">T01</a></th><th scope="col"><a href="#T02" title="撤卡记物">T02</a></th><th scope="col"><a href="#T03" title="途中改令">T03</a></th><th scope="col"><a href="#T04" title="接力计数">T04</a></th><th scope="col"><a href="#T05" title="新顺序">T05</a></th><th scope="col"><a href="#T06" title="按编号插管">T06</a></th><th scope="col"><a href="#T07" title="推卡取件">T07</a></th><th scope="col"><a href="#T08" title="记忆与推卡">T08</a></th><th scope="col">均值 ↑</th><th scope="col">P95 ↓</th></tr></thead><tbody><tr><td data-col="方法">π0.5</td><td data-col="T01">—</td><td data-col="T02">—</td><td data-col="T03">—</td><td data-col="T04">—</td><td data-col="T05">—</td><td data-col="T06">—</td><td data-col="T07">—</td><td data-col="T08">—</td><td data-col="均值 ↑">—</td><td data-col="P95 ↓">—</td></tr>
 <tr><td data-col="方法">SageVLA-D0</td><td data-col="T01">—</td><td data-col="T02">—</td><td data-col="T03">—</td><td data-col="T04">—</td><td data-col="T05">—</td><td data-col="T06">—</td><td data-col="T07">—</td><td data-col="T08">—</td><td data-col="均值 ↑">—</td><td data-col="P95 ↓">—</td></tr>
 <tr><td data-col="方法">MemoryVLA</td><td data-col="T01">—</td><td data-col="T02">—</td><td data-col="T03">—</td><td data-col="T04">—</td><td data-col="T05">—</td><td data-col="T06">—</td><td data-col="T07">—</td><td data-col="T08">—</td><td data-col="均值 ↑">—</td><td data-col="P95 ↓">—</td></tr>
@@ -72,7 +73,7 @@
 <dl><dt>研究问题</dt><dd>目标已明确，模型知道从哪边创造抓取空间吗？<sup><a href="datasets.html#ref32">[32]</a><a href="datasets.html#ref27">[27]</a></sup></dd><dt>现场布置</dt><dd>两张硬卡分别印雨伞和花朵。两个架空托台同向开口。平放时手指无法从底部进入，需向缺口推至露边，再捏住送入中性白盒。</dd><dt>训练划分</dt><dd>示教只含三格。可见样卡＋预露边、撤走样卡＋预露边、可见样卡＋平放。左右出口及目标位置平衡。正式时重复三格，各 32 次。</dd><dt>成功判据</dt><dd>正确卡片经允许出口取出，另一张不移出托台，最终入盒且松手。单记首次推向、露边未夹住、掉落。若可直接夹起平卡，先调整夹具。</dd><dt>对照</dt><dd>两组预露边各 32 次。台面和卡片的左右摆位均需复位。用同一历史窗口比较直接动作、任务推理以及增加运动推理。</dd><dt>采集计划</dt><dd>示教 48 条，先导 12 次。正式主项为32 次可见样卡＋平放。建议时限 30 秒，在先导阶段校准。</dd></dl></details>
 <details class="taskentry" id="T08" open><summary><span class="indexno">T08</span><b>记住图案，再推卡取件</b><small>主项 32 / 共 32</small></summary>
 <p>“把和样卡图案相同的卡片放进白盒。”</p>
-<dl><dt>研究问题</dt><dd>在训练中分别学会记目标和推卡，第一次同时需要两者时能完成吗？<sup><a href="datasets.html#ref32">[32]</a></sup></dd><dt>现场布置</dt><dd>沿用 T07 的卡片、起点、缺口与白盒。展示样卡 1 秒，撤走后等 2 秒再下达同一句指令。两张目标卡都平放。</dd><dt>训练划分</dt><dd>训练、开发和先导不出现撤卡＋平放，连同派生问答、动作标注和复盘一起留出。冻结模板与模型后首次执行。每个起点重复两个图案 × 两个出口。</dd><dt>成功判据</dt><dd>首次操作正确卡片，从允许的缺口取出并放入白盒。报告选对卡率、选对后首次推向正确率、最终入盒率。以完整成功为主。</dd><dt>对照</dt><dd>与 T07 三格共享物理布局。只换历史应改变选卡，只换缺口应改变推向。未尝试推卡的失败独立计数。</dd><dt>采集计划</dt><dd>示教 0 条，先导 0 次。正式主项为32 次完整留出。建议时限 30 秒，在先导阶段校准。</dd></dl></details>
+<dl><dt>研究问题</dt><dd>在训练中分别学会记目标和推卡，第一次同时需要两者时能完成吗？<sup><a href="datasets.html#ref32">[32]</a></sup></dd><dt>现场布置</dt><dd>沿用 T07 的卡片、起点、缺口与白盒。展示样卡 1 秒，撤走后等 2 秒再下达同一句指令。两张目标卡都平放。</dd><dt>训练划分</dt><dd>训练、开发和先导不出现撤卡＋平放，连同派生问答、动作标注和复盘一起留出。冻结模板与模型后首次执行。4 个起点 × 2 种左右排列 × 2 张目标样卡 × 2 个出口方向，共 32 次。</dd><dt>成功判据</dt><dd>首次操作正确卡片，从允许的缺口取出并放入白盒。报告选对卡率、选对后首次推向正确率、最终入盒率。以完整成功为主。</dd><dt>对照</dt><dd>与 T07 三格共享物理布局。只换历史应改变选卡，只换缺口应改变推向。未尝试推卡的失败独立计数。</dd><dt>采集计划</dt><dd>示教 0 条，先导 0 次。正式主项为32 次完整留出。建议时限 30 秒，按 T07 先导校准后冻结。</dd></dl></details>
 <p>每次复位清空历史和动作缓存。只把自然指令和正常传感观测交给策略，展示线索由实物呈现。隐藏评测员答案、编号、触发时刻和计数。超时、错误动作、未达到改令触发点均记失败。仅外部设备故障或摆放错误可按原条件补测，保留无效记录。</p>
 <div class="kit"><a href="D07-Trials.zip" download class="download">下载八项任务实验包 <span>ZIP ↓</span></a><a href="ablation.html#budget">预算选项</a><a href="datasets.html#trials">清单与计分</a></div>
 </section>
@@ -80,7 +81,7 @@
 <p>样卡决定选哪张，托台缺口决定向哪边推。两个因素独立改变。训练覆盖前三格，每格正式评测 32 次，第四格在冻结模型和模板后首次执行。</p>
 <table><thead><tr><th scope="col">样卡状态</th><th scope="col">卡片预先露边</th><th scope="col">卡片完全平放</th></tr></thead><tbody><tr><td data-col="样卡状态">一直可见</td><td data-col="卡片预先露边">① T07 对照。看图直接取卡。</td><td data-col="卡片完全平放">② T07 主项。看图，推至缺口再取。</td></tr>
 <tr><td data-col="样卡状态">展示后撤走</td><td data-col="卡片预先露边">③ T07 对照。凭记忆直接取卡。</td><td data-col="卡片完全平放"><b>④ T08 主项。凭记忆选卡，再推再取。训练和先导均留出。</b></td></tr></tbody></table>
-<p>建议从 70 × 100 mm 圆角硬卡和约 20 mm 预露边量试起。托台三侧有矮挡边，另一侧留手指空间。两个托台缺口都向左或都向右。四个起点按台面中心前、后、左、右各偏移 5 mm 标记，换图案、换缺口分别复位。先确认平放时不能直接捏取，推至露边后可以抓取。</p>
+<p>建议从 70 × 100 mm 圆角硬卡和约 20 mm 预露边量试起。托台三侧有矮挡边，另一侧留手指空间。两个托台缺口都向左或都向右。两种图案左右互换，4 个起点与 2 种排列构成 K01–K08 八个布局。每个布局交叉两张样卡和两个出口方向。四个起点按台面中心前、后、左、右各偏移 5 mm 标记，换图案、换缺口分别复位。先确认平放时不能直接捏取，推至露边后可以抓取。</p>
 <aside class="note teal"><b>怎样解释结果</b><p>依次记录选卡、首次有效推向、抓取与入盒。只换样卡应改变选卡，只换出口应改变推向。T08 测已学能力的新组合。若要判断历史长度或推理模板的独立贡献，还要做<a href="ablation.html#budget">同权重配对消融</a>。</p></aside>
 </section>
 <section id="s6-1"><span class="kicker">6.1　/　物体与目标配对</span><h2>优先做同一台机器人的新配对</h2>
@@ -118,13 +119,22 @@
 <table><thead><tr><th scope="col">任务</th><th scope="col">保持固定</th><th scope="col">改变条件和判据</th></tr></thead><tbody><tr><td data-col="任务">面包夹重复开合</td><td data-col="保持固定">同一把夹子、同一抓握方式、固定腕部与外部相机。</td><td data-col="改变条件和判据">分别在完成两次和三次后回到张开状态。独立视频计数，观察是否多夹或少夹。</td></tr><tr><td data-col="任务">目标盘临时更换</td><td data-col="保持固定">同一块海绵、相同起始姿态和两个放置盘。</td><td data-col="改变条件和判据">执行中替换生效的目标图或文字指令。改变旧指令位置，统计最终目标选择和改令响应时间。</td></tr><tr><td data-col="任务">遮挡后的定位</td><td data-col="保持固定">同一任务目标与当前全景。</td><td data-col="改变条件和判据">增加关键历史视图或局部高清特写，并和同面积无关裁剪比较。分别报告定位误差与闭环成功率。</td></tr></tbody></table>
 <p>改令时分别从相同初态执行原目标、从最初就给新目标及执行中改成新目标。按接近、抓起和运输三个时间点统计首次实际改向延迟、先完成旧目标的比例和新目标成功率。再加同义复述与“还是原来的盘”测试。<sup><a href="datasets.html#ref26" title="DTU-Bench · 执行中更新指令">[26]</a></sup></p>
 </section>
+<section id="contact"><span class="kicker">OPTIONAL　/　物理文本</span><h2>力觉与触觉文字能帮助挑出指定海绵吗？</h2>
+<p>保留八项主表。若设备支持腕力或指尖观测，再做独立的海绵选择实验。任务考察文字是否帮助判断接触性质，结果不计入主表的 788 次，也不计入 T08 补测。</p>
+<p>用外形和表面相近、硬度不同的两块海绵。先展示“选较软的”或“选较硬的”提示卡。相同程序分别探压两块后回到同一姿态。模型读取探压历史，选择一块放入白盒。比较卡片持续可见与移走的条件，交叉左右位置、目标要求与探压顺序。</p><table><thead><tr><th scope="col">配置</th><th scope="col">可见证据</th><th scope="col">检验问题</th></tr></thead><tbody>
+<tr><td data-col="配置">视觉基线</td><td data-col="可见证据">相同图像、状态与探压轨迹。</td><td data-col="检验问题">单凭形变和位移是否已足够？</td></tr>
+<tr><td data-col="配置">数值文本</td><td data-col="可见证据">加带单位和时间戳的腕力及指尖读数。</td><td data-col="检验问题">数值本身能否改变选择？</td></tr>
+<tr><td data-col="配置">方向与趋势文本</td><td data-col="可见证据">用主方向、变化量及接触变化描述同一批读数。</td><td data-col="检验问题">摘要与原始数字相比是否更有效？</td></tr>
+<tr><td data-col="配置">单一来源</td><td data-col="可见证据">在相同条件下单独保留腕力文字或触觉文字。</td><td data-col="检验问题">两种信息各自贡献多少？</td></tr>
+</tbody></table><p>探压条件和手指位移需可比，不能在摘要里写出软硬排序或正确目标。每次交换物体位置，检查模型是否跟随物理属性。分报首选正确率、完整入盒率和总延迟。若设备只支持单一信号，只报告对应组。<a href="training.html#signals">文本生成规则 →</a></p>
+</section>
 <section id="s6-6"><span class="kicker">6.6　/　部署开销</span><h2>部署顺序与成本</h2>
 <p>先做离线回放，随后在受控条件下闭环。每次调用记录有效图文 token 数、相机帧时间、指令版本、缓存命中长度、首包延迟和执行缓冲余量。按上下文长度分桶，同时报告中位数与 P95。超过有效执行时限的输出按现有控制保护策略处理。</p>
 <p>首轮固定取帧与输出模板。后续比较最近窗口、关键事件采样与 GPT 从有限模板中选取配置。选择、裁剪和推理延迟全部计入成本。</p>
 <aside class="note "><b>如何界定迁移</b><p>如果面包夹来自 D05 的真机数据，记录是否参与过训练。已见工具换目标盘、未见工具、未见任务分别统计。固定传感输入，不将腕力或指尖力消融混进 D07 主实验。</p></aside>
 </section>
 <nav class="pages" aria-label="相邻章节"><a href="ablation.html">← 消融计划</a><a href="papers.html">相关工作 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.3</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.4</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
 <script src="d07.js?v=3"></script>

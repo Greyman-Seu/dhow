@@ -2,24 +2,25 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="对照 SageVLA-A2、Ora 等工作，区分已有能力与待验证的问题。">
-<title>相关工作 · SageVLA-D07 · Dhow</title>
+<meta name="description" content="用现有论文区分按字段输出、推理调度和物理观测编码，再给出 D07 的检验方法。">
+<title>相关工作与研究边界 · SageVLA-D07 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=3">
+<link rel="stylesheet" href="d07.css?v=4">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　07　相关工作</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
 <a href="index.html">01　想法与动机</a>
-<a href="method.html">02　输入与输出模板</a>
-<a href="training.html">03　历史与短 CoT</a>
+<a href="method.html">02　模型架构与模板</a>
+<a href="training.html">03　数据与多轮训练</a>
 <a href="dexjoco.html">04　仿真评测</a>
 <a href="ablation.html">05　消融计划</a>
 <a href="real.html">06　真机评测</a>
 <a href="papers.html" aria-current="page">07　相关工作</a>
+<a class="sub" href="#boundary">方法差异与证据</a>
 <a class="sub" href="#s7-1">7.1　SageVLA-A2</a>
 <a class="sub" href="#s7-2">7.2　Ora 的输入输出</a>
 <a class="sub" href="#s7-3">7.3　三个研究方向</a>
@@ -29,8 +30,18 @@
 </nav></details>
 <article>
 <span class="kicker">07　/　RELATED WORK　·　SageVLA-D07</span>
-<h1>A2 已经做到哪一步，D07 再验证什么？</h1>
-<p class="intro">A2 最值得复用的是按字段训练和推理的接口。Ora 则给出另一种执行方式，由模型决定下一回合生成文字还是动作。</p>
+<h1>哪些能力已经有了，D07 还要验证什么？</h1>
+<p class="intro">已有工作覆盖了多种输出、长历史、推理调度和接触感知。D07 要比较的是同一套权重在不同任务上选择观测与推理路径的收益，并独立验证未见组合。</p>
+<section id="boundary"><span class="kicker">RELATED WORK</span><h2>用什么实验证明方法的贡献？</h2>
+<table><thead><tr><th scope="col">工作</th><th scope="col">已有结果或设计</th><th scope="col">D07 要补的证据</th></tr></thead><tbody>
+<tr><td data-col="工作">A2<sup><a href="datasets.html#ref16">[16]</a></sup></td><td data-col="已有结果或设计">可以按清单选择文字、图像和动作。文字推理的收益随任务而变化。</td><td data-col="D07 要补的证据">固定训练与测试预算，比较按任务选配置和最佳全局配置。</td></tr>
+<tr><td data-col="工作">Ora<sup><a href="datasets.html#ref8">[8]</a></sup></td><td data-col="已有结果或设计">把多次观测和输出交错组织，支持持续交互。</td><td data-col="D07 要补的证据">区分历史帧堆叠、带输出的历史和逐轮监督。</td></tr>
+<tr><td data-col="工作">π1<sup><a href="datasets.html#ref32">[32]</a></sup></td><td data-col="已有结果或设计">区分任务目标与运动策略。</td><td data-col="D07 要补的证据">控制任务判断，单独开关运动字段，测推卡方向和最终抓取。</td></tr>
+<tr><td data-col="工作">AWARE<sup><a href="datasets.html#ref36">[36]</a></sup></td><td data-col="已有结果或设计">用动作预测选择有用的推理字段，经蒸馏学习何时推理和保留哪些字段。</td><td data-col="D07 要补的证据">先固定有限模板，联合改变观察范围与输出路径。单独比较按任务选择和按步骤选择。</td></tr>
+<tr><td data-col="工作">ForceVLA2<sup><a href="datasets.html#ref37">[37]</a></sup></td><td data-col="已有结果或设计">将任务阶段的力觉提示与动作专家中的实时力信号结合，用于混合力位控制。</td><td data-col="D07 要补的证据">仅把当前及过去可测事实写成可选文字。比较相同观测窗口的数值、方向和趋势描述。</td></tr>
+<tr><td data-col="工作">D0<sup><a href="datasets.html#ref3">[3]</a></sup></td><td data-col="已有结果或设计">提供连续臂手动作基线与分层控制方案。</td><td data-col="D07 要补的证据">以相同起点比较完整前缀与特殊标记读出。D07 首轮不接入力觉 Sys0。</td></tr>
+</tbody></table><p>若只看到任务间最优模板不同，仍不能判断部署时能否选对。选择规则必须在开发集冻结。若中间字段只提高文本准确率，也不能据此推断动作更好。<a href="ablation.html#config">查看主对照</a> · <a href="ablation.html#s5-5">查看干预实验</a></p>
+</section>
 <section id="s7-1"><span class="kicker">7.1　/　SageVLA-A2</span><h2>A2 的三条直接依据</h2>
 <p><b>输入与输出。</b> A2 在统一自回归序列中组织执行历史、可选示范、任务规格、当前观测与状态。文字字段保持 Memory、Scene、Subtask 的相对顺序。FDM 先动作再预测未来图像，IDM 先生成未来图像再动作。动作优先仍可先有文字。公开代码分开处理上游给定内容与模型自己生成的内容。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref17" title="SageVLA-A2 · 模型卡">[17]</a><a href="datasets.html#ref19" title="A2 · 模板与请求">[19]</a><a href="datasets.html#ref20" title="A2 · 给定与生成">[20]</a><a href="datasets.html#ref22" title="A2 · 推理路径">[22]</a></sup></p>
 <p><b>历史。</b> A2 表 6 的 2B 对照在相同下游历史微调与评测条件下，对比预训练有无历史。RMBench 平均成功率为 64.70% 与 47.69%。D07 如果只在后训练阶段加历史，只能回答后训练是否有效。公开配方可从上一段动作描述构造 Memory，D07 再对比累计结果，特别检查失败后进度是否被错误推进。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref23" title="A2 · 标注与预训练配方">[23]</a></sup></p>
@@ -43,7 +54,7 @@
 <p>一个片段以 30 Hz 执行，覆盖约 167 ms。该频率是动作点的节奏。公开 Playground 文档还给出了 131,072 token 的具体运行配置。模型标称容量、推理配置上限和一次调用的有效长度要分别记录。<sup><a href="datasets.html#ref15" title="Ora · Playground 工作流">[15]</a></sup></p>
 </section>
 <section id="s7-3"><span class="kicker">7.3　/　三个研究方向</span><h2>Ora、D07 和 S1 的分工</h2>
-<table><thead><tr><th scope="col">维度</th><th scope="col">Ora</th><th scope="col">SageVLA-D07</th><th scope="col">Dhow S1</th></tr></thead><tbody><tr><td data-col="维度">焦点</td><td data-col="Ora">持续交互下协调推理与执行。</td><td data-col="SageVLA-D07">不定长输入与按任务读出。</td><td data-col="Dhow S1">现场缺什么信息，怎样获取并组织。</td></tr><tr><td data-col="维度">上下文</td><td data-col="Ora">同一长序列里交错观察、推理与动作。</td><td data-col="SageVLA-D07">按轮接收多种长度、来源和组合的输入块。</td><td data-col="Dhow S1">Sys2 产生可反复执行的取数程序，Harness 构造当前条件。</td></tr><tr><td data-col="维度">输出</td><td data-col="Ora">根据生成的起始 token 选择文本或动作。</td><td data-col="SageVLA-D07">先由请求指定输出类型，动作保留连续读出。</td><td data-col="Dhow S1">面向当前子问题返回可执行决策和反馈。</td></tr><tr><td data-col="维度">首要证据</td><td data-col="Ora">交互任务表现与时延。</td><td data-col="SageVLA-D07">成对决策、未见组合、等价重排稳定性。</td><td data-col="Dhow S1">动态补充条件能否改善跨场景求解。</td></tr></tbody></table>
+<table><thead><tr><th scope="col">维度</th><th scope="col">Ora</th><th scope="col">SageVLA-D07</th><th scope="col">Dhow S1</th></tr></thead><tbody><tr><td data-col="维度">焦点</td><td data-col="Ora">持续交互下协调推理与执行。</td><td data-col="SageVLA-D07">同权重下按任务选配置与跨任务能力组合。</td><td data-col="Dhow S1">现场缺什么信息，怎样获取并组织。</td></tr><tr><td data-col="维度">上下文</td><td data-col="Ora">同一长序列里交错观察、推理与动作。</td><td data-col="SageVLA-D07">各轮交错记录观测和输出，允许逐轮监督。</td><td data-col="Dhow S1">Sys2 产生可反复执行的取数程序，Harness 构造当前条件。</td></tr><tr><td data-col="维度">输出</td><td data-col="Ora">根据生成的起始 token 选择文本或动作。</td><td data-col="SageVLA-D07">模板指定输出字段与次序，从动作标记读出特征。</td><td data-col="Dhow S1">面向当前子问题返回可执行决策和反馈。</td></tr><tr><td data-col="维度">首要证据</td><td data-col="Ora">交互任务表现与时延。</td><td data-col="SageVLA-D07">相对固定配置的收益、未见组合与等价重排稳定性。</td><td data-col="Dhow S1">动态补充条件能否改善跨场景求解。</td></tr></tbody></table>
 </section>
 <section id="s7-4"><span class="kicker">7.4　/　实验设计参考</span><h2>相关方案对实验设计的影响</h2>
 <p><b>历史与空间证据。</b> SimpleMemVLA 已有通过遮掉一次操作来改变重复次数的实验。ECoT 将位置与框等信息放到动作前。D07 应进一步固定当前状态，独立改变历史与特写，再观察不同输出请求下的闭环动作。<sup><a href="datasets.html#ref25" title="SimpleMemVLA · 历史与事件干预">[25]</a><a href="datasets.html#ref27" title="ECoT · 空间与动作推理">[27]</a></sup></p>
@@ -61,7 +72,7 @@
 <p>这些任务是 D07 的改编方案。原论文和项目仅用于说明设计来源，尚无可直接填入<a href="real.html#table1">真机主表</a>的外部成绩。</p>
 </section>
 <nav class="pages" aria-label="相邻章节"><a href="real.html">← 真机评测</a><a href="datasets.html">数据与代码 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.3</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.4</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
 <script src="d07.js"></script>
