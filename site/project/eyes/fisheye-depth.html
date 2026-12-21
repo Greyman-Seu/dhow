@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>180° 鱼眼双目深度训练 · Dhow Eyes · Dhow</title>
+<title>双目深度 · Dhow Eyes · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
@@ -16,19 +16,19 @@ article h2{scroll-margin-top:20px}article h3{font-size:1rem;margin:0}
 .small{color:var(--muted);font-size:.9rem}.formula{background:#eaf0f6;padding:12px 18px;border-radius:6px;font-family:monospace;line-height:1.7}
 @media(min-width:761px){article td:first-child{width:24%}#papers+table td:last-child{min-width:8rem}}
 @media(max-width:760px){#papers+table br{display:none}#papers+table a{display:inline-block;margin-right:12px}}
-</style></head>
+article [id]{scroll-margin-top:20px}article h3{margin-top:20px}</style></head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
 <div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　鱼眼深度与训练</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a aria-current="page" href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">防抖与深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<details open class="side"><summary>目录　/　双目深度</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">双目防抖</a><a href="fisheye-depth.html" aria-current="page">双目深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
 <script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　调研</div>
-<h1>180° 鱼眼双目深度训练</h1>
-<p class="intro">Q3U 目标基线约 65 mm，先测 1 米内操作。能否用低分辨率看全局，只在手指、插孔等操作区域恢复原图细节？</p>
-<nav class="local" aria-label="本页目录"><a href="#focus">视点输入</a><a href="#matching">全局与局部</a><a href="#geometry">鱼眼适配</a><a href="#gt">获取真值</a><a href="#training">训练计划</a><a href="#eval">实验对照</a><a href="#papers">论文与代码</a></nav>
-<div class="note"><strong>调研结论</strong>　先标定真实模组，在中央视场验证预训练模型，再决定是否训练局部细化网络。下文原有的 3840 × 3840 表按单眼 4K 假设计算。<a href="q3u.html">本机 USB 实测</a>的 7K 合图每眼为 3472 × 3472，4K 合图每眼为 1920 × 1920。</div>
+<article><div class="kicker">DHOW EYES　/　技术方案　·　180° 鱼眼</div>
+<h1>双目深度</h1>
+<p class="intro">输入同一时刻的左右鱼眼图像，输出操作区的米制三维点、有效掩码和置信度。先验证 1 米内的抓取，低分辨率匹配全局，高分辨率细化接触边缘。</p>
+<nav class="local" aria-label="本页目录"><a href="#focus">视点输入</a><a href="#matching">全局与局部</a><a href="#geometry">鱼眼适配</a><a href="#gt">获取真值</a><a href="#sim">仿真数据</a><a href="#pseudo">伪标签筛选</a><a href="#training">训练计划</a><a href="#eval">实验对照</a><a href="#papers">论文与代码</a></nav>
+<div class="note"><strong>首轮不新增采集硬件</strong>　原装前后镜头先做仿真与成像测试。改成同向双目后再采实拍伪标签。扫描仪仅作备选。　先标定真实模组，在中央视场验证预训练模型，再决定是否训练局部细化网络。下文的 3840 × 3840 表按单眼 4K 假设计算。<a href="q3u.html">本机 USB 实测</a>的 7K 合图每眼为 3472 × 3472，4K 合图每眼为 1920 × 1920。</div>
 <h2 id="focus">本轮方案　指定视点，只恢复操作区</h2>
 <p>抓杯时，粗视图要能找回整只杯子。高分辨率匹配集中在杯柄和夹爪的接触边缘。视点可以来自鼠标、注视射线、语义模型或机械臂末端投影。第一轮先固定目标点，避免把选错目标与深度估计失败混在一起。</p>
 <ol>
@@ -59,7 +59,8 @@ article h2{scroll-margin-top:20px}article h3{font-size:1rem;margin:0}
 <tr><td data-col="路径">球面极线展开</td><td data-col="做法">以基线为轴组织极平面，把对应点映射到同一扫描线。由角度差三角测量。</td><td data-col="适用边界">复用一维匹配。常规 VR 展开图未必满足双目极线约束。</td></tr>
 <tr><td data-col="路径">鱼眼射线匹配</td><td data-col="做法">沿左眼单位射线取候选距离，用外参和右眼投影模型查找对应特征。</td><td data-col="适用边界">保留原始投影。需要实现候选采样、可见性判断和计算量控制。</td></tr></tbody></table>
 <div class="formula">P<sub>L</sub> = ρ · r<sub>L</sub>(p<sub>L</sub>)<br>p<sub>R</sub> = π<sub>R</sub>(R<sub>LR</sub> P<sub>L</sub> + t<sub>LR</sub>)</div>
-<p>ρ 是光心到表面的距离，r 是单位射线，π 是镜头投影。距离 1 m 的点偏离光轴 60° 时，轴向深度 Z 只有 0.5 m。原始鱼眼优先保存 ρ，针孔校正图才按对应几何使用 Z = fB/d。靠近水平基线方向时三角测量变差，应单独统计两侧误差。</p><h2 id="gt">03　怎样获取深度真值（GT）</h2>
+<p>ρ 是光心到表面的距离，r 是单位射线，π 是镜头投影。距离 1 m 的点偏离光轴 60° 时，轴向深度 Z 只有 0.5 m。原始鱼眼优先保存 ρ，针孔校正图才按对应几何使用 Z = fB/d。靠近水平基线方向时三角测量变差，应单独统计两侧误差。</p><h3 id="rectify">改装后 · 从双鱼眼到校正双目</h3><ol><li>按标定版本关联相机与 IMU 旋转及机身安装变换。<a href="stereo.html#cal">查看图像与 IMU 对时</a>。</li><li>先取中央约 90° 的共同视场，投影到平行针孔相机。离线用 SGBM 建立基线，与高精度模型对照。在线先试每眼 960 × 540、10 Hz，低分辨率全局匹配后在目标区域细化。性能档和 1920 × 1080 几何验收档分别报告。</li><li>将左右主点对齐后，用 Z = f × B / d 计算校正左目光轴深度。焦距和视差用同一尺度的像素，基线用米。视差不足、越界或左右不一致时标记无效。扩展到侧面时按视区校正和三角化，将三维点统一到左目系再融合。鱼眼射线距离单独记录。</li></ol>
+<h2 id="gt">03　怎样获取深度真值（GT）</h2>
 <p><strong>先用已知平面和台阶检查尺度，再建设稠密标签。</strong> 在 0.2、0.3、0.5 和 1 m 分别采集中心与边缘样本。独立测量平面在相机坐标系下的位置，逐像素求射线与平面的交点。斜射线的距离随角度变化，不能整张填一个数。</p>
 <table><thead><tr><th scope="col">来源</th><th scope="col">标签生成</th><th scope="col">主要误差</th></tr></thead><tbody>
 <tr><td data-col="来源">仿真渲染</td><td data-col="标签生成">按实测相机模型逐射线求交。也可从每个光心渲染立方体六面，将各面 Z 深度还原成三维点，再采样 RGB 和距离。</td><td data-col="主要误差">边界混合、材质和成像差异。保留物体 ID 与遮挡。</td></tr>
@@ -69,18 +70,31 @@ article h2{scroll-margin-top:20px}article h3{font-size:1rem;margin:0}
 <tr><td data-col="来源">教师伪标签</td><td data-col="标签生成">用较慢模型离线估计，按左右一致性和置信度筛选。</td><td data-col="主要误差">单独记录来源与权重。不能用于独立真值评测。</td></tr></tbody></table>
 <p><strong>统一标签。</strong> 每对保存左右原片、曝光时间戳、标定版本、米制射线距离、有效掩码、遮挡掩码和来源。投影时保留近表面，越界和无观测区域标为无效。左眼有真值但右眼被遮挡的点，单独标记，避免强制匹配。</p>
 <p>已有针孔数据可用于匹配预训练。有深度和内参时，先反投影到三维再生成虚拟鱼眼视图，重新判断可见性。直接扭曲原视差图会破坏对应关系，原视场之外也没有有效观测。</p>
-<h2 id="training">04　数据与训练计划</h2>
+<h3 id="sim">不用扫描仪，先生成 1,000 对样本</h3>
+<ol><li><b>复用现有仿真场景。</b> 先做 100 个桌面布局，每个布局取 5 个视角、2 组光照。按布局划分训练、验证、测试集，同一布局的不同视角留在同一组。优先覆盖杯柄、细杆、插孔、夹爪与遮挡边界。</li>
+<li><b>从同一个仿真时刻拍左右眼。</b> 在 <a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/py/source/extensions/isaacsim.sensors.camera/docs/index.html">Isaac Sim</a> 中固定双目外参，先用设计基线测试，改装后换成实测参数。先输出 960²，保存原始场景和随机种子，按需重渲染高分辨率图块。用已知平面核对输出是射线距离还是轴向深度。</li>
+<li><b>生成对应关系。</b> 将左眼命中点投影到右眼，与右眼该方向的首个表面比较。越界、未命中或被遮挡时不监督双目匹配。遮挡处可保留左眼几何距离。先做左右往返测试，再加入暗角、边缘模糊、曝光差和 HEVC 压缩。</li>
+<li><b>世界模型只做对照实验。</b> 优先生成物体纹理，贴回同一份三维资产再渲染两眼。用 <a href="https://github.com/NVIDIA/cosmos-framework/blob/main/docs/inference_transfer.md">Cosmos Transfer</a> 改写 RGB 时，逐帧检查轮廓与重投影。几何改变的区域不沿用原标签，独立生成的左右视频不作真值。</li></ol>
+<h3 id="pseudo">实拍双目如何生产伪标签</h3>
+<p>同向改装后，先采静态桌面。保存左右原片及曝光时间，按帧配对。用同一对高分辨率原片生成教师标签与降采样输入，避免把两次录制误当成同一时刻。先在校正后的中央视场试验。</p>
+<table><thead><tr><th>步骤</th><th>处理</th><th>剔除或降权</th></tr></thead><tbody>
+<tr><td data-col="步骤">离线匹配</td><td data-col="处理">用 FoundationStereo 估计双向对应，S²M² 和 SGBM 复核。记录各自的有效区、缩放和裁剪偏移。</td><td data-col="剔除或降权">先还原到同一校正网格再比较。多模型共同偏差仍可能通过筛选。</td></tr>
+<tr><td data-col="步骤">左右往返</td><td data-col="处理">左像素映到右图，再沿反向对应返回左图。以 1920 × 1080 校正图为例，初试误差 ≤ 0.5 px 保留，0.5–1 px 降权，大于 1 px 丢弃。</td><td data-col="剔除或降权">越界和遮挡直接排除。阈值用独立验证集调节，变更分辨率后重测。</td></tr>
+<tr><td data-col="步骤">多模型与光度复核</td><td data-col="处理">计算有效视差中位数与绝对偏差中位数，再检查曝光校正后的局部重投影误差。</td><td data-col="剔除或降权">弱纹理、反光、透明和边界单独标记。插值补洞不增加有效标签。</td></tr>
+<tr><td data-col="步骤">多帧融合</td><td data-col="处理">固定机位、静态物体先取 30 帧中位数，记录离散程度。移动相机先按位姿重投影并做可见性检查。</td><td data-col="剔除或降权">排除未补偿的运动区域。时间平均无法纠正错误的基线或焦距。</td></tr></tbody></table>
+<p><b>噪声预算。</b> 中央针孔近似下，距离误差约为 Z² × 视差误差 ÷ (f × B)。假设 f = 590 px、B = 65 mm，视差误差 0.5 px 在 0.5 m 和 1 m 处分别对应约 3.3 mm 和 13.0 mm。此为灵敏度算例，实测须使用校正后的焦距。侧向视区改用实际射线三角化。</p>
+<p>每对另存教师版本、对应坐标、置信度与过滤原因。按距离与视场角同时报告保留比例和误差。参考 <a href="https://arxiv.org/abs/2307.16509">不确定性伪标签研究 ↗</a>。</p><h2 id="training">04　数据与训练计划</h2>
 <p><strong>先区分 WideDepth 的两套数据。</strong> <a href="https://huggingface.co/datasets/IlyaInd/WideDepth" target="_blank" rel="noopener noreferrer">测试集 ↗</a> 来自 101 个室内场景的扫描点云，含 65 mm 水平基线，可选 165° 和 195° 做对照。<a href="https://huggingface.co/datasets/IlyaInd/WideDepth-train" target="_blank" rel="noopener noreferrer">训练集 ↗</a> 约 1.8 万对，采用垂直双目和稀疏激光标注。<a href="https://github.com/IlyaInd/WideDepth" target="_blank" rel="noopener noreferrer">官方加载器 ↗</a> 的双目任务读取展开视差，不能当作原始鱼眼水平视差使用。</p>
 <p>基础匹配用 <a href="https://github.com/NVlabs/FoundationStereo#fsd-dataset" target="_blank" rel="noopener noreferrer">FSD ↗</a>、<a href="https://lmb.informatik.uni-freiburg.de/resources/datasets/SceneFlowDatasets.en.html" target="_blank" rel="noopener noreferrer">Scene Flow ↗</a> 和 <a href="https://www.tartanair.org/" target="_blank" rel="noopener noreferrer">TartanAir ↗</a>。高分辨率和材质难例用 <a href="https://cvlab.unibo.it/booster-web/" target="_blank" rel="noopener noreferrer">Booster ↗</a>、<a href="https://vision.middlebury.edu/stereo/data/" target="_blank" rel="noopener noreferrer">Middlebury ↗</a>、<a href="https://github.com/castacks/iros_2021_orstereo" target="_blank" rel="noopener noreferrer">ORStereo 4K ↗</a>。跨场景对照可加入 <a href="https://www.eth3d.net/" target="_blank" rel="noopener noreferrer">ETH3D ↗</a> 和 <a href="https://www.cvlibs.net/datasets/kitti/" target="_blank" rel="noopener noreferrer">KITTI ↗</a>。</p>
 <table><thead><tr><th scope="col">建议阶段</th><th scope="col">数据与训练方式</th><th scope="col">起步资源</th></tr></thead><tbody>
 <tr><td data-col="建议阶段">先跑基线</td><td data-col="数据与训练方式">按真实内参生成 1000 对样本。冻结模型，比较低分辨率、分层推理与原图局部重匹配。</td><td data-col="起步资源">单卡推理，先小图再分块</td></tr>
 <tr><td data-col="建议阶段">训练局部网络</td><td data-col="数据与训练方式">冻结全局网络，采样 512² 或 768² 原图块。保留随机背景，并增加薄件、接触边缘和粗匹配失败区域。</td><td data-col="起步资源">1–2 张 80 GB GPU，试跑 2–5 万步</td></tr>
-<tr><td data-col="建议阶段">域适配</td><td data-col="数据与训练方式">按需要扩展至 5–10 万对仿真、2–5 万对无标注实拍及 500–2000 对扫描参考。扰动曝光、模糊、压缩与标定。</td><td data-col="起步资源">4–8 张 GPU，先测吞吐再扩容</td></tr>
+<tr><td data-col="建议阶段">域适配</td><td data-col="数据与训练方式">按需要扩展至 5–10 万对仿真、2–5 万对无标注实拍，从实拍中筛选高置信度伪标签。扰动曝光、模糊、压缩与标定。</td><td data-col="起步资源">4–8 张 GPU，先测吞吐再扩容</td></tr>
 <tr><td data-col="建议阶段">联合微调</td><td data-col="数据与训练方式">仅在局部提升明确后混合多尺度，加入遮挡与置信度监督。优先使用混合精度和梯度检查点。</td><td data-col="起步资源">按显存和吞吐决定是否扩至 8–16 张</td></tr></tbody></table>
 <p><strong>训练目标。</strong> 在有效对应点上监督粗视差与局部残差，单独训练遮挡分类和置信度。操作区增加米制距离误差，原生射线模型可直接预测逆距离。用模型实际输出初始化局部网络，避免训练时只见到完美初值。</p>
 <p class="small">上述规模为试验预算。<a href="https://openaccess.thecvf.com/content/ICCV2025/supplemental/Min_S2M2_Scalable_Stereo_ICCV_2025_supplemental.pdf" target="_blank" rel="noopener noreferrer">S²M² 补充材料 ↗</a> 的多尺度微调用 8 张 H100，最高 1920 × 1440，并依赖梯度检查点。先记录 500–1000 步的峰值显存和每步耗时。10 万对 3840² 双目 RGB 加单侧 FP32 距离约 14.75 TB，未压缩且未计掩码，建议在线裁剪。</p>
-<h2 id="eval">05　首轮实验怎么判定</h2>
-<p>按场景拆分训练集和测试集，同一场景的连续帧与裁剪块留在同一集合。独立留出 200–500 对实拍参考。让三组方法读取相同原片、相同标定和相同的目标区域。</p>
+<h3>监督信号与消融</h3><p>固定学生网络、输入尺寸和更新步数，依次比较纯仿真、加入真实伪标签、再加入真实双目光度自监督。世界模型增强单独开组。仿真监督有效对应与遮挡，真实伪标签用置信度加权的绝对误差，按有效权重之和归一化。没有有效点时跳过该项。自监督只在两眼共同可见、亮度可比的区域计算，动态目标没有可靠运动补偿时关闭时间约束。</p><h2 id="eval">05　首轮实验怎么判定</h2>
+<p>按场景拆分训练集和测试集，同一场景的连续帧与裁剪块留在同一集合。独立留出 200–500 对实拍参考。用已有平面与实测台阶高度检查尺度，记录量具误差。只知道高度差时仅验证相对深度，未知区域不计绝对误差。教师输出只用于训练，不能充当测试真值。让三组方法读取相同原片、相同标定和相同的目标区域。</p>
 <table><thead><tr><th scope="col">对照组</th><th scope="col">处理方式</th><th scope="col">回答的问题</th></tr></thead><tbody>
 <tr><td data-col="对照组">A　低分辨率</td><td data-col="处理方式">全局估计后直接上采样</td><td data-col="回答的问题">只放大深度图能保留多少细节？</td></tr>
 <tr><td data-col="对照组">B　全图细化</td><td data-col="处理方式">分层推理或遍历所有原图块</td><td data-col="回答的问题">完整匹配的精度、开销和覆盖率如何？</td></tr>
@@ -102,4 +116,4 @@ article h2{scroll-margin-top:20px}article h3{font-size:1rem;margin:0}
 <tr><td data-col="工作">Sphere Sweeping Stereo</td><td data-col="可借鉴的部分">沿球面搜索距离，原论文使用多视角鱼眼。</td><td data-col="原文与实现"><a href="https://openaccess.thecvf.com/content/CVPR2021/papers/Meuleman_Real-Time_Sphere_Sweeping_Stereo_From_Multiview_Fisheye_Images_CVPR_2021_paper.pdf" target="_blank" rel="noopener noreferrer">论文 ↗</a><br><a href="https://github.com/KAIST-VCLAB/sphere-stereo" target="_blank" rel="noopener noreferrer">代码 ↗</a></td></tr>
 <tr><td data-col="工作">Variational Fisheye Stereo</td><td data-col="可借鉴的部分">直接在鱼眼投影下处理对应关系。</td><td data-col="原文与实现"><a href="https://www.cvl.iis.u-tokyo.ac.jp/en/data/uploads/papers/Roxas_FisheyeStereo.pdf" target="_blank" rel="noopener noreferrer">论文 ↗</a><br><a href="https://github.com/menandro/vfs" target="_blank" rel="noopener noreferrer">代码 ↗</a></td></tr>
 <tr><td data-col="工作">Geometry-Informed Distance Candidate Selection</td><td data-col="可借鉴的部分">根据成像几何选择距离候选，参考搜索采样策略。</td><td data-col="原文与实现"><a href="https://arxiv.org/abs/2405.05355" target="_blank" rel="noopener noreferrer">论文 ↗</a><br><a href="https://github.com/castacks/mvs_gi" target="_blank" rel="noopener noreferrer">代码 ↗</a></td></tr></tbody></table>
-<p class="small">代码、预训练权重和数据的许可范围可能不同，产品使用前逐项核对。<a href="#main">返回页首 ↑</a></p><nav class="pages" aria-label="翻页"><a href="depth-models.html">← 4K 双目深度估计</a><a href="prd.html">产品需求 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
+<p class="small">代码、预训练权重和数据的许可范围可能不同，产品使用前逐项核对。<a href="#main">返回页首 ↑</a></p><nav class="pages" aria-label="翻页"><a href="stereo.html">← 双目防抖</a><a href="sys1.html">Sys1 接口 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>

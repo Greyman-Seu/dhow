@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>防抖与深度 · Dhow Eyes · Dhow</title>
+<title>双目防抖 · Dhow Eyes · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
@@ -23,9 +23,9 @@
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
 <div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　防抖与深度</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="fisheye-depth.html">鱼眼深度与训练</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html" aria-current="page">防抖与深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
+<details open class="side"><summary>目录　/　双目防抖</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html" aria-current="page">双目防抖</a><a href="fisheye-depth.html">双目深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
 <script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　E02　·　算法设计</div><h1>双目防抖与深度</h1><p class="intro">抑制步态带来的短时震动，保留机器人主动转向和真实坡度。用于定位的每个像素都要能回到原始相机坐标。</p>
+<article><div class="kicker">DHOW EYES　/　E02　·　算法设计</div><h1>双目防抖</h1><p class="intro">抑制步态带来的短时震动，保留机器人主动转向和真实坡度。用于定位的每个像素都要能回到原始相机坐标。</p>
 <div class="note"><b>样机限制</b>　<a href="q3u.html#imu">380 帧开启请求均回报关闭</a>。保留固定投影的双目原片，使用约 1 kHz 的 IMU 事件试验软件防抖。先校正静止偏置和视觉时差，复测每眼读出方向。暂不宣称已完成运动补偿。</div>
 <p><a href="#start">采集清单</a>　<a href="#cal">对时</a>　<a href="#rolling">逐行校正</a>　<a href="#filter">姿态平滑</a>　<a href="#pair">双眼约束</a>　<a href="tests.html#e02">验收</a></p>
 <h2 id="start">01　先在原装 Q3U 上录什么</h2>
@@ -43,8 +43,7 @@
 <li><b>校偏与积分。</b> 由 S0 的静止窗口估计零偏 b，角速度统一为 rad/s。按事件时间用相邻两次采样的均值减 b，积分四元数并归一化。仅在确认静止时慢更新偏置。加速度模长和方向稳定时才用重力约束俯仰、滚转。</li>
 <li><b>拟合外参与时差。</b> 用 S1 远景特征反投影为单位射线，鲁棒估计帧间旋转。先相关搜索时移，再联合拟合 R_BCᵢ 和时差，使同一时间窗的视觉与陀螺旋转残差最小。按会话拟合时钟斜率与偏移，留出反向动作复验。避免同时自由拟合多个等价的常量偏移。</li>
 <li><b>复核逐眼同步。</b> 使用同一驱动的两块光学计时靶，比较对应物理行曝光中点。Camera2 仅返回逻辑时戳，<a href="q3u.html#sync">同屏最佳偏移 0 帧</a>无法证明毫秒级同步。测量分辨率不够时保留未知。</li></ol>
-<h2 id="branches">03　几何和观看分开输出</h2><div class="flowline"><span>原始校正双目</span><i>→</i><span>视差与深度</span><i>→</i><span>机身坐标系</span></div><p>保留每台设备的内外参、采集时间和有效深度掩码。</p><div class="flowline"><span>姿态插值</span><i>→</i><span>逐眼重投影</span><i>→</i><span>稳定视图</span></div><p>两眼共享稳定方向，各自保留光心和投影参数。Sys1 在稳定图上选点后，先映射到同帧校正左图，再查询深度。</p><h2 id="rectify">改装后 · 从双鱼眼到校正双目</h2><ol><li>按取流尺寸、裁切和旋转模式建立标定版本。用 AprilGrid 覆盖近远、中心和边缘，拟合双眼内参、左右外参、相机与 IMU 旋转及机身安装变换。用未参与拟合的序列验证尺度和垂直残差。<a href="fisheye-depth.html#geometry">鱼眼模型选择</a></li><li>先取中央约 90° 的共同视场，投影到平行针孔相机。离线用 SGBM 建立基线，与高精度模型对照。在线先试每眼 960 × 540、10 Hz，低分辨率全局匹配后在目标区域细化。性能档和 1920 × 1080 几何验收档分别报告。</li><li>将左右主点对齐后，用 Z = f × B / d 计算校正左目光轴深度。焦距和视差用同一尺度的像素，基线用米。视差不足、越界或左右不一致时标记无效。扩展到侧面时按视区校正和三角化，将三维点统一到左目系再融合。鱼眼射线距离单独记录。</li></ol>
-<h2 id="rolling">04　先校正扫描造成的变形</h2>
+<h2 id="branches">03　几何和观看分开输出</h2><div class="flowline"><span>原始校正双目</span><i>→</i><span>视差与深度</span><i>→</i><span>机身坐标系</span></div><p>保留每台设备的内外参、采集时间和有效深度掩码。</p><div class="flowline"><span>姿态插值</span><i>→</i><span>逐眼重投影</span><i>→</i><span>稳定视图</span></div><p>两眼共享稳定方向，各自保留光心和投影参数。Sys1 在稳定图上选点后，先映射到同帧校正左图，再查询深度。</p><p id="rectify">改装后的标定、校正与测距见<a href="fisheye-depth.html#rectify">双目深度 · 从双鱼眼到校正双目 →</a></p><h2 id="rolling">04　先校正扫描造成的变形</h2>
 <p>按各眼物理读出顺序定义 r ∈ [0,1]。先把时戳映射到 IMU 时钟，标定每眼中心行曝光中点 tᵢ。若已验证时戳指首行曝光开始，则加半个读出时长和半个曝光时长。已是中点的记录不重复加。以左眼中心行曝光中点为整对参考时刻。</p>
 <div class="rig-eq">tᵢ(r) = tᵢ + (r − 0.5) · Tᵢ<br>R_WCᵢ(t) = R_WB(t) · R_BCᵢ<br>uᵢ = πᵢ( R_WCᵢ(tᵢ(r))ᵀ · R_WV · dᵥ )</div>
 <p>虚拟相机 V 的输出像素反投影为射线 dᵥ。R_WV 指向目标视角，πᵢ 为第 i 眼鱼眼投影。几何分支取参考时刻的校正方向，观看分支取平滑方向。两眼分别保留真实光心。公式仅修正旋转，近距离平移和物体自身运动仍会留下误差。</p>
@@ -88,4 +87,4 @@ by('skew').addEventListener('input',update);by('skew').addEventListener('change'
 <tr><td data-col="干扰类型">主动转向</td><td data-col="首版处理方法">参考机身角速度和控制意图，放行持续运动。遥控车上受限地补偿滚转，保留转弯和缓坡。</td><td data-col="需要守住的边界">滤波滞后会掩盖真实变化。记录阶跃响应时间和最终转向误差。</td></tr>
 </tbody></table><div class="note">固定 65 mm 为标称设计值。深度换算使用实测基线，头显显示对齐不改变原始拍摄基线。</div>
 <p>实现参考　<a href="https://developer.android.com/reference/android/hardware/camera2/CaptureResult#SENSOR_ROLLING_SHUTTER_SKEW">Camera2 行时序</a> · <a href="https://github.com/ethz-asl/kalibr/wiki/Camera-IMU-calibration">Kalibr 时空标定</a> · <a href="https://github.com/ethz-asl/kalibr/wiki/Rolling-Shutter-camera-calibration">卷帘标定</a> · <a href="https://github.com/gyroflow/gyroflow">Gyroflow 离线对照</a>。复用代码前逐项核对许可。</p>
-<nav class="pages" aria-label="翻页"><a href="design.html">← 系统与模块设计</a><a href="sys1.html">Sys1 接口 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
+<nav class="pages" aria-label="翻页"><a href="design.html">← 系统与模块设计</a><a href="fisheye-depth.html">双目深度 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>
