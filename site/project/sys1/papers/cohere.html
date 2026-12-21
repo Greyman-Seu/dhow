@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>COHERE · 执行与复位共享操作经验 · Dhow S1</title>
+<meta name="description" content="为让真机连续练习，执行和复位各由一个 System 2 规划器负责，轮流向同机的 System 1 下发子目标。后者用工具或代码操控双臂，报告进展。后台从两层记录提炼技能和工具，供不同机型复用。">
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css"><link rel="stylesheet" href="../s1.css?v=6">
+<style>article{overflow-wrap:anywhere}
+article .meta,article .defs,article .reading,article figcaption,.paper-links,.jump{font-size:.91rem;color:var(--muted);line-height:1.76}
+article .meta{margin:4px 0 8px}
+article .paper-title{font:500 1.03rem/1.5 system-ui,sans-serif;margin-bottom:5px;color:#3c536b}
+.paper-links{display:flex;flex-wrap:wrap;gap:5px 20px;margin:12px 0 19px}
+article .take,article .limit{padding:13px 17px;border-left:3px solid #187263;background:#eef7f4}
+article .limit{background:#fbf2e9;border-color:#bb5732}
+figure{margin:20px 0}
+.full{display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.full img{display:block;width:100%;height:auto;object-fit:contain;max-height:660px}
+.full span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:5px 3px 0}
+article figcaption{margin:8px 2px}
+article .steps{margin:22px 0 0;padding-left:1.35em}
+article .steps li{padding-left:6px}
+article .steps li::marker{font:600 1rem var(--mono);color:#205c85}
+article .steps h3{font-size:1.04rem;line-height:1.55;margin:12px 0 0}
+article .steps p{margin:4px 0 12px}
+article .reading{padding-top:12px;border-top:1px solid var(--rule)}
+article .refs{padding-left:1.35em;line-height:1.65;font-size:.98rem}
+article .refs li{margin:6px 0}
+article .jump{color:var(--accent)}
+@media(max-width:600px){.full{padding:5px}article .take,article .limit{padding:10px 12px}.pages{gap:16px}}
+@media print{figure,.steps li,.limit{break-inside:avoid}}</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#cohere">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　COHERE</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　07 相关工作</div>
+<a href="../papers.html#p0">← 14 篇问题索引</a>
+<a href="#main" aria-current="page">7.37　COHERE</a>
+<a class="sub" href="#method">01　方法与原图</a>
+<a class="sub" href="#evidence">02　结果与边界</a>
+<a class="sub" href="#s1">03　S1 实验对照</a>
+<a class="sub" href="#sources">04　回查原文</a>
+<div class="group">延伸阅读</div><a href="../training.html#context-flow">03　反馈怎样改变输入</a>
+<a href="native-rua.html">Native-RUA →</a>
+<a href="../papers.html#cohere">返回总页概述</a>
+</nav></details>
+<article><span class="kicker">7.37　/　程序与执行反馈</span>
+<h1>COHERE · 执行与复位共享操作经验</h1>
+<p lang="en" class="paper-title">Scaling Unattended Evolution of Robot-Use Agents in the Real World</p>
+<p class="meta">Ting Mao 等　·　<a href="https://arxiv.org/abs/2612.27471v1" target="_blank" rel="noopener noreferrer">arXiv 2612.27471v1</a>　·　<time datetime="2026-12-16">2026-12-16</time></p>
+<nav class="paper-links" aria-label="论文与作者资源"><a href="https://arxiv.org/html/2612.27471v1" target="_blank" rel="noopener noreferrer">原文 HTML ↗</a><a href="https://arxiv.org/pdf/2612.27471v1" target="_blank" rel="noopener noreferrer">PDF ↗</a><a href="https://hydrofoooil.github.io/COHERE/" target="_blank" rel="noopener noreferrer">作者项目 ↗</a><a href="https://github.com/PhysicalRSI/COHERE" target="_blank" rel="noopener noreferrer">作者代码 ↗</a></nav>
+<p class="take"><strong>对 S1 的启发</strong>　一次复位超时前，机器人为看清背包拉链，重复增强腕图 19 次，后台据此封装了工具。论文的 System 1 写代码控臂。Dhow 可只借用工具积累方式，让 G 调用只读工具。</p>
+<section id="method"><span class="kicker">01　/　论文方法</span>
+<h2>重复的取证操作如何跨机器人复用？</h2>
+<p>为让真机连续练习，执行和复位各由一个 System 2 规划器负责，轮流向同机的 System 1 下发子目标。后者用工具或代码操控双臂，报告进展。后台从两层记录提炼技能和工具，供不同机型复用。</p>
+<figure><a class="full" target="_blank" rel="noopener" href="figures/cohere.webp" aria-label="查看 COHERE 方法大图"><img src="figures/cohere.webp" width="4728" height="1788" loading="eager" decoding="async" alt="COHERE 方法图。执行与复位规划器共用一台机器的操作代理。后台根据回合记录更新跨机型的技能和工具库。"><span>查看大图 ↗</span></a><figcaption>执行与复位规划器共用一台机器的操作代理。后台根据回合记录更新跨机型的技能和工具库。<br>Ting Mao 等 · <a href="https://arxiv.org/html/2612.27471v1#S2.F2" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 3</a></figcaption></figure>
+<ol class="steps"><li><h3>分配子目标</h3><p>复位规划器从预设清单选任务，安排初始场景并独立掌握验收标准。执行规划器根据现场观测和进展报告决定下一步。</p></li>
+<li><h3>共享操作经验</h3><p>只有 System 1 能驱动机械臂。它在复位和执行间沿用同一会话，看不到子目标来自哪位规划器，报告时区分部分完成、成功和失败。</p></li>
+<li><h3>更新共享库</h3><p>模型权重冻结。后台提炼文字技能和 Python 工具，改动过的工具须通过单元测试与独立审核，随后在回合间同步。</p></li></ol>
+</section>
+<section id="evidence"><span class="kicker">02　/　论文证据</span><h2>实验验证到了哪一步？</h2>
+<p>在相同的 10 项真机日常任务上，新启动的代理不继承此前会话。分别冻结共享库的两个版本进行测试，使用初始库时完成 2 项，换用更新后的库完成 10 项。</p>
+<p class="limit"><strong>适用边界</strong>　整库对照无法分离单个工具的贡献。其他机型调用过腕图增强工具，也不能说明它能提高未见机型上的抓取成功率。</p>
+<a class="jump" href="#sources">查看对应章节与图表 ↓</a>
+</section>
+<section id="s1"><span class="kicker">03　/　DHOW S1　·　待验证</span><h2>单独测试低对比度腕图增强</h2>
+<p class="defs">Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。</p>
+<p><strong>具体做法</strong>　可把腕图增强封装成只读工具。G 按对象与事件取出腕图，保留原图、时间戳和增强参数，按需返回同帧增强图，是否夹住由 Sys1 判断。</p>
+<p><strong>对照与指标</strong>　固定 Sys1、D 和取图预算，在未见机型的低对比度抓取录像上配对测试。两组先看相同原图，需要补看时分别返回同帧原图或增强图。按人工标注比较空抓误判率。</p>
+<p class="reading">对读 <a href="native-rua.html">Native-RUA</a>，区分跨回合工具复用与回合内变量保留。<br>对应方案　<a href="../training.html#context-flow">03 · 反馈怎样改变输入 →</a></p>
+</section>
+<section id="sources"><span class="kicker">04　/　原文依据</span><h2>回查方法与实验</h2>
+<ul class="refs"><li><a href="https://arxiv.org/pdf/2612.27471v1#page=3" target="_blank" rel="noopener noreferrer">§III-B · 两层职责与会话 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.27471v1#page=4" target="_blank" rel="noopener noreferrer">§III-C、D · 异步更新与共享库 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.27471v1#page=6" target="_blank" rel="noopener noreferrer">§IV-B、C · 冻结库对照与腕图增强 ↗</a></li></ul>
+<nav class="paper-links" aria-label="索引"><a href="../papers.html#p0-plan">S1 优先实验</a><a href="s1-evidence.json" download>下载 14 篇证据索引（JSON）</a><a href="../papers.html#cohere">返回本篇概述 ↑</a></nav>
+</section>
+<nav class="pages"><a href="grimodex.html">← GrimoDex</a><a href="native-rua.html">Native-RUA →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-21">2026.12.21</time></footer></article></div></main>
+<script src="../../nav.js"></script>
+</body></html>

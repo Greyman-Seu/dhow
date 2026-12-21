@@ -1,0 +1,1138 @@
+{
+  "collection": "Dhow S1 · 07 相关工作 · 7.28–7.41",
+  "as_of": "2026-12-21",
+  "index": "https://dhow.top/project/sys1/papers.html#p0",
+  "scope": "Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。",
+  "usage": "论文结果与边界见 paper。引用前按 sources 回查论文版本、图表和实验条件。s1 与 priority_tests 属于实验设想，不作为实测结果。",
+  "priority_tests": [
+    {
+      "question": "补到的信息有用吗？",
+      "change": "固定指令和当前外部图，分别不给腕图、补同刻腕图、补同一轨迹中更早的错时腕图。按目标是否被遮挡分组。",
+      "metric": "看遮挡组的纠偏错误率、缺测时请求补看的召回率和可见时的多余请求率。",
+      "papers": [
+        "focus",
+        "active-perception"
+      ]
+    },
+    {
+      "question": "同一批信息，组织方式有用吗？",
+      "change": "固定全部观测、对象编号、时间戳和字数预算。先按时间列事实，再按对象和同次试提配对。额外计算手与物体的位移差，单列第三组。",
+      "metric": "看空抓后误判可搬运的比例，以及夹稳时误停的比例。第二组相对第一组的变化才衡量组织方式。",
+      "papers": [
+        "mosaic",
+        "inside"
+      ]
+    },
+    {
+      "question": "运动描述能否约束解空间？",
+      "change": "固定证据和输出预算，对比仅给任务目标、另给 Sys2 的接近方向和试提约束。再换一条同样可行的接近方向，检查决策能否随约束改变。",
+      "metric": "统计约束违反率和闭环成功率。D 只能用动作前的信息，不能填入示范的下一步坐标。",
+      "papers": [
+        "grimodex",
+        "unified-rua"
+      ]
+    }
+  ],
+  "papers": [
+    {
+      "number": "7.28",
+      "slug": "aurorua",
+      "name": "AuroRUA",
+      "question": "如何采到失败后的有效纠错轨迹？",
+      "topic": "失败恢复与训练",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#aurorua",
+      "detail_url": "https://dhow.top/project/sys1/papers/aurorua.html",
+      "paper": {
+        "title": "AuroRUA: Training VLMs into Open-Source Robot-Use Agents with Reflective Fine-Tuning",
+        "first_author": "Rui Li",
+        "arxiv_version": "2612.31345v1",
+        "version_date": "2026-12-18",
+        "abstract": "https://arxiv.org/abs/2612.31345v1",
+        "html": "https://arxiv.org/html/2612.31345v1",
+        "pdf": "https://arxiv.org/pdf/2612.31345v1",
+        "author_links": {
+          "作者项目": "https://auro-rua.github.io/"
+        },
+        "figure": {
+          "anchor": "S3.F2",
+          "source": "https://arxiv.org/html/2612.31345v1/fig2_reft.png",
+          "width": 2029,
+          "height": 560,
+          "name": "aurorua.webp",
+          "attribution": "Rui Li 等",
+          "figure_url": "https://arxiv.org/html/2612.31345v1#S3.F2",
+          "label": "Fig. 2 · p. 4",
+          "caption": "从第 8 回合的快照重试，去掉复盘提示后将成功轨迹用于训练。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/aurorua.webp"
+        },
+        "method": "AuroRUA 先用工具调用示范微调 Qwen3.8-27B。策略在仿真中失败后，审查模型追溯到导致失败的那一轮，给出复盘提示。系统从该轮之前的快照重新执行，筛出成功轨迹，去掉提示后用于训练。",
+        "steps": [
+          {
+            "step": "学习调用工具",
+            "description": "教师在 610 项 LIBERO 及衍生任务上采集约 2,800 条示范，期间随机禁用部分工具以鼓励尝试替代方案。"
+          },
+          {
+            "step": "追查失败原因",
+            "description": "审查模型对照仿真真值、视频帧和工具记录定位失误。系统过滤含数字、未来事件或特权信息线索的提示。"
+          },
+          {
+            "step": "混合数据重训",
+            "description": "恢复出错前的快照，按提示重试三次。去掉提示，将约 2,300 条成功轨迹与示范混合，从基座重新微调。"
+          }
+        ],
+        "reported_result": "只用仿真 Franka 单臂训练，换到未见的 AgileX Piper 单臂真机，配合感知工具和运动脚本，五项任务各测五次，完成 17/25，使用同一套工具的基座模型完成 0/25。四项限时 10 分钟，一项限时 30 分钟。",
+        "limitations": "真机结果衡量整套系统，未单独检验复盘训练的贡献。LIBERO-PRO 上，单卡 A800 从接收观测到返回完整工具调用平均需 3.1 秒，无法据此推断短决策的时延。",
+        "sources": [
+          {
+            "locator": "§III-C · 复盘与重试",
+            "url": "https://arxiv.org/html/2612.31345v1#S3.SS3"
+          },
+          {
+            "locator": "§IV-A · 训练数据与配置",
+            "url": "https://arxiv.org/html/2612.31345v1#S4.SS1"
+          },
+          {
+            "locator": "表 III · 复盘提示消融",
+            "url": "https://arxiv.org/html/2612.31345v1#S3.T3"
+          },
+          {
+            "locator": "表 VI · 响应时延",
+            "url": "https://arxiv.org/html/2612.31345v1#S4.T6"
+          },
+          {
+            "locator": "表 VII · Piper 单臂真机结果",
+            "url": "https://arxiv.org/html/2612.31345v1#S4.T7"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "可以借用从出错处重试的采样方法。LIBERO-PRO 上，工具相同时，示范微调、加失败回放、再加复盘提示的成功率分别为 77.1%、78.3%、80.9%。提示只在采样时使用。",
+        "proposal": "在 LIBERO 恢复到误报 done 前的快照。让 G 提供同次试提的夹爪与目标物位移，保留 Sys1 补看或重抓后成功的轨迹。训练输入中去掉复盘提示和仿真真值。",
+        "controlled_test": "固定基座、示范、样本数和训练步数，对比从头重试、出错处无提示重试和带提示重试三组。在未见任务上比较 done 误报率和任务成功率。",
+        "design_section": "https://dhow.top/project/sys1/training.html#pairs",
+        "read_with": "unified-rua",
+        "comparison": "从真实失败回放转向人为构造的状态冲突"
+      }
+    },
+    {
+      "number": "7.29",
+      "slug": "pear-go",
+      "name": "PEAR-Go",
+      "question": "预算有限时应保留哪几帧？",
+      "topic": "失败恢复与训练",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#pear-go",
+      "detail_url": "https://dhow.top/project/sys1/papers/pear-go.html",
+      "paper": {
+        "title": "PEAR-Go: Learning to Use Robots Efficiently",
+        "first_author": "Zigeng Chen",
+        "arxiv_version": "2612.29072v1",
+        "version_date": "2026-12-17",
+        "abstract": "https://arxiv.org/abs/2612.29072v1",
+        "html": "https://arxiv.org/html/2612.29072v1",
+        "pdf": "https://arxiv.org/pdf/2612.29072v1",
+        "author_links": {
+          "作者代码": "https://github.com/czg1225/PEAR-Go"
+        },
+        "figure": {
+          "anchor": "S3.F6",
+          "source": "https://arxiv.org/html/2612.29072v1/acd_method.png",
+          "width": 810,
+          "height": 291,
+          "name": "pear-go.webp",
+          "attribution": "Zigeng Chen 等",
+          "figure_url": "https://arxiv.org/pdf/2612.29072v1#page=5",
+          "label": "Fig. 5 · p. 5",
+          "caption": "夹爪动作触发历史裁剪，首轮计划与开合当轮画面保留，动作和状态贯穿全程。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/pear-go.webp",
+          "html_label": "Figure 6",
+          "html_figure_url": "https://arxiv.org/html/2612.29072v1#S3.F6"
+        },
+        "method": "抓取失败会让策略练不到后续放置。PEAR-Go 从示范中间状态开始练习短任务，按超出预算的推理量折减奖励。推理时，模型按夹爪事件裁剪历史，结合双视角图像和本体状态输出七维增量指令。",
+        "steps": [
+          {
+            "step": "拆分示范",
+            "description": "从示范恢复起点，用 GRPO 训练 Qwen3.8-27B，先练子任务再练全任务。验证抓取时，在仿真副本中抬手 5 厘米，目标须随之升高至少 2 厘米。"
+          },
+          {
+            "step": "折减奖励",
+            "description": "首轮推理预算为 3,500 个词元，后续每轮 1,000 个。按各轮超额之和折减成功奖励，失败记零，预算内重试不扣分。"
+          },
+          {
+            "step": "裁剪历史",
+            "description": "训练保留全历史。推理时，开度变化至少 1 厘米视为一次夹爪事件。图像和推理只保留首轮、最近一次事件及其后各轮，动作和状态全留。"
+          }
+        ],
+        "reported_result": "在 LIBERO 同一批 2000 个仿真回合中，仅启用历史裁剪后，PEAR-Go 每轮平均上下文从 18.5k 降至 10.8k 词元，成功率从 76.5% 变为 76.2%。",
+        "limitations": "推理时仿真暂停。按单卡 B200 解码速度估算，全历史下 LIBERO 每动作平均需 6.3 秒，未计输入处理和机械运动。",
+        "sources": [
+          {
+            "locator": "§3.2 · 推理奖励",
+            "url": "https://arxiv.org/pdf/2612.29072v1#page=5"
+          },
+          {
+            "locator": "表 9 · 抓取验证标准",
+            "url": "https://arxiv.org/pdf/2612.29072v1#page=17"
+          },
+          {
+            "locator": "附录 C.2–C.4 · 仿真复核与历史裁剪",
+            "url": "https://arxiv.org/pdf/2612.29072v1#page=18"
+          },
+          {
+            "locator": "表 3 · 裁剪前后对照",
+            "url": "https://arxiv.org/pdf/2612.29072v1#page=8"
+          },
+          {
+            "locator": "§4.1、§4.4 · 动作延迟估算",
+            "url": "https://arxiv.org/pdf/2612.29072v1#page=7"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "夹爪开合的时刻适合索引历史，但开合本身不能证明抓稳。训练时作者在仿真副本里试提验收。S1 可保留闭爪和试提两端的画面，让 Sys1 核对物体有没有跟手移动。",
+        "proposal": "G 按夹爪事件索引图像，保留 D、动作和状态。试提时对齐闭爪前与试提后的目标画面，列出手和物体的位移，缺测就留空，不预填结论。",
+        "controlled_test": "固定模型、D 和初始状态，各组保留首轮。对比全历史、最近四轮和按夹爪事件裁剪，统计误判抓牢率、任务成功率、每轮重算词元数与端到端决策延迟。",
+        "design_section": "https://dhow.top/project/sys1/training.html#history",
+        "read_with": "amind",
+        "comparison": "比较按夹爪开合与按任务事件选择历史帧"
+      }
+    },
+    {
+      "number": "7.30",
+      "slug": "focus",
+      "name": "FOCUS",
+      "question": "怎样定位原图缺少动作依据的时刻？",
+      "topic": "观测与记忆",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#focus",
+      "detail_url": "https://dhow.top/project/sys1/papers/focus.html",
+      "paper": {
+        "title": "What Your Policy Cannot See: Robot Data Curation via Observability Estimation",
+        "first_author": "Tian Gao",
+        "arxiv_version": "2612.29411v1",
+        "version_date": "2026-12-17",
+        "abstract": "https://arxiv.org/abs/2612.29411v1",
+        "html": "https://arxiv.org/html/2612.29411v1",
+        "pdf": "https://arxiv.org/pdf/2612.29411v1",
+        "author_links": {
+          "作者项目": "https://focus-observability.github.io/"
+        },
+        "figure": {
+          "anchor": "S4.F2",
+          "source": "https://arxiv.org/html/2612.29411v1/figure2.png",
+          "width": 660,
+          "height": 253,
+          "name": "focus.webp",
+          "attribution": "Tian Gao 等",
+          "figure_url": "https://arxiv.org/html/2612.29411v1#S4.F2",
+          "label": "Fig. 2",
+          "caption": "杯口在原图中被遮挡时，额外视角使动作分布明显改变，可观测性得分随之降低。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/focus.webp",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "method": "插孔被遮挡时，相似画面可能对应相反的纠偏动作。FOCUS 比较加入额外视角或历史帧前后的动作分布，变化越大，原观测可能遗漏的信息越多。系统按整条轨迹的平均得分筛选示范，再用保留的数据训练策略。",
+        "steps": [
+          {
+            "step": "拟合动作分布",
+            "description": "分别训练两个模型，用腕图、外部图和本体状态预测动作的高斯混合分布。增强模型另看一张同步外部图或同一轨迹中 40 步前的图像。"
+          },
+          {
+            "step": "估计信息增量",
+            "description": "每个有效时间步从增强模型采样，估计增强分布相对基础分布的 KL 散度，取负值作为可观测性得分。分布变化越大，得分越低。"
+          },
+          {
+            "step": "筛选完整轨迹",
+            "description": "对每条成功示范的有效时间步取平均，保留得分靠前的完整轨迹微调 π₀.₅。策略训练和部署都不依赖额外图像。"
+          }
+        ],
+        "reported_result": "在 2 项仿真和 4 项 Franka 真机任务上，固定各任务的微调步数，只保留得分最高的 60% 示范。相较全量训练，闭环成功率按任务和两种辅助来源等权平均提高 20.5 个百分点。",
+        "limitations": "若当前图与辅助图都看不清插孔，动作分布仍可能一致。高分不能证明条件充分，单步低分也可能只反映短暂遮挡。",
+        "sources": [
+          {
+            "locator": "§4 · 可观测性评分与轨迹筛选",
+            "url": "https://arxiv.org/html/2612.29411v1#S4"
+          },
+          {
+            "locator": "§5.3 · 图 4b 闭环成功率",
+            "url": "https://arxiv.org/html/2612.29411v1#S5.SS3"
+          },
+          {
+            "locator": "§6 · 共同盲区",
+            "url": "https://arxiv.org/html/2612.29411v1#S6"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "适合离线筛出值得检查的片段。动作分布变化只能提示可能缺少证据。FOCUS 选择的是整条训练示范，不能直接用其分数给 Sys1 标注何时发出 need。",
+        "proposal": "在 LIBERO 对齐片段上固定 D 和当前外部图，由 G 配对同一时刻的腕图。离线比较补图前后的纠偏方向分布，优先复核变化大的片段，避免直接标为 need。",
+        "controlled_test": "固定模型和回放片段，分别不补图、补同步腕图或补错时腕图。按原图中目标是否可见分组，以示范方向为参照，检验同步补图能否降低遮挡时的纠偏错误率。",
+        "design_section": "https://dhow.top/project/sys1/training.html#intervention-tests",
+        "read_with": "active-perception",
+        "comparison": "从离线识别缺口到在线选择补看"
+      }
+    },
+    {
+      "number": "7.31",
+      "slug": "active-perception",
+      "name": "Active Perception",
+      "question": "每次都给腕图，还是让模型请求？",
+      "topic": "观测与记忆",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#active-perception",
+      "detail_url": "https://dhow.top/project/sys1/papers/active-perception.html",
+      "paper": {
+        "title": "Understanding Active Perception in MLLM-Based Robot Policies",
+        "first_author": "Sohyun An",
+        "arxiv_version": "2612.20083v1",
+        "version_date": "2026-12-12",
+        "abstract": "https://arxiv.org/abs/2612.20083v1",
+        "html": "https://arxiv.org/html/2612.20083v1",
+        "pdf": "https://arxiv.org/pdf/2612.20083v1",
+        "author_links": {
+          "作者项目": "https://cownowan.github.io/mllm-active-perception/"
+        },
+        "figure": {
+          "anchor": "S2.F2",
+          "source": "https://cownowan.github.io/mllm-active-perception/static/images/fig2.png",
+          "width": 972,
+          "height": 1280,
+          "name": "active-perception.webp",
+          "attribution": "Sohyun An 等",
+          "figure_url": "https://arxiv.org/html/2612.20083v1#S2.F2",
+          "label": "Fig. 2",
+          "caption": "Look 只更新视觉上下文，Act 才改变环境状态。两种操作由同一冻结模型选择。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/active-perception.webp"
+        },
+        "method": "夹爪是否夹稳物体，预设机位未必看得清。冻结的多模态模型根据任务、观测和历史选择直接行动或指定虚拟机位补看。收到新图后，模型可继续观察，也可输出末端运动和夹爪指令。",
+        "steps": [
+          {
+            "step": "选择观察或动作",
+            "description": "模型在 Look 与 Act 间选择。Look 指定相机位置、注视点和垂直视场角，每步最多三次，含无效请求。"
+          },
+          {
+            "step": "生成补充画面",
+            "description": "仿真器可用完整状态渲染，只向策略返回新图和相机参数。重建版用三路同步 RGB-D 点云和机器人几何模型生成新图。"
+          },
+          {
+            "step": "更新动作决策",
+            "description": "补图时物理状态不变，选择 Act 才执行动作。在 RoboLab 中，上一轮的指令目标只作为历史记录，实际结果由模型根据新观测判断。"
+          }
+        ],
+        "reported_result": "RoboLab 的 17 项仿真任务中，每种设置每项测 5 回合，初始场景配对。GPT-6 Astra 的平均成功率在默认视角下为 22.4%，按需补渲染图为 56.5%，补重建图为 49.4%。",
+        "limitations": "重建无法恢复相机都没拍到的表面，模型也可能看见目标却误判完成。仿真中的虚拟补图未验证真机取景代价或单次决策时延。",
+        "sources": [
+          {
+            "locator": "§3.2 · Look 与 Act 的决策循环",
+            "url": "https://arxiv.org/html/2612.20083v1#S3.SS2"
+          },
+          {
+            "locator": "§3.3 · 虚拟视角的图像来源",
+            "url": "https://arxiv.org/html/2612.20083v1#S3.SS3"
+          },
+          {
+            "locator": "§4.4 · 表 6 两种补图来源的成功率",
+            "url": "https://arxiv.org/html/2612.20083v1#S4.SS4"
+          },
+          {
+            "locator": "§7 · 补图后仍会出现的误判",
+            "url": "https://arxiv.org/html/2612.20083v1#S7"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "Sys1 的 need 可指出要核实的关系，如手指是否接触物体。论文允许指定虚拟机位，S1 需先确认 G 能从现有相机取到哪些证据。",
+        "proposal": "在黑碗抓取回放中，若外部图看不清指尖和碗沿的关系，Sys1 可发出 need。G 只返回同一时刻的腕图及来源，不给抓取结论。无法补足再交给 Sys2。",
+        "controlled_test": "闭环仿真中固定模型、D 和初始场景，对照只给外部图、始终加腕图、按需加腕图三组。按碗沿是否被遮挡分组，比较抓取成功率、每步补图数和含取图的决策时延。",
+        "design_section": "https://dhow.top/project/sys1/training.html#context-flow",
+        "read_with": "focus",
+        "comparison": "先定位需要观察的片段，再评估请求时机"
+      }
+    },
+    {
+      "number": "7.32",
+      "slug": "mosaic",
+      "name": "MOSAIC",
+      "question": "检索出错，还是模型没用对历史？",
+      "topic": "观测与记忆",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#mosaic",
+      "detail_url": "https://dhow.top/project/sys1/papers/mosaic.html",
+      "paper": {
+        "title": "MOSAIC: Benchmarking Late-Bound Robotic Manipulation",
+        "first_author": "Tingyi Yang",
+        "arxiv_version": "2612.27226v1",
+        "version_date": "2026-12-16",
+        "abstract": "https://arxiv.org/abs/2612.27226v1",
+        "html": "https://arxiv.org/html/2612.27226v1",
+        "pdf": "https://arxiv.org/pdf/2612.27226v1",
+        "author_links": {
+          "作者项目": "https://yty101.github.io/mosaic/",
+          "作者仓库（说明与素材）": "https://github.com/YTY101/MOSAIC-Code"
+        },
+        "figure": {
+          "anchor": "S4.F3",
+          "source": "https://arxiv.org/html/2612.27226v1/rewam_figure3.png",
+          "width": 1600,
+          "height": 900,
+          "name": "mosaic.webp",
+          "attribution": "Tingyi Yang 等",
+          "figure_url": "https://arxiv.org/html/2612.27226v1#S4.F3",
+          "label": "Fig. 3 · p. 5",
+          "caption": "ReWAM 按指令给历史摘要打分，再结合所选片段和近期观测预测视频与动作。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/mosaic.webp",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "method": "MOSAIC 让机器人先观察、后接收指令。例如，看到多个色块示范路线后，机器人从相同起点复现指定色块的路线。ReWAM 保存各片段的视觉细节和摘要，按指令检索相关片段，结合近期观测预测视频与动作。",
+        "steps": [
+          {
+            "step": "固定历史与起点",
+            "description": "七项仿真任务都为同一段历史配多条指令并标注相关事件。例如给定目标输出后，需串起同一继电器的两段接线关系，找到输入按钮。"
+          },
+          {
+            "step": "按指令检索",
+            "description": "模型根据指令给片段摘要打分，默认从近期窗口外最多选三段读取细节。监督版另用关键帧标注训练排序。"
+          },
+          {
+            "step": "分别衡量检索与操作",
+            "description": "首次预测动作时，分别统计命中率、事件召回率和完整覆盖率。另冻结策略并替换片段，测操作成功率。"
+          }
+        ],
+        "reported_result": "在继电器仿真任务的独立对照中，固定 ReWAM-Sup 权重和 50 个场景种子。默认检索、换入标注片段和换入随机片段的操作成功率依次为 16%、52% 和 8%。",
+        "limitations": "同一对照在包裹检索任务上给出相反结果。换入标注片段后，成功率从 42% 降至 26%。这说明证据覆盖率与操作成功率需要分别测量。",
+        "sources": [
+          {
+            "locator": "§3.3 · 按事件计算覆盖率",
+            "url": "https://arxiv.org/html/2612.27226v1#S3.SS3"
+          },
+          {
+            "locator": "§4 · 历史检索与动作预测",
+            "url": "https://arxiv.org/html/2612.27226v1#S4"
+          },
+          {
+            "locator": "§5.4 · 表 3 冻结模型替换证据",
+            "url": "https://arxiv.org/html/2612.27226v1#S5.SS4"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "最适合检验上下文的组织方式。先固定 Sys1，替换 G 找回的片段，测有没有找全。再固定片段，只改事件的配对方式，测 Sys1 能否用对。后一步是 S1 要做的对照。",
+        "proposal": "对包含多次试提的记录，用 D 指定对象和待核验的动作。让 G 按对象和试提编号配对起止帧，列出夹爪与物体各自的位移和时间戳，由 Sys1 判断是否夹住。",
+        "controlled_test": "固定 Sys1、D 和回放，比较自动检索、人工标注和随机选择的等量片段。再固定标注片段，对比按时间排列与按对象、事件配对。分别统计事件覆盖率和抓取误判率。",
+        "design_section": "https://dhow.top/project/sys1/training.html#history",
+        "read_with": "amind",
+        "comparison": "比较检索到什么与如何送入动作模型"
+      }
+    },
+    {
+      "number": "7.33",
+      "slug": "amind",
+      "name": "AMiND",
+      "question": "文字遗漏的姿态怎样从历史中找回？",
+      "topic": "观测与记忆",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#amind",
+      "detail_url": "https://dhow.top/project/sys1/papers/amind.html",
+      "paper": {
+        "title": "Mind the Cache: Agentic KV Memory Control for World Action Models",
+        "first_author": "Junyan Wang",
+        "arxiv_version": "2612.24836v1",
+        "version_date": "2026-12-15",
+        "abstract": "https://arxiv.org/abs/2612.24836v1",
+        "html": null,
+        "pdf": "https://arxiv.org/pdf/2612.24836v1",
+        "author_links": {
+          "作者项目": "https://artificer-ai-lab.github.io/AMiND/"
+        },
+        "figure": {
+          "anchor": "page=4",
+          "source": "https://arxiv.org/pdf/2612.24836v1#page=4",
+          "width": 2111,
+          "height": 1044,
+          "name": "amind.webp",
+          "attribution": "Junyan Wang 等",
+          "figure_url": "https://arxiv.org/pdf/2612.24836v1#page=4",
+          "label": "Fig. 2 · p. 4",
+          "caption": "模型核验事件后更新进度，按步骤选择历史帧，动作专家从缓存读取三类信息。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/amind.webp"
+        },
+        "method": "物体移开后，当前画面不再显示原始位姿。AMiND 用视觉语言模型维护文字状态表，把进度、关键帧和目标区域写入世界动作模型的原生键值缓存（KV），供动作专家生成动作序列。",
+        "steps": [
+          {
+            "step": "核验事件",
+            "description": "冻结的 Qwen3.8-27B 从示范描述归纳步骤。事件检测器按任务用仿真标注训练。模型核验事件后才更新计数和时刻。"
+          },
+          {
+            "step": "选取关键帧",
+            "description": "至多选三帧，显示待复现的目标状态、最近一次抓放和上一段动作的状态。按相机参数把目标投影到当前头部和腕部视图。"
+          },
+          {
+            "step": "写入缓存",
+            "description": "冻结视频专家，微调动作专家及角色、区域嵌入。执行时异步准备下一段记忆，遇到事件等待核验，再由动作专家读取缓存生成动作。"
+          }
+        ],
+        "reported_result": "在 RMBench 的 Swap T 仿真中，各组用相同数据微调并保留进度。每组 200 次放置中，原生 KV 组有 194 次朝向误差在 15° 内，提供目标框与真实位姿文本的对照组有 116 次。该指标只衡量放置朝向。",
+        "limitations": "ARX 真机另用遥操作示范微调，未验证跨本体零样本迁移。仿真中计入事件等待后，每段比 Fast-WAM 平均多用 220 毫秒。",
+        "sources": [
+          {
+            "locator": "§3.2 · 事件核验",
+            "url": "https://arxiv.org/pdf/2612.24836v1#page=5"
+          },
+          {
+            "locator": "§3.3 · 记忆写入",
+            "url": "https://arxiv.org/pdf/2612.24836v1#page=6"
+          },
+          {
+            "locator": "§3.4–4.1 · 分任务微调",
+            "url": "https://arxiv.org/pdf/2612.24836v1#page=7"
+          },
+          {
+            "locator": "图 5 · 位姿记忆对照",
+            "url": "https://arxiv.org/pdf/2612.24836v1#page=10"
+          },
+          {
+            "locator": "附录 C · 真机训练",
+            "url": "https://arxiv.org/pdf/2612.24836v1#page=21"
+          },
+          {
+            "locator": "附录 D · 闭环额外耗时",
+            "url": "https://arxiv.org/pdf/2612.24836v1#page=22"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "可以按事件找回原图，补充文字遗漏的姿态细节。AMiND 需要按任务微调动作专家。S1 首轮实验可让 G 直接提交原图与时间戳，先测图像信息的价值。",
+        "proposal": "G 按对象和事件索引原图。需要把物体放回原位时，配对移动前的图像和当前帧，标出同一物体和采集时间，由 Sys1 判断如何调整。",
+        "controlled_test": "固定模型、D、当前图像和任务进度，对比只给位姿文字、追加正确历史帧和追加错配帧三组。分组统计放回后的朝向误差、任务成功率与决策时延。",
+        "design_section": "https://dhow.top/project/sys1/training.html#history",
+        "read_with": "mosaic",
+        "comparison": "用证据替换实验检查历史是否真正有用"
+      }
+    },
+    {
+      "number": "7.34",
+      "slug": "inside",
+      "name": "INSIDE",
+      "question": "如何区分控制偏差和视觉偏差？",
+      "topic": "跨本体与接触",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#inside",
+      "detail_url": "https://dhow.top/project/sys1/papers/inside.html",
+      "paper": {
+        "title": "Identifying Embodiment Gaps as Context for Cross-Embodiment Robotic Policy Learning",
+        "first_author": "Zhaolong Shen",
+        "arxiv_version": "2612.24804v1",
+        "version_date": "2026-12-15",
+        "abstract": "https://arxiv.org/abs/2612.24804v1",
+        "html": "https://arxiv.org/html/2612.24804v1",
+        "pdf": "https://arxiv.org/pdf/2612.24804v1",
+        "author_links": {},
+        "figure": {
+          "anchor": "S1.F2",
+          "source": "https://arxiv.org/html/2612.24804v1/src/fig/fig2.png",
+          "width": 7425,
+          "height": 1707,
+          "name": "inside.webp",
+          "attribution": "Zhaolong Shen 等",
+          "figure_url": "https://arxiv.org/html/2612.24804v1#S1.F2",
+          "label": "Fig. 2",
+          "caption": "两路编码器从同一段交互中提取信息。图下方展示将上下文接入策略的四种方式。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/inside.webp"
+        },
+        "method": "同一指令在不同机器人上可能产生不同运动，同一运动在镜头中也可能不同。INSIDE 以实测末端运动为参照，分别编码指令与响应、运动与图像的关系，让共享策略据此生成动作序列。",
+        "steps": [
+          {
+            "step": "选取独立记录",
+            "description": "从相同配置的另一条示范中截取连续 128 步的指令、实测状态与时间，并均匀抽取 16 帧头部相机图像。"
+          },
+          {
+            "step": "分开编码差异",
+            "description": "一路用实测的帧间运动查询冻结的 VGGT 视觉特征。另一路在时间上对齐指令和响应，编码理想执行结果与下一步实测状态的偏差。"
+          },
+          {
+            "step": "生成动作序列",
+            "description": "动作专家通过交叉注意力读取两类上下文。部署时冻结权重，每回合只编码一次示范片段，随观测更新动作序列。"
+          }
+        ],
+        "reported_result": "仿真 UR5 双臂传罐任务中，仅用其他四种机器人共 1,600 条示范训练，三次训练各测同样 60 个场景，四种方法均为 0/180。加入 10 条 UR5 示范训练后，INSIDE 达 43/180。",
+        "limitations": "两组 INSIDE 测试均使用 UR5 的独立示范。真机只留出特定任务与平台的组合，每台机器人都参与了训练。",
+        "sources": [
+          {
+            "locator": "§III-B · 观测与动力学编码",
+            "url": "https://arxiv.org/html/2612.24804v1#S3.SS2"
+          },
+          {
+            "locator": "表 S10 · UR5 成功次数",
+            "url": "https://arxiv.org/html/2612.24804v1#A4.T10"
+          },
+          {
+            "locator": "附录 E · 目标示范的使用范围",
+            "url": "https://arxiv.org/html/2612.24804v1#A5.SS0.SSS0.Px4"
+          },
+          {
+            "locator": "§IV-F · 真机任务与平台划分",
+            "url": "https://arxiv.org/html/2612.24804v1#S4.SS6"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "可用实测运动区分手没抬够与物体没跟随。论文测试时另给目标机器人示范。S1 若要检验无示范迁移，应分开记录标定信息、当次交互，以及是否使用目标机示范。",
+        "proposal": "让 G 对齐同次试提的指令、末端和物体竖直位移，列出末端与指令、物体与末端之差。缺测标为未知，重试或发出 need 由 Sys1 决定。",
+        "controlled_test": "固定模型、D 和场景，分别改变控制延迟与相机视角。对比仅给指令和图像、加入实测位移、再补两项差值三组，按机器人统计空抓误判率与任务成功率。",
+        "design_section": "https://dhow.top/project/sys1/training.html#ground",
+        "read_with": "physself",
+        "comparison": "位姿跟得上指令时，负载差异还可能被掩盖"
+      }
+    },
+    {
+      "number": "7.35",
+      "slug": "physself",
+      "name": "PhysSelf",
+      "question": "模型选对动作，机器人为何仍会失败？",
+      "topic": "跨本体与接触",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#physself",
+      "detail_url": "https://dhow.top/project/sys1/papers/physself.html",
+      "paper": {
+        "title": "PhysSelf: Robots Recursively Refine Their Physical Self-Knowledge Through Self-World Reasoning",
+        "first_author": "Qibin Gu",
+        "arxiv_version": "2612.14455v4",
+        "version_date": "2026-12-18",
+        "abstract": "https://arxiv.org/abs/2612.14455v4",
+        "html": "https://arxiv.org/html/2612.14455v4",
+        "pdf": "https://arxiv.org/pdf/2612.14455v4",
+        "author_links": {},
+        "figure": {
+          "anchor": "S3.F2",
+          "source": "https://arxiv.org/html/2612.14455v4/fig2-flow.png",
+          "width": 2040,
+          "height": 1071,
+          "name": "physself.webp",
+          "attribution": "Qibin Gu 等",
+          "figure_url": "https://arxiv.org/html/2612.14455v4#S3.F2",
+          "label": "Fig. 2 · p. 5",
+          "caption": "抓杯时，关节力矩反馈帮助修正物理模型，规划器和控制器共享更新后的估计。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/physself.webp"
+        },
+        "method": "位置伺服能让带载机械臂沿原轨迹运动，单看位姿难以判断负载。PhysSelf 根据机器人描述和控制器参数预测关节力矩，再结合电机反馈修正负载估计，供规划器选择动作、控制器补偿重力。",
+        "steps": [
+          {
+            "step": "预测关节力矩",
+            "description": "从 URDF 读取连杆与关节参数，结合接触关系和控制律，预测不同姿态下负载引起的关节力矩变化。"
+          },
+          {
+            "step": "判断能否更新质量",
+            "description": "静止时，恒定拉力和附加载荷可能产生相同的力矩变化。模型结合后续运动检验两种解释，证据不足时保留原质量估计。"
+          },
+          {
+            "step": "共享负载估计",
+            "description": "试提后，规划器对照负载估计和单臂承载上限，决定是否需要双臂协作。控制器用同一估计补偿各关节的重力矩。"
+          }
+        ],
+        "reported_result": "冻结 Qwen2.5-VL-3B，每组在三项 MuJoCo 仿真任务中共测 90 回合。原始接口、仅输入物理状态、仅做控制补偿、两者并用的成功率依次为 8.9%、10.0%、50.0%、78.9%。",
+        "limitations": "SO-ARM101 真机能测到负载变化，但对 47 g 扳手的静态质量估计仅为 19.8 g。上述任务成功率未经真机验证。",
+        "sources": [
+          {
+            "locator": "§III-C · 负载与外力的辨识条件",
+            "url": "https://arxiv.org/html/2612.14455v4#S3.SS3"
+          },
+          {
+            "locator": "§VIII · 规划与控制接口",
+            "url": "https://arxiv.org/html/2612.14455v4#S8"
+          },
+          {
+            "locator": "§IX-A1 · SO-ARM101 真机测量",
+            "url": "https://arxiv.org/html/2612.14455v4#S9.SS1.SSS1"
+          },
+          {
+            "locator": "表 V · 仿真决策准确率与任务成功率",
+            "url": "https://arxiv.org/html/2612.14455v4#S9.T5"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "仿真中，仅给规划器增加物理状态估计，决策准确率从 50.0% 升至 81.1%，任务成功率仅从 8.9% 升至 10.0%。要判断 G 补证是否有用，应同时记录动作选择和执行结果。",
+        "proposal": "让 G 对齐同次试提中夹爪与目标物的竖直位移，附上电机负载读数相对同姿态空载基线的变化。未标定时保留原始单位，不换算质量，也不输出抓取结论。",
+        "controlled_test": "固定模型、运动描述 D、物体和起始姿态，在仿真中分别开关 G 的负载证据与控制器的负载补偿，比较四组试提后的动作选择准确率和搬运成功率。",
+        "design_section": "https://dhow.top/project/sys1/training.html#lift-code",
+        "read_with": "inside",
+        "comparison": "以实测响应对齐不同机器人的指令语义"
+      }
+    },
+    {
+      "number": "7.36",
+      "slug": "grimodex",
+      "name": "GrimoDex",
+      "question": "手指碰到物体就算抓稳了吗？",
+      "topic": "跨本体与接触",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#grimodex",
+      "detail_url": "https://dhow.top/project/sys1/papers/grimodex.html",
+      "paper": {
+        "title": "GrimoDex: How Far Can Robot-Use Agents Reach in Cross-Embodiment Dexterous Manipulation?",
+        "first_author": "Wenhui Huang",
+        "arxiv_version": "2612.28344v1",
+        "version_date": "2026-12-17",
+        "abstract": "https://arxiv.org/abs/2612.28344v1",
+        "html": "https://arxiv.org/html/2612.28344v1",
+        "pdf": "https://arxiv.org/pdf/2612.28344v1",
+        "author_links": {
+          "作者项目": "https://oscarhuangwind.github.io/GrimoDex/"
+        },
+        "figure": {
+          "anchor": "S2.F2",
+          "source": "https://arxiv.org/html/2612.28344v1/grimodex-framework_v6.png",
+          "width": 860,
+          "height": 542,
+          "name": "grimodex.webp",
+          "attribution": "Wenhui Huang 等",
+          "figure_url": "https://arxiv.org/html/2612.28344v1#S2.F2",
+          "label": "Fig. 2 · p. 5",
+          "caption": "智能体利用手部约束和通用工具试抓，提炼可复用经验。冻结后的程序独立执行。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/grimodex.webp"
+        },
+        "method": "灵巧手的指间跨度和触觉覆盖各异。GrimoDex 让编程智能体根据手型约束、触觉和关节反馈在仿真中反复试抓，跨任务共享通用技巧，把针对物体的抓姿和判断阈值写入独立控制程序。",
+        "steps": [
+          {
+            "step": "测定手部能力",
+            "description": "根据机器人模型计算可对捏的手指和张开范围。更换臂手组合后，用标准物品重新试抓，记录触觉响应和滑脱前的关节偏差。"
+          },
+          {
+            "step": "限定探索权限",
+            "description": "探索和测试均可读取指令、RGB-D、触觉和本体感觉。仅探索者可查回合成败与分阶段进度，不能读评测代码、随机种子或布局真值。"
+          },
+          {
+            "step": "冻结任务程序",
+            "description": "通用技巧与可复用代码分别存入共享手册和工具库。测试时程序每回合重估相机与物体位姿，不读任务记忆，也不调用语言模型。"
+          }
+        ],
+        "reported_result": "Bench2Dex 仿真覆盖 26 项双臂任务和 12 种臂手组合。每项用未见资产在四类条件下各测 50 回合。任务平均成功率为 80.3%，同样使用触觉的 PyRUA-Dex 为 60.6%。",
+        "limitations": "更换手型需重新试抓。作者未观察到针对具体物体的抓姿能直接跨手复用。逐任务探索后的仿真结果不能证明未见真机零样本迁移。",
+        "sources": [
+          {
+            "locator": "§3.1–3.3 · 探索权限与换手试抓",
+            "url": "https://arxiv.org/html/2612.28344v1#S3.SS1"
+          },
+          {
+            "locator": "§4.1 · 测试条件与回合数",
+            "url": "https://arxiv.org/html/2612.28344v1#S4.SS1"
+          },
+          {
+            "locator": "表 1 · Bench2Dex 成功率",
+            "url": "https://arxiv.org/html/2612.28344v1#S3.T1"
+          },
+          {
+            "locator": "§5 · 跨手复用与拼图抓取验证",
+            "url": "https://arxiv.org/html/2612.28344v1#S5"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "拼图时，压在顶面也能触发触觉。论文中的控制程序还核对无名指和小指是否降至预定高度。S1 可把接触位置作为输入，专门检查把触碰误判为夹稳的情况。",
+        "proposal": "对 D 指定的侧面抓取，让 G 列出闭合时指尖相对物体顶面的预期与实测高度、夹爪指令开度与实际开度。缺测项标为未知，禁止读取评测进度。",
+        "controlled_test": "固定模型和 D，回放同一批夹稳侧面与压住顶面的片段。对比仅给开度和追加相对高度两组，按机器人统计将顶面接触误判为夹稳的比例及夹稳时的漏判率。",
+        "design_section": "https://dhow.top/project/sys1/training.html#lift-variants",
+        "read_with": "heron-worldrua",
+        "comparison": "对读灵巧手与平行夹爪的接触证据"
+      }
+    },
+    {
+      "number": "7.37",
+      "slug": "cohere",
+      "name": "COHERE",
+      "question": "重复的取证操作如何跨机器人复用？",
+      "topic": "程序与执行反馈",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#cohere",
+      "detail_url": "https://dhow.top/project/sys1/papers/cohere.html",
+      "paper": {
+        "title": "Scaling Unattended Evolution of Robot-Use Agents in the Real World",
+        "first_author": "Ting Mao",
+        "arxiv_version": "2612.27471v1",
+        "version_date": "2026-12-16",
+        "abstract": "https://arxiv.org/abs/2612.27471v1",
+        "html": "https://arxiv.org/html/2612.27471v1",
+        "pdf": "https://arxiv.org/pdf/2612.27471v1",
+        "author_links": {
+          "作者项目": "https://hydrofoooil.github.io/COHERE/",
+          "作者代码": "https://github.com/PhysicalRSI/COHERE"
+        },
+        "figure": {
+          "anchor": "S2.F2",
+          "source": "https://arxiv.org/html/2612.27471v1/figures/print/pipeline_v3.png",
+          "width": 4728,
+          "height": 1788,
+          "name": "cohere.webp",
+          "attribution": "Ting Mao 等",
+          "figure_url": "https://arxiv.org/html/2612.27471v1#S2.F2",
+          "label": "Fig. 2 · p. 3",
+          "caption": "执行与复位规划器共用一台机器的操作代理。后台根据回合记录更新跨机型的技能和工具库。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/cohere.webp"
+        },
+        "method": "为让真机连续练习，执行和复位各由一个 System 2 规划器负责，轮流向同机的 System 1 下发子目标。后者用工具或代码操控双臂，报告进展。后台从两层记录提炼技能和工具，供不同机型复用。",
+        "steps": [
+          {
+            "step": "分配子目标",
+            "description": "复位规划器从预设清单选任务，安排初始场景并独立掌握验收标准。执行规划器根据现场观测和进展报告决定下一步。"
+          },
+          {
+            "step": "共享操作经验",
+            "description": "只有 System 1 能驱动机械臂。它在复位和执行间沿用同一会话，看不到子目标来自哪位规划器，报告时区分部分完成、成功和失败。"
+          },
+          {
+            "step": "更新共享库",
+            "description": "模型权重冻结。后台提炼文字技能和 Python 工具，改动过的工具须通过单元测试与独立审核，随后在回合间同步。"
+          }
+        ],
+        "reported_result": "在相同的 10 项真机日常任务上，新启动的代理不继承此前会话。分别冻结共享库的两个版本进行测试，使用初始库时完成 2 项，换用更新后的库完成 10 项。",
+        "limitations": "整库对照无法分离单个工具的贡献。其他机型调用过腕图增强工具，也不能说明它能提高未见机型上的抓取成功率。",
+        "sources": [
+          {
+            "locator": "§III-B · 两层职责与会话",
+            "url": "https://arxiv.org/pdf/2612.27471v1#page=3"
+          },
+          {
+            "locator": "§III-C、D · 异步更新与共享库",
+            "url": "https://arxiv.org/pdf/2612.27471v1#page=4"
+          },
+          {
+            "locator": "§IV-B、C · 冻结库对照与腕图增强",
+            "url": "https://arxiv.org/pdf/2612.27471v1#page=6"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "一次复位超时前，机器人为看清背包拉链，重复增强腕图 19 次，后台据此封装了工具。论文的 System 1 写代码控臂。Dhow 可只借用工具积累方式，让 G 调用只读工具。",
+        "proposal": "可把腕图增强封装成只读工具。G 按对象与事件取出腕图，保留原图、时间戳和增强参数，按需返回同帧增强图，是否夹住由 Sys1 判断。",
+        "controlled_test": "固定 Sys1、D 和取图预算，在未见机型的低对比度抓取录像上配对测试。两组先看相同原图，需要补看时分别返回同帧原图或增强图。按人工标注比较空抓误判率。",
+        "design_section": "https://dhow.top/project/sys1/training.html#context-flow",
+        "read_with": "native-rua",
+        "comparison": "区分跨回合工具复用与回合内变量保留"
+      }
+    },
+    {
+      "number": "7.38",
+      "slug": "native-rua",
+      "name": "Native-RUA",
+      "question": "动作发生后，哪些历史坐标过期了？",
+      "topic": "程序与执行反馈",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#native-rua",
+      "detail_url": "https://dhow.top/project/sys1/papers/native-rua.html",
+      "paper": {
+        "title": "Native-RUA: Learning to Use Robots Beyond Action Policies",
+        "first_author": "Zidong Wang",
+        "arxiv_version": "2612.28879v1",
+        "version_date": "2026-12-17",
+        "abstract": "https://arxiv.org/abs/2612.28879v1",
+        "html": "https://arxiv.org/html/2612.28879v1",
+        "pdf": "https://arxiv.org/pdf/2612.28879v1",
+        "author_links": {
+          "作者代码": "https://github.com/WZDTHU/NativeRUA"
+        },
+        "figure": {
+          "anchor": "S2.F2",
+          "source": "https://arxiv.org/html/2612.28879v1/fig_framework.png",
+          "width": 761,
+          "height": 444,
+          "name": "native-rua.webp",
+          "attribution": "Zidong Wang 等",
+          "figure_url": "https://arxiv.org/html/2612.28879v1#S2.F2",
+          "label": "Fig. 2 · p. 7",
+          "caption": "模型用顶视图和腕图定位物体，确认抓取后才抬升。图中还展示了轨迹整理与训练流程。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/native-rua.webp",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "method": "Native-RUA 用一个经过后训练的视觉语言模型读取标定相机的 RGB 图像和机器人状态，生成 Python 代码测量目标并控制运动。子目标完成或动作异常时，系统返回新图和执行记录，模型据此重测移动物体。",
+        "steps": [
+          {
+            "step": "定位目标",
+            "description": "模型在不同视角中标出同一目标，调用三角测量并检查重投影误差。代码将相对偏移加到三维坐标上，得到抓取和抬升位置。"
+          },
+          {
+            "step": "遇到异常时中断",
+            "description": "一次调用可串联多步动作。意外接触导致停滞或物体滑落时，系统中断余下代码，返回实际位姿、夹持状态和新图。"
+          },
+          {
+            "step": "区分新旧观测",
+            "description": "机器人状态更新后，系统标出旧观测的版本。跨轮执行环境保留静止容器的坐标，模型根据新图重测移动物体，更新对应变量。"
+          }
+        ],
+        "reported_result": "固定 Native-RUA-9B 权重，在 LIBERO-Long 仿真中，完整系统成功率为 93%。每轮清空跨轮保存的 Python 变量后降至 32%，清空变量也会导致代码查找变量失败。",
+        "limitations": "消融未单独测量版本标记的收益。四项真机演示使用专门训练的 Marvin M6 模型，不能证明从 LIBERO 到未见真机的零样本迁移。",
+        "sources": [
+          {
+            "locator": "§3.2 · 事件触发与记忆",
+            "url": "https://arxiv.org/pdf/2612.28879v1#page=9"
+          },
+          {
+            "locator": "附录 C.3 · 观测版本与历史裁剪",
+            "url": "https://arxiv.org/pdf/2612.28879v1#page=37"
+          },
+          {
+            "locator": "图 7 · 推理时的记忆消融",
+            "url": "https://arxiv.org/pdf/2612.28879v1#page=19"
+          },
+          {
+            "locator": "§4.3 · 真机演示",
+            "url": "https://arxiv.org/pdf/2612.28879v1#page=16"
+          },
+          {
+            "locator": "附录 A.5 · M6 真机训练与部署",
+            "url": "https://arxiv.org/pdf/2612.28879v1#page=32"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "可按状态版本区分新旧观测，保留未移动物体的坐标。论文用代码直接执行子目标，Dhow 的 G 只整理证据，是否继续或补图由 Sys1 决定。",
+        "proposal": "建议 G 为图像和坐标附上对象、事件、帧号与状态版本。对动作涉及的物体，若只有动作前的坐标，G 将其列为历史证据，交由 Sys1 决定是否发出 need。",
+        "controlled_test": "固定模型、D、历史长度和图像，仅切换版本标记。分别回放目标移动与静止遮挡片段，统计沿用失效坐标的比例，以及静止目标上不必要的补图次数。",
+        "design_section": "https://dhow.top/project/sys1/training.html#history",
+        "read_with": "streamrua",
+        "comparison": "从历史坐标过期到动作下发前复核"
+      }
+    },
+    {
+      "number": "7.39",
+      "slug": "heron-worldrua",
+      "name": "HERON-WorldRUA-Preview",
+      "question": "闭爪指令能否代表实际夹持？",
+      "topic": "程序与执行反馈",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#heron-worldrua",
+      "detail_url": "https://dhow.top/project/sys1/papers/heron-worldrua.html",
+      "paper": {
+        "title": "HERON-WorldRUA-Preview: Agentic Robots That Understand Their World Instead of Memorizing Tasks",
+        "first_author": "Baorui Ma",
+        "arxiv_version": "2612.29099v1",
+        "version_date": "2026-12-17",
+        "abstract": "https://arxiv.org/abs/2612.29099v1",
+        "html": "https://arxiv.org/html/2612.29099v1",
+        "pdf": "https://arxiv.org/pdf/2612.29099v1",
+        "author_links": {},
+        "figure": {
+          "anchor": "S3.F4",
+          "source": "https://arxiv.org/html/2612.29099v1/fig_m9_method.png",
+          "width": 829,
+          "height": 425,
+          "name": "heron-worldrua.webp",
+          "attribution": "Baorui Ma 等",
+          "figure_url": "https://arxiv.org/html/2612.29099v1#S3.F4",
+          "label": "Fig. 4 · p. 6",
+          "caption": "从标定图像写入几何状态，预检候选轨迹，再用指间距和接触反馈在线修正。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/heron-worldrua.webp",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "method": "为发现空抓和滑落，WorldRUA 让冻结的视觉语言模型写 Python 代码控臂。代码与控制器共享机器人、场景和手中物体的几何状态，先预检轨迹，再根据腕图测得的指间距修正状态，必要时停臂。",
+        "steps": [
+          {
+            "step": "重建场景",
+            "description": "相机标定和关节限位按机型固定。每回合用 RGB 图像重新测量物体的位置与尺寸，抓取后记录物体相对夹爪的偏移。"
+          },
+          {
+            "step": "预检轨迹",
+            "description": "运动前检查可达性和碰撞，计算手中物体随夹爪扫过的空间。被拒的动作不消耗控制步，模型可根据冲突位置修改轨迹。"
+          },
+          {
+            "step": "核对夹持状态",
+            "description": "系统比对腕图与标定的手指轮廓，估计指间距。空抓会清空动作队列。搬运中连续两次测到空夹，控制器就会停臂，再由视觉重新定位物体。"
+          }
+        ],
+        "reported_result": "在 RoboDojo-Sim 的 42 项双臂任务上，保留成功标准、不给策略提示时，五个能力维度的平均成功率为 71.74%。同时移除腕图开度测量和底层反射控制后，降至 63.68%。",
+        "limitations": "联合消融无法分离开度测量和反射控制各自的贡献。RoboVoLo 的单臂 Franka 迁移也在仿真中评测，未验证真机表现。",
+        "sources": [
+          {
+            "locator": "§4.1、4.2 · 共享物理状态与轨迹预检",
+            "url": "https://arxiv.org/pdf/2612.29099v1#page=5"
+          },
+          {
+            "locator": "图 4 · 腕图测量与接触修正",
+            "url": "https://arxiv.org/pdf/2612.29099v1#page=6"
+          },
+          {
+            "locator": "表 3 · 有成功标准、无策略提示时的联合消融",
+            "url": "https://arxiv.org/pdf/2612.29099v1#page=8"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "夹爪收到闭合指令，物体仍可能滑落。可以单独把腕图测得的指间距交给 Sys1。论文同时改变测量和底层保护，尚未单独测出这项输入的收益。",
+        "proposal": "建议 G 关联同次试提的闭合指令、腕图实测开度和物体相对夹爪的位移，附上测量时刻。遮挡时标明缺测，禁止用指令值补齐或直接输出抓取结论。",
+        "controlled_test": "固定 Sys1、D 和底层保护，在同一批试提录像上仅切换是否提供实测开度。按人工标注比较空抓后仍决定搬运的比例和正常夹持时误停的比例。",
+        "design_section": "https://dhow.top/project/sys1/training.html#lift-code",
+        "read_with": "grimodex",
+        "comparison": "检验接触位置能否排除假夹持"
+      }
+    },
+    {
+      "number": "7.40",
+      "slug": "unified-rua",
+      "name": "Unified-RUA",
+      "question": "历史写着已完成，画面却显示未完成怎么办？",
+      "topic": "纠错与时延",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#unified-rua",
+      "detail_url": "https://dhow.top/project/sys1/papers/unified-rua.html",
+      "paper": {
+        "title": "Unified-RUA: Unifying Multimodal Reasoning and Continuous Trajectory Generation in a Robot-Use Agent",
+        "first_author": "Dijia Zhan",
+        "arxiv_version": "2612.16356v1",
+        "version_date": "2026-12-10",
+        "abstract": "https://arxiv.org/abs/2612.16356v1",
+        "html": "https://arxiv.org/html/2612.16356v1",
+        "pdf": "https://arxiv.org/pdf/2612.16356v1",
+        "author_links": {
+          "作者项目与仿真演示": "https://altman-conquer.github.io/unified-rua/"
+        },
+        "figure": {
+          "anchor": "S3.F3",
+          "source": "https://arxiv.org/html/2612.16356v1/fig3_routing.svg",
+          "width": 1292,
+          "height": 890,
+          "name": "unified-rua.svg",
+          "attribution": "Dijia Zhan 等",
+          "figure_url": "https://arxiv.org/html/2612.16356v1#S3.F3",
+          "label": "Fig. 3 · p. 5",
+          "caption": "首词元选择直接生成轨迹或先推理并调用工具，两条路径复用本轮前缀缓存。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/unified-rua.svg"
+        },
+        "method": "逐词生成动作文本会拖慢控制。模型读取多视角 RGB 图像、指令、本体状态和子目标，用首个词元选择直接生成轨迹，或先推理并调用工具更新子目标。两条路径共用冻结的语言输出层，并行解码轨迹参数。",
+        "steps": [
+          {
+            "step": "构造冲突样本",
+            "description": "从离线示范取出抓取前的画面，把抓取误标为已完成，训练模型发现冲突、重新处理该子目标并接回示范轨迹。"
+          },
+          {
+            "step": "训练首词元路由",
+            "description": "混合仿真与真机数据，用 LoRA 离线微调 RoboBrain2.5-4B。平稳时直接行动，切换阶段或冲突时先推理。"
+          },
+          {
+            "step": "并行解码轨迹",
+            "description": "用互补掩码隔离语言和动作词元。每臂并行解码 24 个勒让德系数和夹爪起止状态，合成 0.4 秒轨迹。"
+          }
+        ],
+        "reported_result": "LIBERO 仿真中注入 40 次错误的子目标状态。启用路由后，40 次都触发重新处理，最终完成任务的次数从 0 增至 38。另在 40,854 段轨迹中，每段平均推理时延从 94.2 增至 204.2 毫秒，计入推理与工具更新。",
+        "limitations": "时延来自单卡 RTX PRO 6000 上批量为 1 的 4B 模型。20 Hz 指轨迹执行频率。平均时延不能保证每段都按时完成，更不能代表 27B 模型在真机上的表现。",
+        "sources": [
+          {
+            "locator": "§3.1 · 并行轨迹解码",
+            "url": "https://arxiv.org/pdf/2612.16356v1#page=4"
+          },
+          {
+            "locator": "§3.2 · 首词元路由",
+            "url": "https://arxiv.org/pdf/2612.16356v1#page=5"
+          },
+          {
+            "locator": "附录 B · 冲突样本与微调",
+            "url": "https://arxiv.org/pdf/2612.16356v1#page=17"
+          },
+          {
+            "locator": "§4.2 · 每段轨迹的平均推理耗时",
+            "url": "https://arxiv.org/pdf/2612.16356v1#page=7"
+          },
+          {
+            "locator": "表 4 · 纠错与延迟消融",
+            "url": "https://arxiv.org/pdf/2612.16356v1#page=8"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "最值得借鉴的是把未完成的动作误记为完成，训练模型纠错。S1 还应加入物体被遮挡的配对样本，让 Sys1 区分看到了反证和缺少证据，后者可以请求补看。",
+        "proposal": "为同一次试提配上正确记录和误报完成记录。G 按 D 列出预期运动及手、物的实测位移。遮挡时标注缺测，交给 Sys1 决定继续、重试或请求补证。",
+        "controlled_test": "固定初始权重、训练样本量和 G 的格式，仅改变是否加入误报样本。配对回放，统计纠错率、误改率、缺测时的补证请求率与决策延迟 P95。",
+        "design_section": "https://dhow.top/project/sys1/training.html#logic",
+        "read_with": "aurorua",
+        "comparison": "比较构造冲突与回放真实失误两种训练数据"
+      }
+    },
+    {
+      "number": "7.41",
+      "slug": "streamrua",
+      "name": "StreamRUA",
+      "question": "动作排队期间目标移动了怎么办？",
+      "topic": "纠错与时延",
+      "summary_url": "https://dhow.top/project/sys1/papers.html#streamrua",
+      "detail_url": "https://dhow.top/project/sys1/papers/streamrua.html",
+      "paper": {
+        "title": "StreamRUA: Full-Duplex Streaming Robot-Use Agents",
+        "first_author": "Lin Yao",
+        "arxiv_version": "2612.26902v1",
+        "version_date": "2026-12-16",
+        "abstract": "https://arxiv.org/abs/2612.26902v1",
+        "html": "https://arxiv.org/html/2612.26902v1",
+        "pdf": "https://arxiv.org/pdf/2612.26902v1",
+        "author_links": {
+          "作者代码与评测工具": "https://github.com/synsis/StreamRUA"
+        },
+        "figure": {
+          "anchor": "S1.F1",
+          "source": "https://arxiv.org/html/2612.26902v1/arch_diagram.svg",
+          "width": 3674,
+          "height": 1557,
+          "name": "streamrua.svg",
+          "attribution": "Lin Yao 等",
+          "figure_url": "https://arxiv.org/html/2612.26902v1#S1.F1",
+          "label": "Fig. 1 · p. 3",
+          "caption": "逐行核验后交给几何控制器或技能策略，异常时中断并清空队列。",
+          "local_url": "https://dhow.top/project/sys1/papers/figures/streamrua.svg"
+        },
+        "method": "前一步执行时，排队指令的目标可能已经移位。冻结的视觉语言模型逐行生成指令，执行前由系统对照场景表和本体状态复核。小幅漂移时更新目标位姿，偏移超限或收到改令时中断并重新规划。",
+        "steps": [
+          {
+            "step": "记录对象版本",
+            "description": "SAM3 按事件或定期扫描已标定的 RGB-D 图像，更新对象编号、版本、三维位置与测量时间。控制器以 20 Hz 查询缓存。"
+          },
+          {
+            "step": "逐行下发指令",
+            "description": "DeepSeek-V4.1-Flash-1214 生成几何指令或技能调用。LIBERO 中，冻结的 π₀.₅ 按五步一段执行技能。"
+          },
+          {
+            "step": "复核动作条件",
+            "description": "抓取指令下发前核对可见性、版本和时效。物体中心较规划时偏移不超过 3.5 厘米就更新抓取位姿，超限则清空队列。显式松爪前另查支撑面。"
+          }
+        ],
+        "reported_result": "在 LIBERO-PRO Spatial-Swap 的 20 Hz 仿真中，以低推理强度运行，目标在 20 步内漂移 2.9 厘米，每五步重扫。整体作废和逐行复核两组均成功 5/10，队列作废次数分别为 22 和 0。",
+        "limitations": "该对照减少了作废次数，成功次数没有变化。另 10 次关闭思考的仿真中，初次扫描结束至首次动作下发平均为 290.9 毫秒，未计扫描耗时，也未测真机响应。",
+        "sources": [
+          {
+            "locator": "§3.1 · 场景表与扫描",
+            "url": "https://arxiv.org/pdf/2612.26902v1#page=4"
+          },
+          {
+            "locator": "表 1 · 逐行复核规则",
+            "url": "https://arxiv.org/pdf/2612.26902v1#page=5"
+          },
+          {
+            "locator": "§3.3 · 首次动作计时",
+            "url": "https://arxiv.org/pdf/2612.26902v1#page=6"
+          },
+          {
+            "locator": "§4.1 · 漂移注入与扫描频率",
+            "url": "https://arxiv.org/pdf/2612.26902v1#page=9"
+          },
+          {
+            "locator": "表 3 · 动态漂移对照",
+            "url": "https://arxiv.org/pdf/2612.26902v1#page=11"
+          },
+          {
+            "locator": "表 6 · 首次下发与仿真局限",
+            "url": "https://arxiv.org/pdf/2612.26902v1#page=14"
+          }
+        ]
+      },
+      "s1": {
+        "status": "拟议实验，未经 Dhow S1 验证",
+        "assessment": "S1 可借鉴逐条检查观测时效的做法。论文按对象版本和几何阈值放行动作，Sys1 还需判断新观测是否支持 D 中的目标与动作预期。",
+        "proposal": "G 提供同一抓取事件的对象编号、版本、测量时间及规划时和执行前的位姿。G 不给结论，Sys1 按 D 决定修正动作或发出 need。",
+        "controlled_test": "固定模型、D 和扰动时刻，分别注入小幅漂移与目标替换。比较沿用规划快照与执行前刷新两组的抓错率、不必要的重规划次数和观测至下发延迟。",
+        "design_section": "https://dhow.top/project/sys1/training.html#latency",
+        "read_with": "native-rua",
+        "comparison": "用状态版本标明哪些观测已经过期"
+      }
+    }
+  ]
+}

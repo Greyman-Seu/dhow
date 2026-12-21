@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>PhysSelf · 动作选对了，机器人为什么还会失败？ · Dhow S1</title>
+<meta name="description" content="位置伺服能让带载机械臂沿原轨迹运动，单看位姿难以判断负载。PhysSelf 根据机器人描述和控制器参数预测关节力矩，再结合电机反馈修正负载估计，供规划器选择动作、控制器补偿重力。">
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css"><link rel="stylesheet" href="../s1.css?v=6">
+<style>article{overflow-wrap:anywhere}
+article .meta,article .defs,article .reading,article figcaption,.paper-links,.jump{font-size:.91rem;color:var(--muted);line-height:1.76}
+article .meta{margin:4px 0 8px}
+article .paper-title{font:500 1.03rem/1.5 system-ui,sans-serif;margin-bottom:5px;color:#3c536b}
+.paper-links{display:flex;flex-wrap:wrap;gap:5px 20px;margin:12px 0 19px}
+article .take,article .limit{padding:13px 17px;border-left:3px solid #187263;background:#eef7f4}
+article .limit{background:#fbf2e9;border-color:#bb5732}
+figure{margin:20px 0}
+.full{display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.full img{display:block;width:100%;height:auto;object-fit:contain;max-height:660px}
+.full span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:5px 3px 0}
+article figcaption{margin:8px 2px}
+article .steps{margin:22px 0 0;padding-left:1.35em}
+article .steps li{padding-left:6px}
+article .steps li::marker{font:600 1rem var(--mono);color:#205c85}
+article .steps h3{font-size:1.04rem;line-height:1.55;margin:12px 0 0}
+article .steps p{margin:4px 0 12px}
+article .reading{padding-top:12px;border-top:1px solid var(--rule)}
+article .refs{padding-left:1.35em;line-height:1.65;font-size:.98rem}
+article .refs li{margin:6px 0}
+article .jump{color:var(--accent)}
+@media(max-width:600px){.full{padding:5px}article .take,article .limit{padding:10px 12px}.pages{gap:16px}}
+@media print{figure,.steps li,.limit{break-inside:avoid}}</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#physself">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　PhysSelf</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　07 相关工作</div>
+<a href="../papers.html#p0">← 14 篇问题索引</a>
+<a href="#main" aria-current="page">7.35　PhysSelf</a>
+<a class="sub" href="#method">01　方法与原图</a>
+<a class="sub" href="#evidence">02　结果与边界</a>
+<a class="sub" href="#s1">03　S1 实验对照</a>
+<a class="sub" href="#sources">04　回查原文</a>
+<div class="group">延伸阅读</div><a href="../training.html#lift-code">03　试提需要的测量</a>
+<a href="inside.html">INSIDE →</a>
+<a href="../papers.html#physself">返回总页概述</a>
+</nav></details>
+<article><span class="kicker">7.35　/　跨本体与接触</span>
+<h1>PhysSelf · 动作选对了，机器人为什么还会失败？</h1>
+<p lang="en" class="paper-title">PhysSelf: Robots Recursively Refine Their Physical Self-Knowledge Through Self-World Reasoning</p>
+<p class="meta">Qibin Gu 等　·　<a href="https://arxiv.org/abs/2612.14455v4" target="_blank" rel="noopener noreferrer">arXiv 2612.14455v4</a>　·　<time datetime="2026-12-18">2026-12-18</time></p>
+<nav class="paper-links" aria-label="论文与作者资源"><a href="https://arxiv.org/html/2612.14455v4" target="_blank" rel="noopener noreferrer">原文 HTML ↗</a><a href="https://arxiv.org/pdf/2612.14455v4" target="_blank" rel="noopener noreferrer">PDF ↗</a></nav>
+<p class="take"><strong>对 S1 的启发</strong>　仿真中，仅给规划器增加物理状态估计，决策准确率从 50.0% 升至 81.1%，任务成功率仅从 8.9% 升至 10.0%。要判断 G 补证是否有用，应同时记录动作选择和执行结果。</p>
+<section id="method"><span class="kicker">01　/　论文方法</span>
+<h2>模型选对动作，机器人为何仍会失败？</h2>
+<p>位置伺服能让带载机械臂沿原轨迹运动，单看位姿难以判断负载。PhysSelf 根据机器人描述和控制器参数预测关节力矩，再结合电机反馈修正负载估计，供规划器选择动作、控制器补偿重力。</p>
+<figure><a class="full" target="_blank" rel="noopener" href="figures/physself.webp" aria-label="查看 PhysSelf 方法大图"><img src="figures/physself.webp" width="2040" height="1071" loading="eager" decoding="async" alt="PhysSelf 方法图。抓杯时，关节力矩反馈帮助修正物理模型，规划器和控制器共享更新后的估计。"><span>查看大图 ↗</span></a><figcaption>抓杯时，关节力矩反馈帮助修正物理模型，规划器和控制器共享更新后的估计。<br>Qibin Gu 等 · <a href="https://arxiv.org/html/2612.14455v4#S3.F2" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 5</a></figcaption></figure>
+<ol class="steps"><li><h3>预测关节力矩</h3><p>从 URDF 读取连杆与关节参数，结合接触关系和控制律，预测不同姿态下负载引起的关节力矩变化。</p></li>
+<li><h3>判断能否更新质量</h3><p>静止时，恒定拉力和附加载荷可能产生相同的力矩变化。模型结合后续运动检验两种解释，证据不足时保留原质量估计。</p></li>
+<li><h3>共享负载估计</h3><p>试提后，规划器对照负载估计和单臂承载上限，决定是否需要双臂协作。控制器用同一估计补偿各关节的重力矩。</p></li></ol>
+</section>
+<section id="evidence"><span class="kicker">02　/　论文证据</span><h2>实验验证到了哪一步？</h2>
+<p>冻结 Qwen2.5-VL-3B，每组在三项 MuJoCo 仿真任务中共测 90 回合。原始接口、仅输入物理状态、仅做控制补偿、两者并用的成功率依次为 8.9%、10.0%、50.0%、78.9%。</p>
+<p class="limit"><strong>适用边界</strong>　SO-ARM101 真机能测到负载变化，但对 47 g 扳手的静态质量估计仅为 19.8 g。上述任务成功率未经真机验证。</p>
+<a class="jump" href="#sources">查看对应章节与图表 ↓</a>
+</section>
+<section id="s1"><span class="kicker">03　/　DHOW S1　·　待验证</span><h2>交叉开关负载证据与执行补偿</h2>
+<p class="defs">Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。</p>
+<p><strong>具体做法</strong>　让 G 对齐同次试提中夹爪与目标物的竖直位移，附上电机负载读数相对同姿态空载基线的变化。未标定时保留原始单位，不换算质量，也不输出抓取结论。</p>
+<p><strong>对照与指标</strong>　固定模型、运动描述 D、物体和起始姿态，在仿真中分别开关 G 的负载证据与控制器的负载补偿，比较四组试提后的动作选择准确率和搬运成功率。</p>
+<p class="reading">对读 <a href="inside.html">INSIDE</a>，以实测响应对齐不同机器人的指令语义。<br>对应方案　<a href="../training.html#lift-code">03 · 试提需要的测量 →</a></p>
+</section>
+<section id="sources"><span class="kicker">04　/　原文依据</span><h2>回查方法与实验</h2>
+<ul class="refs"><li><a href="https://arxiv.org/html/2612.14455v4#S3.SS3" target="_blank" rel="noopener noreferrer">§III-C · 负载与外力的辨识条件 ↗</a></li>
+<li><a href="https://arxiv.org/html/2612.14455v4#S8" target="_blank" rel="noopener noreferrer">§VIII · 规划与控制接口 ↗</a></li>
+<li><a href="https://arxiv.org/html/2612.14455v4#S9.SS1.SSS1" target="_blank" rel="noopener noreferrer">§IX-A1 · SO-ARM101 真机测量 ↗</a></li>
+<li><a href="https://arxiv.org/html/2612.14455v4#S9.T5" target="_blank" rel="noopener noreferrer">表 V · 仿真决策准确率与任务成功率 ↗</a></li></ul>
+<nav class="paper-links" aria-label="索引"><a href="../papers.html#p0-plan">S1 优先实验</a><a href="s1-evidence.json" download>下载 14 篇证据索引（JSON）</a><a href="../papers.html#physself">返回本篇概述 ↑</a></nav>
+</section>
+<nav class="pages"><a href="inside.html">← INSIDE</a><a href="grimodex.html">GrimoDex →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-21">2026.12.21</time></footer></article></div></main>
+<script src="../../nav.js"></script>
+</body></html>

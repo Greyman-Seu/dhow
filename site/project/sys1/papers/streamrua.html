@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>StreamRUA · 排队动作执行前重新核对目标 · Dhow S1</title>
+<meta name="description" content="前一步执行时，排队指令的目标可能已经移位。冻结的视觉语言模型逐行生成指令，执行前由系统对照场景表和本体状态复核。小幅漂移时更新目标位姿，偏移超限或收到改令时中断并重新规划。">
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css"><link rel="stylesheet" href="../s1.css?v=6">
+<style>article{overflow-wrap:anywhere}
+article .meta,article .defs,article .reading,article figcaption,.paper-links,.jump{font-size:.91rem;color:var(--muted);line-height:1.76}
+article .meta{margin:4px 0 8px}
+article .paper-title{font:500 1.03rem/1.5 system-ui,sans-serif;margin-bottom:5px;color:#3c536b}
+.paper-links{display:flex;flex-wrap:wrap;gap:5px 20px;margin:12px 0 19px}
+article .take,article .limit{padding:13px 17px;border-left:3px solid #187263;background:#eef7f4}
+article .limit{background:#fbf2e9;border-color:#bb5732}
+figure{margin:20px 0}
+.full{display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.full img{display:block;width:100%;height:auto;object-fit:contain;max-height:660px}
+.full span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:5px 3px 0}
+article figcaption{margin:8px 2px}
+article .steps{margin:22px 0 0;padding-left:1.35em}
+article .steps li{padding-left:6px}
+article .steps li::marker{font:600 1rem var(--mono);color:#205c85}
+article .steps h3{font-size:1.04rem;line-height:1.55;margin:12px 0 0}
+article .steps p{margin:4px 0 12px}
+article .reading{padding-top:12px;border-top:1px solid var(--rule)}
+article .refs{padding-left:1.35em;line-height:1.65;font-size:.98rem}
+article .refs li{margin:6px 0}
+article .jump{color:var(--accent)}
+@media(max-width:600px){.full{padding:5px}article .take,article .limit{padding:10px 12px}.pages{gap:16px}}
+@media print{figure,.steps li,.limit{break-inside:avoid}}</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#streamrua">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　StreamRUA</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　07 相关工作</div>
+<a href="../papers.html#p0">← 14 篇问题索引</a>
+<a href="#main" aria-current="page">7.41　StreamRUA</a>
+<a class="sub" href="#method">01　方法与原图</a>
+<a class="sub" href="#evidence">02　结果与边界</a>
+<a class="sub" href="#s1">03　S1 实验对照</a>
+<a class="sub" href="#sources">04　回查原文</a>
+<div class="group">延伸阅读</div><a href="../training.html#latency">03　实时性与盲测</a>
+<a href="native-rua.html">Native-RUA →</a>
+<a href="../papers.html#streamrua">返回总页概述</a>
+</nav></details>
+<article><span class="kicker">7.41　/　纠错与时延</span>
+<h1>StreamRUA · 排队动作执行前重新核对目标</h1>
+<p lang="en" class="paper-title">StreamRUA: Full-Duplex Streaming Robot-Use Agents</p>
+<p class="meta">Lin Yao 等　·　<a href="https://arxiv.org/abs/2612.26902v1" target="_blank" rel="noopener noreferrer">arXiv 2612.26902v1</a>　·　<time datetime="2026-12-16">2026-12-16</time></p>
+<nav class="paper-links" aria-label="论文与作者资源"><a href="https://arxiv.org/html/2612.26902v1" target="_blank" rel="noopener noreferrer">原文 HTML ↗</a><a href="https://arxiv.org/pdf/2612.26902v1" target="_blank" rel="noopener noreferrer">PDF ↗</a><a href="https://github.com/synsis/StreamRUA" target="_blank" rel="noopener noreferrer">作者代码与评测工具 ↗</a></nav>
+<p class="take"><strong>对 S1 的启发</strong>　S1 可借鉴逐条检查观测时效的做法。论文按对象版本和几何阈值放行动作，Sys1 还需判断新观测是否支持 D 中的目标与动作预期。</p>
+<section id="method"><span class="kicker">01　/　论文方法</span>
+<h2>动作排队期间目标移动了怎么办？</h2>
+<p>前一步执行时，排队指令的目标可能已经移位。冻结的视觉语言模型逐行生成指令，执行前由系统对照场景表和本体状态复核。小幅漂移时更新目标位姿，偏移超限或收到改令时中断并重新规划。</p>
+<figure><a class="full" target="_blank" rel="noopener" href="figures/streamrua.svg" aria-label="查看 StreamRUA 方法大图"><img src="figures/streamrua.svg" width="3674" height="1557" loading="eager" decoding="async" alt="StreamRUA 方法图。逐行核验后交给几何控制器或技能策略，异常时中断并清空队列。"><span>查看大图 ↗</span></a><figcaption>逐行核验后交给几何控制器或技能策略，异常时中断并清空队列。<br>Lin Yao 等 · <a href="https://arxiv.org/html/2612.26902v1#S1.F1" target="_blank" rel="noopener noreferrer">Fig. 1 · p. 3</a></figcaption></figure>
+<ol class="steps"><li><h3>记录对象版本</h3><p>SAM3 按事件或定期扫描已标定的 RGB-D 图像，更新对象编号、版本、三维位置与测量时间。控制器以 20 Hz 查询缓存。</p></li>
+<li><h3>逐行下发指令</h3><p>DeepSeek-V4.1-Flash-1214 生成几何指令或技能调用。LIBERO 中，冻结的 π₀.₅ 按五步一段执行技能。</p></li>
+<li><h3>复核动作条件</h3><p>抓取指令下发前核对可见性、版本和时效。物体中心较规划时偏移不超过 3.5 厘米就更新抓取位姿，超限则清空队列。显式松爪前另查支撑面。</p></li></ol>
+</section>
+<section id="evidence"><span class="kicker">02　/　论文证据</span><h2>实验验证到了哪一步？</h2>
+<p>在 LIBERO-PRO Spatial-Swap 的 20 Hz 仿真中，以低推理强度运行，目标在 20 步内漂移 2.9 厘米，每五步重扫。整体作废和逐行复核两组均成功 5/10，队列作废次数分别为 22 和 0。</p>
+<p class="limit"><strong>适用边界</strong>　该对照减少了作废次数，成功次数没有变化。另 10 次关闭思考的仿真中，初次扫描结束至首次动作下发平均为 290.9 毫秒，未计扫描耗时，也未测真机响应。</p>
+<a class="jump" href="#sources">查看对应章节与图表 ↓</a>
+</section>
+<section id="s1"><span class="kicker">03　/　DHOW S1　·　待验证</span><h2>分开注入同一物体漂移和目标替换</h2>
+<p class="defs">Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。</p>
+<p><strong>具体做法</strong>　G 提供同一抓取事件的对象编号、版本、测量时间及规划时和执行前的位姿。G 不给结论，Sys1 按 D 决定修正动作或发出 need。</p>
+<p><strong>对照与指标</strong>　固定模型、D 和扰动时刻，分别注入小幅漂移与目标替换。比较沿用规划快照与执行前刷新两组的抓错率、不必要的重规划次数和观测至下发延迟。</p>
+<p class="reading">对读 <a href="native-rua.html">Native-RUA</a>，用状态版本标明哪些观测已经过期。<br>对应方案　<a href="../training.html#latency">03 · 实时性与盲测 →</a></p>
+</section>
+<section id="sources"><span class="kicker">04　/　原文依据</span><h2>回查方法与实验</h2>
+<ul class="refs"><li><a href="https://arxiv.org/pdf/2612.26902v1#page=4" target="_blank" rel="noopener noreferrer">§3.1 · 场景表与扫描 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.26902v1#page=5" target="_blank" rel="noopener noreferrer">表 1 · 逐行复核规则 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.26902v1#page=6" target="_blank" rel="noopener noreferrer">§3.3 · 首次动作计时 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.26902v1#page=9" target="_blank" rel="noopener noreferrer">§4.1 · 漂移注入与扫描频率 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.26902v1#page=11" target="_blank" rel="noopener noreferrer">表 3 · 动态漂移对照 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.26902v1#page=14" target="_blank" rel="noopener noreferrer">表 6 · 首次下发与仿真局限 ↗</a></li></ul>
+<nav class="paper-links" aria-label="索引"><a href="../papers.html#p0-plan">S1 优先实验</a><a href="s1-evidence.json" download>下载 14 篇证据索引（JSON）</a><a href="../papers.html#streamrua">返回本篇概述 ↑</a></nav>
+</section>
+<nav class="pages"><a href="unified-rua.html">← Unified-RUA</a><a href="../papers.html#p0">回到问题索引 →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-21">2026.12.21</time></footer></article></div></main>
+<script src="../../nav.js"></script>
+</body></html>

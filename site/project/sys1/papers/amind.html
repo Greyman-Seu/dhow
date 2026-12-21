@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>AMiND · 把任务进度、关键帧和目标区域写入缓存 · Dhow S1</title>
+<meta name="description" content="物体移开后，当前画面不再显示原始位姿。AMiND 用视觉语言模型维护文字状态表，把进度、关键帧和目标区域写入世界动作模型的原生键值缓存（KV），供动作专家生成动作序列。">
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css"><link rel="stylesheet" href="../s1.css?v=6">
+<style>article{overflow-wrap:anywhere}
+article .meta,article .defs,article .reading,article figcaption,.paper-links,.jump{font-size:.91rem;color:var(--muted);line-height:1.76}
+article .meta{margin:4px 0 8px}
+article .paper-title{font:500 1.03rem/1.5 system-ui,sans-serif;margin-bottom:5px;color:#3c536b}
+.paper-links{display:flex;flex-wrap:wrap;gap:5px 20px;margin:12px 0 19px}
+article .take,article .limit{padding:13px 17px;border-left:3px solid #187263;background:#eef7f4}
+article .limit{background:#fbf2e9;border-color:#bb5732}
+figure{margin:20px 0}
+.full{display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.full img{display:block;width:100%;height:auto;object-fit:contain;max-height:660px}
+.full span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:5px 3px 0}
+article figcaption{margin:8px 2px}
+article .steps{margin:22px 0 0;padding-left:1.35em}
+article .steps li{padding-left:6px}
+article .steps li::marker{font:600 1rem var(--mono);color:#205c85}
+article .steps h3{font-size:1.04rem;line-height:1.55;margin:12px 0 0}
+article .steps p{margin:4px 0 12px}
+article .reading{padding-top:12px;border-top:1px solid var(--rule)}
+article .refs{padding-left:1.35em;line-height:1.65;font-size:.98rem}
+article .refs li{margin:6px 0}
+article .jump{color:var(--accent)}
+@media(max-width:600px){.full{padding:5px}article .take,article .limit{padding:10px 12px}.pages{gap:16px}}
+@media print{figure,.steps li,.limit{break-inside:avoid}}</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#amind">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　AMiND</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　07 相关工作</div>
+<a href="../papers.html#p0">← 14 篇问题索引</a>
+<a href="#main" aria-current="page">7.33　AMiND</a>
+<a class="sub" href="#method">01　方法与原图</a>
+<a class="sub" href="#evidence">02　结果与边界</a>
+<a class="sub" href="#s1">03　S1 实验对照</a>
+<a class="sub" href="#sources">04　回查原文</a>
+<div class="group">延伸阅读</div><a href="../training.html#history">03　历史记录与当前问题</a>
+<a href="mosaic.html">MOSAIC →</a>
+<a href="../papers.html#amind">返回总页概述</a>
+</nav></details>
+<article><span class="kicker">7.33　/　观测与记忆</span>
+<h1>AMiND · 把任务进度、关键帧和目标区域写入缓存</h1>
+<p lang="en" class="paper-title">Mind the Cache: Agentic KV Memory Control for World Action Models</p>
+<p class="meta">Junyan Wang 等　·　<a href="https://arxiv.org/abs/2612.24836v1" target="_blank" rel="noopener noreferrer">arXiv 2612.24836v1</a>　·　<time datetime="2026-12-15">2026-12-15</time></p>
+<nav class="paper-links" aria-label="论文与作者资源"><a href="https://arxiv.org/pdf/2612.24836v1" target="_blank" rel="noopener noreferrer">PDF ↗</a><a href="https://artificer-ai-lab.github.io/AMiND/" target="_blank" rel="noopener noreferrer">作者项目 ↗</a></nav>
+<p class="take"><strong>对 S1 的启发</strong>　可以按事件找回原图，补充文字遗漏的姿态细节。AMiND 需要按任务微调动作专家。S1 首轮实验可让 G 直接提交原图与时间戳，先测图像信息的价值。</p>
+<section id="method"><span class="kicker">01　/　论文方法</span>
+<h2>文字遗漏的姿态怎样从历史中找回？</h2>
+<p>物体移开后，当前画面不再显示原始位姿。AMiND 用视觉语言模型维护文字状态表，把进度、关键帧和目标区域写入世界动作模型的原生键值缓存（KV），供动作专家生成动作序列。</p>
+<figure><a class="full" target="_blank" rel="noopener" href="figures/amind.webp" aria-label="查看 AMiND 方法大图"><img src="figures/amind.webp" width="2111" height="1044" loading="eager" decoding="async" alt="AMiND 方法图。模型核验事件后更新进度，按步骤选择历史帧，动作专家从缓存读取三类信息。"><span>查看大图 ↗</span></a><figcaption>模型核验事件后更新进度，按步骤选择历史帧，动作专家从缓存读取三类信息。<br>Junyan Wang 等 · <a href="https://arxiv.org/pdf/2612.24836v1#page=4" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 4</a></figcaption></figure>
+<ol class="steps"><li><h3>核验事件</h3><p>冻结的 Qwen3.8-27B 从示范描述归纳步骤。事件检测器按任务用仿真标注训练。模型核验事件后才更新计数和时刻。</p></li>
+<li><h3>选取关键帧</h3><p>至多选三帧，显示待复现的目标状态、最近一次抓放和上一段动作的状态。按相机参数把目标投影到当前头部和腕部视图。</p></li>
+<li><h3>写入缓存</h3><p>冻结视频专家，微调动作专家及角色、区域嵌入。执行时异步准备下一段记忆，遇到事件等待核验，再由动作专家读取缓存生成动作。</p></li></ol>
+</section>
+<section id="evidence"><span class="kicker">02　/　论文证据</span><h2>实验验证到了哪一步？</h2>
+<p>在 RMBench 的 Swap T 仿真中，各组用相同数据微调并保留进度。每组 200 次放置中，原生 KV 组有 194 次朝向误差在 15° 内，提供目标框与真实位姿文本的对照组有 116 次。该指标只衡量放置朝向。</p>
+<p class="limit"><strong>适用边界</strong>　ARX 真机另用遥操作示范微调，未验证跨本体零样本迁移。仿真中计入事件等待后，每段比 Fast-WAM 平均多用 220 毫秒。</p>
+<a class="jump" href="#sources">查看对应章节与图表 ↓</a>
+</section>
+<section id="s1"><span class="kicker">03　/　DHOW S1　·　待验证</span><h2>比较位姿文字、对应原图与错配图</h2>
+<p class="defs">Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。</p>
+<p><strong>具体做法</strong>　G 按对象和事件索引原图。需要把物体放回原位时，配对移动前的图像和当前帧，标出同一物体和采集时间，由 Sys1 判断如何调整。</p>
+<p><strong>对照与指标</strong>　固定模型、D、当前图像和任务进度，对比只给位姿文字、追加正确历史帧和追加错配帧三组。分组统计放回后的朝向误差、任务成功率与决策时延。</p>
+<p class="reading">对读 <a href="mosaic.html">MOSAIC</a>，用证据替换实验检查历史是否真正有用。<br>对应方案　<a href="../training.html#history">03 · 历史记录与当前问题 →</a></p>
+</section>
+<section id="sources"><span class="kicker">04　/　原文依据</span><h2>回查方法与实验</h2>
+<ul class="refs"><li><a href="https://arxiv.org/pdf/2612.24836v1#page=5" target="_blank" rel="noopener noreferrer">§3.2 · 事件核验 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.24836v1#page=6" target="_blank" rel="noopener noreferrer">§3.3 · 记忆写入 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.24836v1#page=7" target="_blank" rel="noopener noreferrer">§3.4–4.1 · 分任务微调 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.24836v1#page=10" target="_blank" rel="noopener noreferrer">图 5 · 位姿记忆对照 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.24836v1#page=21" target="_blank" rel="noopener noreferrer">附录 C · 真机训练 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.24836v1#page=22" target="_blank" rel="noopener noreferrer">附录 D · 闭环额外耗时 ↗</a></li></ul>
+<nav class="paper-links" aria-label="索引"><a href="../papers.html#p0-plan">S1 优先实验</a><a href="s1-evidence.json" download>下载 14 篇证据索引（JSON）</a><a href="../papers.html#amind">返回本篇概述 ↑</a></nav>
+</section>
+<nav class="pages"><a href="mosaic.html">← MOSAIC</a><a href="inside.html">INSIDE →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-21">2026.12.21</time></footer></article></div></main>
+<script src="../../nav.js"></script>
+</body></html>

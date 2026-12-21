@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>FOCUS · 补图后，动作预测改变了多少？ · Dhow S1</title>
+<meta name="description" content="插孔被遮挡时，相似画面可能对应相反的纠偏动作。FOCUS 比较加入额外视角或历史帧前后的动作分布，变化越大，原观测可能遗漏的信息越多。系统按整条轨迹的平均得分筛选示范，再用保留的数据训练策略。">
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css"><link rel="stylesheet" href="../s1.css?v=6">
+<style>article{overflow-wrap:anywhere}
+article .meta,article .defs,article .reading,article figcaption,.paper-links,.jump{font-size:.91rem;color:var(--muted);line-height:1.76}
+article .meta{margin:4px 0 8px}
+article .paper-title{font:500 1.03rem/1.5 system-ui,sans-serif;margin-bottom:5px;color:#3c536b}
+.paper-links{display:flex;flex-wrap:wrap;gap:5px 20px;margin:12px 0 19px}
+article .take,article .limit{padding:13px 17px;border-left:3px solid #187263;background:#eef7f4}
+article .limit{background:#fbf2e9;border-color:#bb5732}
+figure{margin:20px 0}
+.full{display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.full img{display:block;width:100%;height:auto;object-fit:contain;max-height:660px}
+.full span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:5px 3px 0}
+article figcaption{margin:8px 2px}
+article .steps{margin:22px 0 0;padding-left:1.35em}
+article .steps li{padding-left:6px}
+article .steps li::marker{font:600 1rem var(--mono);color:#205c85}
+article .steps h3{font-size:1.04rem;line-height:1.55;margin:12px 0 0}
+article .steps p{margin:4px 0 12px}
+article .reading{padding-top:12px;border-top:1px solid var(--rule)}
+article .refs{padding-left:1.35em;line-height:1.65;font-size:.98rem}
+article .refs li{margin:6px 0}
+article .jump{color:var(--accent)}
+@media(max-width:600px){.full{padding:5px}article .take,article .limit{padding:10px 12px}.pages{gap:16px}}
+@media print{figure,.steps li,.limit{break-inside:avoid}}</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#focus">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　FOCUS</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　07 相关工作</div>
+<a href="../papers.html#p0">← 14 篇问题索引</a>
+<a href="#main" aria-current="page">7.30　FOCUS</a>
+<a class="sub" href="#method">01　方法与原图</a>
+<a class="sub" href="#evidence">02　结果与边界</a>
+<a class="sub" href="#s1">03　S1 实验对照</a>
+<a class="sub" href="#sources">04　回查原文</a>
+<div class="group">延伸阅读</div><a href="../training.html#intervention-tests">03　条件干预与计分</a>
+<a href="active-perception.html">Active Perception →</a>
+<a href="../papers.html#focus">返回总页概述</a>
+</nav></details>
+<article><span class="kicker">7.30　/　观测与记忆</span>
+<h1>FOCUS · 补图后，动作预测改变了多少？</h1>
+<p lang="en" class="paper-title">What Your Policy Cannot See: Robot Data Curation via Observability Estimation</p>
+<p class="meta">Tian Gao 等　·　<a href="https://arxiv.org/abs/2612.29411v1" target="_blank" rel="noopener noreferrer">arXiv 2612.29411v1</a>　·　<time datetime="2026-12-17">2026-12-17</time></p>
+<nav class="paper-links" aria-label="论文与作者资源"><a href="https://arxiv.org/html/2612.29411v1" target="_blank" rel="noopener noreferrer">原文 HTML ↗</a><a href="https://arxiv.org/pdf/2612.29411v1" target="_blank" rel="noopener noreferrer">PDF ↗</a><a href="https://focus-observability.github.io/" target="_blank" rel="noopener noreferrer">作者项目 ↗</a></nav>
+<p class="take"><strong>对 S1 的启发</strong>　适合离线筛出值得检查的片段。动作分布变化只能提示可能缺少证据。FOCUS 选择的是整条训练示范，不能直接用其分数给 Sys1 标注何时发出 need。</p>
+<section id="method"><span class="kicker">01　/　论文方法</span>
+<h2>怎样定位原图缺少动作依据的时刻？</h2>
+<p>插孔被遮挡时，相似画面可能对应相反的纠偏动作。FOCUS 比较加入额外视角或历史帧前后的动作分布，变化越大，原观测可能遗漏的信息越多。系统按整条轨迹的平均得分筛选示范，再用保留的数据训练策略。</p>
+<figure><a class="full" target="_blank" rel="noopener" href="figures/focus.webp" aria-label="查看 FOCUS 方法大图"><img src="figures/focus.webp" width="660" height="253" loading="eager" decoding="async" alt="FOCUS 方法图。杯口在原图中被遮挡时，额外视角使动作分布明显改变，可观测性得分随之降低。"><span>查看大图 ↗</span></a><figcaption>杯口在原图中被遮挡时，额外视角使动作分布明显改变，可观测性得分随之降低。<br>Tian Gao 等 · <a href="https://arxiv.org/html/2612.29411v1#S4.F2" target="_blank" rel="noopener noreferrer">Fig. 2</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>（转为 WebP）</figcaption></figure>
+<ol class="steps"><li><h3>拟合动作分布</h3><p>分别训练两个模型，用腕图、外部图和本体状态预测动作的高斯混合分布。增强模型另看一张同步外部图或同一轨迹中 40 步前的图像。</p></li>
+<li><h3>估计信息增量</h3><p>每个有效时间步从增强模型采样，估计增强分布相对基础分布的 KL 散度，取负值作为可观测性得分。分布变化越大，得分越低。</p></li>
+<li><h3>筛选完整轨迹</h3><p>对每条成功示范的有效时间步取平均，保留得分靠前的完整轨迹微调 π₀.₅。策略训练和部署都不依赖额外图像。</p></li></ol>
+</section>
+<section id="evidence"><span class="kicker">02　/　论文证据</span><h2>实验验证到了哪一步？</h2>
+<p>在 2 项仿真和 4 项 Franka 真机任务上，固定各任务的微调步数，只保留得分最高的 60% 示范。相较全量训练，闭环成功率按任务和两种辅助来源等权平均提高 20.5 个百分点。</p>
+<p class="limit"><strong>适用边界</strong>　若当前图与辅助图都看不清插孔，动作分布仍可能一致。高分不能证明条件充分，单步低分也可能只反映短暂遮挡。</p>
+<a class="jump" href="#sources">查看对应章节与图表 ↓</a>
+</section>
+<section id="s1"><span class="kicker">03　/　DHOW S1　·　待验证</span><h2>用同步与错时腕图检验补图价值</h2>
+<p class="defs">Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。</p>
+<p><strong>具体做法</strong>　在 LIBERO 对齐片段上固定 D 和当前外部图，由 G 配对同一时刻的腕图。离线比较补图前后的纠偏方向分布，优先复核变化大的片段，避免直接标为 need。</p>
+<p><strong>对照与指标</strong>　固定模型和回放片段，分别不补图、补同步腕图或补错时腕图。按原图中目标是否可见分组，以示范方向为参照，检验同步补图能否降低遮挡时的纠偏错误率。</p>
+<p class="reading">对读 <a href="active-perception.html">Active Perception</a>，从离线识别缺口到在线选择补看。<br>对应方案　<a href="../training.html#intervention-tests">03 · 条件干预与计分 →</a></p>
+</section>
+<section id="sources"><span class="kicker">04　/　原文依据</span><h2>回查方法与实验</h2>
+<ul class="refs"><li><a href="https://arxiv.org/html/2612.29411v1#S4" target="_blank" rel="noopener noreferrer">§4 · 可观测性评分与轨迹筛选 ↗</a></li>
+<li><a href="https://arxiv.org/html/2612.29411v1#S5.SS3" target="_blank" rel="noopener noreferrer">§5.3 · 图 4b 闭环成功率 ↗</a></li>
+<li><a href="https://arxiv.org/html/2612.29411v1#S6" target="_blank" rel="noopener noreferrer">§6 · 共同盲区 ↗</a></li></ul>
+<nav class="paper-links" aria-label="索引"><a href="../papers.html#p0-plan">S1 优先实验</a><a href="s1-evidence.json" download>下载 14 篇证据索引（JSON）</a><a href="../papers.html#focus">返回本篇概述 ↑</a></nav>
+</section>
+<nav class="pages"><a href="pear-go.html">← PEAR-Go</a><a href="active-perception.html">Active Perception →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-21">2026.12.21</time></footer></article></div></main>
+<script src="../../nav.js"></script>
+</body></html>

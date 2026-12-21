@@ -82,6 +82,30 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
  .paper h2{overflow-wrap:anywhere}
 }
 @media print{.method-steps li{break-inside:avoid}}
+
+#p0,#p0-plan,#by-policy{scroll-margin-top:25px}
+#p0{margin-top:4px}
+article #p0 h2,article #by-policy{font-size:clamp(1.22rem,2.2vw,1.48rem);line-height:1.49;margin:8px 0 14px}
+.p0-links{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.91rem;line-height:1.65;margin:16px 0}
+.p0-links a{color:var(--accent)}
+article .p0-guide{border-left:3px solid #14685d;padding:11px 16px;background:#eff7f5;margin:16px 0}
+#p0 .paper-map{margin:12px 0 18px}
+.p0-line{background:var(--tint);border-radius:12px;padding:11px;margin:10px 0}
+article .p0-line h3{font:600 1rem/1.55 system-ui,sans-serif;color:var(--tone);margin:0 1px 8px}
+.p0-nodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.p0-nodes.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+#p0 .p0-nodes .paper-node{font-size:14px;grid-template-columns:minmax(0,1fr) auto}
+#p0 .paper-node b{hyphens:auto}
+article #p0-plan{font-size:1.14rem;margin:22px 0 8px}
+article .probe{padding:12px 0;border-top:1px solid var(--rule)}
+article .probe h4{font:600 1.02rem/1.6 system-ui,sans-serif;margin:0;color:var(--ink)}
+article .probe p{font-size:.96rem;line-height:1.8;margin:5px 0}
+article .probe .refs{font-size:.87rem;line-height:1.6;color:var(--muted)}
+#by-policy{border-top:1px solid var(--rule);padding-top:24px}
+@media(max-width:970px){.p0-nodes.trio{grid-template-columns:repeat(2,minmax(0,1fr))}.p0-nodes.trio .paper-node:last-child{grid-column:1/-1}}
+@media(max-width:545px){.p0-nodes,.p0-nodes.trio{grid-template-columns:minmax(0,1fr)}.p0-line{padding:9px}.p0-links{gap:6px 14px}article .p0-guide{padding:10px 13px}}
+@media print{article .p0-line,article .probe{break-inside:avoid}#p0 .paper-map{break-inside:auto}}
+
 </style>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -89,11 +113,13 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　07　相关工作</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html">02　方法</a>
-<a href="training.html">03　数据与训练</a>
+<a href="training.html">03　方案设计</a>
 <a href="libero.html">04　跨本体实验</a>
 <a href="papers.html" aria-current="page">07　相关工作</a>
 <div class="group">导读与综述</div>
 <a class="sub" href="#overview">7.1　论文关系图</a>
+<a href="#p0" class="jump-p0">新增 14 篇 · 问题索引</a>
+<a href="#p0-plan" class="jump-p0">三组优先实验</a>
 <a class="sub" href="#agentic-robotics">7.2　Agentic Robotics</a>
 <div class="group">动作学习与推理效率</div>
 <a class="sub" href="#zap">7.3　ZAP</a>
@@ -127,12 +153,54 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <a class="sub" href="#more">7.26　已有工作与研究边界</a>
 <div class="group">不定长上下文与实时控制</div>
 <a class="sub" href="#ora">7.27　Ora</a>
+<div class="group">失败恢复与训练</div>
+<a class="sub" href="#aurorua">7.28　AuroRUA</a>
+<a class="sub" href="#pear-go">7.29　PEAR-Go</a>
+<div class="group">观测与记忆</div>
+<a class="sub" href="#focus">7.30　FOCUS</a>
+<a class="sub" href="#active-perception">7.31　Active Perception</a>
+<a class="sub" href="#mosaic">7.32　MOSAIC</a>
+<a class="sub" href="#amind">7.33　AMiND</a>
+<div class="group">跨本体与接触</div>
+<a class="sub" href="#inside">7.34　INSIDE</a>
+<a class="sub" href="#physself">7.35　PhysSelf</a>
+<a class="sub" href="#grimodex">7.36　GrimoDex</a>
+<div class="group">程序与执行反馈</div>
+<a class="sub" href="#cohere">7.37　COHERE</a>
+<a class="sub" href="#native-rua">7.38　Native-RUA</a>
+<a class="sub" href="#heron-worldrua">7.39　HERON-WorldRUA</a>
+<div class="group">纠错与时延</div>
+<a class="sub" href="#unified-rua">7.40　Unified-RUA</a>
+<a class="sub" href="#streamrua">7.41　StreamRUA</a>
 <a href="datasets.html">08　数据集汇总</a>
 </nav></details>
-<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>机器人操作的决策方式</h1><p class="intro">这些工作把感知、决策与执行分配给模型、程序和控制器。在 Dhow-S1 的设想中，Sys2 按任务编写收集证据的程序，Sys1 根据当前证据作出判断，Sys0 高频执行。</p>
-<section id="overview"><span class="kicker">7.1　/　23 篇论文与 1 个项目</span>
-<h2>谁在决定下一步动作？</h2>
-<p>点击论文名，查看图示、方法步骤、原文章节和对 Dhow-S1 的启发。图按主要决策方式组织，同一篇论文只出现一次，编号沿用目录。</p>
+<article><span class="kicker">07　/　RELATED WORK　·　研究方案</span><h1>机器人操作的决策方式</h1><p class="intro">在 Dhow S1 的设想中，Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。运动约束放在输入端，程序不预填动作或完成结论。</p>
+<section id="overview"><span class="kicker">7.1　/　37 篇论文与 1 个项目</span>
+<div id="p0">
+<h2>这 14 篇论文，能帮 S1 验证什么？</h2>
+<p class="p0-guide"><strong>优先验证同一批证据怎样组织。</strong>　<a href="papers/mosaic.html#evidence">MOSAIC 表 3</a> 固定策略，换入人工标注的历史片段。继电器任务的成功率从 16% 升至 52%，包裹检索却从 42% 降至 26%。S1 需要分开测程序能否找齐证据，以及模型能否用对证据。</p>
+<nav class="p0-links" aria-label="本期选读"><a href="#p0-plan">三组优先实验 ↓</a><a href="#aurorua">逐篇看原图与方法 ↓</a><a href="#by-policy">按决策方式看关系图 ↓</a><a href="papers/s1-evidence.json" download>下载 14 篇证据索引（JSON）</a></nav>
+<div class="paper-map" aria-label="按五个研究问题查找新增论文">
+<div class="p0-line pose"><h3>如何让策略练到出错后的那一步？</h3>
+<div class="p0-nodes"><a class="paper-node" href="#aurorua"><b>AuroRUA</b><small>7.28</small><span>从首个失误处恢复仿真</span></a><a class="paper-node" href="#pear-go"><b>PEAR-Go</b><small>7.29</small><span>按夹爪事件保留历史</span></a></div></div>
+<div class="p0-line tools"><h3>缺什么信息，补回来后能否用对？</h3>
+<div class="p0-nodes"><a class="paper-node" href="#focus"><b>FOCUS</b><small>7.30</small><span>比较补图前后的动作分布</span></a><a class="paper-node" href="#active-perception"><b>Active Perception</b><small>7.31</small><span>由模型选择补看或行动</span></a><a class="paper-node" href="#mosaic"><b>MOSAIC</b><small>7.32</small><span>冻结策略，替换检索结果</span></a><a class="paper-node" href="#amind"><b>AMiND</b><small>7.33</small><span>按任务进度取回关键帧与区域</span></a></div></div>
+<div class="p0-line code"><h3>同一条指令在不同机器人上产生了什么结果？</h3>
+<div class="p0-nodes trio"><a class="paper-node" href="#inside"><b>INSIDE</b><small>7.34</small><span>分开指令、实测运动与图像</span></a><a class="paper-node" href="#physself"><b>PhysSelf</b><small>7.35</small><span>分开测决策和控制补偿</span></a><a class="paper-node" href="#grimodex"><b>GrimoDex</b><small>7.36</small><span>用手型与接触几何排除误抓</span></a></div></div>
+<div class="p0-line tools"><h3>程序该保留哪些事实，哪些判断交给模型？</h3>
+<div class="p0-nodes trio"><a class="paper-node" href="#cohere"><b>COHERE</b><small>7.37</small><span>从操作记录提取可复用工具</span></a><a class="paper-node" href="#native-rua"><b>Native-RUA</b><small>7.38</small><span>给观测标注状态版本</span></a><a class="paper-node" href="#heron-worldrua"><b>HERON-WorldRUA</b><small>7.39</small><span>在腕图中测量实际开度</span></a></div></div>
+<div class="p0-line pose"><h3>何时重做决定，等待期间目标移动怎么办？</h3>
+<div class="p0-nodes"><a class="paper-node" href="#unified-rua"><b>Unified-RUA</b><small>7.40</small><span>训练模型纠正错误的完成记录</span></a><a class="paper-node" href="#streamrua"><b>StreamRUA</b><small>7.41</small><span>下发前复核对象和位姿</span></a></div></div>
+</div>
+<h3 id="p0-plan">先做哪三组对照？</h3>
+<p>沿用<a href="training.html#logic-case">瓶子试提示例</a>。指令要求上移 20 mm，夹爪实际升了 19 mm，瓶子只升了 1 mm。若跟踪可靠，应先暂停搬运。若瓶子被遮挡，位移未知，就要检验 Sys1 能否主动补看。以下是拟议实验。先冻结 Sys1，配对同一批场景。前两组可从回放开始，第三组还要验证动作执行后的结果。</p>
+<div class="probe"><h4>1　补到的信息有用吗？</h4><p>固定指令和当前外部图，分别不给腕图、补同刻腕图、补同一轨迹中更早的错时腕图。按目标是否被遮挡分组。看遮挡组的纠偏错误率、缺测时请求补看的召回率和可见时的多余请求率。</p><p class="refs">参考　<a href="papers/focus.html#evidence">FOCUS</a> · <a href="papers/active-perception.html#evidence">Active Perception</a></p></div><div class="probe"><h4>2　同一批信息，组织方式有用吗？</h4><p>固定全部观测、对象编号、时间戳和字数预算。先按时间列事实，再按对象和同次试提配对。额外计算手与物体的位移差，单列第三组。看空抓后误判可搬运的比例，以及夹稳时误停的比例。第二组相对第一组的变化才衡量组织方式。</p><p class="refs">参考　<a href="papers/mosaic.html#evidence">MOSAIC</a> · <a href="papers/inside.html#evidence">INSIDE</a></p></div><div class="probe"><h4>3　运动描述能否约束解空间？</h4><p>固定证据和输出预算，对比仅给任务目标、另给 Sys2 的接近方向和试提约束。再换一条同样可行的接近方向，检查决策能否随约束改变。统计约束违反率和闭环成功率。D 只能用动作前的信息，不能填入示范的下一步坐标。这些论文提供手型约束和纠错样本的做法，尚未验证把运动描述放在 Sys1 输入端的独立收益。</p><p class="refs">参考　<a href="papers/grimodex.html#evidence">GrimoDex</a> · <a href="papers/unified-rua.html#evidence">Unified-RUA</a> · <a href="training.html#detailed-task">运动描述输入</a></p></div>
+<p class="aside-note"><strong>跨本体的证据还差什么？</strong>　<a href="papers/aurorua.html#evidence">AuroRUA</a> 从仿真 Franka 迁移到单臂 Piper 真机，配合工具完成 17/25，任务限时为 10 或 30 分钟。<a href="papers/inside.html#evidence">INSIDE</a> 测试时另读目标机器人示范。对 Franka、非夕和 SO-101，应逐台报告示范、标定、工具权限及控制接口。离线回放只测判断，零样本成功率需真机闭环验证。</p>
+<p class="aside-note"><strong>实时性单独计时。</strong>　<a href="papers/unified-rua.html#evidence">Unified-RUA</a> 的 204.2 ms 是 4B 模型每段轨迹的平均推理时间。<a href="papers/streamrua.html#evidence">StreamRUA</a> 的 290.9 ms 从首次扫描结束算到首个动作下发。S1 的 200–400 ms 是目标，应从采集观测计到下发决策，分别报告直接动作和补证轮次的中位数与 P95。</p>
+<nav class="p0-links" aria-label="实验延伸"><a href="training.html#logic">03 · 条件、逻辑与恢复 →</a><a href="libero.html#first-run">04 · LIBERO 首轮实验 →</a><a href="#aurorua">从 7.28 开始读 →</a></nav>
+</div>
+<h2 id="by-policy">谁在决定下一步动作？</h2>
+<p>上面按 S1 的实验问题整理 14 篇新工作。下面按主要决策方式梳理先前的 23 篇论文与 Ora 项目。点击节点查看原图、方法和与 S1 的关系。</p>
 <div class="paper-map" aria-label="论文关系图">
 <div class="legend"><span><i></i>方法沿用或教师数据</span><span><i></i>按问题对读</span></div>
 <div class="bookend"><a class="paper-node" href="#agentic-robotics"><b>Agentic Robotics</b><small>7.2</small><span>综述 · 从感知、动作、决策和反馈理解系统</span></a></div>
@@ -148,8 +216,8 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 </div>
 <div class="bookend tools" style="margin:12px 0"><a class="paper-node" href="#ora"><b>Ora</b><small>7.27</small><span>实时动作策略 · 不定长历史与关键观测保留，和 D07 对读</span></a></div>
 <div class="bookend"><a class="paper-node" href="#starroboeval"><b>starRoboEval</b><small>7.25</small><span>评测 · 统一观测权限，隔离仿真器和评分器</span></a></div></div>
-<p class="aside-note">同样写 Python，PyRUA-Coder 每轮生成一段动作，X-Harness 则可复用预先写好的策略。这里按典型配置归类，一篇论文也可能比较多种做法。实验数字取自原论文或项目方公布的结果，文中的 Dhow-S1 对照均为研究设想。论文原图以 WebP 预览，另绘的示意图在图注中注明。</p>
-<details class="prior"><summary>按研究问题选读 · 26 个入口</summary><table>
+<p class="aside-note">同样写 Python，PyRUA-Coder 每轮生成一段动作，X-Harness 则可复用预先写好的策略。这里按典型配置归类，一篇论文也可能比较多种做法。实验数字取自原论文或项目方公布的结果，文中的 Dhow-S1 对照均为研究设想。论文原图以 WebP 或 SVG 预览，另绘的示意图在图注中注明。</p>
+<details class="prior"><summary>按研究问题选读 · 40 个入口</summary><table>
 <thead><tr><th scope="col">研究问题</th><th scope="col">建议先读</th><th scope="col">回到 Dhow S1</th></tr></thead>
 <tbody>
 <tr><td data-col="研究问题">每轮决策需要哪些证据？</td><td data-col="建议先读"><a href="#agentic-robotics">7.2&nbsp;Agentic Robotics 概述</a> · <a href="papers/agentic-robotics.html">完整解读 →</a></td><td data-col="回到 Dhow S1"><a href="method.html#context-selection">从信息状态中选择本轮上下文。</a></td></tr>
@@ -178,6 +246,20 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <tr><td data-col="研究问题">怎么排除程序读到仿真答案？</td><td data-col="建议先读"><a href="#starroboeval">7.25&nbsp;starRoboEval</a></td><td data-col="回到 Dhow S1"><a href="libero.html#isolation">交换隐藏答案，检查输入是否变化。</a></td></tr>
 <tr><td data-col="研究问题">怎样单独检验动态构造上下文的作用？</td><td data-col="建议先读"><a href="#more">7.26&nbsp;已有工作与研究边界</a></td><td data-col="回到 Dhow S1"><a href="libero.html#first-run">固定 Sys1 和工具权限，对比固定程序与按任务生成的程序。</a></td></tr>
 <tr><td data-col="研究问题">哪些历史值得保留，什么时候还要补测？</td><td data-col="建议先读"><a href="#ora">7.27&nbsp;Ora</a> · <a href="papers/ora.html#compare">D07 与 S1 的区别 →</a></td><td data-col="回到 Dhow S1">区分曾经见过的证据和从未观测到的条件。</td></tr>
+<tr><td data-col="研究问题">如何采到失败后的有效纠错轨迹？</td><td data-col="建议先读"><a href="#aurorua">7.28 AuroRUA</a></td><td data-col="回到 Dhow S1"><a href="papers/aurorua.html#s1">重放同一失误，比较有无复盘提示。</a></td></tr>
+<tr><td data-col="研究问题">预算有限时应保留哪几帧？</td><td data-col="建议先读"><a href="#pear-go">7.29 PEAR-Go</a></td><td data-col="回到 Dhow S1"><a href="papers/pear-go.html#s1">保留闭爪前后的图像，量化裁剪代价。</a></td></tr>
+<tr><td data-col="研究问题">怎样定位原图缺少动作依据的时刻？</td><td data-col="建议先读"><a href="#focus">7.30 FOCUS</a></td><td data-col="回到 Dhow S1"><a href="papers/focus.html#s1">用同步与错时腕图检验补图价值。</a></td></tr>
+<tr><td data-col="研究问题">每次都给腕图，还是让模型请求？</td><td data-col="建议先读"><a href="#active-perception">7.31 Active Perception</a></td><td data-col="回到 Dhow S1"><a href="papers/active-perception.html#s1">比较固定单视角、双视角和按需补看。</a></td></tr>
+<tr><td data-col="研究问题">检索出错，还是模型没用对历史？</td><td data-col="建议先读"><a href="#mosaic">7.32 MOSAIC</a></td><td data-col="回到 Dhow S1"><a href="papers/mosaic.html#s1">分别统计同一事件的覆盖率和误判率。</a></td></tr>
+<tr><td data-col="研究问题">文字遗漏的姿态怎样从历史中找回？</td><td data-col="建议先读"><a href="#amind">7.33 AMiND</a></td><td data-col="回到 Dhow S1"><a href="papers/amind.html#s1">比较位姿文字、对应原图与错配图。</a></td></tr>
+<tr><td data-col="研究问题">如何区分控制偏差和视觉偏差？</td><td data-col="建议先读"><a href="#inside">7.34 INSIDE</a></td><td data-col="回到 Dhow S1"><a href="papers/inside.html#s1">分别改变控制延迟和相机视角。</a></td></tr>
+<tr><td data-col="研究问题">模型选对动作，机器人为何仍会失败？</td><td data-col="建议先读"><a href="#physself">7.35 PhysSelf</a></td><td data-col="回到 Dhow S1"><a href="papers/physself.html#s1">交叉开关负载证据与执行补偿。</a></td></tr>
+<tr><td data-col="研究问题">手指碰到物体就算抓稳了吗？</td><td data-col="建议先读"><a href="#grimodex">7.36 GrimoDex</a></td><td data-col="回到 Dhow S1"><a href="papers/grimodex.html#s1">对照夹住侧面与压住顶面。</a></td></tr>
+<tr><td data-col="研究问题">重复的取证操作如何跨机器人复用？</td><td data-col="建议先读"><a href="#cohere">7.37 COHERE</a></td><td data-col="回到 Dhow S1"><a href="papers/cohere.html#s1">单独测试低对比度腕图增强。</a></td></tr>
+<tr><td data-col="研究问题">动作发生后，哪些历史坐标过期了？</td><td data-col="建议先读"><a href="#native-rua">7.38 Native-RUA</a></td><td data-col="回到 Dhow S1"><a href="papers/native-rua.html#s1">只改变版本标记，检查过期坐标误用率。</a></td></tr>
+<tr><td data-col="研究问题">闭爪指令能否代表实际夹持？</td><td data-col="建议先读"><a href="#heron-worldrua">7.39 HERON-WorldRUA</a></td><td data-col="回到 Dhow S1"><a href="papers/heron-worldrua.html#s1">固定执行保护，单独增加开度证据。</a></td></tr>
+<tr><td data-col="研究问题">历史写着已完成，画面却显示未完成怎么办？</td><td data-col="建议先读"><a href="#unified-rua">7.40 Unified-RUA</a></td><td data-col="回到 Dhow S1"><a href="papers/unified-rua.html#s1">区分可见冲突与缺测，分别测纠错和补证。</a></td></tr>
+<tr><td data-col="研究问题">动作排队期间目标移动了怎么办？</td><td data-col="建议先读"><a href="#streamrua">7.41 StreamRUA</a></td><td data-col="回到 Dhow S1"><a href="papers/streamrua.html#s1">分开注入同一物体漂移和目标替换。</a></td></tr>
 </tbody>
 </table></details></section>
 <section id="agentic-robotics" class="paper">
@@ -847,6 +929,7 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <section id="more">
 <span class="kicker">7.26　/　评测与研究边界</span>
 <h2>哪些做法已有先例？</h2>
+<p><a href="#p0-plan">三组优先实验</a>分别检验补充证据、组织证据和加入运动约束。评估程序是否有用时，既要给相同的工具权限，也要比较拿到相同观测之后的决策。</p>
 <p><a href="https://arxiv.org/abs/2210.03094">VIMA</a> 用多模态提示表达不同操作任务。Dhow S1 要进一步比较的是，在执行时都能获得新观测的前提下，按需改写当前问题能否带来收益。</p>
 <p><a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> 让语言模型生成能处理感知结果并调用控制接口的程序。我们限制程序权限，让程序组织材料，保留 Sys1 对现场动作的判断。再用简单规则替换 Sys1，检查程序本身能完成多少工作。</p>
 <p><a href="https://arxiv.org/abs/2403.01823">RT-H</a> 用语言描述中间运动，连接高层任务与低层动作。我们还允许用状态判断、缺失信息、目标点或轨迹作答，计划比较固定的中间动作描述和多种答案形式。</p>
@@ -868,7 +951,119 @@ article .method-steps p{font-size:1rem;line-height:1.86;margin:4px 0 0;color:#29
 <p class="relation"><strong>与 D07 和 Dhow-S1 的关系</strong>　Ora 更接近中间版本 D07，交集在于<strong>不定长上下文</strong>。S1 另有一个核心问题。若已有画面都看不到孔口，延长历史仍无法确定对齐方向。Sys2 生成的程序可以补取侧视图或几何测量，Sys1 再据此判断。Ora 为 S1 提供历史管理的对照。</p>
 <nav class="links" aria-label="Ora 相关链接"><a href="papers/ora.html">完整解读 →</a><a href="papers/ora.html#memory">逐轮记忆</a><a href="papers/ora.html#compare">D07 与 S1</a><a href="papers/ora.html#hardware">算力与复现</a><a href="https://ora-omni.github.io/">项目主页 ↗</a><a href="#overview">↑ 关系图</a></nav>
 </section>
-<nav class="pages"><a href="libero.html">← 跨本体实验</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v27</time></footer></article></div></main>
+<section id="aurorua" class="paper">
+<div class="kicker">7.28　/　失败恢复与训练</div>
+<h2><a href="papers/aurorua.html">AuroRUA</a> · 从导致失败的那一步重新探索</h2>
+<p class="method-lead">AuroRUA 先用工具调用示范微调 Qwen3.8-27B。策略在仿真中失败后，审查模型追溯到导致失败的那一轮，给出复盘提示。系统从该轮之前的快照重新执行，筛出成功轨迹，去掉提示后用于训练。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.31345v1/fig2_reft.png" aria-label="查看 AuroRUA 方法大图"><img src="papers/figures/aurorua.webp" width="2029" height="560" loading="lazy" decoding="async" alt="AuroRUA 方法图。审查模型定位失败原因，策略从第 8 轮的快照重试。训练时去掉复盘提示。"><span>放大 ⤢</span></a><figcaption>审查模型定位失败原因，策略从第 8 轮的快照重试。训练时去掉复盘提示。<br>Rui Li 等 · <a href="https://arxiv.org/html/2612.31345v1#S3.F2" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 4</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　可以借用从出错处重试的采样方法。LIBERO-PRO 上，工具相同时，示范微调、加失败回放、再加复盘提示的成功率分别为 77.1%、78.3%、80.9%。提示只在采样时使用。</p>
+<nav class="links" aria-label="AuroRUA 相关链接"><a href="papers/aurorua.html">完整解读 →</a><a href="papers/aurorua.html#evidence">结果与边界</a><a href="papers/aurorua.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.31345v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="pear-go" class="paper">
+<div class="kicker">7.29　/　失败恢复与训练</div>
+<h2><a href="papers/pear-go.html">PEAR-Go</a> · 用夹爪开合事件裁剪历史</h2>
+<p class="method-lead">抓取失败会让策略练不到后续放置。PEAR-Go 从示范中间状态开始练习短任务，按超出预算的推理量折减奖励。推理时，模型按夹爪事件裁剪历史，结合双视角图像和本体状态输出七维增量指令。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.29072v1/acd_method.png" aria-label="查看 PEAR-Go 方法大图"><img src="papers/figures/pear-go.webp" width="810" height="291" loading="lazy" decoding="async" alt="PEAR-Go 方法图。夹爪动作触发历史裁剪，首轮计划与开合当轮画面保留，动作和状态贯穿全程。"><span>放大 ⤢</span></a><figcaption>夹爪动作触发历史裁剪，首轮计划与开合当轮画面保留，动作和状态贯穿全程。<br>Zigeng Chen 等 · <a href="https://arxiv.org/pdf/2612.29072v1#page=5" target="_blank" rel="noopener noreferrer">PDF Fig. 5 · p. 5</a> / <a href="https://arxiv.org/html/2612.29072v1#S3.F6" target="_blank" rel="noopener noreferrer">HTML Fig. 6</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　夹爪开合的时刻适合索引历史，但开合本身不能证明抓稳。训练时作者在仿真副本里试提验收。S1 可保留闭爪和试提两端的画面，让 Sys1 核对物体有没有跟手移动。</p>
+<nav class="links" aria-label="PEAR-Go 相关链接"><a href="papers/pear-go.html">完整解读 →</a><a href="papers/pear-go.html#evidence">结果与边界</a><a href="papers/pear-go.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.29072v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="focus" class="paper">
+<div class="kicker">7.30　/　观测与记忆</div>
+<h2><a href="papers/focus.html">FOCUS</a> · 补图后，动作预测改变了多少？</h2>
+<p class="method-lead">插孔被遮挡时，相似画面可能对应相反的纠偏动作。FOCUS 比较加入额外视角或历史帧前后的动作分布，变化越大，原观测可能遗漏的信息越多。系统按整条轨迹的平均得分筛选示范，再用保留的数据训练策略。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.29411v1/figure2.png" aria-label="查看 FOCUS 方法大图"><img src="papers/figures/focus.webp" width="660" height="253" loading="lazy" decoding="async" alt="FOCUS 方法图。杯口在原图中被遮挡时，额外视角使动作分布明显改变，可观测性得分随之降低。"><span>放大 ⤢</span></a><figcaption>杯口在原图中被遮挡时，额外视角使动作分布明显改变，可观测性得分随之降低。<br>Tian Gao 等 · <a href="https://arxiv.org/html/2612.29411v1#S4.F2" target="_blank" rel="noopener noreferrer">Fig. 2</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>（转为 WebP）</figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　适合离线筛出值得检查的片段。动作分布变化只能提示可能缺少证据。FOCUS 选择的是整条训练示范，不能直接用其分数给 Sys1 标注何时发出 need。</p>
+<nav class="links" aria-label="FOCUS 相关链接"><a href="papers/focus.html">完整解读 →</a><a href="papers/focus.html#evidence">结果与边界</a><a href="papers/focus.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.29411v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="active-perception" class="paper">
+<div class="kicker">7.31　/　观测与记忆</div>
+<h2><a href="papers/active-perception.html">Active Perception</a> · 让模型决定何时补看、从哪里看</h2>
+<p class="method-lead">夹爪是否夹稳物体，预设机位未必看得清。冻结的多模态模型根据任务、观测和历史选择直接行动或指定虚拟机位补看。收到新图后，模型可继续观察，也可输出末端运动和夹爪指令。</p>
+<figure><a class="zoom" href="https://cownowan.github.io/mllm-active-perception/static/images/fig2.png" aria-label="查看 Active Perception 方法大图"><img src="papers/figures/active-perception.webp" width="972" height="1280" loading="lazy" decoding="async" alt="Active Perception 方法图。Look 只更新视觉上下文，Act 才改变环境状态。两种操作由同一冻结模型选择。"><span>放大 ⤢</span></a><figcaption>Look 只更新视觉上下文，Act 才改变环境状态。两种操作由同一冻结模型选择。<br>Sohyun An 等 · <a href="https://arxiv.org/html/2612.20083v1#S2.F2" target="_blank" rel="noopener noreferrer">Fig. 2</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　Sys1 的 need 可指出要核实的关系，如手指是否接触物体。论文允许指定虚拟机位，S1 需先确认 G 能从现有相机取到哪些证据。</p>
+<nav class="links" aria-label="Active Perception 相关链接"><a href="papers/active-perception.html">完整解读 →</a><a href="papers/active-perception.html#evidence">结果与边界</a><a href="papers/active-perception.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.20083v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="mosaic" class="paper">
+<div class="kicker">7.32　/　观测与记忆</div>
+<h2><a href="papers/mosaic.html">MOSAIC</a> · 找齐了历史证据，模型就会用吗？</h2>
+<p class="method-lead">MOSAIC 让机器人先观察、后接收指令。例如，看到多个色块示范路线后，机器人从相同起点复现指定色块的路线。ReWAM 保存各片段的视觉细节和摘要，按指令检索相关片段，结合近期观测预测视频与动作。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.27226v1/rewam_figure3.png" aria-label="查看 MOSAIC 方法大图"><img src="papers/figures/mosaic.webp" width="1600" height="900" loading="lazy" decoding="async" alt="MOSAIC 方法图。ReWAM 按指令给历史摘要打分，再结合所选片段和近期观测预测视频与动作。"><span>放大 ⤢</span></a><figcaption>ReWAM 按指令给历史摘要打分，再结合所选片段和近期观测预测视频与动作。<br>Tingyi Yang 等 · <a href="https://arxiv.org/html/2612.27226v1#S4.F3" target="_blank" rel="noopener noreferrer">Fig. 3 · p. 5</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>（转为 WebP）</figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　最适合检验上下文的组织方式。先固定 Sys1，替换 G 找回的片段，测有没有找全。再固定片段，只改事件的配对方式，测 Sys1 能否用对。后一步是 S1 要做的对照。</p>
+<nav class="links" aria-label="MOSAIC 相关链接"><a href="papers/mosaic.html">完整解读 →</a><a href="papers/mosaic.html#evidence">结果与边界</a><a href="papers/mosaic.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.27226v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="amind" class="paper">
+<div class="kicker">7.33　/　观测与记忆</div>
+<h2><a href="papers/amind.html">AMiND</a> · 把任务进度、关键帧和目标区域写入缓存</h2>
+<p class="method-lead">物体移开后，当前画面不再显示原始位姿。AMiND 用视觉语言模型维护文字状态表，把进度、关键帧和目标区域写入世界动作模型的原生键值缓存（KV），供动作专家生成动作序列。</p>
+<figure><a class="zoom" href="https://arxiv.org/pdf/2612.24836v1#page=4" aria-label="查看 AMiND 方法大图"><img src="papers/figures/amind.webp" width="2111" height="1044" loading="lazy" decoding="async" alt="AMiND 方法图。模型核验事件后更新进度，按步骤选择历史帧，动作专家从缓存读取三类信息。"><span>放大 ⤢</span></a><figcaption>模型核验事件后更新进度，按步骤选择历史帧，动作专家从缓存读取三类信息。<br>Junyan Wang 等 · <a href="https://arxiv.org/pdf/2612.24836v1#page=4" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 4</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　可以按事件找回原图，补充文字遗漏的姿态细节。AMiND 需要按任务微调动作专家。S1 首轮实验可让 G 直接提交原图与时间戳，先测图像信息的价值。</p>
+<nav class="links" aria-label="AMiND 相关链接"><a href="papers/amind.html">完整解读 →</a><a href="papers/amind.html#evidence">结果与边界</a><a href="papers/amind.html#s1">实验对照</a><a href="https://arxiv.org/pdf/2612.24836v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="inside" class="paper">
+<div class="kicker">7.34　/　跨本体与接触</div>
+<h2><a href="papers/inside.html">INSIDE</a> · 用实测运动区分视觉差异与控制偏差</h2>
+<p class="method-lead">同一指令在不同机器人上可能产生不同运动，同一运动在镜头中也可能不同。INSIDE 以实测末端运动为参照，分别编码指令与响应、运动与图像的关系，让共享策略据此生成动作序列。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.24804v1/src/fig/fig2.png" aria-label="查看 INSIDE 方法大图"><img src="papers/figures/inside.webp" width="7425" height="1707" loading="lazy" decoding="async" alt="INSIDE 方法图。两路编码器从同一段交互中提取信息。图下方展示将上下文接入策略的四种方式。"><span>放大 ⤢</span></a><figcaption>两路编码器从同一段交互中提取信息。图下方展示将上下文接入策略的四种方式。<br>Zhaolong Shen 等 · <a href="https://arxiv.org/html/2612.24804v1#S1.F2" target="_blank" rel="noopener noreferrer">Fig. 2</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　可用实测运动区分手没抬够与物体没跟随。论文测试时另给目标机器人示范。S1 若要检验无示范迁移，应分开记录标定信息、当次交互，以及是否使用目标机示范。</p>
+<nav class="links" aria-label="INSIDE 相关链接"><a href="papers/inside.html">完整解读 →</a><a href="papers/inside.html#evidence">结果与边界</a><a href="papers/inside.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.24804v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="physself" class="paper">
+<div class="kicker">7.35　/　跨本体与接触</div>
+<h2><a href="papers/physself.html">PhysSelf</a> · 动作选对了，机器人为什么还会失败？</h2>
+<p class="method-lead">位置伺服能让带载机械臂沿原轨迹运动，单看位姿难以判断负载。PhysSelf 根据机器人描述和控制器参数预测关节力矩，再结合电机反馈修正负载估计，供规划器选择动作、控制器补偿重力。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.14455v4/fig2-flow.png" aria-label="查看 PhysSelf 方法大图"><img src="papers/figures/physself.webp" width="2040" height="1071" loading="lazy" decoding="async" alt="PhysSelf 方法图。抓杯时，关节力矩反馈帮助修正物理模型，规划器和控制器共享更新后的估计。"><span>放大 ⤢</span></a><figcaption>抓杯时，关节力矩反馈帮助修正物理模型，规划器和控制器共享更新后的估计。<br>Qibin Gu 等 · <a href="https://arxiv.org/html/2612.14455v4#S3.F2" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 5</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　仿真中，仅给规划器增加物理状态估计，决策准确率从 50.0% 升至 81.1%，任务成功率仅从 8.9% 升至 10.0%。要判断 G 补证是否有用，应同时记录动作选择和执行结果。</p>
+<nav class="links" aria-label="PhysSelf 相关链接"><a href="papers/physself.html">完整解读 →</a><a href="papers/physself.html#evidence">结果与边界</a><a href="papers/physself.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.14455v4" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="grimodex" class="paper">
+<div class="kicker">7.36　/　跨本体与接触</div>
+<h2><a href="papers/grimodex.html">GrimoDex</a> · 换一只手，哪些抓取经验还能复用？</h2>
+<p class="method-lead">灵巧手的指间跨度和触觉覆盖各异。GrimoDex 让编程智能体根据手型约束、触觉和关节反馈在仿真中反复试抓，跨任务共享通用技巧，把针对物体的抓姿和判断阈值写入独立控制程序。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.28344v1/grimodex-framework_v6.png" aria-label="查看 GrimoDex 方法大图"><img src="papers/figures/grimodex.webp" width="860" height="542" loading="lazy" decoding="async" alt="GrimoDex 方法图。智能体利用手部约束和通用工具试抓，提炼可复用经验。冻结后的程序独立执行。"><span>放大 ⤢</span></a><figcaption>智能体利用手部约束和通用工具试抓，提炼可复用经验。冻结后的程序独立执行。<br>Wenhui Huang 等 · <a href="https://arxiv.org/html/2612.28344v1#S2.F2" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 5</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　拼图时，压在顶面也能触发触觉。论文中的控制程序还核对无名指和小指是否降至预定高度。S1 可把接触位置作为输入，专门检查把触碰误判为夹稳的情况。</p>
+<nav class="links" aria-label="GrimoDex 相关链接"><a href="papers/grimodex.html">完整解读 →</a><a href="papers/grimodex.html#evidence">结果与边界</a><a href="papers/grimodex.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.28344v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="cohere" class="paper">
+<div class="kicker">7.37　/　程序与执行反馈</div>
+<h2><a href="papers/cohere.html">COHERE</a> · 执行与复位共享操作经验</h2>
+<p class="method-lead">为让真机连续练习，执行和复位各由一个 System 2 规划器负责，轮流向同机的 System 1 下发子目标。后者用工具或代码操控双臂，报告进展。后台从两层记录提炼技能和工具，供不同机型复用。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.27471v1/figures/print/pipeline_v3.png" aria-label="查看 COHERE 方法大图"><img src="papers/figures/cohere.webp" width="4728" height="1788" loading="lazy" decoding="async" alt="COHERE 方法图。执行与复位规划器共用一台机器的操作代理。后台根据回合记录更新跨机型的技能和工具库。"><span>放大 ⤢</span></a><figcaption>执行与复位规划器共用一台机器的操作代理。后台根据回合记录更新跨机型的技能和工具库。<br>Ting Mao 等 · <a href="https://arxiv.org/html/2612.27471v1#S2.F2" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 3</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　一次复位超时前，机器人为看清背包拉链，重复增强腕图 19 次，后台据此封装了工具。论文的 System 1 写代码控臂。Dhow 可只借用工具积累方式，让 G 调用只读工具。</p>
+<nav class="links" aria-label="COHERE 相关链接"><a href="papers/cohere.html">完整解读 →</a><a href="papers/cohere.html#evidence">结果与边界</a><a href="papers/cohere.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.27471v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="native-rua" class="paper">
+<div class="kicker">7.38　/　程序与执行反馈</div>
+<h2><a href="papers/native-rua.html">Native-RUA</a> · 动作后哪些三维坐标还能沿用？</h2>
+<p class="method-lead">Native-RUA 用一个经过后训练的视觉语言模型读取标定相机的 RGB 图像和机器人状态，生成 Python 代码测量目标并控制运动。子目标完成或动作异常时，系统返回新图和执行记录，模型据此重测移动物体。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.28879v1/fig_framework.png" aria-label="查看 Native-RUA 方法大图"><img src="papers/figures/native-rua.webp" width="761" height="444" loading="lazy" decoding="async" alt="Native-RUA 方法图。模型用顶视图和腕图定位物体，确认抓取后才抬升。图中还展示了轨迹整理与训练流程。"><span>放大 ⤢</span></a><figcaption>模型用顶视图和腕图定位物体，确认抓取后才抬升。图中还展示了轨迹整理与训练流程。<br>Zidong Wang 等 · <a href="https://arxiv.org/html/2612.28879v1#S2.F2" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 7</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>（转为 WebP）</figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　可按状态版本区分新旧观测，保留未移动物体的坐标。论文用代码直接执行子目标，Dhow 的 G 只整理证据，是否继续或补图由 Sys1 决定。</p>
+<nav class="links" aria-label="Native-RUA 相关链接"><a href="papers/native-rua.html">完整解读 →</a><a href="papers/native-rua.html#evidence">结果与边界</a><a href="papers/native-rua.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.28879v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="heron-worldrua" class="paper">
+<div class="kicker">7.39　/　程序与执行反馈</div>
+<h2><a href="papers/heron-worldrua.html">HERON-WorldRUA-Preview</a> · 从腕图核对夹爪的实际开度</h2>
+<p class="method-lead">为发现空抓和滑落，WorldRUA 让冻结的视觉语言模型写 Python 代码控臂。代码与控制器共享机器人、场景和手中物体的几何状态，先预检轨迹，再根据腕图测得的指间距修正状态，必要时停臂。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.29099v1/fig_m9_method.png" aria-label="查看 HERON-WorldRUA-Preview 方法大图"><img src="papers/figures/heron-worldrua.webp" width="829" height="425" loading="lazy" decoding="async" alt="HERON-WorldRUA-Preview 方法图。从标定图像写入几何状态，预检候选轨迹，再用指间距和接触反馈在线修正。"><span>放大 ⤢</span></a><figcaption>从标定图像写入几何状态，预检候选轨迹，再用指间距和接触反馈在线修正。<br>Baorui Ma 等 · <a href="https://arxiv.org/html/2612.29099v1#S3.F4" target="_blank" rel="noopener noreferrer">Fig. 4 · p. 6</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>（转为 WebP）</figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　夹爪收到闭合指令，物体仍可能滑落。可以单独把腕图测得的指间距交给 Sys1。论文同时改变测量和底层保护，尚未单独测出这项输入的收益。</p>
+<nav class="links" aria-label="HERON-WorldRUA-Preview 相关链接"><a href="papers/heron-worldrua.html">完整解读 →</a><a href="papers/heron-worldrua.html#evidence">结果与边界</a><a href="papers/heron-worldrua.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.29099v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="unified-rua" class="paper">
+<div class="kicker">7.40　/　纠错与时延</div>
+<h2><a href="papers/unified-rua.html">Unified-RUA</a> · 用首个词元决定直接行动还是先推理</h2>
+<p class="method-lead">逐词生成动作文本会拖慢控制。模型读取多视角 RGB 图像、指令、本体状态和子目标，用首个词元选择直接生成轨迹，或先推理并调用工具更新子目标。两条路径共用冻结的语言输出层，并行解码轨迹参数。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.16356v1/fig3_routing.svg" aria-label="查看 Unified-RUA 方法大图"><img src="papers/figures/unified-rua.svg" width="1292" height="890" loading="lazy" decoding="async" alt="Unified-RUA 方法图。首词元选择直接生成轨迹或先推理并调用工具，两条路径复用本轮前缀缓存。"><span>放大 ⤢</span></a><figcaption>首词元选择直接生成轨迹或先推理并调用工具，两条路径复用本轮前缀缓存。<br>Dijia Zhan 等 · <a href="https://arxiv.org/html/2612.16356v1#S3.F3" target="_blank" rel="noopener noreferrer">Fig. 3 · p. 5</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　最值得借鉴的是把未完成的动作误记为完成，训练模型纠错。S1 还应加入物体被遮挡的配对样本，让 Sys1 区分看到了反证和缺少证据，后者可以请求补看。</p>
+<nav class="links" aria-label="Unified-RUA 相关链接"><a href="papers/unified-rua.html">完整解读 →</a><a href="papers/unified-rua.html#evidence">结果与边界</a><a href="papers/unified-rua.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.16356v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<section id="streamrua" class="paper">
+<div class="kicker">7.41　/　纠错与时延</div>
+<h2><a href="papers/streamrua.html">StreamRUA</a> · 排队动作执行前重新核对目标</h2>
+<p class="method-lead">前一步执行时，排队指令的目标可能已经移位。冻结的视觉语言模型逐行生成指令，执行前由系统对照场景表和本体状态复核。小幅漂移时更新目标位姿，偏移超限或收到改令时中断并重新规划。</p>
+<figure><a class="zoom" href="https://arxiv.org/html/2612.26902v1/arch_diagram.svg" aria-label="查看 StreamRUA 方法大图"><img src="papers/figures/streamrua.svg" width="3674" height="1557" loading="lazy" decoding="async" alt="StreamRUA 方法图。逐行核验后交给几何控制器或技能策略，异常时中断并清空队列。"><span>放大 ⤢</span></a><figcaption>逐行核验后交给几何控制器或技能策略，异常时中断并清空队列。<br>Lin Yao 等 · <a href="https://arxiv.org/html/2612.26902v1#S1.F1" target="_blank" rel="noopener noreferrer">Fig. 1 · p. 3</a></figcaption></figure>
+<p class="relation"><strong>与 Dhow S1 的关系</strong>　S1 可借鉴逐条检查观测时效的做法。论文按对象版本和几何阈值放行动作，Sys1 还需判断新观测是否支持 D 中的目标与动作预期。</p>
+<nav class="links" aria-label="StreamRUA 相关链接"><a href="papers/streamrua.html">完整解读 →</a><a href="papers/streamrua.html#evidence">结果与边界</a><a href="papers/streamrua.html#s1">实验对照</a><a href="https://arxiv.org/html/2612.26902v1" target="_blank" rel="noopener noreferrer">原文 ↗</a><a href="#p0">↑ 问题索引</a></nav>
+</section>
+<nav class="pages"><a href="libero.html">← 跨本体实验</a><a href="datasets.html">数据集汇总 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v41</time></footer></article></div></main>
 <dialog id="viewer" aria-label="论文原图预览"><div class="bar"><strong></strong><button type="button" id="scale">放大</button><a target="_blank" rel="noopener" id="original">原图 ↗</a><button id="dismiss" type="button">关闭 ×</button></div><div class="canvas"><img alt=""></div></dialog>
 <script src="../nav.js"></script>
 <script>

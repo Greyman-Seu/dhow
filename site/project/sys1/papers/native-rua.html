@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Native-RUA · 动作后哪些三维坐标还能沿用？ · Dhow S1</title>
+<meta name="description" content="Native-RUA 用一个经过后训练的视觉语言模型读取标定相机的 RGB 图像和机器人状态，生成 Python 代码测量目标并控制运动。子目标完成或动作异常时，系统返回新图和执行记录，模型据此重测移动物体。">
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css"><link rel="stylesheet" href="../s1.css?v=6">
+<style>article{overflow-wrap:anywhere}
+article .meta,article .defs,article .reading,article figcaption,.paper-links,.jump{font-size:.91rem;color:var(--muted);line-height:1.76}
+article .meta{margin:4px 0 8px}
+article .paper-title{font:500 1.03rem/1.5 system-ui,sans-serif;margin-bottom:5px;color:#3c536b}
+.paper-links{display:flex;flex-wrap:wrap;gap:5px 20px;margin:12px 0 19px}
+article .take,article .limit{padding:13px 17px;border-left:3px solid #187263;background:#eef7f4}
+article .limit{background:#fbf2e9;border-color:#bb5732}
+figure{margin:20px 0}
+.full{display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.full img{display:block;width:100%;height:auto;object-fit:contain;max-height:660px}
+.full span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:5px 3px 0}
+article figcaption{margin:8px 2px}
+article .steps{margin:22px 0 0;padding-left:1.35em}
+article .steps li{padding-left:6px}
+article .steps li::marker{font:600 1rem var(--mono);color:#205c85}
+article .steps h3{font-size:1.04rem;line-height:1.55;margin:12px 0 0}
+article .steps p{margin:4px 0 12px}
+article .reading{padding-top:12px;border-top:1px solid var(--rule)}
+article .refs{padding-left:1.35em;line-height:1.65;font-size:.98rem}
+article .refs li{margin:6px 0}
+article .jump{color:var(--accent)}
+@media(max-width:600px){.full{padding:5px}article .take,article .limit{padding:10px 12px}.pages{gap:16px}}
+@media print{figure,.steps li,.limit{break-inside:avoid}}</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#native-rua">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Native-RUA</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　07 相关工作</div>
+<a href="../papers.html#p0">← 14 篇问题索引</a>
+<a href="#main" aria-current="page">7.38　Native-RUA</a>
+<a class="sub" href="#method">01　方法与原图</a>
+<a class="sub" href="#evidence">02　结果与边界</a>
+<a class="sub" href="#s1">03　S1 实验对照</a>
+<a class="sub" href="#sources">04　回查原文</a>
+<div class="group">延伸阅读</div><a href="../training.html#history">03　历史记录与当前问题</a>
+<a href="streamrua.html">StreamRUA →</a>
+<a href="../papers.html#native-rua">返回总页概述</a>
+</nav></details>
+<article><span class="kicker">7.38　/　程序与执行反馈</span>
+<h1>Native-RUA · 动作后哪些三维坐标还能沿用？</h1>
+<p lang="en" class="paper-title">Native-RUA: Learning to Use Robots Beyond Action Policies</p>
+<p class="meta">Zidong Wang 等　·　<a href="https://arxiv.org/abs/2612.28879v1" target="_blank" rel="noopener noreferrer">arXiv 2612.28879v1</a>　·　<time datetime="2026-12-17">2026-12-17</time></p>
+<nav class="paper-links" aria-label="论文与作者资源"><a href="https://arxiv.org/html/2612.28879v1" target="_blank" rel="noopener noreferrer">原文 HTML ↗</a><a href="https://arxiv.org/pdf/2612.28879v1" target="_blank" rel="noopener noreferrer">PDF ↗</a><a href="https://github.com/WZDTHU/NativeRUA" target="_blank" rel="noopener noreferrer">作者代码 ↗</a></nav>
+<p class="take"><strong>对 S1 的启发</strong>　可按状态版本区分新旧观测，保留未移动物体的坐标。论文用代码直接执行子目标，Dhow 的 G 只整理证据，是否继续或补图由 Sys1 决定。</p>
+<section id="method"><span class="kicker">01　/　论文方法</span>
+<h2>动作发生后，哪些历史坐标过期了？</h2>
+<p>Native-RUA 用一个经过后训练的视觉语言模型读取标定相机的 RGB 图像和机器人状态，生成 Python 代码测量目标并控制运动。子目标完成或动作异常时，系统返回新图和执行记录，模型据此重测移动物体。</p>
+<figure><a class="full" target="_blank" rel="noopener" href="figures/native-rua.webp" aria-label="查看 Native-RUA 方法大图"><img src="figures/native-rua.webp" width="761" height="444" loading="eager" decoding="async" alt="Native-RUA 方法图。模型用顶视图和腕图定位物体，确认抓取后才抬升。图中还展示了轨迹整理与训练流程。"><span>查看大图 ↗</span></a><figcaption>模型用顶视图和腕图定位物体，确认抓取后才抬升。图中还展示了轨迹整理与训练流程。<br>Zidong Wang 等 · <a href="https://arxiv.org/html/2612.28879v1#S2.F2" target="_blank" rel="noopener noreferrer">Fig. 2 · p. 7</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>（转为 WebP）</figcaption></figure>
+<ol class="steps"><li><h3>定位目标</h3><p>模型在不同视角中标出同一目标，调用三角测量并检查重投影误差。代码将相对偏移加到三维坐标上，得到抓取和抬升位置。</p></li>
+<li><h3>遇到异常时中断</h3><p>一次调用可串联多步动作。意外接触导致停滞或物体滑落时，系统中断余下代码，返回实际位姿、夹持状态和新图。</p></li>
+<li><h3>区分新旧观测</h3><p>机器人状态更新后，系统标出旧观测的版本。跨轮执行环境保留静止容器的坐标，模型根据新图重测移动物体，更新对应变量。</p></li></ol>
+</section>
+<section id="evidence"><span class="kicker">02　/　论文证据</span><h2>实验验证到了哪一步？</h2>
+<p>固定 Native-RUA-9B 权重，在 LIBERO-Long 仿真中，完整系统成功率为 93%。每轮清空跨轮保存的 Python 变量后降至 32%，清空变量也会导致代码查找变量失败。</p>
+<p class="limit"><strong>适用边界</strong>　消融未单独测量版本标记的收益。四项真机演示使用专门训练的 Marvin M6 模型，不能证明从 LIBERO 到未见真机的零样本迁移。</p>
+<a class="jump" href="#sources">查看对应章节与图表 ↓</a>
+</section>
+<section id="s1"><span class="kicker">03　/　DHOW S1　·　待验证</span><h2>只改变版本标记，检查过期坐标误用率</h2>
+<p class="defs">Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。</p>
+<p><strong>具体做法</strong>　建议 G 为图像和坐标附上对象、事件、帧号与状态版本。对动作涉及的物体，若只有动作前的坐标，G 将其列为历史证据，交由 Sys1 决定是否发出 need。</p>
+<p><strong>对照与指标</strong>　固定模型、D、历史长度和图像，仅切换版本标记。分别回放目标移动与静止遮挡片段，统计沿用失效坐标的比例，以及静止目标上不必要的补图次数。</p>
+<p class="reading">对读 <a href="streamrua.html">StreamRUA</a>，从历史坐标过期到动作下发前复核。<br>对应方案　<a href="../training.html#history">03 · 历史记录与当前问题 →</a></p>
+</section>
+<section id="sources"><span class="kicker">04　/　原文依据</span><h2>回查方法与实验</h2>
+<ul class="refs"><li><a href="https://arxiv.org/pdf/2612.28879v1#page=9" target="_blank" rel="noopener noreferrer">§3.2 · 事件触发与记忆 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.28879v1#page=37" target="_blank" rel="noopener noreferrer">附录 C.3 · 观测版本与历史裁剪 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.28879v1#page=19" target="_blank" rel="noopener noreferrer">图 7 · 推理时的记忆消融 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.28879v1#page=16" target="_blank" rel="noopener noreferrer">§4.3 · 真机演示 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.28879v1#page=32" target="_blank" rel="noopener noreferrer">附录 A.5 · M6 真机训练与部署 ↗</a></li></ul>
+<nav class="paper-links" aria-label="索引"><a href="../papers.html#p0-plan">S1 优先实验</a><a href="s1-evidence.json" download>下载 14 篇证据索引（JSON）</a><a href="../papers.html#native-rua">返回本篇概述 ↑</a></nav>
+</section>
+<nav class="pages"><a href="cohere.html">← COHERE</a><a href="heron-worldrua.html">HERON-WorldRUA →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-21">2026.12.21</time></footer></article></div></main>
+<script src="../../nav.js"></script>
+</body></html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Active Perception · 让模型决定何时补看、从哪里看 · Dhow S1</title>
+<meta name="description" content="夹爪是否夹稳物体，预设机位未必看得清。冻结的多模态模型根据任务、观测和历史选择直接行动或指定虚拟机位补看。收到新图后，模型可继续观察，也可输出末端运动和夹爪指令。">
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css"><link rel="stylesheet" href="../s1.css?v=6">
+<style>article{overflow-wrap:anywhere}
+article .meta,article .defs,article .reading,article figcaption,.paper-links,.jump{font-size:.91rem;color:var(--muted);line-height:1.76}
+article .meta{margin:4px 0 8px}
+article .paper-title{font:500 1.03rem/1.5 system-ui,sans-serif;margin-bottom:5px;color:#3c536b}
+.paper-links{display:flex;flex-wrap:wrap;gap:5px 20px;margin:12px 0 19px}
+article .take,article .limit{padding:13px 17px;border-left:3px solid #187263;background:#eef7f4}
+article .limit{background:#fbf2e9;border-color:#bb5732}
+figure{margin:20px 0}
+.full{display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.full img{display:block;width:100%;height:auto;object-fit:contain;max-height:660px}
+.full span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:5px 3px 0}
+article figcaption{margin:8px 2px}
+article .steps{margin:22px 0 0;padding-left:1.35em}
+article .steps li{padding-left:6px}
+article .steps li::marker{font:600 1rem var(--mono);color:#205c85}
+article .steps h3{font-size:1.04rem;line-height:1.55;margin:12px 0 0}
+article .steps p{margin:4px 0 12px}
+article .reading{padding-top:12px;border-top:1px solid var(--rule)}
+article .refs{padding-left:1.35em;line-height:1.65;font-size:.98rem}
+article .refs li{margin:6px 0}
+article .jump{color:var(--accent)}
+@media(max-width:600px){.full{padding:5px}article .take,article .limit{padding:10px 12px}.pages{gap:16px}}
+@media print{figure,.steps li,.limit{break-inside:avoid}}</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#active-perception">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Active Perception</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　07 相关工作</div>
+<a href="../papers.html#p0">← 14 篇问题索引</a>
+<a href="#main" aria-current="page">7.31　Active Perception</a>
+<a class="sub" href="#method">01　方法与原图</a>
+<a class="sub" href="#evidence">02　结果与边界</a>
+<a class="sub" href="#s1">03　S1 实验对照</a>
+<a class="sub" href="#sources">04　回查原文</a>
+<div class="group">延伸阅读</div><a href="../training.html#context-flow">03　反馈怎样改变输入</a>
+<a href="focus.html">FOCUS →</a>
+<a href="../papers.html#active-perception">返回总页概述</a>
+</nav></details>
+<article><span class="kicker">7.31　/　观测与记忆</span>
+<h1>Active Perception · 让模型决定何时补看、从哪里看</h1>
+<p lang="en" class="paper-title">Understanding Active Perception in MLLM-Based Robot Policies</p>
+<p class="meta">Sohyun An 等　·　<a href="https://arxiv.org/abs/2612.20083v1" target="_blank" rel="noopener noreferrer">arXiv 2612.20083v1</a>　·　<time datetime="2026-12-12">2026-12-12</time></p>
+<nav class="paper-links" aria-label="论文与作者资源"><a href="https://arxiv.org/html/2612.20083v1" target="_blank" rel="noopener noreferrer">原文 HTML ↗</a><a href="https://arxiv.org/pdf/2612.20083v1" target="_blank" rel="noopener noreferrer">PDF ↗</a><a href="https://cownowan.github.io/mllm-active-perception/" target="_blank" rel="noopener noreferrer">作者项目 ↗</a></nav>
+<p class="take"><strong>对 S1 的启发</strong>　Sys1 的 need 可指出要核实的关系，如手指是否接触物体。论文允许指定虚拟机位，S1 需先确认 G 能从现有相机取到哪些证据。</p>
+<section id="method"><span class="kicker">01　/　论文方法</span>
+<h2>每次都给腕图，还是让模型请求？</h2>
+<p>夹爪是否夹稳物体，预设机位未必看得清。冻结的多模态模型根据任务、观测和历史选择直接行动或指定虚拟机位补看。收到新图后，模型可继续观察，也可输出末端运动和夹爪指令。</p>
+<figure><a class="full" target="_blank" rel="noopener" href="figures/active-perception.webp" aria-label="查看 Active Perception 方法大图"><img src="figures/active-perception.webp" width="972" height="1280" loading="eager" decoding="async" alt="Active Perception 方法图。Look 只更新视觉上下文，Act 才改变环境状态。两种操作由同一冻结模型选择。"><span>查看大图 ↗</span></a><figcaption>Look 只更新视觉上下文，Act 才改变环境状态。两种操作由同一冻结模型选择。<br>Sohyun An 等 · <a href="https://arxiv.org/html/2612.20083v1#S2.F2" target="_blank" rel="noopener noreferrer">Fig. 2</a></figcaption></figure>
+<ol class="steps"><li><h3>选择观察或动作</h3><p>模型在 Look 与 Act 间选择。Look 指定相机位置、注视点和垂直视场角，每步最多三次，含无效请求。</p></li>
+<li><h3>生成补充画面</h3><p>仿真器可用完整状态渲染，只向策略返回新图和相机参数。重建版用三路同步 RGB-D 点云和机器人几何模型生成新图。</p></li>
+<li><h3>更新动作决策</h3><p>补图时物理状态不变，选择 Act 才执行动作。在 RoboLab 中，上一轮的指令目标只作为历史记录，实际结果由模型根据新观测判断。</p></li></ol>
+</section>
+<section id="evidence"><span class="kicker">02　/　论文证据</span><h2>实验验证到了哪一步？</h2>
+<p>RoboLab 的 17 项仿真任务中，每种设置每项测 5 回合，初始场景配对。GPT-6 Astra 的平均成功率在默认视角下为 22.4%，按需补渲染图为 56.5%，补重建图为 49.4%。</p>
+<p class="limit"><strong>适用边界</strong>　重建无法恢复相机都没拍到的表面，模型也可能看见目标却误判完成。仿真中的虚拟补图未验证真机取景代价或单次决策时延。</p>
+<a class="jump" href="#sources">查看对应章节与图表 ↓</a>
+</section>
+<section id="s1"><span class="kicker">03　/　DHOW S1　·　待验证</span><h2>比较固定单视角、双视角和按需补看</h2>
+<p class="defs">Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。</p>
+<p><strong>具体做法</strong>　在黑碗抓取回放中，若外部图看不清指尖和碗沿的关系，Sys1 可发出 need。G 只返回同一时刻的腕图及来源，不给抓取结论。无法补足再交给 Sys2。</p>
+<p><strong>对照与指标</strong>　闭环仿真中固定模型、D 和初始场景，对照只给外部图、始终加腕图、按需加腕图三组。按碗沿是否被遮挡分组，比较抓取成功率、每步补图数和含取图的决策时延。</p>
+<p class="reading">对读 <a href="focus.html">FOCUS</a>，先定位需要观察的片段，再评估请求时机。<br>对应方案　<a href="../training.html#context-flow">03 · 反馈怎样改变输入 →</a></p>
+</section>
+<section id="sources"><span class="kicker">04　/　原文依据</span><h2>回查方法与实验</h2>
+<ul class="refs"><li><a href="https://arxiv.org/html/2612.20083v1#S3.SS2" target="_blank" rel="noopener noreferrer">§3.2 · Look 与 Act 的决策循环 ↗</a></li>
+<li><a href="https://arxiv.org/html/2612.20083v1#S3.SS3" target="_blank" rel="noopener noreferrer">§3.3 · 虚拟视角的图像来源 ↗</a></li>
+<li><a href="https://arxiv.org/html/2612.20083v1#S4.SS4" target="_blank" rel="noopener noreferrer">§4.4 · 表 6 两种补图来源的成功率 ↗</a></li>
+<li><a href="https://arxiv.org/html/2612.20083v1#S7" target="_blank" rel="noopener noreferrer">§7 · 补图后仍会出现的误判 ↗</a></li></ul>
+<nav class="paper-links" aria-label="索引"><a href="../papers.html#p0-plan">S1 优先实验</a><a href="s1-evidence.json" download>下载 14 篇证据索引（JSON）</a><a href="../papers.html#active-perception">返回本篇概述 ↑</a></nav>
+</section>
+<nav class="pages"><a href="focus.html">← FOCUS</a><a href="mosaic.html">MOSAIC →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-21">2026.12.21</time></footer></article></div></main>
+<script src="../../nav.js"></script>
+</body></html>

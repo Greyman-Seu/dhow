@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Unified-RUA · 用首个词元决定直接行动还是先推理 · Dhow S1</title>
+<meta name="description" content="逐词生成动作文本会拖慢控制。模型读取多视角 RGB 图像、指令、本体状态和子目标，用首个词元选择直接生成轨迹，或先推理并调用工具更新子目标。两条路径共用冻结的语言输出层，并行解码轨迹参数。">
+<link rel="icon" href="../../../assets/dhow.svg"><link rel="stylesheet" href="../../../assets/styles.css"><link rel="stylesheet" href="../../project.css"><link rel="stylesheet" href="../s1.css?v=6">
+<style>article{overflow-wrap:anywhere}
+article .meta,article .defs,article .reading,article figcaption,.paper-links,.jump{font-size:.91rem;color:var(--muted);line-height:1.76}
+article .meta{margin:4px 0 8px}
+article .paper-title{font:500 1.03rem/1.5 system-ui,sans-serif;margin-bottom:5px;color:#3c536b}
+.paper-links{display:flex;flex-wrap:wrap;gap:5px 20px;margin:12px 0 19px}
+article .take,article .limit{padding:13px 17px;border-left:3px solid #187263;background:#eef7f4}
+article .limit{background:#fbf2e9;border-color:#bb5732}
+figure{margin:20px 0}
+.full{display:block;padding:8px;border:1px solid var(--rule);border-radius:11px;background:white;cursor:zoom-in}
+.full img{display:block;width:100%;height:auto;object-fit:contain;max-height:660px}
+.full span{display:block;text-align:right;font:13px/1.4 system-ui,sans-serif;padding:5px 3px 0}
+article figcaption{margin:8px 2px}
+article .steps{margin:22px 0 0;padding-left:1.35em}
+article .steps li{padding-left:6px}
+article .steps li::marker{font:600 1rem var(--mono);color:#205c85}
+article .steps h3{font-size:1.04rem;line-height:1.55;margin:12px 0 0}
+article .steps p{margin:4px 0 12px}
+article .reading{padding-top:12px;border-top:1px solid var(--rule)}
+article .refs{padding-left:1.35em;line-height:1.65;font-size:.98rem}
+article .refs li{margin:6px 0}
+article .jump{color:var(--accent)}
+@media(max-width:600px){.full{padding:5px}article .take,article .limit{padding:10px 12px}.pages{gap:16px}}
+@media print{figure,.steps li,.limit{break-inside:avoid}}</style></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../papers.html#unified-rua">← 相关工作</a><i>/</i><a href="../">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　Unified-RUA</summary><nav aria-label="文章章节">
+<div class="group">DHOW S1　/　07 相关工作</div>
+<a href="../papers.html#p0">← 14 篇问题索引</a>
+<a href="#main" aria-current="page">7.40　Unified-RUA</a>
+<a class="sub" href="#method">01　方法与原图</a>
+<a class="sub" href="#evidence">02　结果与边界</a>
+<a class="sub" href="#s1">03　S1 实验对照</a>
+<a class="sub" href="#sources">04　回查原文</a>
+<div class="group">延伸阅读</div><a href="../training.html#logic">03　成组样本与纠错</a>
+<a href="aurorua.html">AuroRUA →</a>
+<a href="../papers.html#unified-rua">返回总页概述</a>
+</nav></details>
+<article><span class="kicker">7.40　/　纠错与时延</span>
+<h1>Unified-RUA · 用首个词元决定直接行动还是先推理</h1>
+<p lang="en" class="paper-title">Unified-RUA: Unifying Multimodal Reasoning and Continuous Trajectory Generation in a Robot-Use Agent</p>
+<p class="meta">Dijia Zhan 等　·　<a href="https://arxiv.org/abs/2612.16356v1" target="_blank" rel="noopener noreferrer">arXiv 2612.16356v1</a>　·　<time datetime="2026-12-10">2026-12-10</time></p>
+<nav class="paper-links" aria-label="论文与作者资源"><a href="https://arxiv.org/html/2612.16356v1" target="_blank" rel="noopener noreferrer">原文 HTML ↗</a><a href="https://arxiv.org/pdf/2612.16356v1" target="_blank" rel="noopener noreferrer">PDF ↗</a><a href="https://altman-conquer.github.io/unified-rua/" target="_blank" rel="noopener noreferrer">作者项目与仿真演示 ↗</a></nav>
+<p class="take"><strong>对 S1 的启发</strong>　最值得借鉴的是把未完成的动作误记为完成，训练模型纠错。S1 还应加入物体被遮挡的配对样本，让 Sys1 区分看到了反证和缺少证据，后者可以请求补看。</p>
+<section id="method"><span class="kicker">01　/　论文方法</span>
+<h2>历史写着已完成，画面却显示未完成怎么办？</h2>
+<p>逐词生成动作文本会拖慢控制。模型读取多视角 RGB 图像、指令、本体状态和子目标，用首个词元选择直接生成轨迹，或先推理并调用工具更新子目标。两条路径共用冻结的语言输出层，并行解码轨迹参数。</p>
+<figure><a class="full" target="_blank" rel="noopener" href="figures/unified-rua.svg" aria-label="查看 Unified-RUA 方法大图"><img src="figures/unified-rua.svg" width="1292" height="890" loading="eager" decoding="async" alt="Unified-RUA 方法图。首词元选择直接生成轨迹或先推理并调用工具，两条路径复用本轮前缀缓存。"><span>查看大图 ↗</span></a><figcaption>首词元选择直接生成轨迹或先推理并调用工具，两条路径复用本轮前缀缓存。<br>Dijia Zhan 等 · <a href="https://arxiv.org/html/2612.16356v1#S3.F3" target="_blank" rel="noopener noreferrer">Fig. 3 · p. 5</a></figcaption></figure>
+<ol class="steps"><li><h3>构造冲突样本</h3><p>从离线示范取出抓取前的画面，把抓取误标为已完成，训练模型发现冲突、重新处理该子目标并接回示范轨迹。</p></li>
+<li><h3>训练首词元路由</h3><p>混合仿真与真机数据，用 LoRA 离线微调 RoboBrain2.5-4B。平稳时直接行动，切换阶段或冲突时先推理。</p></li>
+<li><h3>并行解码轨迹</h3><p>用互补掩码隔离语言和动作词元。每臂并行解码 24 个勒让德系数和夹爪起止状态，合成 0.4 秒轨迹。</p></li></ol>
+</section>
+<section id="evidence"><span class="kicker">02　/　论文证据</span><h2>实验验证到了哪一步？</h2>
+<p>LIBERO 仿真中注入 40 次错误的子目标状态。启用路由后，40 次都触发重新处理，最终完成任务的次数从 0 增至 38。另在 40,854 段轨迹中，每段平均推理时延从 94.2 增至 204.2 毫秒，计入推理与工具更新。</p>
+<p class="limit"><strong>适用边界</strong>　时延来自单卡 RTX PRO 6000 上批量为 1 的 4B 模型。20 Hz 指轨迹执行频率。平均时延不能保证每段都按时完成，更不能代表 27B 模型在真机上的表现。</p>
+<a class="jump" href="#sources">查看对应章节与图表 ↓</a>
+</section>
+<section id="s1"><span class="kicker">03　/　DHOW S1　·　待验证</span><h2>区分可见冲突与缺测，分别测纠错和补证</h2>
+<p class="defs">Sys2 给出局部运动描述 D 和取证程序 G。G 整理当时可得的观测，Sys1 给出短决策，证据不足时用 need 请求补充。</p>
+<p><strong>具体做法</strong>　为同一次试提配上正确记录和误报完成记录。G 按 D 列出预期运动及手、物的实测位移。遮挡时标注缺测，交给 Sys1 决定继续、重试或请求补证。</p>
+<p><strong>对照与指标</strong>　固定初始权重、训练样本量和 G 的格式，仅改变是否加入误报样本。配对回放，统计纠错率、误改率、缺测时的补证请求率与决策延迟 P95。</p>
+<p class="reading">对读 <a href="aurorua.html">AuroRUA</a>，比较构造冲突与回放真实失误两种训练数据。<br>对应方案　<a href="../training.html#logic">03 · 成组样本与纠错 →</a></p>
+</section>
+<section id="sources"><span class="kicker">04　/　原文依据</span><h2>回查方法与实验</h2>
+<ul class="refs"><li><a href="https://arxiv.org/pdf/2612.16356v1#page=4" target="_blank" rel="noopener noreferrer">§3.1 · 并行轨迹解码 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.16356v1#page=5" target="_blank" rel="noopener noreferrer">§3.2 · 首词元路由 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.16356v1#page=17" target="_blank" rel="noopener noreferrer">附录 B · 冲突样本与微调 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.16356v1#page=7" target="_blank" rel="noopener noreferrer">§4.2 · 每段轨迹的平均推理耗时 ↗</a></li>
+<li><a href="https://arxiv.org/pdf/2612.16356v1#page=8" target="_blank" rel="noopener noreferrer">表 4 · 纠错与延迟消融 ↗</a></li></ul>
+<nav class="paper-links" aria-label="索引"><a href="../papers.html#p0-plan">S1 优先实验</a><a href="s1-evidence.json" download>下载 14 篇证据索引（JSON）</a><a href="../papers.html#unified-rua">返回本篇概述 ↑</a></nav>
+</section>
+<nav class="pages"><a href="heron-worldrua.html">← HERON-WorldRUA</a><a href="streamrua.html">StreamRUA →</a></nav>
+<footer class="foot"><span>DHOW S1　/　RELATED WORK</span><time datetime="2026-12-21">2026.12.21</time></footer></article></div></main>
+<script src="../../nav.js"></script>
+</body></html>
