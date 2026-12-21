@@ -8,16 +8,50 @@
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
+
+<link rel="stylesheet" href="eyes.css">
+<script defer src="eyes.js"></script>
 </head>
-<body>
-<a class="skip-link" href="#main">跳到正文</a>
+<body class="eyes" data-page="sys1">
+<a class="skip-link" href="#content">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
-<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<div class="crumb"><a href="../">项目记录</a><i>/</i><a href="index.html">Dhow Eyes</a></div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　Sys1 接口</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">双目防抖</a><a href="fisheye-depth.html">双目深度</a><a href="sys1.html" aria-current="page">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
-<script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>Sys1 接口</h1><p class="intro">Sys2 按任务组织上下文，Sys1 根据当前观测解答空间问题。首轮输出目标位置和可信状态。</p>
-<h2>示例任务</h2><p>“找到货架第二层左边的蓝色周转箱。”结合候选框、层级和双目深度，返回箱体正面中心在机身系中的三维坐标。遮挡时报告不可见，重现后重新确认目标身份。</p><p><a href="design.html#frame">统一帧结构</a>　下列 frame_id 在当前会话内有效，跨会话引用必须携带 session_id。重连后清空旧缓存。</p><h2>接口草案</h2><table><thead><tr><th>接口草案</th><th>输出与约束</th></tr></thead><tbody><tr><td data-col="接口草案">observe()</td><td data-col="输出与约束">返回左右图、frame_id、左右眼曝光中点、IMU 时间段、时钟域和 calib_id。t_ns 取左眼中心行曝光中点映射到机器人时钟后的值，未对时留空。</td></tr>
+<details open class="side"><summary>目录<span>Sys1 接口</span></summary><nav aria-label="项目目录">
+<div class="group">项目</div>
+<a href="index.html">项目概览</a>
+<a href="prd.html">产品需求</a>
+<a href="log.html">进展记录</a>
+<a href="tests.html">实验与验收</a>
+<div class="group">样机与系统</div>
+<a href="prototype.html">原型与预算</a>
+<a href="q3u.html">Q3U 改装前实测</a>
+<a href="design.html">采集、对时与回放</a>
+<a href="d1.html">D1 硬件与算法</a>
+<div class="group">机器人视觉</div>
+<a href="fisheye-depth.html">双目深度</a>
+<a href="stereo.html">双目防抖</a>
+<a href="sys1.html" aria-current="page">Sys1 接口</a>
+<div class="group">拍摄与临场</div>
+<a href="vr180.html">VR180 拍摄与回放</a>
+<a href="world.html">Vision Pro 图传</a>
+<a href="rc.html">RC 实时临场</a>
+<a href="generative.html">生成式 VR180</a>
+<div class="group">调研与资料</div>
+<a href="research.html">场景与试点</a>
+<a href="cv-cameras.html">视觉双目相机</a>
+<a href="depth-models.html">4K 深度模型</a>
+<a href="vr-cameras.html">VR180 相机图鉴</a>
+<a href="stream.html">图传设备与链路</a>
+<a href="sources.html">资料与下载</a>
+</nav></details>
+<article id="content">
+<div class="kicker">机器人视觉<i></i>接口草案</div>
+<h1>Sys1 接口</h1>
+<p class="intro">Sys2 按任务组织上下文，Sys1 根据当前观测解答空间问题。首轮输出目标位置和可信状态。</p>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#task">任务示例</a><a href="#part-2">函数约定</a><a href="#query">局部点云</a><a href="#status">坐标与拒答</a><a href="#part-5">后续扩展</a></nav>
+
+<h2 id="task">示例任务</h2><p>“找到货架第二层左边的蓝色周转箱。”结合候选框、层级和双目深度，返回箱体正面中心在机身系中的三维坐标。遮挡时报告不可见，重现后重新确认目标身份。</p><p><a href="design.html#frame">统一帧结构</a>　下列 frame_id 在当前会话内有效，跨会话引用必须携带 session_id。重连后清空旧缓存。</p><h2 id="part-2">接口草案</h2><table><thead><tr><th>接口草案</th><th>输出与约束</th></tr></thead><tbody><tr><td data-col="接口草案">observe()</td><td data-col="输出与约束">返回左右图、frame_id、左右眼曝光中点、IMU 时间段、时钟域和 calib_id。t_ns 取左眼中心行曝光中点映射到机器人时钟后的值，未对时留空。</td></tr>
 <tr><td data-col="接口草案">depth(frame_id)</td><td data-col="输出与约束">返回校正左目坐标系的轴向深度 Z，单位 m。附内参、有效掩码和置信度。无效深度用 NaN 表示。</td></tr>
 <tr><td data-col="接口草案">stabilize(frame_id)</td><td data-col="输出与约束">返回稳定视图、虚拟内参、逐眼重映射及有效视场。指定 T_base_camera 表示从相机系到机身系的变换。</td></tr>
 <tr><td data-col="接口草案">solve(context)</td><td data-col="输出与约束">首版返回目标 ID、xyz_m、base_link、采集时间和状态。超时、变换缺失或歧义时返回 STALE、NO_TF 或 AMBIGUOUS。</td></tr>
@@ -27,5 +61,7 @@
 <ul><li>请求提供 session_id、frame_id、calib_id、视图、一个或多个像素点、窗口边长和距离范围。示例为校正左图上的杯柄中心，512 px 窗口，0.2–1 m。</li>
 <li>返回局部 Z 深度（米）、对应像素与坐标系、XYZ 点云、置信度、有效掩码、曝光参考时间，可选法向。未观测像素保持无效。查单点时要验证所属表面，避免抓到背景。</li>
 <li>若两眼遮挡关系不允许匹配，返回 NO_DEPTH 并请求换角度。目标移动时重新关联，缺时钟或变换不得使用旧位置执行动作。</li></ul>
-<h2>从选点到可用坐标</h2><p>按源帧查目标区域的有效深度，排除遮挡边缘和背景。将校正左图像素反投影为三维点，再用对应时刻的相机到机身变换输出。若 Sys1 返回时原观测已过期，用最新帧重新关联目标并测深，分别保留语义帧与定位帧编号。</p><p>检查顺序为双眼配对、时间、标定、坐标变换、身份、深度与时效。失败分别返回 NO_PAIR、UNSYNCED、BAD_CALIB、NO_TF、AMBIGUOUS、NO_DEPTH 或 STALE。失败时 xyz_m 留空，禁止沿用上一次坐标。</p><h2>后续扩展</h2><p>增加末端工具、机器人状态和交互历史后，再验证 6DoF 目标位姿、短轨迹与动作选择。高频执行由下游控制器完成。</p>
-<nav class="pages" aria-label="翻页"><a href="fisheye-depth.html">← 双目深度</a><a href="world.html">VP 图传与魔幻世界 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
+<h2 id="status">从选点到可用坐标</h2><p>按源帧查目标区域的有效深度，排除遮挡边缘和背景。将校正左图像素反投影为三维点，再用对应时刻的相机到机身变换输出。若 Sys1 返回时原观测已过期，用最新帧重新关联目标并测深，分别保留语义帧与定位帧编号。</p><p>检查顺序为双眼配对、时间、标定、坐标变换、身份、深度与时效。失败分别返回 NO_PAIR、UNSYNCED、BAD_CALIB、NO_TF、AMBIGUOUS、NO_DEPTH 或 STALE。失败时 xyz_m 留空，禁止沿用上一次坐标。</p><h2 id="part-5">后续扩展</h2><p>增加末端工具、机器人状态和交互历史后，再验证 6DoF 目标位姿、短轨迹与动作选择。高频执行由下游控制器完成。</p><p class="related"><a href="design.html#clock">时钟映射</a><a href="fisheye-depth.html#matching">局部匹配与边缘细化</a><a href="tests.html#failure">回放与故障注入</a></p>
+<nav class="pages" aria-label="翻页"><a href="stereo.html">← 双目防抖</a><a href="#main">回到顶部</a><a href="vr180.html">VR180 拍摄与回放 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW EYES　/　项目记录</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>

@@ -8,24 +8,60 @@
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
+
+<link rel="stylesheet" href="eyes.css">
+<script defer src="eyes.js"></script>
 </head>
-<body>
-<a class="skip-link" href="#main">跳到正文</a>
+<body class="eyes" data-page="prd">
+<a class="skip-link" href="#content">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
-<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<div class="crumb"><a href="../">项目记录</a><i>/</i><a href="index.html">Dhow Eyes</a></div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　产品需求</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html" aria-current="page">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">双目防抖</a><a href="fisheye-depth.html">双目深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
-<script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>产品需求</h1><p class="intro">PRD v0.1 · 机器人视觉优先。指标保留为验收目标。<a href="q3u.html">查看原装机短测范围</a>。</p>
-<div class="note"><b>12 月 19 日 · 本轮验证重点</b>　优先做 20–100 cm 操作感知。R04 增加<a href="tests.html#near">抓取区域质量对照</a>，R05 试验<a href="sys1.html#query">指定视点返回局部点云</a>。保留原有行走实验与时序门槛，机械臂闭环控制仍属后续工作。</div>
-<table><thead><tr><th>编号与优先级</th><th>用户需要的能力</th><th>交付与异常处理</th></tr></thead><tbody><tr><td data-col="编号与优先级">R00 · P0</td><td data-col="用户需要的能力">机器人采集和在线推理共用同一接口</td><td data-col="交付与异常处理">Ubuntu 经 USB 连续读取未拼接双目，能与本体状态对时。Wi‑Fi 可先验证实时性，单独记录有线验收结果。<a href="tests.html#q3u">Q3U 接入测试</a></td></tr><tr><td data-col="编号与优先级">R01 · P0</td><td data-col="用户需要的能力">双目输入可追溯</td><td data-col="交付与异常处理">输出左右图、采集时刻、曝光信息、帧号、IMU 样本及标定版本。缺一眼就标记无效，禁止拿上一帧补成一对。</td></tr>
-<tr><td data-col="编号与优先级">R02 · P0</td><td data-col="用户需要的能力">安装后能自检</td><td data-col="交付与异常处理">检查左右顺序、内外参、时间偏移和共同视场。自检失败时允许预览，暂停输出可执行的三维坐标。</td></tr>
-<tr><td data-col="编号与优先级">R03 · P0</td><td data-col="用户需要的能力">行走时看得稳</td><td data-col="交付与异常处理">保留原始观测，另外输出稳定画面与虚拟相机姿态。正常转向不能被长期锁住，视场不足时逐步减弱补偿。</td></tr>
-<tr><td data-col="编号与优先级">R04 · P0</td><td data-col="用户需要的能力">定位结果能直接使用</td><td data-col="交付与异常处理">提供校正图、深度、有效掩码与坐标变换。高反光、遮挡和弱纹理区域允许输出未知，禁止静默填入可用深度。</td></tr>
-<tr><td data-col="编号与优先级">R05 · P0</td><td data-col="用户需要的能力">接入已有 Sys1</td><td data-col="交付与异常处理">接收指令与机器人状态，示范任务输出指定目标在机身系中的三维点、置信度及时间。坐标缺失时请求新观察。</td></tr>
-<tr><td data-col="编号与优先级">R06 · P0</td><td data-col="用户需要的能力">工程师能复现错误</td><td data-col="交付与异常处理">提供 Python 示例、ROS 2 适配、原始数据回放、丢帧与时延报告。回放复用同版标定与算法配置。</td></tr>
-<tr><td data-col="编号与优先级">V01 · P1</td><td data-col="用户需要的能力">拍完即看</td><td data-col="交付与异常处理">保留原片，导出带正确投影元数据的 VR180 成片及 SBS 兼容版。若元数据缺失，提示手动选择眼序和投影。</td></tr>
-<tr><td data-col="编号与优先级">C01 · P1</td><td data-col="用户需要的能力">在车上看路、转头和分享</td><td data-col="交付与异常处理">支持局域网内实时观看、转头取景和分享。画面过期时提示用户。具体实现待选型。</td></tr>
-<tr><td data-col="编号与优先级">V02 · 探索</td><td data-col="用户需要的能力">同一段 VR180 影像可生成多个版本</td><td data-col="交付与异常处理"><a href="generative.html#cases">生成式回忆</a>保留只读原片、指令时间轴和各版本，双眼同步切换。</td></tr><tr><td data-col="编号与优先级">C02 · 探索</td><td data-col="用户需要的能力">在远程临场中指定对象变身</td><td data-col="交付与异常处理"><a href="generative.html#pilot">跟踪目标与局部重绘</a>，失配时双眼恢复原画。控制与测距保留原始观测。</td></tr><tr><td data-col="编号与优先级">X01 · P2</td><td data-col="用户需要的能力">扩大可用场景</td><td data-col="交付与异常处理">验证深度辅助平移补偿、弱网公网直播、个性化瞳距和任务引导取景。按实测瓶颈排期。</td></tr>
+<details open class="side"><summary>目录<span>产品需求</span></summary><nav aria-label="项目目录">
+<div class="group">项目</div>
+<a href="index.html">项目概览</a>
+<a href="prd.html" aria-current="page">产品需求</a>
+<a href="log.html">进展记录</a>
+<a href="tests.html">实验与验收</a>
+<div class="group">样机与系统</div>
+<a href="prototype.html">原型与预算</a>
+<a href="q3u.html">Q3U 改装前实测</a>
+<a href="design.html">采集、对时与回放</a>
+<a href="d1.html">D1 硬件与算法</a>
+<div class="group">机器人视觉</div>
+<a href="fisheye-depth.html">双目深度</a>
+<a href="stereo.html">双目防抖</a>
+<a href="sys1.html">Sys1 接口</a>
+<div class="group">拍摄与临场</div>
+<a href="vr180.html">VR180 拍摄与回放</a>
+<a href="world.html">Vision Pro 图传</a>
+<a href="rc.html">RC 实时临场</a>
+<a href="generative.html">生成式 VR180</a>
+<div class="group">调研与资料</div>
+<a href="research.html">场景与试点</a>
+<a href="cv-cameras.html">视觉双目相机</a>
+<a href="depth-models.html">4K 深度模型</a>
+<a href="vr-cameras.html">VR180 相机图鉴</a>
+<a href="stream.html">图传设备与链路</a>
+<a href="sources.html">资料与下载</a>
+</nav></details>
+<article id="content">
+<div class="kicker">项目<i></i>PRD v0.1</div>
+<h1>产品需求</h1>
+<p class="intro">先验证机器人采集与定位，再评估拍摄和车载临场。点击能力名称查看实现与实验。各项指标均为目标，当前证据见<a href="q3u.html">原装机短测</a>。</p>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#robot">机器人视觉</a><a href="#view">拍摄与临场</a><a href="#later">后续版本</a></nav>
+
+<div class="note"><b>本轮验证重点</b>　优先做 20–100 cm 操作感知。R04 增加<a href="tests.html#near">抓取区域质量对照</a>，R05 试验<a href="sys1.html#query">指定视点返回局部点云</a>。保留原有行走实验与时序门槛，机械臂闭环控制仍属后续工作。</div>
+<h2 id="robot">P0　机器人采集与定位</h2><table><thead><tr><th>编号与优先级</th><th>用户需要的能力</th><th>交付与异常处理</th></tr></thead><tbody><tr id="r00"><td data-col="编号与优先级">R00 · P0</td><td data-col="用户需要的能力"><a href="design.html#input">机器人采集和在线推理共用同一接口</a></td><td data-col="交付与异常处理">Ubuntu 经 USB 连续读取未拼接双目，能与本体状态对时。Wi‑Fi 可先验证实时性，单独记录有线验收结果。<a href="tests.html#q3u">Q3U 接入测试</a></td></tr><tr id="r01"><td data-col="编号与优先级">R01 · P0</td><td data-col="用户需要的能力"><a href="design.html#frame">双目输入可追溯</a></td><td data-col="交付与异常处理">输出左右图、采集时刻、曝光信息、帧号、IMU 样本及标定版本。缺一眼就标记无效，禁止拿上一帧补成一对。</td></tr>
+<tr id="r02"><td data-col="编号与优先级">R02 · P0</td><td data-col="用户需要的能力"><a href="fisheye-depth.html#rectify">安装后能自检</a></td><td data-col="交付与异常处理">检查左右顺序、内外参、时间偏移和共同视场。自检失败时允许预览，暂停输出可执行的三维坐标。</td></tr>
+<tr id="r03"><td data-col="编号与优先级">R03 · P0</td><td data-col="用户需要的能力"><a href="stereo.html#start">行走时看得稳</a></td><td data-col="交付与异常处理">保留原始观测，另外输出稳定画面与虚拟相机姿态。正常转向不能被长期锁住，视场不足时逐步减弱补偿。</td></tr>
+<tr id="r04"><td data-col="编号与优先级">R04 · P0</td><td data-col="用户需要的能力"><a href="fisheye-depth.html#focus">定位结果能直接使用</a></td><td data-col="交付与异常处理">提供校正图、深度、有效掩码与坐标变换。高反光、遮挡和弱纹理区域允许输出未知，禁止静默填入可用深度。</td></tr>
+<tr id="r05"><td data-col="编号与优先级">R05 · P0</td><td data-col="用户需要的能力"><a href="sys1.html#query">接入已有 Sys1</a></td><td data-col="交付与异常处理">接收指令与机器人状态，示范任务输出指定目标在机身系中的三维点、置信度及时间。坐标缺失时请求新观察。</td></tr>
+<tr id="r06"><td data-col="编号与优先级">R06 · P0</td><td data-col="用户需要的能力"><a href="tests.html#failure">工程师能复现错误</a></td><td data-col="交付与异常处理">提供 Python 示例、ROS 2 适配、原始数据回放、丢帧与时延报告。回放复用同版标定与算法配置。</td></tr>
+</tbody></table><h2 id="view">P1　立体拍摄与临场</h2><table><thead><tr><th>编号与优先级</th><th>用户需要的能力</th><th>交付与异常处理</th></tr></thead><tbody><tr id="v01"><td data-col="编号与优先级">V01 · P1</td><td data-col="用户需要的能力"><a href="vr180.html">拍完即看</a></td><td data-col="交付与异常处理">保留原片，导出带正确投影元数据的 VR180 成片及 SBS 兼容版。若元数据缺失，提示手动选择眼序和投影。</td></tr>
+<tr id="c01"><td data-col="编号与优先级">C01 · P1</td><td data-col="用户需要的能力"><a href="rc.html">在车上看路、转头和分享</a></td><td data-col="交付与异常处理">支持局域网内实时观看、转头取景和分享。画面过期时提示用户。具体实现待选型。</td></tr>
+</tbody></table><p class="related"><a href="vr180.html">VR180 拍摄与回放</a><a href="rc.html">RC 车载临场</a><a href="world.html">头显图传</a></p><h2 id="later">探索与后续版本</h2><table><thead><tr><th>编号与优先级</th><th>用户需要的能力</th><th>交付与异常处理</th></tr></thead><tbody><tr id="v02"><td data-col="编号与优先级">V02 · 探索</td><td data-col="用户需要的能力"><a href="generative.html#stereo">同一段 VR180 影像可生成多个版本</a></td><td data-col="交付与异常处理"><a href="generative.html#cases">生成式回忆</a>保留只读原片、指令时间轴和各版本，双眼同步切换。</td></tr><tr id="c02"><td data-col="编号与优先级">C02 · 探索</td><td data-col="用户需要的能力"><a href="generative.html#demo">在远程临场中指定对象变身</a></td><td data-col="交付与异常处理"><a href="generative.html#pilot">跟踪目标与局部重绘</a>，失配时双眼恢复原画。控制与测距保留原始观测。</td></tr><tr id="x01"><td data-col="编号与优先级">X01 · P2</td><td data-col="用户需要的能力"><a href="log.html#part-10">扩大可用场景</a></td><td data-col="交付与异常处理">验证深度辅助平移补偿、弱网公网直播、个性化瞳距和任务引导取景。按实测瓶颈排期。</td></tr>
 </tbody></table><div class="note">首版用 Q3U 验证防抖与近场定位。<a href="d1.html">D1 规格供供应商评估</a>，打样待复盘。首版暂缓机械臂遥操作、头追云台、自研主板与公网直播。</div><p><a href="tests.html">查看验收指标 →</a></p>
-<nav class="pages" aria-label="翻页"><a href="depth-models.html">← 4K 双目深度估计</a><a href="prototype.html">原型与预算 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
+<nav class="pages" aria-label="翻页"><a href="index.html">← 项目概览</a><a href="#main">回到顶部</a><a href="log.html">进展记录 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW EYES　/　项目记录</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>

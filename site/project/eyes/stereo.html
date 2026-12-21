@@ -17,17 +17,51 @@
 .rig-meters b{font:600 clamp(.98rem,3vw,1.42rem) var(--mono);color:#165e70;display:block;margin-bottom:6px}
 .rig-eq{font: .91rem/1.85 var(--mono);padding:14px;background:#eaf0f6;overflow-wrap:anywhere;border-radius:8px}
 @media(max-width:500px){.rig-meters{grid-template-columns:1fr}.rig-meters div{display:flex;gap:10px;align-items:baseline}}
-</style></head>
-<body>
-<a class="skip-link" href="#main">跳到正文</a>
+</style>
+<link rel="stylesheet" href="eyes.css">
+<script defer src="eyes.js"></script>
+</head>
+<body class="eyes" data-page="stereo">
+<a class="skip-link" href="#content">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
-<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<div class="crumb"><a href="../">项目记录</a><i>/</i><a href="index.html">Dhow Eyes</a></div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　双目防抖</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html" aria-current="page">双目防抖</a><a href="fisheye-depth.html">双目深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
-<script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　E02　·　算法设计</div><h1>双目防抖</h1><p class="intro">抑制步态带来的短时震动，保留机器人主动转向和真实坡度。用于定位的每个像素都要能回到原始相机坐标。</p>
+<details open class="side"><summary>目录<span>双目防抖</span></summary><nav aria-label="项目目录">
+<div class="group">项目</div>
+<a href="index.html">项目概览</a>
+<a href="prd.html">产品需求</a>
+<a href="log.html">进展记录</a>
+<a href="tests.html">实验与验收</a>
+<div class="group">样机与系统</div>
+<a href="prototype.html">原型与预算</a>
+<a href="q3u.html">Q3U 改装前实测</a>
+<a href="design.html">采集、对时与回放</a>
+<a href="d1.html">D1 硬件与算法</a>
+<div class="group">机器人视觉</div>
+<a href="fisheye-depth.html">双目深度</a>
+<a href="stereo.html" aria-current="page">双目防抖</a>
+<a href="sys1.html">Sys1 接口</a>
+<div class="group">拍摄与临场</div>
+<a href="vr180.html">VR180 拍摄与回放</a>
+<a href="world.html">Vision Pro 图传</a>
+<a href="rc.html">RC 实时临场</a>
+<a href="generative.html">生成式 VR180</a>
+<div class="group">调研与资料</div>
+<a href="research.html">场景与试点</a>
+<a href="cv-cameras.html">视觉双目相机</a>
+<a href="depth-models.html">4K 深度模型</a>
+<a href="vr-cameras.html">VR180 相机图鉴</a>
+<a href="stream.html">图传设备与链路</a>
+<a href="sources.html">资料与下载</a>
+</nav></details>
+<article id="content">
+<div class="kicker">机器人视觉<i></i>E02 · 待采集</div>
+<h1>双目防抖</h1>
+<p class="intro">抑制步态带来的短时震动，保留机器人主动转向和真实坡度。用于定位的每个像素都要能回到原始相机坐标。</p>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#start">采集清单</a><a href="#cal">图像与 IMU</a><a href="#branches">输出分路</a><a href="#rolling">逐行校正</a><a class="sub" href="#skew">运动误差估算</a><a href="#filter">姿态平滑</a><a href="#pair">双眼约束</a><a href="#part-7">各类扰动</a></nav>
+
 <div class="note"><b>样机限制</b>　<a href="q3u.html#imu">380 帧开启请求均回报关闭</a>。保留固定投影的双目原片，使用约 1 kHz 的 IMU 事件试验软件防抖。先校正静止偏置和视觉时差，复测每眼读出方向。暂不宣称已完成运动补偿。</div>
-<p><a href="#start">采集清单</a>　<a href="#cal">对时</a>　<a href="#rolling">逐行校正</a>　<a href="#filter">姿态平滑</a>　<a href="#pair">双眼约束</a>　<a href="tests.html#e02">验收</a></p>
+
 <h2 id="start">01　先在原装 Q3U 上录什么</h2>
 <p>保留 V1.1.4.2 与 Q3Probe 1.8。逻辑相机 ID 2 的 HEVC 为左右并排，两半分别记 A、B。此时镜头朝前、后，不能据此评估同向立体效果。先录 3840 × 1920、24 fps，再以 6944 × 3472 复拍横摇。</p>
 <table><thead><tr><th>片段</th><th>采集动作 · 建议</th><th>检查项</th></tr></thead><tbody>
@@ -81,10 +115,12 @@ by('skew').addEventListener('input',update);by('skew').addEventListener('change'
 <h3>运行时回退</h3>
 <p>缺少逐行参数或 IMU 未覆盖扫描窗口时，两眼同时关闭行补偿。若仍能可靠插值到参考时刻，可保留整帧旋转。时钟跳变、姿态失效或眼序不明时回到原片并重置滤波。几何、同步或坐标映射未通过时，不向机器人输出执行坐标。日志保留失败帧和原因。</p>
 <div class="note"><b>验收顺序</b>　先验证逐行校正能否减少格栅倾斜，再检查共同视场与双眼高度差，最后看走动中定位是否改善。<a href="tests.html#e02">查看 E02 对照表与门槛 →</a></div>
-<h2>07　按扰动类型处理</h2><table><thead><tr><th>干扰类型</th><th>首版处理方法</th><th>需要守住的边界</th></tr></thead><tbody><tr><td data-col="干扰类型">旋转与滚转</td><td data-col="首版处理方法">估计相机到 IMU 的旋转和时间差，按曝光时刻重投影。双眼使用同一虚拟姿态，并保留各自光心。</td><td data-col="需要守住的边界">先从小幅补偿开始。同步误差过大则回退原图，避免左右眼错位。</td></tr>
+<h2 id="part-7">07　按扰动类型处理</h2><table><thead><tr><th>干扰类型</th><th>首版处理方法</th><th>需要守住的边界</th></tr></thead><tbody><tr><td data-col="干扰类型">旋转与滚转</td><td data-col="首版处理方法">估计相机到 IMU 的旋转和时间差，按曝光时刻重投影。双眼使用同一虚拟姿态，并保留各自光心。</td><td data-col="需要守住的边界">先从小幅补偿开始。同步误差过大则回退原图，避免左右眼错位。</td></tr>
 <tr><td data-col="干扰类型">快门与模糊</td><td data-col="首版处理方法">优先改善固定和减震，记录曝光时间。有可靠行读出时间时再启用逐行校正。</td><td data-col="需要守住的边界">旋转补偿无法恢复曝光期间已丢失的细节。单列运动模糊和暗光失败率。</td></tr>
 <tr><td data-col="干扰类型">垂直颠簸</td><td data-col="首版处理方法">先用机械减震和较短曝光。后续用深度重投影测试小范围位移补偿。</td><td data-col="需要守住的边界">新露出的区域没有可靠观测时标记无效。生成式补全仅可用于观看实验。</td></tr>
 <tr><td data-col="干扰类型">主动转向</td><td data-col="首版处理方法">参考机身角速度和控制意图，放行持续运动。遥控车上受限地补偿滚转，保留转弯和缓坡。</td><td data-col="需要守住的边界">滤波滞后会掩盖真实变化。记录阶跃响应时间和最终转向误差。</td></tr>
 </tbody></table><div class="note">固定 65 mm 为标称设计值。深度换算使用实测基线，头显显示对齐不改变原始拍摄基线。</div>
-<p>实现参考　<a href="https://developer.android.com/reference/android/hardware/camera2/CaptureResult#SENSOR_ROLLING_SHUTTER_SKEW">Camera2 行时序</a> · <a href="https://github.com/ethz-asl/kalibr/wiki/Camera-IMU-calibration">Kalibr 时空标定</a> · <a href="https://github.com/ethz-asl/kalibr/wiki/Rolling-Shutter-camera-calibration">卷帘标定</a> · <a href="https://github.com/gyroflow/gyroflow">Gyroflow 离线对照</a>。复用代码前逐项核对许可。</p>
-<nav class="pages" aria-label="翻页"><a href="design.html">← 系统与模块设计</a><a href="fisheye-depth.html">双目深度 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>
+<p>实现参考　<a href="https://developer.android.com/reference/android/hardware/camera2/CaptureResult#SENSOR_ROLLING_SHUTTER_SKEW">Camera2 行时序</a> · <a href="https://github.com/ethz-asl/kalibr/wiki/Camera-IMU-calibration">Kalibr 时空标定</a> · <a href="https://github.com/ethz-asl/kalibr/wiki/Rolling-Shutter-camera-calibration">卷帘标定</a> · <a href="https://github.com/gyroflow/gyroflow">Gyroflow 离线对照</a>。复用代码前逐项核对许可。</p><p class="related"><a href="tests.html#motion">整机定位对照</a><a href="sys1.html#status">稳定画面选点与坐标变换</a></p>
+<nav class="pages" aria-label="翻页"><a href="fisheye-depth.html">← 双目深度</a><a href="#main">回到顶部</a><a href="sys1.html">Sys1 接口 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW EYES　/　项目记录</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>

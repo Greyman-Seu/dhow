@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>VR180 拍摄与回放 · Dhow Eyes · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+
+<link rel="stylesheet" href="eyes.css">
+<script defer src="eyes.js"></script>
+</head>
+<body class="eyes" data-page="vr180">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">项目记录</a><i>/</i><a href="index.html">Dhow Eyes</a></div></header>
+<main class="wrap" id="main"><div class="layout">
+<details open class="side"><summary>目录<span>VR180 拍摄与回放</span></summary><nav aria-label="项目目录">
+<div class="group">项目</div>
+<a href="index.html">项目概览</a>
+<a href="prd.html">产品需求</a>
+<a href="log.html">进展记录</a>
+<a href="tests.html">实验与验收</a>
+<div class="group">样机与系统</div>
+<a href="prototype.html">原型与预算</a>
+<a href="q3u.html">Q3U 改装前实测</a>
+<a href="design.html">采集、对时与回放</a>
+<a href="d1.html">D1 硬件与算法</a>
+<div class="group">机器人视觉</div>
+<a href="fisheye-depth.html">双目深度</a>
+<a href="stereo.html">双目防抖</a>
+<a href="sys1.html">Sys1 接口</a>
+<div class="group">拍摄与临场</div>
+<a href="vr180.html" aria-current="page">VR180 拍摄与回放</a>
+<a href="world.html">Vision Pro 图传</a>
+<a href="rc.html">RC 实时临场</a>
+<a href="generative.html">生成式 VR180</a>
+<div class="group">调研与资料</div>
+<a href="research.html">场景与试点</a>
+<a href="cv-cameras.html">视觉双目相机</a>
+<a href="depth-models.html">4K 深度模型</a>
+<a href="vr-cameras.html">VR180 相机图鉴</a>
+<a href="stream.html">图传设备与链路</a>
+<a href="sources.html">资料与下载</a>
+</nav></details>
+<article id="content">
+<div class="kicker">拍摄与临场<i></i>离线方案</div>
+<h1>VR180 拍摄与回放</h1>
+<p class="intro">拍完一段近景和一段远景，导入 Vision Pro 或 Quest，验证能否直接看到对齐的立体画面。保留双鱼眼原片，随时可按新标定重做。</p>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#shoot">拍摄归档</a><a href="#export">校正导出</a><a href="#review">头显回看</a></nav>
+
+<div class="note"><b>V01 · 待同向改装</b>　原装前后布局只能先检查单眼清晰度和投影。两眼朝向一致并完成同步与标定检查后再评估立体舒适度。</div>
+<h2 id="shoot">拍摄与归档</h2>
+<ol><li>固定机位，分别遮挡镜头确认眼序。用近处人物的手指挡住杯沿，远处保留门框和水平线，再拍一次慢速转头。</li><li>保存双鱼眼原片、眼序、旋转与裁切、IMU、曝光时刻、标定版本。按原始时间轴检查缺帧，不能拿上一帧补一眼。</li><li>按同一场景比较机内原片与 USB 两档。单眼 3840² 是目标画布。现有 USB 7K 合图单眼 3472²，4K 合图单眼 1920²，仍要检查实际可辨细节。</li></ol>
+<h2 id="export">校正与导出</h2>
+<p>从实测内外参生成逐眼射线表。以同一参考时刻校正卷帘偏差，用两眼共用的平滑方向稳像，分别保留光心。边缘超出共同视场时，两眼一起减小补偿。离线处理可利用后续帧。</p>
+<table><thead><tr><th>交付</th><th>内容</th><th>回放检查</th></tr></thead><tbody><tr><td data-col="交付">VR180 成片</td><td data-col="内容">逐眼投影到前半球，按目标播放器写入立体布局与投影信息。</td><td data-col="回放检查">先验证播放器可识别格式。检查左右眼、地平线和边缘拉伸。</td></tr><tr><td data-col="交付">SBS 兼容版</td><td data-col="内容">两眼左右并排，随片说明眼序、视场和投影。</td><td data-col="回放检查">识别失败时手动选取 180° 与左右格式，不把两幅原始鱼眼直接当展开图。</td></tr><tr><td data-col="交付">可编辑版本</td><td data-col="内容">保存只读原片、重映射表与指令时间轴。</td><td data-col="回放检查">同一时刻切换真实画面和编辑版，两眼同时恢复原画。</td></tr></tbody></table>
+<h2 id="review">头显回看</h2><p>先看近景遮挡是否自然，再看远景有无垂直重影和倾斜。头显会按观看者配置显示，拍摄基线仍由真实光心决定。固定机位支持转头取景，不能靠头部平移看见被遮挡的区域。</p>
+<p>目标是 5 位试用者至少 4 位能独立导入并观看。记录手动设置次数、失败格式和不适片段，出现不适立即停止。</p><p class="related"><a href="stereo.html#pair">逐眼映射</a><a href="vr-cameras.html">设备图鉴</a><a href="tests.html#limits">验收门槛</a><a href="generative.html#stereo">生成式回放</a></p>
+<nav class="pages" aria-label="翻页"><a href="sys1.html">← Sys1 接口</a><a href="#main">回到顶部</a><a href="world.html">Vision Pro 图传 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW EYES　/　项目记录</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>

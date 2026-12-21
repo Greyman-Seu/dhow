@@ -4,29 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>项目概览 · Dhow Eyes · Dhow</title>
+<title>Dhow Eyes · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
+
+<link rel="stylesheet" href="eyes.css">
+<script defer src="eyes.js"></script>
 </head>
-<body>
-<a class="skip-link" href="#main">跳到正文</a>
+<body class="eyes" data-page="index">
+<a class="skip-link" href="#content">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
-<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<div class="crumb"><a href="../">项目记录</a><i>/</i><a href="index.html">Dhow Eyes</a></div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　Dhow Eyes</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html" aria-current="page">项目概览</a><a href="log.html">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">双目防抖</a><a href="fisheye-depth.html">双目深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
-<script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>Dhow Eyes</h1><p class="intro">给机器人加装一组同步双目相机，提供稳定的第一视角和可定位的三维观测。同一套采集能力也用于 VR180 拍摄和 RC 直播。</p>
-<div class="note"><b>2026.12.19　Q3U 改装前实测</b><br>自研程序已通过 USB 将双鱼眼画面、曝光和 IMU 送到 Mac。14 段共 8,344 帧完整解码。未发现固定整帧错位，毫秒级同步与实机深度待验。<a href="q3u.html">查看数据和标定初值 →</a></div>
-<h2>先验证什么</h2><p>当前优先验证 1 米以内的机器人操作。计划把前后鱼眼可逆改为约 65 mm 同向双目，先标定，再用预训练模型恢复夹爪与目标接触区域。比较有效覆盖、定位误差与延迟，保留原有行走防抖对照。</p>
-<h2>功能方案</h2><div class="jump"><a href="fisheye-depth.html"><span class="indexno">3D</span><span><b>双目深度</b><small>鱼眼校正、局部点云、仿真真值和实拍伪标签。</small></span><span class="arrow">→</span></a>
-<a href="stereo.html#start"><span class="indexno">E02</span><span><b>双目防抖 · 原装 Q3U 基线</b><small>静置校偏、三轴对时、横摇测读出。改装后复测双目一致性与定位误差。</small></span><span class="arrow">→</span></a>
-<a href="d1.html"><span class="indexno">D1</span><span><b>硬件规格与自研算法</b><small>查看供应商回填表、USB 带宽和定制打样条件。</small></span><span class="arrow">→</span></a></div>
-<h2>下一步</h2><div class="jump">
-<a href="prototype.html#check"><span class="indexno">01</span><span><b>改装与标定</b><small>保留整颗光学模组，复核眼序、基线和相机到机械手的变换。</small></span><span class="arrow">→</span></a>
-<a href="fisheye-depth.html#focus"><span class="indexno">02</span><span><b>按视点恢复点云</b><small>先用 Fast-FoundationStereo 验证全局粗视差与局部重匹配。</small></span><span class="arrow">→</span></a>
-<a href="tests.html#near"><span class="indexno">03</span><span><b>近场与运动验收</b><small>比较 RealSense 和 Q3U 的空洞、噪声、抓取边缘与定位成功率。</small></span><span class="arrow">→</span></a>
-<a href="world.html"><span class="indexno">04</span><span><b>Vision Pro 图传与魔幻世界</b><small>先转发双鱼眼原画，再用 RTX 5090 按视角重绘，验证延迟和双眼一致性。</small></span><span class="arrow">→</span></a>
-<a href="generative.html"><span class="indexno">05</span><span><b>生成式 VR180</b><small>用人物变身验证空间遮挡、离线回忆和实时临场。附 Lucy 与本地模型调研。</small></span><span class="arrow">→</span></a></div>
-<h2>最近更新</h2><p><time>2026.12.19</time>　<a href="log.html#edit">生成式 VR180 与无线图传调研</a></p><p><time>2026.12.19</time>　<a href="log.html#d1">D1 询价草案与 Q3U 防抖实验</a></p><p><time>2026.12.19</time>　<a href="log.html#world">Vision Pro 图传与生成式渲染实验计划</a></p><p><time>2026.12.19</time>　<a href="log.html#dec19">USB 实测、可逆改装与操作区深度方案</a></p><p><time>2026.12.13</time>　<a href="log.html#design">选型与模块设计评审</a></p>
-<nav class="pages" aria-label="翻页"><a href="../">← 项目记录</a><a href="log.html">进展记录 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>
+<details open class="side"><summary>目录<span>项目概览</span></summary><nav aria-label="项目目录">
+<div class="group">项目</div>
+<a href="index.html" aria-current="page">项目概览</a>
+<a href="prd.html">产品需求</a>
+<a href="log.html">进展记录</a>
+<a href="tests.html">实验与验收</a>
+<div class="group">样机与系统</div>
+<a href="prototype.html">原型与预算</a>
+<a href="q3u.html">Q3U 改装前实测</a>
+<a href="design.html">采集、对时与回放</a>
+<a href="d1.html">D1 硬件与算法</a>
+<div class="group">机器人视觉</div>
+<a href="fisheye-depth.html">双目深度</a>
+<a href="stereo.html">双目防抖</a>
+<a href="sys1.html">Sys1 接口</a>
+<div class="group">拍摄与临场</div>
+<a href="vr180.html">VR180 拍摄与回放</a>
+<a href="world.html">Vision Pro 图传</a>
+<a href="rc.html">RC 实时临场</a>
+<a href="generative.html">生成式 VR180</a>
+<div class="group">调研与资料</div>
+<a href="research.html">场景与试点</a>
+<a href="cv-cameras.html">视觉双目相机</a>
+<a href="depth-models.html">4K 深度模型</a>
+<a href="vr-cameras.html">VR180 相机图鉴</a>
+<a href="stream.html">图传设备与链路</a>
+<a href="sources.html">资料与下载</a>
+</nav></details>
+<article id="content">
+<div class="kicker">项目<i></i>原型验证</div>
+<h1>Dhow Eyes</h1>
+<p class="intro">给机器人一双能测距的眼睛。优先验证 20–100 cm 内的操作定位和行走防抖，再复用同一套双目采集做 VR180 拍摄和 RC 实时临场。</p>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#next">下一轮实验</a><a href="#scope">三种用途</a><a href="#history">决策与证据</a></nav>
+
+<section class="record"><div class="recordtop"><span>原装 Q3U · Mac 短测</span><time>2026.12.19</time></div>
+<div class="numbers"><div><b>8,344 帧</b>14 段分次采集</div><div><b>24 fps</b>4K / 7K 合图</div><div><b>59.5 ms</b>4K 解码可用 P95</div><div><b>141.4 ms</b>7K 解码可用 P95</div></div>
+<p>USB 已传回双鱼眼 HEVC、曝光与 IMU。延迟取自两段同屏测试，从逻辑帧时间戳计至 Mac 硬解可用。原机两眼朝向相反，未检出固定整帧错位。逐眼曝光时差和同向测深待验。</p>
+<a href="q3u.html#capture">查看实测数据与失败记录 →</a></section>
+<h2 id="next">下一轮先做什么</h2>
+<ol class="route">
+<li><b>拆机前留样</b><p>录静置、三轴转动、横摇、主动转头和步行。留存原码流与逐样本 IMU，复测 Ubuntu 断网 USB 接入。<a href="stereo.html#start">S0–S4 清单</a> · <a href="tests.html#q3u">接入验收</a></p></li>
+<li><b>两眼改为同向</b><p>保留完整光学模组，做可逆改装，目标基线约 65 mm。重标双眼与 IMU，先排除眼序、时差和安装偏差。<a href="q3u.html#handoff">改装与复测</a> · <a href="prototype.html#budget">¥3,000 预算</a></p></li>
+<li><b>先定位杯柄，再测移动</b><p>用 Fast-FoundationStereo 跑粗匹配，仅在夹爪接触处恢复原图细节。用独立几何测量验精度，与 RealSense 对照空洞和噪声。<a href="tests.html#near">近场实验</a> · <a href="tests.html#e02">行走防抖</a></p></li>
+</ol>
+<h2 id="scope">三种用途，共用一份原片</h2>
+<div class="use">
+<section><h3>机器人视觉</h3><p>采集与在线推理共用时间轴。稳定画面选点后，映回同帧校正图测距。深度失效时拒绝定位。</p>
+<div><a href="design.html">采集与对时</a><a href="fisheye-depth.html">双目深度</a><a href="stereo.html">双目防抖</a><a href="sys1.html">Sys1 接口</a></div></section>
+<section><h3>VR180 拍摄</h3><p>保留未拼接原片，离线校正并导出立体视频。用近景遮挡与远景水平线检查头显回看。</p>
+<div><a href="vr180.html">拍摄与回放</a><a href="vr-cameras.html">设备图鉴</a></div></section>
+<section><h3>RC 实时临场</h3><p>从车上观察坡度、石块和前轮。先跑通局域网原画，分别测画面延迟和转头响应。</p>
+<div><a href="rc.html">低速试车方案</a><a href="world.html">Vision Pro 图传</a></div></section>
+</div>
+<p class="experiment"><b>观看实验 · 生成式 VR180</b>　用 Q3U 单目和 RTX 5090 连续换提示词，再验证双眼一致性。编辑效果只给观看者，机器人和驾驶端始终取原始观测。<a href="generative.html#demo">单目变身实验 →</a></p>
+<h2 id="history">决策与证据</h2>
+<div class="jump"><a href="log.html#depth"><span class="indexno">01</span><span><b>12.21　明确深度数据来源</b><small>仿真提供几何真值，实拍双目筛选伪标签，首轮不添置扫描仪。</small></span><span class="arrow">→</span></a><a href="log.html#dec19"><span class="indexno">02</span><span><b>12.19　Q3U 取流与改装决定</b><small>查看采集、曝光、IMU、局域网图传和生成式实验的记录。</small></span><span class="arrow">→</span></a><a href="d1.html#gate"><span class="indexno">03</span><span><b>什么时候考虑自研 D1</b><small>先识别硬件限制，再看外部试点与供应商样片。</small></span><span class="arrow">→</span></a></div><p class="related"><a href="prd.html">产品需求</a><a href="tests.html">实验门槛</a><a href="sources.html">资料与下载</a><a href="log.html">全部进展</a></p>
+<nav class="pages" aria-label="翻页"><a href="../">← 全部项目</a><a href="#main">回到顶部</a><a href="prd.html">产品需求 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW EYES　/　项目记录</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>

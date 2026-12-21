@@ -8,16 +8,51 @@
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
+
+<link rel="stylesheet" href="eyes.css">
+<script defer src="eyes.js"></script>
 </head>
-<body>
-<a class="skip-link" href="#main">跳到正文</a>
+<body class="eyes" data-page="log">
+<a class="skip-link" href="#content">跳到正文</a>
 <header class="top wrap"><a class="wordmark" href="../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
-<div class="crumb"><a href="../">项目记录</a><i>/</i>Dhow Eyes</div></header>
+<div class="crumb"><a href="../">项目记录</a><i>/</i><a href="index.html">Dhow Eyes</a></div></header>
 <main class="wrap" id="main"><div class="layout">
-<details open class="side"><summary>目录　/　进展记录</summary><nav aria-label="文档目录"><div class="group">项目</div><a href="index.html">项目概览</a><a href="log.html" aria-current="page">进展记录</a><a href="q3u.html">Q3U 改装前实测</a><div class="group">调研</div><a href="research.html">场景与调研</a><a href="research.html#vr180">VR180 相机</a><a href="cv-cameras.html">计算机视觉双目相机</a><a href="depth-models.html">4K 双目深度估计</a><a href="research.html#examples">图传调研</a><div class="group">产品定义</div><a href="prd.html">产品需求</a><a href="prototype.html">原型与预算</a><a href="d1.html">D1 硬件与算法</a><div class="group">技术方案</div><a href="design.html">系统与模块设计</a><a href="stereo.html">双目防抖</a><a href="fisheye-depth.html">双目深度</a><a href="sys1.html">Sys1 接口</a><a href="world.html">VP 图传与魔幻世界</a><a href="generative.html">生成式 VR180</a><div class="group">验证</div><a href="tests.html">实验与验收</a><a href="sources.html">资料索引</a></nav></details>
-<script defer src="../nav.js"></script>
-<article><div class="kicker">DHOW EYES　/　V0.1</div><h1>进展记录</h1><p class="intro">按时间倒序记录已做的决定、依据和未解决的问题。</p>
-<h2 id="edit">2026.12.19　生成式 VR180 与无线图传</h2><p>在 VR180 影像和远程临场中增加生成式编辑。先测<a href="generative.html#pilot">人物变身</a>，保留离线与实时两种路径。补充<a href="generative.html#survey">云端与本地模型调研</a>、<a href="research.html#wireless">上行与分区图传预算</a>。尚未调用付费服务或实测头显效果。</p><h2 id="d1">2026.12.19　D1 硬件目标与防抖实验</h2><p><a href="d1.html">D1 询价草案</a>按机内录像、在线压缩和未压缩采集拆分规格。先用 Q3U 录制<a href="stereo.html#start">改装前基线</a>，再按<a href="tests.html#e02">五组回放</a>分离逐行补偿、观看平滑和主动转向的影响。尚无防抖增益或 D1 样机结论。</p>
+<details open class="side"><summary>目录<span>进展记录</span></summary><nav aria-label="项目目录">
+<div class="group">项目</div>
+<a href="index.html">项目概览</a>
+<a href="prd.html">产品需求</a>
+<a href="log.html" aria-current="page">进展记录</a>
+<a href="tests.html">实验与验收</a>
+<div class="group">样机与系统</div>
+<a href="prototype.html">原型与预算</a>
+<a href="q3u.html">Q3U 改装前实测</a>
+<a href="design.html">采集、对时与回放</a>
+<a href="d1.html">D1 硬件与算法</a>
+<div class="group">机器人视觉</div>
+<a href="fisheye-depth.html">双目深度</a>
+<a href="stereo.html">双目防抖</a>
+<a href="sys1.html">Sys1 接口</a>
+<div class="group">拍摄与临场</div>
+<a href="vr180.html">VR180 拍摄与回放</a>
+<a href="world.html">Vision Pro 图传</a>
+<a href="rc.html">RC 实时临场</a>
+<a href="generative.html">生成式 VR180</a>
+<div class="group">调研与资料</div>
+<a href="research.html">场景与试点</a>
+<a href="cv-cameras.html">视觉双目相机</a>
+<a href="depth-models.html">4K 深度模型</a>
+<a href="vr-cameras.html">VR180 相机图鉴</a>
+<a href="stream.html">图传设备与链路</a>
+<a href="sources.html">资料与下载</a>
+</nav></details>
+<article id="content">
+<div class="kicker">项目<i></i>按日期归档</div>
+<h1>进展记录</h1>
+<p class="intro">按时间倒序记录已做的决定、依据和未解决的问题。</p>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#depth">深度数据</a><a href="#edit">生成式 VR180</a><a href="#d1">D1 与防抖</a><a href="#world">头显图传</a><a href="#dec19">Q3U 实测</a><a href="#part-6">检查 USB</a><a href="#design">系统评审</a><a href="#q3u">原型选型</a><a href="#part-9">场景调研</a><a href="#part-10">待验证</a></nav>
+
+<h2 id="depth">2026.12.21　深度数据与首轮验收</h2>
+<p>首轮不增加扫描设备。分开保存<a href="fisheye-depth.html#sim">仿真真值</a>和<a href="fisheye-depth.html#pseudo">实拍伪标签</a>，用独立量测检查绝对精度。改装前做成像、时序和 IMU 留样，同向改装后再做测深。下列早期记录保留当时的判断。</p><h2 id="edit">2026.12.19　生成式 VR180 与无线图传</h2><p>在 VR180 影像和远程临场中增加生成式编辑。先测<a href="generative.html#pilot">人物变身</a>，保留离线与实时两种路径。补充<a href="generative.html#survey">云端与本地模型调研</a>、<a href="stream.html#wireless">上行与分区图传预算</a>。尚未调用付费服务或实测头显效果。</p><h2 id="d1">2026.12.19　D1 硬件目标与防抖实验</h2><p><a href="d1.html">D1 询价草案</a>按机内录像、在线压缩和未压缩采集拆分规格。先用 Q3U 录制<a href="stereo.html#start">改装前基线</a>，再按<a href="tests.html#e02">五组回放</a>分离逐行补偿、观看平滑和主动转向的影响。尚无防抖增益或 D1 样机结论。</p>
 <h2 id="world">2026.12.19　Vision Pro 图传与生成式渲染</h2><p>新增 <a href="world.html">World Engine 实验方案</a>。改装前用单眼验证局域网原画直通和 RTX 5090 重绘。改装后再用真实视差合成立体画面，分别测量画面延迟和转头响应。头显和生成链路尚未实测。</p>
 <h2 id="dec19">2026.12.19　双鱼眼接入与近距离操作</h2>
 <p>实测机仍是原装 360° 前后布局。确定采用可逆同向改装，目标基线约 65 mm。将 1 米内操作列为接下来的首要验证场景，保留行走防抖与 VR180 回看。</p>
@@ -26,9 +61,11 @@
 <li><a href="q3u.html#lens">几何</a>　从 7 份媒体记录获得一致的逐镜头参数。保留原厂数据作初值，改装后重标双目和 IMU 外参。</li>
 <li><a href="depth-models.html#estimate">点云质量</a>　7K 在 1 m 处约 7.2 mm 是 0.5 px 视差误差假设下的估算。对照试验另测空洞、噪声与错误补全。</li>
 <li><a href="fisheye-depth.html#focus">模型</a>　先用预训练权重和外部视点调度。只有实测暴露瓶颈后才评估专项训练。</li></ul>
-<h2>2026.12.18　检查原装机 USB 接口</h2><p>初次连接仅出现 MTP，未枚举 UVC。次日开启开发调试后确认 ADB 通路。未刷机、升级固件或修改原厂应用。</p>
-<h2 id="design">2026.12.13　模块设计评审</h2><p><a href="design.html">系统与模块设计</a> 已整理。统一记录左右曝光时刻、会话帧号和标定版本。稳定图选点须映回校正左图取深度。<a href="tests.html#latency">接入、定位、Sys1 和头显分别计时</a>，所有指标待实测。</p><h2 id="q3u">2026.12.13　首代原型选定 Q3U</h2><p>二手改装整机报价 ¥2,200，首轮预算 ¥3,000。已确定机型，尚未验机。软件优先自研，VRadical 仅作可行性参考。</p><ul><li>机器人采集和在线推理优先。先索取原片验证标定与时间轴，再分别测试 Wi‑Fi 和 USB。</li><li>首轮放宽 100 ms 要求，暂以 200 ms 评估低速场景的采集到主机可用时间。头显显示、机器人定位另测。</li><li>12 月 13 日尚无 USB 实测。12 月 19 日已读到合图和 IMU，两者的时间偏差待验。若只能录像，转做离线深度、VR180 或转卖。</li></ul><p><a href="prototype.html">选型与预算</a>　<a href="tests.html#q3u">首轮接入测试 →</a></p><h2>2026.12.06　场景与技术调研</h2><ul><li>首要场景为机器人行走时的双目感知。VR 拍摄验证画质，RC 直播验证振动和延迟。</li><li>改装 QooCam 3 Ultra 是候选样机之一。标称基线 65 mm，实际值需要重新标定。</li><li>保留原始观测与稳定视图两路输出。第一轮固定安装，暂缓云台和机械遥操作。</li><li>先用同一段原片对照评估，再决定是否投入专用硬件。</li></ul><p><a href="research.html#examples">局域网实时图传调研</a>　已整理产品规格与本机回环记录，硬件和协议尚未选定。</p><h2>待验证</h2><table><thead><tr><th>编号</th><th>问题</th><th>下一份记录</th></tr></thead><tbody><tr><td data-col="编号">E01</td><td data-col="问题">能否持续获得左右画面、曝光时间与 IMU？</td><td data-col="下一份记录"><a href="q3u.html">Mac 短测部分完成</a>。补光学时差、连续热测和 Ubuntu 复验。</td></tr>
+<h2 id="part-6">2026.12.18　检查原装机 USB 接口</h2><p>初次连接仅出现 MTP，未枚举 UVC。次日开启开发调试后确认 ADB 通路。未刷机、升级固件或修改原厂应用。</p>
+<h2 id="design">2026.12.13　模块设计评审</h2><p><a href="design.html">采集、对时与回放</a> 已整理。统一记录左右曝光时刻、会话帧号和标定版本。稳定图选点须映回校正左图取深度。<a href="tests.html#latency">接入、定位、Sys1 和头显分别计时</a>，所有指标待实测。</p><h2 id="q3u">2026.12.13　首代原型选定 Q3U</h2><p>二手改装整机报价 ¥2,200，首轮预算 ¥3,000。当天已确定机型，尚未验机。软件优先自研，VRadical 仅作可行性参考。</p><ul><li>机器人采集和在线推理优先。先索取原片验证标定与时间轴，再分别测试 Wi‑Fi 和 USB。</li><li>首轮放宽 100 ms 要求，暂以 200 ms 评估低速场景的采集到主机可用时间。头显显示、机器人定位另测。</li><li>12 月 13 日尚无 USB 实测。12 月 19 日已读到合图和 IMU，两者的时间偏差待验。若只能录像，转做离线深度、VR180 或转卖。</li></ul><p><a href="prototype.html">选型与预算</a>　<a href="tests.html#q3u">首轮接入测试 →</a></p><h2 id="part-9">2026.12.06　场景与技术调研</h2><ul><li>首要场景为机器人行走时的双目感知。VR 拍摄验证画质，RC 直播验证振动和延迟。</li><li>改装 QooCam 3 Ultra 是候选样机之一。标称基线 65 mm，实际值需要重新标定。</li><li>保留原始观测与稳定视图两路输出。第一轮固定安装，暂缓云台和机械遥操作。</li><li>先用同一段原片对照评估，再决定是否投入专用硬件。</li></ul><p><a href="stream.html#examples">局域网实时图传调研</a>　已整理产品规格与本机回环记录，硬件和协议尚未选定。</p><h2 id="part-10">待验证</h2><table><thead><tr><th>编号</th><th>问题</th><th>下一份记录</th></tr></thead><tbody><tr><td data-col="编号">E01</td><td data-col="问题">能否持续获得左右画面、曝光时间与 IMU？</td><td data-col="下一份记录"><a href="q3u.html">Mac 短测部分完成</a>。补光学时差、连续热测和 Ubuntu 复验。</td></tr>
 <tr><td data-col="编号">E02</td><td data-col="问题">防抖后定位是否更可靠？</td><td data-col="下一份记录">各路线的原始与稳定视图对照。</td></tr>
 <tr><td data-col="编号">E03</td><td data-col="问题">外部团队是否愿意采用？</td><td data-col="下一份记录">接入人时、现有替代成本、试点条件。</td></tr>
 </tbody></table><p><a href="tests.html">查看验收口径 →</a></p>
-<nav class="pages" aria-label="翻页"><a href="index.html">← 项目概览</a><a href="q3u.html">Q3U 改装前实测 →</a></nav></article></div><footer class="foot"><span>DHOW / PROJECT</span><time datetime="2026-12-19">2026.12.19</time></footer></main></body></html>
+<nav class="pages" aria-label="翻页"><a href="prd.html">← 产品需求</a><a href="#main">回到顶部</a><a href="tests.html">实验与验收 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW EYES　/　项目记录</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>
