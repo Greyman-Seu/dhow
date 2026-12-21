@@ -2,107 +2,145 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="D07 通过多轮交错序列和特殊标记，把可选观测、文本与位置预测、连续动作和视频前瞻接入共享主干。">
+<meta name="description" content="从有限模板、语言生成到两个专用解码器。">
 <title>模型架构与模板 · SageVLA-D07 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=4">
+<link rel="stylesheet" href="d07.css?v=5">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>目录　/　02　模型架构与模板</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
-<a href="index.html">01　想法与动机</a>
+<details class="side" open><summary>目录　/　02　模型架构与模板</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
+<a href="index.html">00　研究总览</a>
+<a href="intro.html">01　研究动机</a>
 <a href="method.html" aria-current="page">02　模型架构与模板</a>
-<a class="sub" href="#architecture">整体架构与特征读出</a>
-<a class="sub" href="#s2-1">2.1　统一输入接口</a>
-<a class="sub" href="#one-turn">单轮模板切换</a>
-<a class="sub" href="#s2-2">2.2　五类任务请求</a>
-<a class="sub" href="#physical">力觉与触觉文本</a>
-<a class="sub" href="#modes">工作模板与参数</a>
-<a class="sub" href="#s2-3">2.3　多模板输出</a>
-<a class="sub" href="#s2-4">2.4　多轮交互</a>
-<a href="training.html">03　数据与多轮训练</a>
-<a href="dexjoco.html">04　仿真评测</a>
-<a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机评测</a>
-<a href="papers.html">07　相关工作</a>
-<a href="datasets.html">08　数据与代码</a>
+<a class="sub" href="#architecture">整体架构</a>
+<a class="sub" href="#s2-1">输入接口</a>
+<a class="sub" href="#modes">八种模板</a>
+<a class="sub" href="#one-turn">框点三种用法</a>
+<a class="sub" href="#physical">物理文本</a>
+<a class="sub" href="#s2-2">Query与解码器</a>
+<a class="sub" href="#s2-3">读出对照</a>
+<a class="sub" href="#s2-4">T08完整交互</a>
+<a href="training.html">03　数据与训练</a>
+<a href="implementation.html">04　工程实现</a>
+<a href="experiments.html">05　实验与主对比</a>
+<a href="dexjoco.html">06　仿真基准</a>
+<a href="ablation.html">06b　消融与成本</a>
+<a href="real.html">07　真机实验</a>
+<a href="papers.html">08　相关工作</a>
+<a href="datasets.html">09　资源与下载</a>
 </nav></details>
-<article>
-<span class="kicker">02　/　METHOD　·　SageVLA-D07</span>
-<h1>一次定位、一次抓取，模型如何衔接？</h1>
-<p class="intro">一轮内，模型可以先判断目标，再预测边界框，最后生成动作。下一轮取得新观测，模型可以直接行动。两轮共用同一个多模态主干，输出顺序由本轮的预设模板决定。</p>
-<div class="quick"><a href="#architecture">架构图</a><a href="#one-turn">切换单轮模板</a><a href="#physical">力触觉文本</a><a href="#s2-4">多轮交互</a><a href="training.html#s3-2">多轮训练</a></div>
-<section id="architecture"><span class="kicker">MODEL　/　Sys1</span><h2>共享主干，分别解码文字、动作和视频</h2>
-<figure class="d07arch"><a href="d07-sys1.svg" target="_blank" rel="noopener" aria-label="在新标签查看 D07 架构原图"><img src="d07-sys1.svg" alt="三轮共用因果主干。当前轮先判断、定位，动作标记读取前缀，再由独立动作解码器生成轨迹。腕力与触觉均以文本进入主干。" width="1800" height="1270"></a><figcaption>图 2　展开中间一轮。绿色虚线表示可选的视觉前瞻路径。下方曲线仅示意动作段。<a href="d07-sys1.svg" target="_blank" rel="noopener">放大原图 ↗</a>　<a href="d07-sys1.svg" download>下载 SVG ↓</a></figcaption></figure>
-<p><b>共享前端。</b> 视觉主干编码图像。语言分词器处理指令、框或点的坐标，以及由传感器生成的短文本。因果注意力让当前位置看到此前的观测和输出。本体状态沿用独立的数值通道。</p>
-<p><b>标记读出。</b> 令 H 为主干隐藏状态，在动作和视频标记的位置集合 Iₐ、Iᵥ 上分别读取特征。标记用于定位，实际的动作值和视频像素另行解码。</p>
-<div class="formula"><code>Zₐ = H[Iₐ]　 Zᵥ = H[Iᵥ]</code><span>每轮按字段位置索引，分支可以省略。</span></div>
-<p><b>独立后端。</b> 语言头逐个预测文字与坐标。动作解码器根据 Zₐ 和本体状态生成连续臂手动作段。可选视频解码器从 Zᵥ 预测未来观测。若视频标记排在动作前，动作可利用该表征，无需等待视频像素生成。</p>
-<p class="fine">图示为目标架构。成对符号标出视频与动作特征的读取位置，内部不填真实动作或未来图像。具体词表、读出层和位置数仍待验证。首轮先接动作和文字分支。D0 原有上下文 K/V 作为<a href="training.html#s3-1">迁移对照</a>，当前不接力觉 Sys0。</p>
+<article><span class="kicker">02　/　METHOD　·　SageVLA-D07</span>
+<h1>从多轮交互到连续动作</h1>
+<p class="intro">机器人知道要取雨伞卡，却还不知道卡边是否已经露出。这个差别决定了它该继续推，还是开始捏取。D07 计划让同一个模型读懂前几轮发生了什么，按本轮模板判断、定位或直接行动，再根据执行结果更新下一次决策。</p>
+<p class="quick"><a href="#architecture">架构图</a><a href="#s2-4">多轮示例</a><a href="#modes">八种模板</a><a href="#one-turn">切换定位方式</a><a href="#physical">力触觉文本</a><a href="implementation.html#mask">实现与掩码</a></p>
+
+<section id="architecture"><span class="kicker">MODEL　/　SYS1</span><h2>同一套表征，哪些输出需要专用解码器？</h2>
+<figure class="d07arch"><a href="d07-sys1.svg?v=5" target="_blank" rel="noopener" aria-label="放大查看 D07 多轮交互与专用解码架构"><img src="d07-sys1.svg?v=5" width="1200" height="860" alt="历史、新观测和有限模板进入共享 VLM。语言层生成判断与坐标。两组 Query 分别连接视频与动作解码器。执行动作后，反馈进入下一轮。"></a><figcaption>图 2　D07 目标架构。橙色回路表示同一轮内回填模型生成的文字，绿色虚线表示可选前瞻路径，外圈表示跨轮物理反馈。<a href="d07-sys1.svg?v=5" target="_blank" rel="noopener">放大原图 ↗</a>　<a href="d07-sys1.svg?v=5" download>下载 SVG ↓</a></figcaption></figure>
+<p><strong>共享主干。</strong>图像经视觉编码，指令、历史输出和可选传感器短句经过分词，在同一条因果序列中交错排列。VLM 原有语言层自回归生成 Text、VQA 答案、任务判断 Think、运动推理 Motion 以及 BBox 与 Point 坐标文本。短 CoT 和定位均沿用这条语言路径。</p>
+<p><strong>只新增两个专用 Head。</strong>Action Head 将一组读出特征和当前数值本体状态变为连续臂手动作。Video Head 将另一组特征解码为短期未来视觉表示。先验证语言与动作，再接入视频。首阶段只研究 Sys1，沿用常规控制器，关闭高频力觉 Sys0。</p>
+<p class="fine">共享 VLM 与任务解码器的连接借鉴 VisionLLM v2 的 Super Link，并行动作预测已有 OpenVLA-OFT 等先例。<sup><a href="datasets.html#ref38">[38]</a><a href="datasets.html#ref39">[39]</a><a href="datasets.html#ref40">[40]</a><a href="datasets.html#ref41">[41]</a></sup>D07 要验证的是这种读出在多轮控制下能保留多少信息，能否支撑同一权重下的配置切换。<a href="papers.html">已有实现与设计边界 →</a></p>
 </section>
-<section id="s2-1"><span class="kicker">2.1　/　统一输入接口</span><h2>用一个接口描述一次调用</h2>
-<div class="formula"><code>Yₜ = πθ(Cₜ, rₜ)</code><span>Cₜ = [b₁, …, bₙ₍ₜ₎]　·　rₜ 为本轮请求</span></div>
-<p>一个输入块 b 包含内容、模态、来源、时间与适用范围。块数和每块长度都可变，受上下文预算约束。请求 r 决定输出的含义、形状和解码方式。接口允许调用方按需组合输入。模型能否读懂训练时没见过的组合，需要通过留出实验验证。</p>
-<div class="chips"><span>历史帧与过去输出</span><span>当前多视角</span><span>局部特写</span><span>框或点</span><span>力触觉文本</span><span>本体状态</span></div>
-<p>同一坐标有三种身份。外部给定的目标框属于输入，单独请求定位时框是最终答案，在定位后抓取时框是模型自己的中间输出。记录视角、源帧、裁剪窗口和坐标系。用当前帧上的预测框重新裁图，需要新的输入步骤及额外计算。</p>
+
+<section id="s2-1"><span class="kicker">2.1　/　统一输入接口</span><h2>一次调用能看到什么？</h2>
+<div class="formula"><code>Yₜ = πθ(Cₜ, rₜ)</code><span>Cₜ 为截至当前可见的输入块，rₜ 为本轮请求。</span></div>
+<p>每个块记录内容、模态、来源、观测时间和适用范围。按物理时间保留历史观测、指令及修订、模型已生成的判断与预测、实际执行段和反馈，再追加本轮新观测。修订指令从到达时生效，旧指令保留历史身份。当前状态按本体规格归一化，数值通道送入动作解码器。</p>
+<p><strong>一轮从新证据开始。</strong>在同一张图上先生成 Think，再生成 BBox，最后读出 Action，仍是一轮。若运行器根据预测框重新裁出高清图，新图进入序列时开启下一轮，即使机器人尚未移动。定位、裁剪与第二次调用的时间一并计入。</p>
+<p>请求给出预定义模板和参数。单轮可以只看当前画面，也可以附带采样的视频历史。多轮则显式保留先前的请求、输出和执行记录。对照时另把同样的证据展平成单轮输入，再固定监督点数量比较末轮与逐轮训练，分开估计信息量和组织方式的作用。<a href="experiments.html#h1">H1 对照 →</a></p>
 </section>
-<section id="one-turn"><span class="kicker">ONE TURN</span><h2>同一个框可以放在输入端，也可以由模型生成</h2>
-<figure class="example switchD"><figcaption><b>同一张图，切换输出模板</b><span>切换示例 · 不调用模型</span></figcaption><fieldset><legend>同一张图，切换输出模板</legend><input type="radio" name="variant" id="variant0" checked><label for="variant0">先定位再行动</label><input type="radio" name="variant" id="variant1"><label for="variant1">外部给框</label><input type="radio" name="variant" id="variant2"><label for="variant2">仅定位</label><div class="case variant0"><pre>输入   &lt;image&gt;腕视图 W₀&lt;/image&gt;  取出与样卡相同的卡片
-请求   Think → BBox → Action
-输出   &lt;think&gt;目标是雨伞卡&lt;/think&gt;
+
+<section id="modes"><span class="kicker">CONFIGURATION　/　有限模板</span><h2>观察范围和输出顺序分别设置</h2>
+<p><code>history_length</code> 限定历史图像数，不含当前图。<code>history_stride</code> 规定候选历史图像的采样步长。<code>history_turns</code> 限定保留的历史交互轮数。组装后按源帧去重，核对跨轮可见的总图数，记录真实时间跨度。<code>use_wrist</code> 和 <code>use_crop</code> 决定是否加入腕视图及局部图。<code>use_force_text</code>、<code>use_tactile_text</code> 各自控制一种物理观测。</p>
+<p><code>template_id</code> 选择有序输出。下表的证据是典型用法，历史、特写和腕视图均可独立配置。所有动作请求都使用当前本体状态。CE 监督语言字段，FM 监督连续动作的流匹配速度，MSE 监督前瞻视觉特征。每轮只对存在且有效的目标计损失。</p>
+<table><thead><tr><th scope="col">模板</th><th scope="col">典型证据</th><th scope="col">输出及部署次序</th><th scope="col">监督</th></tr></thead><tbody>
+<tr><td data-col="模板">Direct</td><td data-col="典型证据">当前场景，或另加历史</td><td data-col="输出及部署次序">Action，直接读动作 Query</td><td data-col="监督">FM</td></tr>
+<tr><td data-col="模板">Grounding</td><td data-col="典型证据">指定源视图</td><td data-col="输出及部署次序">BBox → Action，用预测框定位</td><td data-col="监督">CE + FM</td></tr>
+<tr><td data-col="模板">Task</td><td data-col="典型证据">参考图、历史与指令</td><td data-col="输出及部署次序">Think → Action，判断目标与进度</td><td data-col="监督">CE + FM</td></tr>
+<tr><td data-col="模板">Precision</td><td data-col="典型证据">历史与当前细节</td><td data-col="输出及部署次序">Think → BBox → Action</td><td data-col="监督">CE + FM</td></tr>
+<tr><td data-col="模板">Motion</td><td data-col="典型证据">当前接触区与障碍</td><td data-col="输出及部署次序">Motion → Action，预测运动意图</td><td data-col="监督">CE + FM</td></tr>
+<tr><td data-col="模板">Full</td><td data-col="典型证据">任务进展与局部几何</td><td data-col="输出及部署次序">Think → Motion → Action</td><td data-col="监督">CE + FM</td></tr>
+<tr><td data-col="模板">Foresight</td><td data-col="典型证据">当前场景与近期变化</td><td data-col="输出及部署次序">Video → Action，先读视频 Query</td><td data-col="监督">MSE + FM</td></tr>
+<tr><td data-col="模板">Understanding</td><td data-col="典型证据">问题和指定帧</td><td data-col="输出及部署次序">按请求返回 Text、BBox 或 Point，结束本轮</td><td data-col="监督">CE</td></tr>
+</tbody></table>
+<p>Task Reasoning 对应 <code>&lt;think&gt;</code>，Motion Reasoning 对应 <code>&lt;motion&gt;</code>。Full 固定包含这两段，History 与 Crop 只改变输入。原先同时打开长历史、特写、定位及两级推理的全量配置单列为扩展。<a href="experiments.html#h2">H2 如何选择全局与按任务配置 →</a></p>
+<div class="note teal"><b>配置选择的权限</b><p>开发集冻结候选表和选择规则。可让 GPT 从白名单返回一个配置编号，运行器查表取得模板与参数，拒绝其他内容。选择器不提供目标、坐标、判断、运动策略或程序。记录选择时延和违规率。模型自主选择留作独立扩展，现场生成取数程序属于 Dhow S1 的研究范围。</p></div>
+</section>
+
+<section id="one-turn"><span class="kicker">ONE TURN　/　空间指代</span><h2>同一个坐标可以有三种身份</h2>
+<figure class="example switchD"><figcaption><b>同一张腕视图，切换请求</b><span>静态示例 · 不调用模型</span></figcaption><fieldset><legend>切换定位方式</legend><input type="radio" name="variant" id="variant0" checked><label for="variant0">先定位再行动</label><input type="radio" name="variant" id="variant1"><label for="variant1">外部给框</label><input type="radio" name="variant" id="variant2"><label for="variant2">仅定位</label><div class="case variant0"><pre>输入   &lt;image&gt;腕视图 W₀&lt;/image&gt;  取出与样卡相同的卡片
+请求   Precision
+生成   &lt;think&gt;目标是雨伞卡&lt;/think&gt;
        &lt;bbox&gt;[0.12, 0.31, 0.43, 0.68]&lt;/bbox&gt;
-       &lt;action&gt;&lt;/action&gt;</pre><p>模型在同一轮预测归一化坐标，再由动作标记读取前面的结果。不向环境索取新图像。</p></div>
+插入   &lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</pre><p>框是中间预测。同一轮内，动作 Query 能看到模型自己的判断与坐标，沿用已编码的图像。</p></div>
 <div class="case variant1"><pre>输入   &lt;image&gt;腕视图 W₀&lt;/image&gt;  取出框内的卡片
        &lt;bbox&gt;[0.12, 0.31, 0.43, 0.68]&lt;/bbox&gt;
-请求   Action
-输出   &lt;action&gt;&lt;/action&gt;</pre><p>框来自外部，只供模型读取。若外部给出正确目标框，需单列提示条件，不能与自主定位混报。</p></div>
+请求   Direct
+插入   &lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</pre><p>框是外部给定条件。人工正确框只作上界，单列提示来源。该框不再作为本轮预测目标。</p></div>
 <div class="case variant2"><pre>输入   &lt;image&gt;腕视图 W₀&lt;/image&gt;  标出雨伞卡
-请求   BBox
-输出   &lt;bbox&gt;[0.12, 0.31, 0.43, 0.68]&lt;/bbox&gt;</pre><p>本轮只返回框。指定 Point 时返回图像坐标点，不生成任何执行命令。</p></div>
-</fieldset></figure><p class="fine">坐标为示例，按 W₀ 的宽高归一化，顺序为左、上、右、下。示例省略共享的任务历史。&lt;think&gt; 表示可核验的短判断，可由模板省略。</p>
+请求   Understanding / BBox
+生成   &lt;bbox&gt;[0.12, 0.31, 0.43, 0.68]&lt;/bbox&gt;</pre><p>框是最终答案。指定 Point 时只返回一个坐标点。两种请求都不会下发动作。</p></div></fieldset></figure>
+<p>BBox 与 Point 均可作外部输入、中间预测或最终文本。上例省略历史与本体状态。坐标以指定图像左上角为原点，向右为 x，向下为 y，按宽高归一化到 [0,1]。框为 [左, 上, 右, 下]，点为 [x, y]。记录源帧、相机和裁剪缩放变换，映回原图后计分。将预测点再用于动作须预登记相应模板。</p>
 </section>
-<section id="s2-2"><span class="kicker">2.2　/　五类任务请求</span><h2>五类请求如何共享一段记录？</h2>
-<p>以下沿用“只夹合两次”的历史。标记名称、输出格式和前瞻时距是候选接口示例，尚未写入模型词表。</p>
-<table><thead><tr><th scope="col">请求</th><th scope="col">以夹钳为例</th><th scope="col">首选监督与读出</th></tr></thead><tbody><tr><td data-col="请求">Action</td><td data-col="以夹钳为例">接下来怎样运动？继续夹合一次。</td><td data-col="首选监督与读出">读出连续动作片段，按有效维度监督末端与手指命令。</td></tr><tr><td data-col="请求">Foresight</td><td data-col="以夹钳为例">沿示教动作执行一小段后，夹钳将处于什么状态？</td><td data-col="首选监督与读出">用未来固定时距的视觉特征监督。若动作是条件，单独声明条件来源。</td></tr><tr><td data-col="请求">BBox</td><td data-col="以夹钳为例">当前腕视图中，夹钳的工作端在哪里？</td><td data-col="首选监督与读出">输出指定图像坐标系中的框，先测试自回归坐标表示。</td></tr><tr><td data-col="请求">Text Reasoning</td><td data-col="以夹钳为例">还差几次？答“还差一次，已完成两次”。</td><td data-col="首选监督与读出">监督简短、可核验的答案和依据。无需在每次控制前生成文字。</td></tr><tr><td data-col="请求">Goal Image</td><td data-col="以夹钳为例">达到目标时，工具和手应呈现什么关系？</td><td data-col="首选监督与读出">用完成阶段的目标视图或其表示监督。单张终态图无法证明夹合次数。</td></tr></tbody></table>
-<p class="fine">Foresight 关注短期演化，Goal Image 表达目标状态。前者可以预测错误走向，后者定义期望结果。两者作为标签时都要与当前输入隔离。</p>
+
+<section id="physical"><span class="kicker">OBSERVATIONS　/　可选物理文本</span><h2>传感器给事实，模型判断该怎样动</h2>
+<p>把传感器摘要作为本轮新增观测，在需要时自动生成。力和触觉共用 VLM 分词器，无需操作者改写初始指令，也不增加专用编码器。</p>
+<pre>&lt;force&gt;夹爪坐标系下当前主受力方向为 +X。
+过去 0.5 秒，Fx 从 +0.8 N 增至 +3.2 N，增加 2.4 N。&lt;/force&gt;
+&lt;tactile&gt;过去 0.3 秒，食指接触面积减小，
+拇指法向力保持稳定。&lt;/tactile&gt;</pre>
+<p>这是输入示意。程序只能报告已测事实。“可能发生卡滞”属于模型的任务判断，“回撤并重新对准”属于运动推理。两者都不能由传感器摘要或裁判标签代填。</p>
+<p>校准腕力零点，变换到夹爪系，只取本轮截止前已采集且已到达的数据。趋势阈值在开发阶段锁定。无面积传感能力时只报告可测的指尖力。关闭则省略，开启但缺测、过期或坐标未知则标记不可用，不补零。真机主表关闭这两项，另做<a href="real.html#contact">接触诊断</a>。<a href="training.html#signals">摘要与泄漏检查 →</a></p>
 </section>
-<section id="physical"><span class="kicker">PHYSICAL OBSERVATIONS</span><h2>当前的力从哪里来，过去发生了什么变化？</h2>
-<p>初始指令只给目标和要求，例如“轻放零件”。操作过程中，数据管线读取截至当前的传感器窗口，自动把观测写成短句。<strong>力觉和触觉都走语言分词器</strong>，不训练专用力觉或触觉编码器，也不要求操作者逐轮写提示。</p>
-<pre>&lt;force&gt;夹爪坐标系下，当前主受力方向为 +X。
-过去 0.5 秒，Fx 从 +0.8 N 增至 +3.2 N。&lt;/force&gt;
-&lt;tactile&gt;拇指与食指持续接触。
-过去 0.3 秒，食指接触面积减小。&lt;/tactile&gt;</pre>
-<p>上面是输入示意。模型可在后续状态字段中给出“接触可能不稳”的判断，在运动字段中提出调整方案。传感器摘要不提供滑移标签、成功标志或下一步动作。</p>
-<p>用 <code>use_force_text</code> 与 <code>use_tactile_text</code> 独立控制两类文字。关闭时省略该字段，开启时按当前窗口更新。没有面积传感的硬件只报告可测的指尖力。<a href="training.html#signals">查看时间窗和缺测处理</a>。</p>
+
+<section id="s2-2"><span class="kicker">2.2　/　特殊标记与并行读出</span><h2>从主干的哪些位置取特征？</h2>
+<p>以下是 R1 目标方案的建议初值，均待实现与实测。运行器在模板规定的位置写入动作或视频边界标记与可学习的 Query，二者均不计语言损失。边界标记只表示类型和范围，索引只指向内部的 Query。当前示教动作、未来帧和它们的编码均不能填入这些位置。</p>
+<pre>&lt;action&gt;[QA1] … [QA16]&lt;/action&gt;
+&lt;video&gt;[QV1] … [QV8]&lt;/video&gt;</pre>
+<p>这两行分别说明两种块的格式。动作、视频各建独立的可学习嵌入表，形状为 [16,D] 和 [8,D]，按均值 0、标准差 0.02 的高斯分布初始化。每轮重复使用相应表，沿真实序列分配位置。Query 数量与预测时长可以独立调整。</p>
+<div class="formula"><code>Zₐ = H[Iₐ]</code><code>Zᵥ = H[Iᵥ]</code><span>此处 H 指 VLM 最后一层经 final norm 后的隐藏态。</span></div>
+<p>主干输出形状为 [B,L,D]。B 是批大小，L 是填充后的长度，D 是主干宽度。按样本、轮次和该轮 Query 的位置收集特征，每类读出分别过 LayerNorm 和 Linear，将 D 映射为 512。Rₐ、Rᵥ 分别统计全批有效动作轮和视频轮。空分支跳过。</p>
+<table><thead><tr><th scope="col">模块</th><th scope="col">输入</th><th scope="col">输出与训练目标</th></tr></thead><tbody>
+<tr><td data-col="模块">Action Head</td><td data-col="输入">Zₐ [Rₐ,16,D] 投影后为 [Rₐ,16,512]，另接本体状态 [Rₐ,P]。</td><td data-col="输出与训练目标">生成 [Rₐ,16,A] 的连续动作段。训练另传带噪动作 xₜ 和流时间 t，预测同形状速度。</td></tr>
+<tr><td data-col="模块">Video Head</td><td data-col="输入">Zᵥ [Rᵥ,8,D] 投影后为 [Rᵥ,8,512]。</td><td data-col="输出与训练目标">预测 [Rᵥ,4,16,768]。未来第 1 至 4 个控制步各取一帧，将冻结视觉教师的特征池化为每帧 4 × 4 格。</td></tr>
+</tbody></table>
+<p>P、A 由本体状态及动作适配表决定。建议动作解码器先用 4 层、8 个注意力头、宽度 512，推理从噪声做 10 步 Euler 积分。动作块长 H = 16，最多执行 K = 4 步。若实际只执行了 e 步，下一轮只把这 e 步写入执行记录，未用尾段保留在预测日志。视频分支先回归视觉特征，像素重建另行评估。<a href="implementation.html#rollout">推理与缓存 →</a></p>
+<h3>并行的边界取决于条件依赖</h3>
+<ul>
+<li><strong>块内并行。</strong>运行器一次插入整组 Query 嵌入，标准因果掩码允许每个位置看前缀和截至自身的同块位置。各层可整块计算，无需逐个生成 Query 或动作值。块内双向注意力仅作扩展。</li>
+<li><strong>独立分支。</strong>若两项预测只依赖同一前缀，令动作块与视频块相互不可见，边界标记也遵守该约束。可将两条分支放在同一个批次里，或在同一序列上用分块掩码，两路解码器取到各自的特征后并行运行。</li>
+<li><strong>依赖前文。</strong>Precision 先自回归完成判断与框，再放动作块。Foresight 先排视频块、后排动作块，仅允许后者读前者。两块可在带因果掩码的一次主干前向中求值，动作利用在先视频位置的上下文表征，无需等待像素解码。若改用解码后的预测图，则须等生成、重编码后才能继续决策。</li>
+</ul>
+<div class="note"><b>训练条件与部署一致</b><p>教师强制只在语言监督路径内使用。动作和视频路径要从原始可见证据及模型自生成字段构造独立前缀，不能共享含真实答案的隐藏态或 K/V。每个有效轮次按请求分别计损失。固定输入和噪声，改写未来或目标标签，当前推理结果应保持不变。<a href="implementation.html#mask">Attention Mask 与 Loss Mask →</a></p></div>
+<details class="abstract"><summary>五种任务请求怎样复用一段夹钳记录？</summary>
+<p>设目标是恰好夹合三次，目前已经完成两次。Action 要求预测下一段动作。BBox 指定当前腕视图的钳口框。Text Reasoning 回答“已夹两次，还差一次”。三种任务共享可见历史，按可用标签分别监督。</p>
+<p>Foresight 预测近期视觉变化，记录任何额外动作条件的来源。Goal Image 描述期望终态，建议复用 Video Head，只对最后一帧的所有空间位置计算目标图损失，可另设目标图请求。两类视觉标签都与可见条件隔离。旧版 Motion → Video → Action 可作独立登记的组合扩展，先生成运动文字再走前瞻路径，不混入八个基础模板。单张终态图不能证明夹合次数。</p></details>
 </section>
-<section id="modes"><span class="kicker">工作模板　/　有限选择</span><h2>历史可长可短，输出从预设模板中选</h2>
-<p>预先登记每个配置的物理文本开关、<code>history_length</code>、<code>use_crop</code> 和 <code>template_id</code>。历史长度从实验设定的档位中选，特写只用允许的视图和区域。相同的控制模板可搭配不同输入参数。</p>
-<table><thead><tr><th scope="col">模板</th><th scope="col">模型依次输出</th><th scope="col">以推卡取件为例</th></tr></thead><tbody><tr><td data-col="模板">直接动作</td><td data-col="模型依次输出">连续臂手动作</td><td data-col="以推卡取件为例">直接预测后续动作片段。</td></tr>
-<tr><td data-col="模板">任务推理</td><td data-col="模型依次输出">目标与进度 → 动作</td><td data-col="以推卡取件为例">确认目标是雨伞卡，尚未取出。</td></tr>
-<tr><td data-col="模板">运动推理</td><td data-col="模型依次输出">局部动作意图 → 动作</td><td data-col="以推卡取件为例">向右推动，再从露出的边缘捏取。</td></tr>
-<tr><td data-col="模板">完整推理</td><td data-col="模型依次输出">目标与进度 → 运动意图 → 动作</td><td data-col="以推卡取件为例">先确定取哪张卡，再判断出口与取法。</td></tr></tbody></table>
-<p>跨方法主表使用统一固定配置。按任务选择的配置在独立仿真开发集确定，详见<a href="ablation.html#config">同权重对照</a>。比较自动选择时，GPT 只能从预登记列表返回编号。运行器据此读取帧、裁剪和调用策略，无需生成程序或新模板。GPT 不提供正确答案、操作步骤或目标坐标。选择成本计入真实部署延迟。</p>
-<p>下节的字段清单是训练与诊断使用的模板定义。留出实验中的新组合也在测试前写定，禁止根据测试结果临时拼装。</p>
+
+<section id="s2-3"><span class="kicker">2.3　/　多模板输出</span><h2>怎样验证模型真的用到了中间预测？</h2>
+<p>借鉴 A2 的有序输出清单，训练与评测都显式指定所需字段。模型自回归生成语言内容及其界标，运行器只负责专用 Query 块。若外部逐字段调用后拼接，单列编排基线。若强制语法顺序，格式合法率只用于排查接口问题。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref19">[19]</a><a href="datasets.html#ref20">[20]</a></sup></p>
+<p>在夹钳诊断中，用 M 记已确认进度、C 记当前状态、S 记下一子目标、B 记框、A 记动作。比较 A、M → A、M → C → S → A 和 B → A。独立的输出组合实验从所有训练分支排除同时报告进度和框的样本，包括含等价内容的 Precision。只在测试时请求 M → B → A 和 B → M → A。分报顺序、内容与闭环成功率。坐标解析失败计入原请求，框另报 IoU，点另报原图归一化距离。<a href="ablation.html#s5-4">留出规则 →</a></p>
+<p>另可登记“子目标 → 末端投影点 → 动作”。从未来轨迹提取的点仅作训练标签，动作分支只能看到模型自己的点预测。<sup><a href="datasets.html#ref27">[27]</a></sup></p>
+<h3>读出与专家分工分开比较</h3>
+<p>A0 沿用 D0 的完整可见前缀 K/V 与本体状态，A1 只增加动作请求标记，A1b 再加标记隐藏态的零初始化残差投影。目标 R1 仅以并行 Query 特征和状态为条件。进一步把 Query 缩为一个特殊读出位，可区分单个位置与整组位置的影响。所有方案都允许主干缓存历史，区别在于动作解码器能否直接读取完整 K/V。<a href="training.html#s3-1">迁移检查 →</a></p>
+<p>R0 单列 D0 论文配方。视频先作辅助监督，再比较共享专家主体、各自保留输入输出投影的单专家方案，与动作、视频各自独立解码的双专家目标方案。另测省略视频块、保留视频 Query 但跳过视频解码，以及重编码预测图的成本。固定数据与更新次数，再补可训练参数量接近的对照。<a href="training.html#s3-7">前瞻训练</a>　<a href="ablation.html#s5-1">实验矩阵</a><sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref4">[4]</a><a href="datasets.html#ref12">[12]</a></sup></p>
 </section>
-<section id="s2-3"><span class="kicker">2.3　/　多模板输出</span><h2>任务决定要什么，模板决定按什么顺序返回</h2>
-<p>请求中分别写明任务与有序字段清单。同一个 Action 请求可以使用多种模板。以下示例共用一条轨迹、同一时刻的观测和一套权重。M 记录经观察确认的进度，C 描述当前状态，S 表示下一子目标，B 为定位框，A 为连续动作。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref19" title="A2 · 模板与请求">[19]</a><a href="datasets.html#ref20" title="A2 · 给定与生成">[20]</a></sup></p>
-<table><thead><tr><th scope="col">模板</th><th scope="col">一次调用的输出示例</th><th scope="col">判断标准</th></tr></thead><tbody><tr><td data-col="模板">A</td><td data-col="一次调用的输出示例">直接返回 H × D 的连续臂手动作。</td><td data-col="判断标准">完整成功率、首包时延。</td></tr><tr><td data-col="模板">M → A</td><td data-col="一次调用的输出示例">“已完成两次开合” → 动作。</td><td data-col="判断标准">次数是否正确，动作是否适应进度。</td></tr><tr><td data-col="模板">M → C → S → A</td><td data-col="一次调用的输出示例">“已完成两次，夹钳张开，下一步再夹一次” → 动作。</td><td data-col="判断标准">三个字段分别核验，再测实际动作。</td></tr><tr><td data-col="模板">B → A</td><td data-col="一次调用的输出示例">腕视图上的归一化钳口框 → 动作。</td><td data-col="判断标准">框的交并比与实际控制成功率。</td></tr><tr><td data-col="模板">M → B → A</td><td data-col="一次调用的输出示例">先报进度，再输出指定视图的框，再执行。此组合专门留出。</td><td data-col="判断标准">字段顺序、内容联合正确率、闭环成功率。</td></tr><tr><td data-col="模板">只回答或定位</td><td data-col="一次调用的输出示例">“还差一次”或返回指定图像中的目标框。</td><td data-col="判断标准">答案准确率、框误差、是否错误发出控制命令。</td></tr></tbody></table>
-<p>保留原有的视觉前瞻与目标图请求，等动作与文字分支跑通再接入。另一项可选扩展是先输出子目标和短时末端投影点，再读出连续动作。训练只把未来轨迹投影当作标签，推理使用模型预测点。<sup><a href="datasets.html#ref27" title="ECoT · 空间与动作推理">[27]</a></sup></p>
-<aside class="note teal"><b>多模板必须能被检验</b><p>训练与测试都显式给出字段清单。模型自己生成所需的字段及边界，到动作请求位再进入连续专家。若外部程序逐字段调用并拼接，单列为编排基线。若语法约束强制顺序，结构合法率只用来排查接口错误。</p></aside>
+
+<section id="s2-4"><span class="kicker">2.4　/　多轮交互 · T08</span><h2>从看到样卡到放进白盒</h2>
+<p>展示雨伞样卡 1 秒，撤走 2 秒后才发出指令“把和样卡图案相同的卡片放进白盒”。两张卡都平放在托台上。下面展示右侧开口时可能发生的交互，模型输出仅为说明。展示阶段只缓存画面，机器人不动，程序不写入图案名。</p>
+<table><thead><tr><th scope="col">决策轮</th><th scope="col">本轮新增证据</th><th scope="col">示例输出与执行</th></tr></thead><tbody>
+<tr><td data-col="决策轮">① 选卡</td><td data-col="本轮新增证据">指令、全景、本体状态。可读先前的样卡画面。</td><td data-col="示例输出与执行">Precision 先判断“目标是雨伞卡”，再预测当前图中的框，生成靠近卡面的动作。</td></tr>
+<tr><td data-col="决策轮">② 推卡</td><td data-col="本轮新增证据">上轮实际靠近的部分、新图像与手姿。卡片平放，右侧有缺口。</td><td data-col="示例输出与执行">Full 先判断“目标仍平贴托台”，再预测“向右推至露边”，执行动作段的一部分。</td></tr>
+<tr><td data-col="决策轮">③ 检查进展</td><td data-col="本轮新增证据">已执行的推动命令和新画面。若卡边仍未露出，保留前轮推向与当前结果。</td><td data-col="示例输出与执行">Motion 可输出“继续短推”，再给出修正动作。不能根据曾经预测过推卡，就把进度记为已露边。</td></tr>
+<tr><td data-col="决策轮">④ 取放</td><td data-col="本轮新增证据">新画面确认卡边露出，后续观测持续更新。</td><td data-col="示例输出与执行">Direct 读出捏取动作。之后按新观测重复决策，运送至白盒并松手。</td></tr>
+</tbody></table>
+<p class="fine">逐轮换模板用于解释接口。真机主表在八项任务上使用一套冻结配置。撤卡且平放这一格连同派生记录只用于冻结后的测试，不进入示教、先导或开发选型。<a href="real.html#joint">T07 / T08 四格留出</a>　<a href="training.html#s3-2">可用于训练的另一条多轮示例</a></p>
 </section>
-<section id="s2-4"><span class="kicker">2.4　/　多轮交互</span><h2>一次调用可以有多个输出，一条轨迹可以有多轮调用</h2>
-<p>一轮包含可见输入、模板请求和本轮输出。新指令、新观测或裁剪后的新图像进入序列时，开始下一轮。生成 Think、BBox 和动作标记的过程中，即使内部需要多次自回归解码，也可以属于同一轮。</p><table><thead><tr><th scope="col">轮次</th><th scope="col">本轮输入</th><th scope="col">预测顺序与回填</th></tr></thead><tbody>
-<tr><td data-col="轮次">记住目标</td><td data-col="本轮输入">短暂展示样卡，说明取件要求。</td><td data-col="预测顺序与回填">Text 确认收到。保留图像，不由程序回填目标名称。</td></tr>
-<tr><td data-col="轮次">定位抓取</td><td data-col="本轮输入">历史样卡、当前图像和本体状态。</td><td data-col="预测顺序与回填">Think → BBox → Action。执行后记录真正执行的动作，保留本轮预测。</td></tr>
-<tr><td data-col="轮次">检查夹持</td><td data-col="本轮输入">新图像、更新的状态，按需提供力觉与触觉文字。</td><td data-col="预测顺序与回填">Motion → Video → Action，或直接 Action。使用最新观测，不复用过期裁剪。</td></tr>
-</tbody></table><p class="fine">三轮是交互示例。实际执行可重复或跳过任一模板。训练时可以将多轮合入一个样本，详见<a href="training.html#s3-2">逐轮监督和信息边界</a>。该示例不进入 T08 留出数据。</p><details class="abstract"><summary>何时需要把定位和动作拆成两次调用？</summary><p>若策略预测的框还要送给外部程序做高清裁剪，第一轮返回 W₀ 中的框，程序裁出 P₀，第二轮把 W₀、P₀ 与机器人状态一起输入。单轮定位后直接行动则只使用已编码的图像和模型预测的坐标。两种方式独立记录成功率和延迟。</p></details><aside class="note teal"><b>谁决定本轮工作方式？</b><p>调用方从有限模板里选一个编号，模型依序产生字段。GPT 可选编号，但不提供目标答案。对照 <a href="papers.html#s7-2">Ora 的自主选择</a>时，另测模型自行决定是否推理的方式。</p></aside>
-</section>
-<nav class="pages" aria-label="相邻章节"><a href="index.html">← 想法与动机</a><a href="training.html">数据与多轮训练 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.4</time></footer>
+<nav class="pages" aria-label="相邻章节"><a href="intro.html">← 研究动机</a><a href="training.html">数据与训练 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.5</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
-<script src="d07.js"></script>
+<script src="d07.js?v=5"></script>
 </body></html>

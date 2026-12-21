@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="从一条 JSONL 开始，检查掩码、张量形状和在线回填。">
+<title>工程实现 · SageVLA-D07 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d07.css?v=5">
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　04　工程实现</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
+<a href="index.html">00　研究总览</a>
+<a href="intro.html">01　研究动机</a>
+<a href="method.html">02　模型架构与模板</a>
+<a href="training.html">03　数据与训练</a>
+<a href="implementation.html" aria-current="page">04　工程实现</a>
+<a class="sub" href="#start">代码分工</a>
+<a class="sub" href="#data">四轮JSONL</a>
+<a class="sub" href="#mask">注意力与损失</a>
+<a class="sub" href="#gather">逐轮读出</a>
+<a class="sub" href="#rollout">推理与缓存</a>
+<a class="sub" href="#checks">自动验收</a>
+<a href="experiments.html">05　实验与主对比</a>
+<a href="dexjoco.html">06　仿真基准</a>
+<a href="ablation.html">06b　消融与成本</a>
+<a href="real.html">07　真机实验</a>
+<a href="papers.html">08　相关工作</a>
+<a href="datasets.html">09　资源与下载</a>
+</nav></details>
+<article><span class="kicker">04　/　IMPLEMENTATION　·　接口草案</span>
+<h1>从四轮轨迹构造第一个训练批次</h1>
+<p class="intro">先验证信息沿时间流动的方向。第二轮只执行了两步，第三轮才收到改令。替换示教动作、标注框和未来画面时，第二轮的推理条件必须逐项相同。把已确认的两步换掉，第三轮的历史才应改变。</p>
+<div class="kit"><a class="download" href="D07-DevKit-v0.5.zip" download>接口样例与计分脚本 <span>ZIP ↓</span></a><a href="#data">JSONL</a><a href="#mask">掩码</a><a href="#gather">读出</a><a href="#rollout">部署</a><a href="#checks">验收</a></div>
+<section id="start"><span class="kicker">4.1　/　实现范围</span><h2>先跑哪些代码？</h2>
+<p><b>已有样例。</b>解压后在该目录运行下面的命令，Python 3.9+，无需 GPU。脚本用一个符号代表一段文字或一张图，核对监督点、位置与时间。另附八任务计分工具，<a href="datasets.html#trials">用法见资源页</a>。</p>
+<pre>python3 check_contract.py
+PASS | symbolic only | turns=4 CE=3 QA=3x16 QV=1x8 | earlier ACK=3</pre>
+<p><b>可复用的起点。</b>从 <a href="datasets.html#ref4">D0 Sys1</a> 核对处理器、归一化、前缀可见范围和连续动作求解器。先还原 A0，再按 <a href="training.html#s3-1">迁移表</a>增加请求标记和 Query。C350 的实际权重、语言层、机器人适配和数据范围要逐项确认。</p>
+<p><b>建议新建的模块。</b>下表是开发分工。下文张量代码为伪代码，新模型、GPU 掩码、训练器与在线控制均待实现。参数为初值建议。</p>
+<table><thead><tr><th scope="col">建议路径</th><th scope="col">输入 → 输出</th><th scope="col">首个单测</th></tr></thead><tbody>
+<tr><td data-col="建议路径">configs/templates.json<br>configs/robot.yaml</td><td data-col="输入 → 输出">模板、相机、单位、控制周期、P/A 维度与反归一化 → 冻结配置和摘要值</td><td data-col="首个单测">拒绝白名单外字段与未校准的硬件映射。</td></tr>
+<tr><td data-col="建议路径">data/split.py<br>data/causal.py</td><td data-col="输入 → 输出">回合清单、源帧及控制日志 → 截止时刻内的轮次与独立目标仓</td><td data-col="首个单测">派生片段不跨划分，保留改令前后版本。</td></tr>
+<tr><td data-col="建议路径">data/serialize.py<br>data/collate.py</td><td data-col="输入 → 输出">观测与预测 → 文本视图、策略视图、位置和掩码</td><td data-col="首个单测">图像展开、变长填充后重算读出索引。</td></tr>
+<tr><td data-col="建议路径">model/backbone.py<br>model/readout.py</td><td data-col="输入 → 输出">标记、图像及查询嵌入 → 最后层特征和分轮条件</td><td data-col="首个单测">对照单条与打包结果，保存重载后检查词表和权重。</td></tr>
+<tr><td data-col="建议路径">model/action.py<br>model/video.py</td><td data-col="输入 → 输出">动作条件与状态 → 连续动作块。视频条件 → 未来特征</td><td data-col="首个单测">R1 断开完整前缀旁路，缺少视频标注可跳过。</td></tr>
+<tr><td data-col="建议路径">train/step.py<br>eval/rollout.py<br>tests/test_causality.py</td><td data-col="输入 → 输出">多轮损失、部署回填和冻结清单 → 训练日志与逐次结果</td><td data-col="首个单测">固定噪声，做未来替换、回放、缓存与冷启动对照。</td></tr></tbody></table>
+</section>
+<section id="data"><span class="kicker">4.2　/　轨迹与数据行</span><h2>把传感器、预测和标签放在不同字段</h2>
+<p>下面是包内 <code>turns.jsonl</code> 的全部一行。合成滑块任务用 2 × 2 灰度数组占位，P = A = 3，坐标框归一化到 [0,1]。它只演示四轮数据结构。真实示教换成带采集、到达时间的图像引用，由处理器加载，路径和划分信息不进入模型。<a href="training.html#s3-2">对应 T07 的真机采集例</a>与留出的 T08 分开。</p>
+<details class="fold07"><summary>展开完整 JSONL　·　四轮、三段动作、一个视频目标</summary><pre>{"episode":"synthetic-slider-01","split":"train","source":"synthetic","dt_ms":100,"state_schema":["x_mm","z_mm","grip_01"],"action_schema":["dx_mm","dz_mm","grip_01"],"request_defaults":{"history_length":16,"history_stride":1,"history_turns":4,"use_crop":false,"use_wrist":false,"use_force_text":false,"use_tactile_text":false},"turns":[{"turn":1,"cutoff_ms":100,"observations":{"capture_ms":90,"arrival_ms":100,"image_gray":[[0,10],[0,0]],"state":[0,1,1],"instruction":"先观察滑块。"},"request":{"template_id":"Understanding","field":"text"},"prediction":{"source":"synthetic_snapshot","language":{"text":"看到了滑块"}},"executed":[],"targets":{"language":{"text":"已观察"},"actions":[],"future":[]},"mask":{"ce":true,"action_steps":0,"video_frames":0}},{"turn":2,"cutoff_ms":200,"observations":{"capture_ms":190,"arrival_ms":200,"image_gray":[[0,20],[0,0]],"state":[0,1,1],"instruction":"向右移动滑块。"},"request":{"template_id":"Precision"},"prediction":{"source":"synthetic_snapshot","language":{"think":"滑块位于上方","bbox":[0.5,0,0.998,0.498]},"plan":[[2,0,1],[2,0,1]]},"executed":[{"ack_ms":300,"action":[1,0,1]},{"ack_ms":400,"action":[2,0,1]}],"targets":{"language":{"think":"滑块在右上","bbox":[0.5,0,1,0.5]},"actions":[[1,0,1],[2,0,1]],"future":[]},"mask":{"ce":true,"action_steps":2,"video_frames":0}},{"turn":3,"cutoff_ms":600,"observations":{"capture_ms":590,"arrival_ms":600,"image_gray":[[0,30],[0,0]],"state":[3,1,1],"instruction":"改为向右移至短线。","physical_text":{"start_ms":100,"end_ms":580,"arrival_ms":599,"frame":"gripper","force":"Fx 增加 2.4 N","tactile":"食指接触面积减小"}},"request":{"template_id":"Full","use_force_text":true,"use_tactile_text":true},"prediction":{"source":"synthetic_snapshot","language":{"think":"阻力可能上升","motion":"抬高后向右"},"plan":[[2,0,1]]},"executed":[{"ack_ms":700,"action":[0,1,1]}],"targets":{"language":{"think":"可能卡住","motion":"微抬再推"},"actions":[[0,1,1]],"future":[]},"mask":{"ce":true,"action_steps":1,"video_frames":0}},{"turn":4,"cutoff_ms":800,"observations":{"capture_ms":790,"arrival_ms":800,"image_gray":[[0,40],[0,0]],"state":[3,2,1],"instruction":""},"request":{"template_id":"Foresight"},"prediction":{"source":"synthetic_snapshot","language":{},"plan":[[2,0,1],[2,0,1],[2,0,1],[2,0,1]]},"executed":[{"ack_ms":900,"action":[1,0,1]},{"ack_ms":1000,"action":[2,0,1]},{"ack_ms":1100,"action":[1,0,1]},{"ack_ms":1200,"action":[0,0,0]}],"targets":{"language":{},"actions":[[1,0,1],[2,0,1],[1,0,1],[0,0,0]],"future":[{"capture_ms":900,"image_gray":[[0,41],[0,0]]},{"capture_ms":1000,"image_gray":[[0,42],[0,0]]},{"capture_ms":1100,"image_gray":[[0,43],[0,0]]},{"capture_ms":1200,"image_gray":[[0,44],[0,0]]}]},"mask":{"ce":false,"action_steps":4,"video_frames":4}}]}</pre></details>
+<table><thead><tr><th scope="col">轮次 / 截止毫秒</th><th scope="col">前缀增加的事实</th><th scope="col">监督位置</th><th scope="col">进入下一轮的执行步数</th></tr></thead><tbody>
+<tr><td data-col="轮次 / 截止毫秒">1 / 100</td><td data-col="前缀增加的事实">先观察滑块。</td><td data-col="监督位置">Understanding 的文字</td><td data-col="进入下一轮的执行步数">0</td></tr>
+<tr><td data-col="轮次 / 截止毫秒">2 / 200</td><td data-col="前缀增加的事实">向右移动。</td><td data-col="监督位置">Precision 的判断、框与 QA</td><td data-col="进入下一轮的执行步数">2</td></tr>
+<tr><td data-col="轮次 / 截止毫秒">3 / 600</td><td data-col="前缀增加的事实">改移至短线，控制回执和接触变化已到达。</td><td data-col="监督位置">Full 的判断、运动与 QA</td><td data-col="进入下一轮的执行步数">1</td></tr>
+<tr><td data-col="轮次 / 截止毫秒">4 / 800</td><td data-col="前缀增加的事实">新姿态和上一轮一步回执。</td><td data-col="监督位置">Foresight 的 QV 与 QA</td><td data-col="进入下一轮的执行步数">4，回合结束后只记日志</td></tr></tbody></table>
+<ol class="steps"><li>先按完整回合锁定训练集。取单调时钟 <code>cutoff_ms</code> 前已到达的记录，用当前指令版本，新增指令只从到达轮生效。<code>request_defaults</code> 与本轮 <code>request</code> 合并。按历史帧数、步长与交互轮上限取证，缺失的历史不复制。</li>
+<li>按时间排入先前预测、本轮前已执行记录、当轮观测和配置。物理窗口和裁剪都从可用记录生成。真实执行量取控制器确认值，计划只供排查。本例把数值状态的文本副本作为可见事实，动作头仍单独读取归一化数值。无状态文本的消融只保留数值通道。执行中若还有未确认命令，分开记录并在下一截止点重新判定。</li>
+<li>用原处理器展开视觉 token，记录图像网格、位置编码和有效长度。模型生成文字及其界标。遇到动作或视频请求，运行器追加开始标记、整块查询与结束标记。记录展开后的绝对位置，勿用字符串长度推算。</li>
+<li>单独索引 <code>targets</code> 和 <code>mask</code>。动作标签补到 16 步，样例三段的有效长度为 2、1、4。视频目标按控制时钟取未来四帧，缺失部分屏蔽。标签长度、评分、未来状态和教师答案不能改变策略序列。</li></ol>
+</section>
+<section id="mask"><span class="kicker">4.3　/　可见范围与监督</span><h2>同一个回合，分开两条计算路径</h2>
+<p><b>策略视图。</b>将历轮模型输出和执行反馈交错拼接。文本取自同版本因果回放或记录了版本的冻结快照。所有有效轮的 QA、QV 可在一个因果前向内读出。离线预测已预先生成才可如此并行。在线必须等待前序文字生成和环境返回。</p>
+<p><b>语言视图。</b>每个待监督轮复制截至本轮输出前的干净前缀，追加本轮语言标签，只训练该段。教师 token 可以预测下一个教师 token。结束即丢弃此分支，不能把隐藏态或 K/V 送回策略视图或下一轮。仅把标签设为 −100 不能阻断注意力。</p>
+<pre class="wide07" tabindex="0">策略示意，行读列，1 为可见
+        O1  P1  Q1  E1  O2  V2  A2  PAD
+O1       1   0   0   0   0   0   0   0
+P1       1   1   0   0   0   0   0   0
+Q1       1   1   1   0   0   0   0   0
+E1       1   1   1   1   0   0   0   0
+O2       1   1   1   1   1   0   0   0
+V2       1   1   1   1   1   1   0   0
+A2       1   1   1   1   1   1   1   0
+PAD      0   0   0   0   0   0   0   0
+逐轮动作   0   0   1   0   0   0   1   0
+末轮动作   0   0   0   0   0   0   1   0
+视频监督   0   0   0   0   0   1   0   0
+
+语言示意，标签和输入同位存储，内部只移位一次
+input     O1  &lt;think&gt;  word  &lt;/think&gt;  PAD
+labels  -100  &lt;think&gt;  word  &lt;/think&gt;  -100
+CE = cross_entropy(logits[:, :-1], labels[:, 1:], ignore_index=-100)</pre>
+<p>这是压缩的两轮示意。O 表示观测，P 是生成文本，Q1 与 A2 是动作查询，E 是实际执行记录，V 是视频查询。块内再展开成下三角。Foresight 允许 A2 读 V2 的主干表示。无依赖时把两支分别接在同一前缀后，批量计算，两支之间无法互读。动作若要消费解码后的预测帧，必须先完成预测、重新编码再出动作，另计时延。</p>
+<p>打包时每条轨迹和每条语言分支用独立段号。有效行满足 <code>same_segment ∧ key_valid ∧ j ≤ i</code>。无效行跳过内核或设安全自环并清零输出，避免全负无穷导致 NaN。先用无缓存、逐段前向做参考。若主干有循环状态、滑窗或混合注意力，所有层都要按分段重置，否则先禁用拼包。</p>
+</section>
+<section id="gather"><span class="kicker">4.4　/　张量契约</span><h2>按有效轮读出，不按样本数猜形状</h2>
+<p>批内按展开长度分桶、右侧补齐。每个有效块登记 <code>(batch, episode, turn, positions)</code>。位置从 0 计，QA1 至 QA16 和 QV1 至 QV8 的名称从 1 计。位置只含 Query，包含左侧因视觉展开产生的偏移。有效轮数 Rₐ 和 Rᵥ 可不同。同一批没有某类监督时跳过对应损失，跨卡归约有效计数。</p>
+<pre class="wide07" tabindex="0"># 按批次行和序列列同时索引。记录所有插入块，只在含目标的有效轮计算对应损失。
+def gather(hidden, rows, count, table, kind):
+    b = rows.batch[:, None]                        # [R,1]
+    j = rows.positions                            # [R,count]
+    assert j.shape == (len(rows), count)
+    assert (table.kind[b,j] == kind).all()
+    assert (table.owner[b,j] == rows.owner[:,None]).all()
+    return hidden[b,j,:]                          # [R,count,D]
+
+# 先把对应占位嵌入替换为共享学习表，每轮重复使用
+emb = processor.embed_multimodal(batch)             # [B,L,D]
+emb[qa.batch[:,None], qa.positions] = E_a[None]    # [1,16,D]
+emb[qv.batch[:,None], qv.positions] = E_v[None]    # [1,8,D]
+h = vlm.final_norm_output(emb, mask, position_ids)  # [B,L,D]
+za = proj_a(gather(h, qa, 16, slots, QA))           # [Ra,16,512]
+zv = proj_v(gather(h, qv,  8, slots, QV))           # [Rv,8,512]
+state = state_by_owner[qa.owner]                    # [Ra,P]
+xt = (1-t) * eps + t * target_a                    # t [Ra,1,1]
+vel = action_decoder(za, state, xt, t)             # [Ra,16,A]
+future = video_decoder(zv)                         # [Rv,4,16,768]</pre>
+<p>上面只展示有两类读出的批次。<code>owner</code> 用批内唯一的轨迹与轮次联合索引。若某轮有 Query 但不计该轮损失，仍先写入学习嵌入，然后按监督掩码筛选读出行。专用头的目标与掩码按相同顺序取出。学习表按标准差 0.02 初始化，各读出分别经 LayerNorm 与线性投影。R1 的解码器只收这些条件，没有完整前缀 K/V 旁路。</p>
+<p><b>动作。</b>建议投影每步带噪动作，加步位置、流时间嵌入与状态投影。用 4 层、8 头、宽 512 的解码器做块内自注意力和对 za 的交叉注意力，线性映射到 A 维速度。监督速度为目标动作减噪声，屏蔽无效时步及本体缺失维度。推理从标准高斯出发，步长 0.1，从 0 向 1 积分十次。给主干的 QA 与带噪动作始终分离。</p>
+<p><b>视频。</b>建议用 4 个时间位置 × 16 个空间位置的学习嵌入，交叉读取 zv，经两层 8 头解码器投影到 768 维。冻结教师，去掉非空间标记后池化到每帧 4 × 4，按有效格计算 MSE。Goal Image 复用末帧槽并显式区分目标类型。条件只使用 QV 隐藏态时，推理可跳过像素或特征重建。</p>
+<p><a href="training.html#loss">多任务损失、32 + 8 采样与训练初值 →</a>　<a href="ablation.html#readout">解码器对照 →</a></p></section>
+<section id="rollout"><span class="kicker">4.5　/　在线执行</span><h2>只把已执行的前缀写回事实记录</h2>
+<pre class="wide07" tabindex="0">log, cache, pending = reset_episode()
+while not done():
+    obs, ack, pending = poll_until_cutoff(pending)
+    log.append_facts(ack.confirmed, obs)          # 按真实时间与指令版本
+    cfg = frozen_registry.lookup(choose(log.public_view()))
+    prefix = serialize(log, cfg)                 # 同一处理器、裁剪、坐标、窗口
+    ctx = prefill(prefix, cache.exact_prefix(prefix))
+    plan = None
+    for field in cfg.ordered_fields:
+        if field.is_language:
+            ctx, pred = decode_until_end(ctx, field, token_limit)
+            validate_or_abort(pred, field)
+        elif field == VIDEO:
+            ctx, zv = append_query_block(ctx, E_v)
+            if need_visual_output: save(video_decoder(zv))
+        elif field == ACTION:
+            ctx, za = append_query_block(ctx, E_a)
+            plan = integrate(action_decoder, za, obs.state, seed)
+    log.record_prediction(ctx.generated_fields, plan)  # 区分预测、计划和执行
+    cache = ctx.only_committed_prefix()
+    if plan is not None and still_valid(obs, pending):
+        pending = controller.submit(denormalize(plan[:4]))
+    else:
+        wait_for_event_or_reobserve()</pre>
+<p>伪代码中 <code>append_query_block</code> 包括按本轮位置读出和投影。首版建议同步等回执，禁止重复下发在途命令。若 T03 改令、超时或解析失败，停止派发过期尾段，保留真实执行回执，按预先冻结的控制规则重观测或结束并计失败。不能重放示教动作。纯理解轮不调用控制器。</p>
+<p><b>缓存键与失效。</b>以模型与适配器版本、分词器、图像预处理及内容摘要、位置和注意力策略、回合号为基础，比对完整输入嵌入来源与序列。仅可复用完全一致的因果前缀。追加新轮时增量计算。修订指令、裁剪、重采样或配置改变，从首个差异处截断。窗口左移、位置重排、视觉网格变化、缓存格式不兼容、重置或教师分支切换，首版整段重算。混合主干若无对应位置的循环状态快照，也整段重算。</p>
+</section>
+<section id="checks"><span class="kicker">4.6　/　验收与失败排查</span><h2>从单元测试到最小闭环</h2>
+<table><thead><tr><th scope="col">验收阶段</th><th scope="col">必须比较的对象</th><th scope="col">失败时先检查</th></tr></thead><tbody>
+<tr><td data-col="验收阶段">样例脚本已覆盖</td><td data-col="必须比较的对象">扰动教师文字、真值动作、未来图像和计划，策略符号与索引不变。拒绝迟到帧、越权配置、教师回填。</td><td data-col="失败时先检查">检查字段白名单、时间及确认回执。</td></tr>
+<tr><td data-col="验收阶段">接入真实 VLM 后</td><td data-col="必须比较的对象">冻结随机种子与推理噪声，替换目标。逐层对比前缀特征、QA、QV 与解码动作。改动未来轮不得影响较早轮。</td><td data-col="失败时先检查">从首次偏差定位掩码、跨段状态或缓存。流匹配训练的 xₜ 和损失允许随标签变化。</td></tr>
+<tr><td data-col="验收阶段">批处理与训练</td><td data-col="必须比较的对象">单条、打包、补齐、冷启动、增量缓存同条件比对。关闭 dropout 后，等权全部前缀的末轮损失梯度应与逐轮结果一致。</td><td data-col="失败时先检查">以 FP32 小批建立误差容差。检查位置、跨卡分母、重叠采样权重及查询梯度。</td></tr>
+<tr><td data-col="验收阶段">仿真闭环</td><td data-col="必须比较的对象">先过拟合单批，再复现已见取放，最后换夹钳历史、制造滑脱、更新目标。记录动作和反馈，检查错误后的下一步。</td><td data-col="失败时先检查">先核单位、控制频率和真实回执。语言正确但动作不变时，检查解码器是否读取预测。</td></tr>
+<tr><td data-col="验收阶段">冻结与交接</td><td data-col="必须比较的对象">存数据清单与划分摘要、初始化和最终权重、代码版本、完整配置、样本权重、种子、硬件、时限、缓存与逐轮日志。</td><td data-col="失败时先检查">审计派生样本与留出规则。测试数据影响选择时改列开发结果，重新建立独立测试集。</td></tr></tbody></table>
+<p>以上仅符号样例和空表工具已提供。<a href="training.html#stages">按训练阶段验收</a>，再进入<a href="experiments.html">跨方法主表与三项假设检验</a>。</p></section>
+<nav class="pages" aria-label="相邻章节"><a href="training.html">← 数据与训练</a><a href="experiments.html">实验与主对比 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.5</time></footer>
+</article></div></main>
+<script src="../nav.js"></script>
+<script src="d07.js?v=5"></script>
+</body></html>

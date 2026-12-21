@@ -2,131 +2,184 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="以完整轨迹为单位划分数据，按轮监督文本、坐标和动作。区分 D0 迁移基线与 D07 标记特征解码。">
-<title>数据与多轮训练 · SageVLA-D07 · Dhow</title>
+<meta name="description" content="确定可见证据、逐轮损失、采样比例和训练阶段。">
+<title>数据与训练 · SageVLA-D07 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=4">
+<link rel="stylesheet" href="d07.css?v=5">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>目录　/　03　数据与多轮训练</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
-<a href="index.html">01　想法与动机</a>
+<details class="side" open><summary>目录　/　03　数据与训练</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
+<a href="index.html">00　研究总览</a>
+<a href="intro.html">01　研究动机</a>
 <a href="method.html">02　模型架构与模板</a>
-<a href="training.html" aria-current="page">03　数据与多轮训练</a>
-<a class="sub" href="#recipe">数据与推理组合</a>
-<a class="sub" href="#s3-1">3.1　动作请求标记</a>
-<a class="sub" href="#s3-2">3.2　训练样本</a>
-<a class="sub" href="#signals">生成力觉与触觉文本</a>
-<a class="sub" href="#s3-3">3.3　历史取帧</a>
-<a class="sub" href="#s3-4">3.4　短 CoT 监督</a>
-<a class="sub" href="#s3-5">3.5　动作一致性</a>
-<a class="sub" href="#s3-6">3.6　变长批处理</a>
-<a class="sub" href="#s3-7">3.7　视觉前瞻与专家</a>
-<a href="dexjoco.html">04　仿真评测</a>
-<a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机评测</a>
-<a href="papers.html">07　相关工作</a>
-<a href="datasets.html">08　数据与代码</a>
+<a href="training.html" aria-current="page">03　数据与训练</a>
+<a class="sub" href="#recipe">训练主线</a>
+<a class="sub" href="#s3-1">D0迁移</a>
+<a class="sub" href="#split">数据划分</a>
+<a class="sub" href="#s3-2">T07监督示例</a>
+<a class="sub" href="#signals">物理文本</a>
+<a class="sub" href="#s3-3">历史取帧</a>
+<a class="sub" href="#s3-4">推理标注</a>
+<a class="sub" href="#loss">损失与采样</a>
+<a class="sub" href="#s3-5">动作一致性</a>
+<a class="sub" href="#s3-6">变长批处理</a>
+<a class="sub" href="#s3-7">前瞻与专家</a>
+<a class="sub" href="#stages">训练起步</a>
+<a href="implementation.html">04　工程实现</a>
+<a href="experiments.html">05　实验与主对比</a>
+<a href="dexjoco.html">06　仿真基准</a>
+<a href="ablation.html">06b　消融与成本</a>
+<a href="real.html">07　真机实验</a>
+<a href="papers.html">08　相关工作</a>
+<a href="datasets.html">09　资源与下载</a>
 </nav></details>
-<article>
-<span class="kicker">03　/　TRAINING　·　SageVLA-D07</span>
-<h1>多轮交互怎样训练成一条策略？</h1>
-<p class="intro">一段示教可以切成单轮样本，也可以保留完整的观测、预测与执行顺序。训练时让每轮的输出接受监督，部署时只使用当下能看到的证据。两者都要防止未来标签进入动作分支。</p>
-<div class="quick"><a href="#s3-2">多轮序列</a><a href="#signals">物理文本</a><a href="#s3-4">分层推理</a><a href="ablation.html#s5-1">训练对照</a></div>
-<section id="recipe"><span class="kicker">TRAINING DESIGN</span><h2>同一批示教，分开验证两个假设</h2>
-<p><b>A　数据组合。</b> 先按回合、任务条件和未见组合划分训练、开发与测试集，再生成不同历史长度、特写、提示和输出模板的样本。给同一决策点的不同视图分摊权重。若去掉线索后无法确定唯一动作，只监督仍有依据的字段。</p>
-<p><b>B　推理组合。</b> 从直接动作起步，再让模型预测目标、进度、位置或运动策略。对照“仅监督这些字段”和“让动作标记读取自生成字段”。除了判断文本是否正确，还要验证这些字段能否改善闭环。</p>
-<p>从 D0 C350 启动，先跑通单轮动作基线，再加入多轮和多模板，最后按任务选择配置。所有配置只在开发集确定。<a href="datasets.html#schema">样本字段与记录要求 →</a></p>
-</section>
-<section id="s3-1"><span class="kicker">3.1　/　动作请求标记</span><h2>哪些是 D0 迁移对照，哪一条是目标架构？</h2>
-<p>D0 的公开 System 1 会检查条件序列中是否混入动作目标 token，随后生成前缀表示和位置索引，把部分层的 K/V 提供给连续动作专家。训练前先确认 C350 的权重版本、词表和训练配置。<sup><a href="datasets.html#ref4" title="D0 · System 1 源码">[4]</a></sup></p>
-<table><thead><tr><th scope="col">实现</th><th scope="col">动作解码器可读信息</th><th scope="col">用途</th></tr></thead><tbody>
-<tr><td data-col="实现">A0 · D0 基线</td><td data-col="动作解码器可读信息">现有上下文 K/V 与本体状态。</td><td data-col="用途">对齐动作归一化、噪声、采样步数和评测初态。原论文配方另记 R0。</td></tr>
-<tr><td data-col="实现">A1 · 请求标记</td><td data-col="动作解码器可读信息">保留完整前缀 K/V，增加动作请求标记。</td><td data-col="用途">确认增加标记不会破坏原有控制。</td></tr>
-<tr><td data-col="实现">A1b · 混合读出</td><td data-col="动作解码器可读信息">在 A1 上增加标记隐藏态的残差投影，初始残差为零。</td><td data-col="用途">检查标记提供的额外信息。</td></tr>
-<tr><td data-col="实现"><strong>R1 · 目标读出</strong></td><td data-col="动作解码器可读信息">从动作标记取出 Zₐ，配合本体状态解码动作。不给解码器完整前缀 K/V。</td><td data-col="用途">检验独立接口的性能、显存与延迟，和 A1b 同预算比较。</td></tr>
-</tbody></table><p class="fine">主干仍可缓存历史 K/V。限制的是动作解码器直接读取的内容。第一版用标记位置的隐藏态，后续按需对照更多查询位置。记录冻结与可训练的参数范围。</p>
-<p>请求标记只说明“本轮要动作”，绝不携带真实动作值。若增加词表项，检查是否与 D0 保留的动作目标区间冲突、嵌入行是否可训练、保存和加载时词表是否一致。先在小批量上检查非零梯度。</p>
-<p><b>需要恢复的训练路径。</b> 公开 D0 的 System 1 动作分支默认只计算动作损失，关闭 VQA 和视频损失。给词表加一个标记不会自动产生文本能力。先核实 C350 是否有完整语言模型头和对应参数，再为文字和框接通完整语言前向与交叉熵。动作分支单独构建可见前缀。<sup><a href="datasets.html#ref4" title="D0 · System 1 源码">[4]</a><a href="datasets.html#ref24" title="D0 · 公开动作分支与配置">[24]</a></sup></p>
-</section>
-<section id="s3-2"><span class="kicker">3.2　/　训练样本</span><h2>一次主干前向，如何监督多个决策点？</h2>
-<p>下例把一段普通取件轨迹展开。每轮的输入都含此前允许保留的内容。程序只写入真实观测和请求。输出字段由模型预测，动作标记处取特征，不把示教动作值拼在它前面。</p>
-<pre>任务   取出有指定图案的零件，放进白盒
+<article><span class="kicker">03　/　DATA AND TRAINING　·　SageVLA-D07</span>
+<h1>一段交互，哪些信息能用来学下一步？</h1>
+<p class="intro">机器人说“准备抓取”，随后只执行了两步，卡片还没露边。下一轮要同时保留先前的预测、实际执行量和新画面。训练的关键在于按时间还原这三件事，让每个决策点都能独立接受监督。</p>
+<div class="quick"><a href="#split">数据划分</a><a href="#s3-2">逐轮样本</a><a href="#signals">物理文本</a><a href="#loss">损失与采样</a><a href="#stages">训练顺序</a><a href="implementation.html#data">JSONL 示例 →</a></div>
 
-第 1 轮  读样卡
-输入   &lt;image&gt;参考图 R₀&lt;/image&gt;    请求 Text
-输出   &lt;text&gt;收到&lt;/text&gt;
+<section id="recipe">
+<span class="kicker">TRAINING DESIGN</span><h2>先固定示教，再改变上下文和输出路径</h2>
+<p><b>H1　多轮交互。</b>给同一批决策点准备当前帧、视频历史、带预测和执行反馈的交互历史。把“看到了更多信息”和“更多轮次参与训练”分开检验。</p>
+<p><b>H2　配置选择。</b>同一模型混合训练预定义模板。先让模型学习回答目标、进度、位置和运动问题，再检验把这些预测交给动作分支是否有用。全局配置与按任务配置都在开发集选定，同一检查点冻结后比较。</p>
+<p><b>H3　组合留出。</b>输入、输出、物体配对、顺序和技能组合各自登记禁用条件。先做单因素留出，再测联合难例。H3 的结果不决定前两项实验是否报告。<a href="experiments.html#h1">查看三项核心比较 →</a></p>
+</section>
 
-第 2 轮  定位抓取
-输入   &lt;image&gt;当前图 W₁&lt;/image&gt;  &lt;state&gt;q₁&lt;/state&gt;
-请求   Think → BBox → Action
-输出   &lt;think&gt;目标为雨伞图案&lt;/think&gt;
-       &lt;bbox&gt;[0.12, 0.31, 0.43, 0.68]&lt;/bbox&gt;
-       &lt;action&gt;&lt;/action&gt;   → 读取 Zₐ₁，监督动作段 a₁
+<section id="s3-1">
+<span class="kicker">3.1　/　初始化与读出</span><h2>从 D0 Sys1 迁移哪些部分？</h2>
+<p>第一阶段只做 Sys1。候选起点为 D0 C350，先登记权重校验值、训练阶段、已见任务、词表与动作维度。对照公开实现检查动作目标 token 的排除范围、位置索引及传给动作专家的各层 K/V。按实际检查点核实语言输出层。公开动作分支默认关闭 VQA 与视频损失，D07 需另接文本交叉熵和视频监督。<sup><a href="datasets.html#ref4">[4]</a><a href="datasets.html#ref24">[24]</a></sup></p>
+<table>
+<thead><tr><th scope="col">训练对照</th><th scope="col">动作解码器可直接读取</th><th scope="col">首个检查</th></tr></thead>
+<tbody>
+<tr><td data-col="训练对照">A0 · 完整 Prefix KV</td><td data-col="动作解码器可直接读取">沿用 D0 选定层的完整前缀 K/V 和本体状态。</td><td data-col="首个检查">复核动作归一化、噪声、求解步数和相同初态。<a href="dexjoco.html#s4-1">原论文配方 R0</a> 独立报告。</td></tr>
+<tr><td data-col="训练对照">A1 · Action Token</td><td data-col="动作解码器可直接读取">保留完整 K/V，在前缀增加动作请求标记。</td><td data-col="首个检查">新增词表行与 D0 目标区间无冲突，嵌入梯度非零，保存再加载后索引一致。</td></tr>
+<tr><td data-col="训练对照">A1b · 混合读出</td><td data-col="动作解码器可直接读取">在 A1 上增加标记隐藏态的残差投影。</td><td data-col="首个检查">残差末层置零，更新前复现 A1 输出。</td></tr>
+<tr><td data-col="训练对照">R1 · 目标架构</td><td data-col="动作解码器可直接读取">并行 Action Query 特征 Zₐ 与状态。主干仍可缓存历史 K/V。</td><td data-col="首个检查">核对解码器无前缀 K/V 旁路，和 A1b 对齐训练数据、时域与计算预算。</td></tr>
+</tbody></table>
+<p class="fine">以下均为 D07 建议配方，效果待测。记录实际加载、重置、冻结和更新的参数清单。若语言头缺失，先核查与原基座的兼容性，完成文本自检后再接多任务监督。</p>
+</section>
 
-第 3 轮  检查夹持
-输入   上次实际执行片段、当前图 W₂、本体状态 q₂
-       &lt;force&gt;夹爪 +X 为主，0.5 秒内 Fx 增加 2.4 N&lt;/force&gt;
-       &lt;tactile&gt;食指接触面积减小&lt;/tactile&gt;
-请求   Motion → Action
-输出   &lt;motion&gt;暂缓抬升，调整夹持&lt;/motion&gt;
-       &lt;action&gt;&lt;/action&gt;   → 读取 Zₐ₂，监督动作段 a₂</pre>
-<p class="fine">这是一段格式示意，坐标、传感器值与动作意图均为示例，不是实测或控制规则。训练示教遵循独立的任务留出清单。</p>
-<h3>历史也计算损失吗？</h3><table><thead><tr><th scope="col">样本</th><th scope="col">哪些轮参与监督</th><th scope="col">对照目的</th></tr></thead><tbody>
-<tr><td data-col="样本">单轮</td><td data-col="哪些轮参与监督">只在当前决策点监督，有需要时提供历史帧。</td><td data-col="对照目的">保留简单基线。</td></tr>
-<tr><td data-col="样本">多轮，仅末轮</td><td data-col="哪些轮参与监督">前序完整轮次作为条件，只监督最后一轮。</td><td data-col="对照目的">观察完整交互历史的价值。</td></tr>
-<tr><td data-col="样本">多轮，逐轮监督</td><td data-col="哪些轮参与监督">对每轮有标注的文本、框、动作和可选前瞻分别计算损失。</td><td data-col="对照目的">主方案。控制有效预测点总数后检验逐轮监督的收益。</td></tr>
-</tbody></table><div class="formula"><code>L = λₜ L文本 + λₐ L动作 + λᵥ L前瞻</code><span>分别汇总有效轮次，按每类有效标签数量归一化。</span></div>
-<p>标签齐全时，因果主干可在一次教师强制前向中读出多个动作位置，按回合和轮次收集 Zₐ，再批量解码。每个动作段只看截至该位置的条件。重叠窗口需按原决策点重加权。动作标记不等于实际执行结果，若只执行了部分动作，下一轮只记录执行过的部分。</p>
-<p>可在同一任务内改用预先登记的模板。输入组合留出实验会剔除历史和特写同时出现的全部训练样本。前后轮拼接后也要复核，确保两条受限线索不会跨轮同时可见。</p>
-</section>
-<section id="signals"><span class="kicker">SENSOR TEXT</span><h2>力与触觉如何转成当前轮的文字？</h2>
-<p>每次请求先确定观测截止时间。只读取截止时已经到达的腕力与触觉数据，按配置选用最近窗口。窗口长度和阈值在训练集与开发集确定，评测时冻结。保留原始记录用于追溯，策略只接收文字。</p><table><thead><tr><th scope="col">来源</th><th scope="col">摘要程序的处理</th><th scope="col">允许写入的事实</th></tr></thead><tbody>
-<tr><td data-col="来源">腕部六维力</td><td data-col="摘要程序的处理">对齐时间、传感器零点与夹爪坐标系。按当前力分量绝对值判断主轴并保留符号。力矩分开报告。</td><td data-col="允许写入的事实">主方向、窗口首尾值和变化量，标注 N 或 N·m。幅值接近噪声时写“主方向不明确”。</td></tr>
-<tr><td data-col="来源">指尖触觉</td><td data-col="摘要程序的处理">按手指分别汇总。只有传感器支持接触区域时才计算面积和接触中心变化。</td><td data-col="允许写入的事实">接触手指、法向力、可测的面积增减或接触中心移动。</td></tr>
-<tr><td data-col="来源">缺测与关闭</td><td data-col="摘要程序的处理">关闭时省略。开启但缺测、时间过旧或坐标系未知时，标注不可用。</td><td data-col="允许写入的事实">缺测不填零，不把上轮文字当成当前读数。</td></tr>
-</tbody></table><aside class="note teal"><b>区分观测与判断</b><p>“Fx 增加”是程序可计算的事实。“可能卡住”属于模型判断。“回撤并重新对准”属于运动预测。后二者不写入输入文本。<a href="real.html#contact">独立接触诊断 →</a></p></aside>
-</section>
-<section id="s3-3"><span class="kicker">3.3　/　历史取帧</span><h2>历史要留多长、怎样取帧？</h2>
-<p>A2 的公开设置为头部相机历史最多 32 帧，步距 15 个控制步。起步时历史自然较短。D07 先在 D0 主干上验证等步距取帧，再增加有时间戳的非均匀采样，保留当前全景与腕视图。历史、示范、外部提示和当前观察分别标来源。<sup><a href="datasets.html#ref17" title="SageVLA-A2 · 模型卡">[17]</a><a href="datasets.html#ref18" title="A2 · 历史抽样">[18]</a><a href="datasets.html#ref25" title="SimpleMemVLA · 历史与事件干预">[25]</a></sup></p>
-<table><thead><tr><th scope="col">要分开的变量</th><th scope="col">候选设置</th><th scope="col">控制条件</th></tr></thead><tbody><tr><td data-col="要分开的变量">长度</td><td data-col="候选设置">固定 16 帧，对比等概率 12、16、20 帧。冻结后试 14、18 帧和 24、32 帧。</td><td data-col="控制条件">诊断时固定物理时长与 12 个观测锚点，其他帧只补充停留段。每对共用同一时间网格。</td></tr><tr><td data-col="要分开的变量">时间跨度</td><td data-col="候选设置">固定 16 帧，改变关键事件距当前的时间。</td><td data-col="控制条件">固定其余动作、视角和图像分辨率。单独统计事件仍可见的子集。</td></tr><tr><td data-col="要分开的变量">采样策略</td><td data-col="候选设置">均匀回采、最近窗口、近期密集加早期关键帧。</td><td data-col="控制条件">在线只从已到达的关节变化、图像和指令更新找线索。用真值选择事件只能算上界。</td></tr><tr><td data-col="要分开的变量">进度表示</td><td data-col="候选设置">最近子目标、累计完成量、原始视频、视频加自生成进度。</td><td data-col="控制条件">前两次和前三次的最后事件都是夹合。另加同一抓取意图下成功与滑脱的配对。</td></tr></tbody></table>
-<p>真实控制保留自然短历史，另外报告开局结果。做纯长度实验时排除意外截短到 14、18 帧的训练样本，这两档只供内插评测。专门评测长度外推的模型要限制所有训练来源的最大历史长度。只改变时间跨度时，不能据此声称模型能处理更多 token。若视觉处理器把相邻帧合成时间块，记录处理后的真实长度。</p>
-</section>
-<section id="s3-4"><span class="kicker">3.4　/　短 CoT 监督</span><h2>如何让短 CoT 帮助控制？</h2>
-<p><b>分开监督目标和运动。</b> 任务字段描述当前目标、已确认进度与下一子目标。运动字段描述近期接触点、方向和抓取方式。例如 T07 中目标是取雨伞卡，运动意图是向右推至露边，再捏住卡边。参考 π1 对两级推理的区分。<sup><a href="datasets.html#ref32">[32]</a></sup></p>
-<p>允许从示教轨迹提取方向与接触变化作为训练标签。推理时只能读当前及过去观测和自生成字段。先按回合与任务条件划分，再生成短答、框与特写。T08 的撤卡加平放组合不进入任何训练分支。<a href="method.html#modes">查看四种预设动作模板 →</a></p>
-<p>让模型回答几个可以从观测核对的问题。已经做完什么，眼前处于什么状态，下一步的目标是什么。计数任务里再给出目标与进度的关系。用“已完成两次、目标三次、还差一次”作监督，比只给“继续”更容易检查出错的环节。</p>
+<section id="split">
+<span class="kicker">SPLITS　/　采样之前</span><h2>先划分完整回合，再派生问答、图像和动作</h2>
 <ol>
-<li><b>制作标注。</b> 用夹爪、指关节或物体状态变化找候选事件，再用多视角确认实际结果。A2 用每回合 12–48 帧做离线分段。这里把分段结果回填到每个决策时刻，只允许当时已经确认的结果写进进度。尚未确认的记录为未知。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref23" title="A2 · 标注与预训练配方">[23]</a></sup></li>
-<li><b>训练两条路径。</b> 文字与框用正确标签做自回归监督。连续动作先用原始可见输入训练，再混入冻结模型或折外模型仅凭过去生成的中间字段。错误字段保留作鲁棒性样本，记录来源。不要把真实下一步命令拼进动作条件。</li>
-<li><b>推理时复用权重。</b> 直接请求 A 时立刻走动作专家。请求短字段时，先输出有限长度的结果，再把模型实际输出写入可见前缀。先重算前缀校验，再优化缓存。请求不完整、超时和回退动作都要计入原组。<sup><a href="datasets.html#ref20" title="A2 · 给定与生成">[20]</a><a href="datasets.html#ref21" title="A2 · 动作掩码">[21]</a><a href="datasets.html#ref22" title="A2 · 推理路径">[22]</a></sup></li>
+<li><b>锁定源数据。</b>在分割清单中登记来源、回合、阶段、条件和划分。真机用阶段、任务、条件、记录号与组号联合追溯。只从示教清单取训练轨迹，先导、开发和正式试次不得回流。相同原始回合及派生片段共享划分，按源文件和帧区间检查重叠。只在训练集拟合归一化统计。</li>
+<li><b>检查留出条件。</b>物体与盘色按 Z1 白名单过滤，改令前后都要查。T05 按完整顺序做 16 训、4 验、4 测。T07 三格各 16 条示教。含“撤卡＋平放”的 T08 不做先导、训练或开发，连派生问答、框、目标图、视频标签、失败回放一起排除。预训练来源不明时，限定为后训练留出。<a href="real.html#joint">四格设计 →</a></li>
+<li><b>按截止时刻切轮。</b>按采集时间对齐图像、关节、指令版本、预测、控制器回执和接触传感器。采集与到达时间均不晚于本轮截止才可放入条件。保留改令时间，后来的指令不能提前覆盖旧轮。另取从当前决策开始的示教动作块和未来图像作标签，越过回合末尾、改令或控制中断的无效部分屏蔽。</li>
+<li><b>配置后再检查。</b>先确定历史长度、采样步长、保留轮数、相机与裁剪，再抽合法模板。按最终可见前缀复核组合限制，包含历史预测、裁剪、缓存和跨轮拼接。输入留出组不让历史与特写跨轮同时可见。若移除线索后无法判定唯一动作，只监督仍有证据的字段。</li>
 </ol>
-<aside class="note "><b>信息边界</b><p>文字路径的损失掩码只能决定哪些位置计算损失。动作路径还需截断输入或使用独立的因果掩码，避免读到真实动作、未来图像或包含这些内容的隐藏态。固定动作噪声和观测，单独替换未来标签，当前动作应保持不变。</p></aside>
+<aside class="note teal"><b>清单和模型输入分开保存</b><p>计划量为 62 次先导、472 条示教和每策略 788 次正式评测。T02 的 72 条示教覆盖六种图案，展示 1 秒后分别等 1 或 2 秒，各 36 条。先导与正式均等 2 秒。策略只接收实际可见画面和按时到达的自然指令，禁止送入表格里的展示线索、触发规则、答案、组号、文件路径和成功位。<a href="real.html#s6-2">原始清单与口径 →</a></p></aside>
 </section>
-<section id="s3-5"><span class="kicker">3.5　/　动作一致性</span><h2>一种可验证的训练改动</h2>
-<p>从同一个动作决策点构造两份样本。甲看历史与文字目标，乙看目标特写与已确认的文字进度。两份都足以确定下一步，真实动作完全相同。两种输入分别前向，禁止把甲乙拼成一条序列。测试时才首次联合给历史与特写，去掉数字提示。</p>
-<p>先用常规动作监督训练两份样本。实验 I2 在两次前向中使用相同的动作噪声、流匹配时刻和状态，在有效动作维度上增加两份预测速度差的均方损失。I1 对照使用相同配对、前向次数与随机种子，只把一致性损失权重设为零。损失权重在开发集的已见格式与独立布局上选定，不查看联合留出格式。</p>
-<aside class="note teal"><b>何时不能约束一致</b><p>只有证据完整、目标一致且来自同一决策点时才要求动作一致。把两次夹合改成三次时必须允许动作改变。若等价重排更稳定、但关键历史互换后不再改变动作，说明一致性约束过强。</p></aside>
+
+<section id="s3-2">
+<span class="kicker">3.2　/　多轮监督</span><h2>以一条 T07 示教为例</h2>
+<p>按示教计划 02-0427 说明。雨伞样卡始终可见，托台左边是雨伞卡，右边是花朵卡，两张都平放，出口朝右。指令为“把和样卡图案相同的卡片放进白盒”。下表是拟构造的监督示例，实际轮次由采集日志决定。</p>
+<table>
+<thead><tr><th scope="col">模板</th><th scope="col">新增证据</th><th scope="col">本轮监督目标</th></tr></thead>
+<tbody>
+<tr><td data-col="模板">1 · Understanding</td><td data-col="新增证据">样卡、桌面和到达的指令。</td><td data-col="本轮监督目标">Text「目标图案是雨伞」。只计文本损失。</td></tr>
+<tr><td data-col="模板">2 · Precision</td><td data-col="新增证据">本轮全景与状态、前轮实际预测。</td><td data-col="本轮监督目标">Think「左侧有匹配卡片」，BBox 为当前目标坐标文本。Action Query 读出第一段动作条件。</td></tr>
+<tr><td data-col="模板">3 · Full</td><td data-col="新增证据">控制器仅执行前两步的回执，新图显示卡片尚未露边。</td><td data-col="本轮监督目标">Task「还需创造抓取空间」，Motion「沿台面向右推至露边」，再监督新动作段。</td></tr>
+<tr><td data-col="模板">4 · Direct</td><td data-col="新增证据">已执行记录与当前图像明确显示卡边伸出。</td><td data-col="本轮监督目标">用动作块监督捏取。若没露边，依据实况另行标注。</td></tr>
+</tbody></table>
+<p>单轮基线只在当前点计损失，可附采样视频。多轮末轮组保留交互前缀，只监督末轮。逐轮组在同一条因果序列中对每个合法位置计算相应损失。所有组都区分模型计划和实录。建议预测 16 步，单次至多执行 4 步，只回填有执行回执的 e 步，拒绝把未执行尾段写成事实。离线示教缺少原模型预测时，另存因果重放的预测及版本，不把回放预测冒充示教时的实际命令。</p>
+<p><b>先验等价检查。</b>把逐轮样本截成分别以第 1 至 4 轮为末轮的四个窗口。若可见前缀、位置、噪声、损失权重和有效标签完全相同，关闭随机失活后，汇总梯度应在数值误差内一致。正式对照匹配有效监督点总数，另报自然窗口采样和同算力结果，区分监督分布与计算效率。<a href="implementation.html#mask">查看多轮掩码与批处理 →</a></p>
 </section>
-<section id="s3-6"><span class="kicker">3.6　/　变长批处理</span><h2>变长批处理的四个检查</h2>
+
+<section id="signals">
+<span class="kicker">SENSOR TEXT</span><h2>物理反馈何时写入当前轮？</h2>
+<p>第一阶段不开力觉 Sys0，不增设力觉或触觉编码器。<code>use_force_text</code> 与 <code>use_tactile_text</code> 独立控制确定性摘要程序。按需在当前观测中追加文字，保留原始传感日志供审计。真机主表两项都关。<a href="method.html#physical">传感器文字示例 →</a></p>
+<ul>
+<li><b>腕部六维力。</b>时间同步、零偏和工具重力补偿后按各采样时刻的标定外参转换到夹爪系，记录原点与轴向。按当前力绝对值最大分量报有符号方向。力和力矩分别使用 N 和 N·m。主分量接近噪声或无法区分时写“主方向不明确”。</li>
+<li><b>逐指触觉。</b>按手指标识和局部法向报告接触变化。设备支持区域读数时再算接触面积或中心位移。用物理时间窗首尾的有效值计算增量，按空载噪声确定增、减、稳定阈值，单独记录窗口覆盖率。</li>
+<li><b>缺测。</b>关闭时省略。开启但超龄、校准无效或窗口不全时，相应字段写“不可用”。不得补零或沿用上轮结果。用单侧时间窗，禁用读取未来的平滑、插值或归一化。窗口、最少样本数和噪声阈值在训练与开发阶段锁定。</li>
+</ul>
+<aside class="note"><b>事实、判断、运动分开标</b><p>摘要生成器只读原始测量、时钟与标定。把截止后的传感读数、任务标签、示教意图和评测员答案逐项替换，当前摘要应逐字相同。模型判断和下一步策略均由语言分支预测。<a href="real.html#contact">独立海绵探压实验 →</a></p></aside>
+</section>
+
+<section id="s3-3">
+<span class="kicker">3.3　/　历史取帧</span><h2>把帧数、时间跨度和交互轮数分开</h2>
+<p>A2 公开预训练配置为头部相机分配 32 个常规历史槽，按 15 帧回采，另记是否固定保留首帧。D07 用 <code>history_length</code> 限制历史图像数，不含当前图。<code>history_stride</code> 是历史候选帧的采样步长，<code>history_turns</code> 限制过去交互轮数。记录视频帧率与实际覆盖秒数。视频历史基线可以有历史图像而没有过去交互轮。<sup><a href="datasets.html#ref17">[17]</a><a href="datasets.html#ref18">[18]</a><a href="datasets.html#ref23">[23]</a></sup></p>
+<table>
+<thead><tr><th scope="col">因素</th><th scope="col">建议设置</th><th scope="col">需要排除的解释</th></tr></thead>
+<tbody>
+<tr><td data-col="因素">帧数</td><td data-col="建议设置">L0 固定 16 帧，L1 等概率取 12、16、20 帧。冻结后测 14、18 内插与 24、32 外推。</td><td data-col="需要排除的解释">受控组固定时长、12 个关键锚点和成对时间网格，只加停留帧。所有训练来源同步限长，防止短回合意外命中内插档。</td></tr>
+<tr><td data-col="因素">时间跨度</td><td data-col="建议设置">固定 16 帧改变事件到当前的间隔，另在固定步距下增加帧数。</td><td data-col="需要排除的解释">固定视角、分辨率及其余动作。分报线索仍在窗口的子集、自然短历史和开局表现。</td></tr>
+<tr><td data-col="因素">采样策略</td><td data-col="建议设置">等步距、最近窗口、近期密集加早期关键帧。</td><td data-col="需要排除的解释">仅用已到达的关节变化、图像和改令选帧，真值选帧只作上界。记录视觉处理器合并时间块后的有效 token 数。</td></tr>
+<tr><td data-col="因素">进度与轮数</td><td data-col="建议设置">固定帧集，分别给最近子目标、累计预测、原始视频、视频加自生成进度。在同一回合中逐步增加保留的交互轮数。</td><td data-col="需要排除的解释">两次与三次夹合的最后事件相同。再对照同一抓取意图下成功与滑脱，检查是否按物理结果更新进度。</td></tr>
+</tbody></table>
+<p class="fine">L0/L1 是历史长度训练组，沿用旧版 H0/H1 的实验设置。研究假设 H1 另测交互建模。<a href="ablation.html#history-sim">RMBench 历史干预 →</a></p>
+</section>
+
+<section id="s3-4">
+<span class="kicker">3.4　/　短 CoT 与空间标注</span><h2>标注任务进度、位置和近期运动</h2>
+<p>先从夹爪开合、关节变化和物体位移提出候选分段，再用多视角核验。A2 图 7a 的 12–48 帧用于离线分段。D07 给每个事件记录“首次可确认时刻”。例如夹爪已合上但物体还没随手移动，进度只能写“抓取未确认”。未来片段可辅助制作监督标签，不能提前更新历史事实。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref23">[23]</a></sup></p>
+<ul>
+<li><b>Task Reasoning。</b>标注当前生效目标、已确认进度和下一子目标。夹钳示例可写“已完成两次，目标三次，还差一次”。交互历史中的进度来自模型此前的实际预测，计数器只作判分或监督。</li>
+<li><b>Motion Reasoning。</b>以近期示教的接触位置、方向、抓取方式为监督，记录坐标系和停止条件。T07 可标“沿台面向右推到露边，再捏住卡边”。检测失败时标出下一次修正意图。多解情形记录允许的等价描述。<sup><a href="datasets.html#ref32">[32]</a></sup></li>
+<li><b>BBox、Point 与问答。</b>按视角与裁剪变换生成可解析坐标文本，核对反投影位置。外部给定的同一字段不再作生成目标。T06 只裁整块六孔编号区，禁止用正确孔位置决定输入。<a href="method.html#modes">模板与输出次序 →</a></li>
+</ul>
+<h3>区分学会生成和动作真正用到</h3>
+<p><b>T0</b> 保留 I1 的直接动作训练。<b>T1</b> 增加短文本与框的辅助监督，动作只读原始可见条件。<b>T2</b> 在同样的标注池上混入依赖预测的动作，同时保留 Direct。用冻结快照或折外模型按时间顺序生成所需字段，记录版本、输入范围与生成错误。错而可解析的样本保留用于鲁棒性训练。解析失败时执行预定回退，不用正确答案补齐。</p>
+<p>文本训练使用教师强制，按因果顺序预测下一词。动作、视频和后续轮次从独立的预测视图重建。禁止沿用教师分支的隐藏态或 K/V。推理按相同顺序生成，记录实际 token 数、超时和回退，失败归入原模板。<sup><a href="datasets.html#ref20">[20]</a><a href="datasets.html#ref21">[21]</a><a href="datasets.html#ref22">[22]</a></sup></p>
+</section>
+
+<section id="loss">
+<span class="kicker">OBJECTIVE　/　建议起步值</span><h2>每个决策点有多少训练权重？</h2>
+<p><b>先抽数据，再抽模板。</b>建议在同一协议内等概率抽任务，再均匀抽训练回合及合法决策点。仿真标准任务、扩展和真机分别建清单。每次访问从该点可用的模板中抽一个。若复制多个视图或切出重叠窗口，把该点各有效副本的同类损失权重归一到总和 1。更长的轨迹和更丰富的标注不会自动获得更多动作权重。</p>
+<p>建议 T2 起步时以 32 个有效动作决策点为一个更新批，显存不足时累积梯度。16 个 Direct，其余在 Grounding、Task、Precision、Motion、Full 的合法候选中均匀抽样，另配 8 个 Understanding 文本点。单独做输出组合留出时，先过滤会合并进度和框的模板与同义字段。标签不足时在合法候选内重采样，记录实际比例。Foresight 单独从同一批动作点中抽有未来帧的子集做对照。History 和 Crop 只变输入。Full 固定为 Task → Motion → Action。</p>
+<div class="formula"><code>L = λₐ Lₐ + λₜ Lₜ + λᵥ Lᵥ + λᵢ Lᵢ</code><span>建议 λₐ = 1，λₜ = 1，λᵥ = 0.1，λᵢ = 0.1。未启用的项置零。</span></div>
+<ul>
+<li><b>Lₐ　流匹配。</b>对归一化示教动作 a 和等形标准高斯噪声 ε，建议 t 在 (0,1) 均匀采样，xₜ = (1−t)ε + ta。以 a−ε 为目标，在有效时步和动作维上计算预测速度的均方误差。xₜ 仅进入训练时的动作解码器，绝不写入 VLM 或历史。推理从噪声开始，建议正向 Euler 10 步。迁移旧权重时核对时间方向和速度符号。</li>
+<li><b>Lₜ　移位交叉熵。</b>原语言输出层监督 Text、VQA、Think（Task）、Motion、BBox 和 Point 的词元与生成界标。输入、填充、历史回填、程序插入的动作和视频界标与 Query 一律屏蔽。</li>
+<li><b>Lᵥ　视觉回归。</b>只在有效未来帧上对齐冻结教师特征。<b>Lᵢ</b> 只在下方 I2 配对实验启用。</li>
+</ul>
+<p>每类先在单个决策点内按有效元素求均值，再对该类有效点做加权平均。分布式与梯度累积都按完整更新批汇总分子、分母。某类无有效标签则跳过该项。记录各项原始损失、梯度范数、有效数量与实际算力。上述数值供首次调试，需用开发集验证。</p>
+</section>
+
+<section id="s3-5">
+<span class="kicker">3.5　/　动作一致性</span><h2>只对动作等价的两份证据施加约束</h2>
+<p>I0 固定已见格式的块顺序，I1 只重排内容等价、时间关系仍可恢复的输入块。I2 单独从同一决策点抽两种完整条件。甲看开合历史与文字目标，乙看数字特写与外部已确认的文字进度。两份各自足以确定同一动作，独立前向，不拼接，也不共享跨样本缓存。测试时才联合给历史和特写，同时去掉文字数字提示。</p>
+<p>I2 固定相同状态、动作目标、噪声和流匹配时刻，在共同有效维上计算两份预测速度差的均方损失 Lᵢ。I1 配对对照保持同样的前向次数、样本和种子，λᵢ 置零。权重只在已见格式的新开发布局上选择，I2 暂不并入 T0。若等价重排更稳定，但把两次夹合换成三次后动作不再改变，优先检查约束是否过强。<a href="ablation.html#s5-3">输入组合留出 →</a></p>
+</section>
+
+<section id="s3-6">
+<span class="kicker">3.6　/　变长批处理</span><h2>批处理先过四个检查</h2>
 <ol>
-<li>按图像块和分词后的实际长度分桶。按样本索引定位请求标记，不能固定取填充后最后一列。</li>
-<li>保留视角标识、物理时间和图像网格位置。先做单样本与混合长度批次输出一致性测试，再尝试打包。跨样本隔离注意力和递归状态。</li>
-<li>对历史与图像设置总预算，优先保留当前观测与有效指令。预算不足以覆盖关键历史时，将样本归入“证据不足”单独评估。</li>
-<li>只复用完全相同的前缀。改写早期指令、裁剪或顺序后，从首个变化位置重新计算。比较缓存和整段重算的输出。</li>
+<li>按图像处理后的网格和实际词元数分桶，按样本、轮次和 Query 位置收集特征。禁止取填充后的最后一列。保留视角、物理时间和来源，区分示范、历史、当前图与外部提示。</li>
+<li>先比较单样本与混长批次的输出，再启用序列打包。跨回合隔离注意力、位置与缓存。超限时优先保留当前观测和生效指令，截去完整历史块。关键线索被删时登记“证据不足”。</li>
+<li>仅复用完全一致的前缀。改写指令、重裁图像、改变模板或顺序时，从首个变化位置重新计算，复位清空。将结果与全量重算比对。</li>
+<li>扰动未来图像、真值动作和教师文本，固定观测、历史预测与随机种子，比较当前 Zₐ、Zᵥ 和推理输出。若比较训练态速度须额外固定 xₜ 和 t。另改动有效历史，检查模型是否仍有能力响应。<a href="implementation.html#checks">自动检查 →</a></li>
 </ol>
 </section>
-<section id="s3-7"><span class="kicker">3.7　/　视觉前瞻与专家</span><h2>怎样安排 Foresight 和单、双 AE？</h2>
-<p>下面的候选设计用 AE 表示动作专家（Action Expert）。单 AE 候选让动作与前瞻共享专家主体，保留不同的输入投影、目标表示和输出投影。双 AE 候选让动作专家和前瞻专家分别建模，两者复用视觉语言主干。两种分工需要通过实验比较。</p>
-<p>目标架构分开解码视频与动作。先用未来观测作辅助监督，再比较省略视频标记、保留标记但跳过像素解码、生成并重新编码预测图三种路径。第二种只让动作标记读取前面的预测特征。第三种单独核算额外推理延迟。前瞻标签始终与模型输入隔离。<sup><a href="datasets.html#ref12" title="ForeAct · Visual Foresight Planning">[12]</a></sup></p>
-<aside class="note "><b>公平比较</b><p>先在相同训练样本与更新次数下比较，再做总可训练参数量接近的补充对照。分别记录训练开销、动作推理开销和最终成功率，避免把模型容量带来的收益归给专家分工。</p></aside>
+
+<section id="s3-7">
+<span class="kicker">3.7　/　前瞻与专家</span><h2>前瞻是训练辅助，还是动作条件？</h2>
+<p>建议 Video Decoder 预测未来第 1 至 4 个控制步的视觉特征。固定相机和图像预处理，按控制时间匹配图像，缺帧屏蔽。冻结视觉教师，按每帧 4 × 4 空间池化，输出目标为 <code>[R_v, 4, 16, 768]</code>。Goal Image 探索复用同一解码器，仅对末帧槽监督回合目标图特征，另标任务类型。禁止将未来原图或标签特征接入动作条件。</p>
+<p><b>训练对照。</b>以 T2 无前瞻为基线。F1 让动作专家与视频分支共享专家主体，保留各自输入、目标与输出投影。F2 拆成独立的 Action Decoder 和 Video Decoder，作为目标架构。先匹配样本和更新数，再做可训练参数量相近的对照。</p>
+<p><b>推理对照。</b>辅助监督组执行时可省略视频块。Foresight 让动作 Query 读取前面的预测视频特征，无需生成像素。显式生成再编码预测图作为扩展，像素生成接口待定。分别记录成功率、训练成本、显存和端到端耗时。<sup><a href="datasets.html#ref12">[12]</a></sup></p>
 </section>
-<nav class="pages" aria-label="相邻章节"><a href="method.html">← 模型架构与模板</a><a href="dexjoco.html">仿真评测 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.4</time></footer>
+
+<section id="stages">
+<span class="kicker">RUN PLAN　/　待验证</span><h2>工程上按什么顺序启动？</h2>
+<p>建议先在一个训练任务上用小批次验证。R1 新模块可从 AdamW、学习率 10⁻⁴、权重衰减 0.01、梯度裁剪 1.0 起步。先冻结主干，训练新增 Query、投影、解码器与新增词表行。再以 10⁻⁵ 解冻 VLM 顶部四层和语言输出层，检查共享嵌入的梯度。首轮试跑建议 2,000 次更新，前 5% 线性预热，之后余弦衰减，每 200 步记录开发指标。正式步数与选模规则在测试前锁定。</p>
+<table>
+<thead><tr><th scope="col">阶段</th><th scope="col">最小验收</th><th scope="col">失败先查</th></tr></thead>
+<tbody>
+<tr><td data-col="阶段">1 · A0 至 R1</td><td data-col="最小验收">单批动作过拟合，重载后输入输出一致，能跑已见任务短闭环。</td><td data-col="失败先查">状态、动作单位、流方向、词表冲突和 Query 梯度。</td></tr>
+<tr><td data-col="阶段">2 · 交互历史</td><td data-col="最小验收">夹钳配对和滑脱回放，验证末轮与逐轮等价检查，记录换历史后的动作。</td><td data-col="失败先查">漏帧、时间戳捷径、执行回填、跨轮掩码与权重分母。</td></tr>
+<tr><td data-col="阶段">3 · T0 至 T2</td><td data-col="最小验收">同权重切换 Direct、定位和两级推理。记录字段解析、闭环成功与 P95。</td><td data-col="失败先查">教师前缀混入、错误坐标、预测未被读取或生成超时。</td></tr>
+<tr><td data-col="阶段">4 · 可选分支</td><td data-col="最小验收">I2、F1/F2、物理文本各自独立开关。核对未来扰动与缺测处理。</td><td data-col="失败先查">不等价配对、视频错帧、力轴符号、缺测补零、参数量偏差。</td></tr>
+<tr><td data-col="阶段">5 · 冻结评测</td><td data-col="最小验收">复查源回合与派生留出清单，锁定模型、模板映射、采样种子与时限后运行测试。</td><td data-col="失败先查">开发与测试交叠、选择器接触答案、不同方法观测权限不一致。</td></tr>
+</tbody></table>
+<p><a href="implementation.html">下一步按工程接口构造第一个批次 →</a></p>
+</section>
+<nav class="pages" aria-label="相邻章节"><a href="method.html">← 模型架构与模板</a><a href="implementation.html">工程实现 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.5</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
-<script src="d07.js"></script>
+<script src="d07.js?v=5"></script>
 </body></html>

@@ -28,3 +28,21 @@
   });
   openTask();
 })();
+
+/* The previous landing page became the motivation chapter. Preserve deep links. */
+(() => {
+  const aliases = document.querySelector('.legacy07');
+  function followLegacyAnchor() {
+    const key = location.hash.slice(1);
+    if (aliases && key && aliases.contains(document.getElementById(key))) {
+      location.replace('intro.html#' + key);
+    }
+  }
+  followLegacyAnchor();
+  window.addEventListener('hashchange', followLegacyAnchor);
+  const match = /^#r[012]$/.test(location.hash) && !aliases;
+  if (match) {
+    const input = document.getElementById(location.hash.slice(1));
+    if (input && input.type === 'radio') input.checked = true;
+  }
+})();

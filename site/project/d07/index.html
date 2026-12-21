@@ -2,85 +2,65 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="在同一套权重上按任务选用历史、特写和推理步骤，检验配置能否提高操作成功率，以及学到的能力能否重新组合。">
-<title>可配置的多模态具身推理与操作 · SageVLA-D07 · Dhow</title>
+<meta name="description" content="研究问题、核心假设与验证路线">
+<title>SageVLA-D07 · 支持可配置推理与专用解码的统一多轮视觉语言动作模型 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=4">
+<link rel="stylesheet" href="d07.css?v=5">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>目录　/　01　想法与动机</summary><nav aria-label="章节"><div class="group">D07　/　研究方案</div>
-<a href="index.html" aria-current="page">01　想法与动机</a>
-<a class="sub" href="#questions">核心科学问题</a>
-<a class="sub" href="#history">夹钳示例</a>
-<a class="sub" href="#hypothesis">方法与假设</a>
-<a class="sub" href="#s1-1">1.1　不定长上下文</a>
-<a class="sub" href="#s1-2">1.2　与 A2 的区别</a>
-<a class="sub" href="#s1-3">1.3　版本关系</a>
+<details class="side" open><summary>目录　/　00　研究总览</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
+<a href="index.html" aria-current="page">00　研究总览</a>
+<a class="sub" href="#questions">研究问题</a>
+<a class="sub" href="#model">整体架构</a>
+<a class="sub" href="#hypothesis">三项假设</a>
+<a class="sub" href="#chapters">阅读导航</a>
+<a href="intro.html">01　研究动机</a>
 <a href="method.html">02　模型架构与模板</a>
-<a href="training.html">03　数据与多轮训练</a>
-<a href="dexjoco.html">04　仿真评测</a>
-<a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　真机评测</a>
-<a href="papers.html">07　相关工作</a>
-<a href="datasets.html">08　数据与代码</a>
+<a href="training.html">03　数据与训练</a>
+<a href="implementation.html">04　工程实现</a>
+<a href="experiments.html">05　实验与主对比</a>
+<a href="dexjoco.html">06　仿真基准</a>
+<a href="ablation.html">06b　消融与成本</a>
+<a href="real.html">07　真机实验</a>
+<a href="papers.html">08　相关工作</a>
+<a href="datasets.html">09　资源与下载</a>
 </nav></details>
-<article>
-<span class="kicker">01　/　INTRODUCTION　·　研究方案</span>
-<h1>D07 · 可配置的多模态具身推理与操作</h1>
-<p class="intro">抓取桌上的卡片，直接行动可能就够了。样卡撤走后，机器人得记住目标。卡片平贴桌面时，它还得判断从哪一侧把卡推出去。<strong>固定模型权重，按任务选择观测和推理步骤，能否比全程使用同一配置做得更好？</strong></p>
-<div class="quick"><a href="method.html#architecture">模型架构</a><a href="training.html#s3-2">完整训练样本</a><a href="ablation.html#config">按任务选模板</a><a href="real.html#table1">真机主表</a><a href="datasets.html#trials">实验包 ↓</a></div>
-<aside class="note teal"><b>先验证配置收益，再检验组合泛化</b><p>在开发集选定模板，冻结后比较闭环成功率与延迟。更难的一步留给 <a href="real.html#joint">T08</a>。模型分别学过记住目标和推卡取件，能否第一次把两种能力用在同一次操作里？</p></aside>
-<section id="questions"><span class="kicker">RESEARCH QUESTIONS</span><h2>同一套权重，三层检验</h2>
-<table><thead><tr><th scope="col">研究层次</th><th scope="col">要回答的问题</th><th scope="col">关键证据</th></tr></thead><tbody>
-<tr><td data-col="研究层次">L1　统一建模</td><td data-col="要回答的问题">同一模型能否按请求定位、回答或控制？</td><td data-col="关键证据"><a href="training.html#s3-1">接口对照</a>。检查输出是否合法，基础动作有无退化。</td></tr>
-<tr><td data-col="研究层次"><strong>L2　配置收益</strong></td><td data-col="要回答的问题">同一份权重按任务切换模板，能否提高成功率或节省时间？</td><td data-col="关键证据"><a href="ablation.html#config">配置对比</a>。对照最佳全局固定配置、直接动作和全量配置。</td></tr>
-<tr><td data-col="研究层次">L3　组合泛化</td><td data-col="要回答的问题">训练时分开学到的能力能否一起使用？</td><td data-col="关键证据"><a href="real.html#joint">四格留出</a>。分开报告选卡、推向和最终入盒。</td></tr>
-</tbody></table><p>三层结论分别检验。若按任务配置有效、未见组合仍失败，可报告已验证的配置收益，并指出能力迁移的边界。所有 D07 成绩均待实测。</p>
+<article><span class="kicker">00　/　RESEARCH OVERVIEW　·　研究设计 v0.5</span>
+<h1 class="research-title"><span>SageVLA-D07</span>支持可配置推理与专用解码的统一多轮视觉语言动作模型</h1>
+<p class="english">SageVLA-D07: A Unified Multi-Turn Vision-Language-Action Model with Configurable Reasoning and Task-Specific Decoding</p>
+<p class="intro"><strong>让机器人从多轮交互中学习，在推理阶段按需调用和组合已有的具身操作能力。</strong></p>
+<div class="quick"><a href="#model">整体架构</a><a href="intro.html#history">夹钳交互</a><a href="implementation.html">开始实现</a><a href="experiments.html#table1">真机主表</a><a href="datasets.html#trials">实验包 ↓</a></div>
+<section id="questions"><span class="kicker">一分钟读懂　/　T08</span><h2>样卡撤走以后，机器人凭什么知道该推哪一张？</h2>
+<p>展示雨伞样卡 1 秒，撤走后等 2 秒，再说“把和样卡图案相同的卡片放进白盒”。桌上有雨伞和花朵两张卡，都贴着托台。机器人得记住样卡，找到对应卡片，判断缺口方向。推了一次后，还得看卡边有没有露出来，才能决定继续推还是捏起入盒。</p>
+<p><b>科学问题</b>　机器人每轮能看到的线索不同。一个模型如何持续理解物理交互，在同一套权重上联合学习感知、推理与操作，并按需组合这些能力？</p>
+<aside class="note teal"><b>核心假设 · 待验证</b><p>不同任务所需的证据和输出形式各异，但可以共享多模态理解与决策表征。通过逐轮学习交互过程、按任务配置推理路径和专用解码，同一模型有望在执行中调用合适的能力。</p></aside>
 </section>
-<section id="history"><span class="kicker">EXAMPLE　/　历史输入</span><h2>夹钳张着，还要再夹一次吗？</h2>
-<p class="lead">同一张图像可以对应两个合理的下一步。决定动作的线索，可能只在几秒钟前出现过。</p>
-<figure class="example"><figcaption><b>把夹钳举起，恰好夹合三次。</b><span>固定当前观测，切换历史</span></figcaption>
- <fieldset><legend>选择历史记录</legend><input type="radio" name="history" id="r0"><label for="r0">只有当前帧</label><input type="radio" name="history" id="r1" checked><label for="r1">已夹两次</label><input type="radio" name="history" id="r2"><label for="r2">已夹三次</label><div class="case c0"><div class="slot"><div class="past"><div class="empty">没有历史观测</div></div><div class="now"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>当前</span></div></div><div class="answer"><small>期望行为</small><strong>还缺一段历史</strong><p>仅凭张开的夹钳，不能判断已完成几次。</p></div></div><div class="case c1"><div class="slot"><div class="past"><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame close"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame close"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div></div><div class="now"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>当前</span></div></div><div class="answer"><small>期望行为</small><strong>再夹一次，然后保持举起</strong><p>两次闭合都已有记录，还差一次。</p></div></div><div class="case c2"><div class="slot"><div class="past"><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame close"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div></div><div class="now"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>当前</span></div></div><div class="answer"><small>期望行为</small><strong>保持举起，停止重复夹合</strong><p>第三次闭合已完成，继续夹就会超过要求。</p></div></div></fieldset>
- <p class="fine">图 1　受控诊断示意。两段历史各有 12 个时刻，闭合都占 4 格，末尾 6 格也相同。相邻的闭合格只计一次。图中行为是预期标签，未调用模型。实际输入隐藏计数和事件名称。</p></figure>
-<p>这个例子来自 DexJoCo 的 Pinch Tongs。原环境的条件包括抬起夹钳、至少夹合三次，并连续满足成功条件 30 个仿真步。继续多夹一次也可能通过。为了检验模型有没有读懂历史，D07 增设“恰好三次”的诊断，单独计分。<sup><a href="datasets.html#ref6" title="Pinch Tongs · 环境判据">[6]</a></sup></p>
+<section id="model"><span class="kicker">METHOD　/　第一阶段只研究 Sys1</span><h2>同一个主干，三项设计</h2>
+<ol class="steps">
+<li><a href="intro.html#questions"><b>多轮交互。</b></a>交错保留观测、指令修订、模型判断、实际执行与反馈。每个有标注的决策点都可以计算损失。</li>
+<li><a href="method.html#modes"><b>可配置上下文与推理。</b></a>从有限模板选择直接动作、定位、任务判断、运动推理或视觉前瞻。历史长短、视角、裁剪和物理文本按需设置。</li>
+<li><a href="method.html#architecture"><b>共享表征与专用解码。</b></a>原语言层生成文字、推理与框点坐标。仅连续动作和未来视觉特征通过并行 Query 交给两个额外解码器。</li>
+</ol>
+<figure class="d07arch"><a href="d07-sys1.svg?v=5" target="_blank" rel="noopener"><img src="d07-sys1.svg?v=5" width="1200" height="860" alt="本轮历史和新增观测进入共享 VLM，文字自回归生成，视频和动作分别由 Query 读出，实际执行与环境反馈进入下一轮。"></a><figcaption>整体架构　点击放大。只执行动作块的一部分，后续决策依据实际回执和新观测。<a href="method.html#one-turn">切换同一轮的解码路径 →</a></figcaption></figure>
+<p><a href="papers.html#s7-1"><b>A2</b></a> 在当前决策点读取采样的视频历史，也支持可选推理。D07 要检验显式保留历轮预测与执行反馈、逐轮监督是否另有收益。<a href="papers.html#s7-2"><b>Ora</b></a> 同样重视多轮交互，其公开动作路径用 FSQ 离散码和解码器。D07 研究并行 Query 连接连续解码器，并检验同权重下选择配置的价值。</p>
 </section>
-<section id="hypothesis"><span class="kicker">HYPOTHESES</span><h2>哪些训练设计可能让能力迁移？</h2>
-<p><b>A　让不同任务共享训练样本。</b> 从同一个决策点生成多种输入与输出视图。例如，同一个夹钳动作可以监督直接控制，也可以监督先报进度再行动。只在证据足够时复用动作标签。<a href="training.html#s3-5">查看等价证据对照</a></p>
-<p><b>B　让中间预测参与动作生成。</b> 先输出短判断、目标框或运动意图，再从动作标记位置提取特征。比较“只增加中间监督”和“动作可读取模型自己的预测”，检验收益从何而来。<a href="ablation.html#s5-5">查看验证方法</a></p>
-<p>两条路径共用一套<a href="method.html#architecture">多轮交错架构</a>。每轮从有限模板中选择，历史长度和输入模态可变。接触任务可增加由传感器生成的<a href="method.html#physical">腕力与触觉文字</a>。当前只研究 Sys1，暂不引入力觉 Sys0。</p>
-</section>
-<section id="s1-1"><span class="kicker">1.1　/　不定长上下文</span><h2>不定长具体指什么？</h2>
-<p>有些动作看当前全景就能决定，有些要追溯几次开合，有些需要把腕视图里的接触点放大。即使两轮输入的 token 数相同，决定动作的那条信息也可能出现在不同视角、不同时间，或由不同模态提供。</p>
-<table><thead><tr><th scope="col">变化</th><th scope="col">例子</th><th scope="col">需要验证的能力</th></tr></thead><tbody><tr><td data-col="变化">长度</td><td data-col="例子">当前帧，或当前帧加若干历史帧。</td><td data-col="需要验证的能力">从不同跨度的历史里找到决定动作的事件。</td></tr><tr><td data-col="变化">组成</td><td data-col="例子">按模板选用全景、腕视图、特写、指令修订、本体状态及力触觉文本。</td><td data-col="需要验证的能力">缺少可选输入仍能工作，出现新组合时能同时利用多条线索。</td></tr><tr><td data-col="变化">排列</td><td data-col="例子">同一时刻的两个视角交换位置，保留来源与时间。</td><td data-col="需要验证的能力">等价重排下保持决策，真实时序变化时能改变决策。</td></tr></tbody></table>
-</section>
-<section id="s1-2"><span class="kicker">1.2　/　与 A2 的区别</span><h2>为什么还需要 D07？</h2>
-<p>SageVLA-A2 已经能读历史、按清单选择文字字段，并在多种生成顺序间切换。D07 需要回答更具体的问题。假设模型分别学过“从历史计数”和“从特写读目标”，第一次把两种证据放在一起，模型能直接完成动作吗？换成先报告进度和位置再动作，它还能正确执行吗？<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref19" title="A2 · 模板与请求">[19]</a><a href="datasets.html#ref20" title="A2 · 给定与生成">[20]</a></sup></p>
-<table><thead><tr><th scope="col">评测层次</th><th scope="col">训练时见过什么</th><th scope="col">冻结后第一次遇到什么</th></tr></thead><tbody><tr><td data-col="评测层次">输入组合</td><td data-col="训练时见过什么">历史与文字目标，或局部图与可见进度。</td><td data-col="冻结后第一次遇到什么">目标只在局部图中可读，进度只存在于历史。</td></tr><tr><td data-col="评测层次">输出组合</td><td data-col="训练时见过什么">单独报告进度后动作，或单独定位后动作。</td><td data-col="冻结后第一次遇到什么">按顺序先报进度、再定位、最后执行。</td></tr><tr><td data-col="评测层次">真机配对</td><td data-col="训练时见过什么">物体 A、物体 B、红盘、蓝盘均分别学过。</td><td data-col="冻结后第一次遇到什么">从未作为正确目标出现的物体与盘的组合。</td></tr></tbody></table>
-</section>
-<section id="s1-3"><span class="kicker">1.3　/　版本关系</span><h2>D07 在几个版本之间的位置</h2>
-<p><a href="https://sage-physicalai.github.io/SageVLA-D0/">D0</a> 给出统一臂手动作和高频接触修正的起点。<a href="../d05/">D05</a> 研究腕力与指尖力的互补。D07 聚焦<strong>策略能否利用新的证据组合，按不同模板做出正确动作</strong>。<a href="../sys1/">Dhow S1</a> 进一步研究 Sys2 如何生成程序，在执行中主动构造求解条件。<sup><a href="datasets.html#ref2" title="Dhow S1 · 研究笔记">[2]</a><a href="datasets.html#ref3" title="SageVLA-D0 · 表 5 与附录 C.1">[3]</a></sup></p>
-<aside class="note "><b>首轮实验安排</b><p><a href="real.html#tasks">八项真机任务</a>比较各套方法。<a href="dexjoco.html#protocol">两组仿真</a>拆解历史、特写与推理的贡献。真机消融可增加 <a href="ablation.html#budget">0、32 或 96 次</a>，首轮优先保留跨方法主表。</p></aside>
-</section>
-<section id="chapters"><span class="kicker">READING GUIDE</span><h2>研究目录</h2><div class="jump">
-<a href="method.html"><span class="indexno">02</span><span><b>模型架构与模板</b><small>看一轮如何先定位再行动，以及多轮如何衔接。</small></span><span class="arrow">→</span></a>
-<a href="training.html"><span class="indexno">03</span><span><b>数据与多轮训练</b><small>查看多轮样本、动作标记和损失掩码。</small></span><span class="arrow">→</span></a>
-<a href="dexjoco.html"><span class="indexno">04</span><span><b>仿真评测</b><small>并列查看 RMBench、DexJoCo 的公开基线与同协议复测计划。</small></span><span class="arrow">→</span></a>
-<a href="ablation.html"><span class="indexno">05</span><span><b>消融计划</b><small>按任务选模板、推理干预、两组仿真与真机预算。</small></span><span class="arrow">→</span></a>
-<a href="real.html"><span class="indexno">06</span><span><b>真机评测</b><small>真机主表、八项任务卡与未见组合，含 Z1 原始配对。</small></span><span class="arrow">→</span></a>
-<a href="papers.html"><span class="indexno">07</span><span><b>相关工作</b><small>对照 A2、Ora、π1、AWARE 与 ForceVLA2。</small></span><span class="arrow">→</span></a>
-<a href="datasets.html"><span class="indexno">08</span><span><b>数据与代码</b><small>查看训练数据、采集清单、计分规则和论文源码。</small></span><span class="arrow">→</span></a>
-</div></section>
-<details class="abstract"><summary>论文题目与摘要草案</summary>
-<p class="english" lang="en">SageVLA-D07: Configurable Multimodal Reasoning and Action for Robot Manipulation</p>
-<p>同一个操作策略在何时需要历史、局部细节或显式推理？D07 采用共享多模态主干，将连续交互组织为多轮因果序列。每轮可按预设模板直接行动，也可先预测任务进度、空间位置和运动意图，再从特殊标记读取动作特征。我们计划用同一权重比较按任务配置与固定配置的成功率、计算成本和响应时间，并通过独立留出的输入、输出及技能组合检查泛化边界。</p>
-</details>
-<nav class="pages" aria-label="相邻章节"><a href="../">← 项目记录</a><a href="method.html">模型架构与模板 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.4</time></footer>
+<section id="hypothesis"><span class="kicker">EVIDENCE　/　所有 D07 结果待测</span><h2>三个可以分开回答的问题</h2>
+<div class="evidence07">
+<a href="experiments.html#h1"><span>H1</span><div><b>建模基础　多轮交互比视频历史多解决了什么？</b><p>在记忆、失败恢复、长程操作中，分别改变可见信息、组织方式和监督轮次。</p></div></a>
+<a href="experiments.html#h2"><span>H2</span><div><b>主要目标　按任务选配置，能否超过最佳全局固定配置？</b><p>在开发集选好两种策略，冻结后比较测试集闭环成功率与延迟。也允许成功率相近、成本更低。</p></div></a>
+<a href="experiments.html#h3"><span>H3</span><div><b>进一步目标　分别学过的能力，能否第一次组合起来用？</b><p>分别留出输入、输出、物体配对、操作顺序和技能组合。T08 的撤卡加平放只在测试出现。</p></div></a>
+</div>
+<p><b>当前阶段</b>　研究设计、接口样例与评测清单已整理。模型效果、配置收益和泛化能力均待验证。H3 即使没有收益，H1 和 H2 仍独立报告。推理时扩展（Inference-Time Scaling）用于分析计算成本与收益的关系。首轮不接入力觉 Sys0，不据同机留出实验推断跨本体零样本能力。</p></section>
+<section id="chapters"><span class="kicker">READING GUIDE</span><h2>从哪里开始读</h2>
+<div class="jump"><a href="intro.html"><span class="indexno">01</span><span><b>研究动机</b><small>从雨伞样卡与夹钳计数理解多轮交互。</small></span><span class="arrow">→</span></a><a href="method.html"><span class="indexno">02</span><span><b>模型架构与模板</b><small>从有限模板、语言生成到两个专用解码器。</small></span><span class="arrow">→</span></a><a href="training.html"><span class="indexno">03</span><span><b>数据与训练</b><small>确定可见证据、逐轮损失、采样比例和训练阶段。</small></span><span class="arrow">→</span></a><a href="implementation.html"><span class="indexno">04</span><span><b>工程实现</b><small>从一条 JSONL 开始，检查掩码、张量形状和在线回填。</small></span><span class="arrow">→</span></a><a href="experiments.html"><span class="indexno">05</span><span><b>实验与主对比</b><small>Table 1 真机主表，以及多轮、配置和组合泛化的核心比较。</small></span><span class="arrow">→</span></a><a href="dexjoco.html"><span class="indexno">06</span><span><b>仿真基准</b><small>RMBench、DexJoCo 与夹钳反事实诊断。</small></span><span class="arrow">→</span></a><a href="ablation.html"><span class="indexno">06b</span><span><b>消融与成本</b><small>区分训练和推理开销，检查裁剪公平性，选择额外真机预算。</small></span><span class="arrow">→</span></a><a href="real.html"><span class="indexno">07</span><span><b>真机实验</b><small>八项任务卡、四格留出、逐次清单与物理文本扩展。</small></span><span class="arrow">→</span></a><a href="papers.html"><span class="indexno">08</span><span><b>相关工作</b><small>回到论文和代码，核对方法边界与实验依据。</small></span><span class="arrow">→</span></a><a href="datasets.html"><span class="indexno">09</span><span><b>资源与下载</b><small>下载接口样例、八任务清单与原 Z1 包，定位文献和源码。</small></span><span class="arrow">→</span></a></div></section>
+<div class="legacy07"><a id="history" href="intro.html#history">夹钳计数交互</a><a id="s1-1" href="intro.html#s1-1">输入约束</a><a id="s1-2" href="intro.html#s1-2">A2 对照</a><a id="s1-3" href="intro.html#s1-3">版本关系</a><span id="r0"></span><span id="r1"></span><span id="r2"></span></div>
+<nav class="pages" aria-label="相邻章节"><a href="../">← 项目记录</a><a href="intro.html">研究动机 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.5</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
-<script src="d07.js"></script>
+<script src="d07.js?v=5"></script>
 </body></html>
