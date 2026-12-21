@@ -149,3 +149,43 @@ fieldset label{min-height:40px}
 }
 
 h1 .term{display:inline-block;max-width:100%}
+
+/* D07 experiments. Keep numeric tables compact and task cards readable on narrow screens. */
+article .d07scroll{margin:12px 0 16px;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--rule);border-radius:9px}
+article .d07scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+article .d07num{display:table;margin:0;white-space:nowrap;font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums;background:#fff}
+article .d07num thead{display:table-header-group}
+article .d07num tbody{display:table-row-group}
+article .d07num tr{display:table-row;border:none;padding:0}
+article .d07num :is(th,td){display:table-cell;min-width:auto;padding:9px 7px;font-size:inherit;text-align:center;vertical-align:middle;line-height:1.6}
+article .d07num td::before{display:none}
+article .d07num tr:last-child td{border:0}
+article .d07num :is(th,td):first-child{position:sticky;left:0;background:#f5f8fb;text-align:left;padding-left:11px;padding-right:12px;box-shadow:1px 0 var(--rule)}
+article .d07num th:first-child{background:#eaf0f6}
+article .d07num .ours{color:#11665d}
+article .d07num tr:has(.ours) td{background:#e8f5f2;color:#11665d;font-weight:600}
+article .taskentry{border-bottom:1px solid var(--rule);padding:.12rem 0}
+article .taskentry summary{padding:12px 0;display:flex;align-items:baseline;gap:10px;list-style:none;font-size:.96rem;cursor:pointer}
+article .taskentry summary::-webkit-details-marker{display:none}
+article .taskentry summary::after{content:"+";color:#285a79}
+article .taskentry[open] summary::after{content:"−"}
+article .taskentry[open] summary b{color:#175f59}
+article .taskentry summary small{color:var(--muted);margin-left:auto;text-align:right;white-space:nowrap}
+article .taskentry :is(p,dl){font-size:.92rem}
+article .taskentry p{background:#edf3f9;padding:10px 14px;margin:0 0 12px;border-radius:7px}
+article .taskentry dl{display:grid;grid-template-columns:5.1rem 1fr;gap:6px 12px;margin:0 0 12px}
+article .taskentry dt{color:#285a79;font-weight:600}
+article .taskentry dd{margin:0}
+article .budget07{background:#f1f6f6;border:1px solid #cbdeda;padding:16px;border-radius:10px;margin:14px 0}
+article .budget07 fieldset input:checked+label{background:#183e57;color:#fff}article .budget07 fieldset label{font-family:var(--mono);background:#fff;font-size:.9rem;min-width:0;line-height:1.8}
+article .budget07 .case p{margin:6px 0 0}
+article .budget07 strong{color:#10665c;display:block;font-weight:600;margin-top:10px}
+#budget0:checked~.b0,#budget32:checked~.b32,#budget96:checked~.b96{display:block}
+@media(max-width:600px){
+article .taskentry summary{gap:7px;font-size:.9rem}
+article .taskentry summary small{font-size:.75rem}
+article .taskentry dl{grid-template-columns:4.3rem 1fr;gap:6px 9px}
+article .d07num{font-size:13px}
+article .d07num :is(th,td){padding:8px 6px}
+}
+@media print{article .d07scroll{overflow:visible}article .d07num{font-size:10px}article .budget07 .case{display:block}}

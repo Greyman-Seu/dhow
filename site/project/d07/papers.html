@@ -7,7 +7,7 @@
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css">
+<link rel="stylesheet" href="d07.css?v=3">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
@@ -16,14 +16,15 @@
 <a href="index.html">01　想法与动机</a>
 <a href="method.html">02　输入与输出模板</a>
 <a href="training.html">03　历史与短 CoT</a>
-<a href="dexjoco.html">04　DexJoCo 实验</a>
+<a href="dexjoco.html">04　仿真评测</a>
 <a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　Zero-shot 评测</a>
+<a href="real.html">06　真机评测</a>
 <a href="papers.html" aria-current="page">07　相关工作</a>
 <a class="sub" href="#s7-1">7.1　SageVLA-A2</a>
 <a class="sub" href="#s7-2">7.2　Ora 的输入输出</a>
 <a class="sub" href="#s7-3">7.3　三个研究方向</a>
 <a class="sub" href="#s7-4">7.4　实验设计参考</a>
+<a class="sub" href="#s7-5">7.5　真机任务依据</a>
 <a href="datasets.html">08　数据与代码</a>
 </nav></details>
 <article>
@@ -51,8 +52,16 @@
 <p><b>视觉前瞻。</b> ForeAct 将预想的未来观测与子任务描述用于引导动作。D07 先比较训练期前瞻监督，再另测显式生成未来图并用于控制。两条路线的推理成本分别核算。<sup><a href="datasets.html#ref12" title="ForeAct · Visual Foresight Planning">[12]</a></sup></p>
 <p class="fine">截至 2026 年 12 月 19 日，Ora 官方仓库仍将技术报告列为待发布。本节依据项目说明和公开实现，未假设其未披露的训练配方或消融结果。<sup><a href="datasets.html#ref8" title="Ora · 官方仓库">[8]</a></sup></p>
 </section>
-<nav class="pages" aria-label="相邻章节"><a href="real.html">← Zero-shot 评测</a><a href="datasets.html">数据与代码 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v0.2</time></footer>
+<section id="s7-5"><span class="kicker">7.5　/　真机任务依据</span><h2>哪些设计能直接落到机器人上？</h2>
+<table><thead><tr><th scope="col">依据</th><th scope="col">D07 的实验改动</th></tr></thead><tbody><tr><td data-col="依据">CLIPort 与 A2<sup><a href="datasets.html#ref28">[28]</a><a href="datasets.html#ref16">[16]</a></sup></td><td data-col="D07 的实验改动">T01 变换物体和目的地，T05 用软片替代食材，留出完整排列，按整次成功计分。</td></tr>
+<tr><td data-col="依据">HALO 与 MemoryVLA<sup><a href="datasets.html#ref29">[29]</a><a href="datasets.html#ref31">[31]</a></sup></td><td data-col="D07 的实验改动">T02 比较同一图案在决策时是否可见。T04 让人先投 1 或 2 枚，机器人补足三枚，再投入异色块。</td></tr>
+<tr><td data-col="依据">Ora 与交互反馈<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref30">[30]</a><a href="datasets.html#ref26">[26]</a></sup></td><td data-col="D07 的实验改动">借鉴交互中更新任务的思路。T03 在固定离桌高度发送新指令，另设保持原目标的对照。</td></tr>
+<tr><td data-col="依据">D0 与 ActiveVLA<sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref33">[33]</a></sup></td><td data-col="D07 的实验改动">T06 用原有插管动作，增加小字编号选择。对整块编号区做二维裁剪，分别测选孔与插入。</td></tr>
+<tr><td data-col="依据">π1 与 ECoT<sup><a href="datasets.html#ref32">[32]</a><a href="datasets.html#ref27">[27]</a></sup></td><td data-col="D07 的实验改动">T07 把取物目标与推动、捏取两个运动步骤分开。T08 再隐藏图案提示，检验新的技能组合。</td></tr></tbody></table>
+<p>这些任务是 D07 的改编方案。原论文和项目仅用于说明设计来源，尚无可直接填入<a href="real.html#table1">真机主表</a>的外部成绩。</p>
+</section>
+<nav class="pages" aria-label="相邻章节"><a href="real.html">← 真机评测</a><a href="datasets.html">数据与代码 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.3</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
 <script src="d07.js"></script>

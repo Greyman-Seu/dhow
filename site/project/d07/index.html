@@ -7,7 +7,7 @@
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css">
+<link rel="stylesheet" href="d07.css?v=3">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
@@ -20,17 +20,18 @@
 <a class="sub" href="#s1-3">1.3　版本关系</a>
 <a href="method.html">02　输入与输出模板</a>
 <a href="training.html">03　历史与短 CoT</a>
-<a href="dexjoco.html">04　DexJoCo 实验</a>
+<a href="dexjoco.html">04　仿真评测</a>
 <a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　Zero-shot 评测</a>
+<a href="real.html">06　真机评测</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html">08　数据与代码</a>
 </nav></details>
 <article>
 <span class="kicker">01　/　INTRODUCTION　·　研究方案</span>
 <h1>D07 · <span class="term">不定长上下文</span><span class="term">与多模板输出</span></h1>
-<p class="intro">SageVLA-D07 研究同一套策略如何结合不定长历史、局部特写和更新后的指令，直接行动或先给出简短推理。首个 zero-shot 目标是在熟悉的机器人上，把分别学过的物体和目的地重新配对。</p>
-<div class="quick"><a href="method.html#s2-3">输出模板</a><a href="training.html#s3-5">训练方案</a><a href="real.html">真机零样本</a><a href="papers.html">A2 对照</a></div>
+<p class="intro">同一套权重，给机器人更多历史或让它先判断怎么动，能否提高成功率？D07 用预设的工作模板控制历史长度、局部特写和输出步骤，在熟悉的机器人上检验未见配对、未见顺序和未见能力组合。</p>
+<div class="quick"><a href="real.html#table1">真机主表</a><a href="real.html#tasks">八项任务</a><a href="ablation.html#budget">消融预算</a><a href="datasets.html#trials">实验包 ↓</a></div>
+<aside class="note teal"><b>首轮实验 · 真机对比，仿真消融</b><p><a href="real.html#joint">T08</a> 把“记住哪张卡”和“推到边缘再抓”组合起来，整组只在冻结模型后测试。<a href="dexjoco.html#rm">RMBench</a> 测历史，<a href="ablation.html#reason-sim">DexJoCo 扩展</a> 测特写与推理。首轮无需额外真机消融，也可按预算补 32 或 96 次。</p></aside>
 <section id="history"><span class="kicker">EXAMPLE　/　历史输入</span><h2>夹钳张着，还要再夹一次吗？</h2>
 <p class="lead">同一张图像可以对应两个合理的下一步。决定动作的线索，可能只在几秒钟前出现过。</p>
 <figure class="example"><figcaption><b>把夹钳举起，恰好夹合三次。</b><span>固定当前观测，切换历史</span></figcaption>
@@ -53,9 +54,9 @@
 <section id="chapters"><span class="kicker">READING GUIDE</span><h2>研究目录</h2><div class="jump">
 <a href="method.html"><span class="indexno">02</span><span><b>输入与输出模板</b><small>用同一个模型返回动作、空间位置、简短推理或视觉预测。</small></span><span class="arrow">→</span></a>
 <a href="training.html"><span class="indexno">03</span><span><b>历史与短 CoT</b><small>从 D0 接入动作请求标记，训练历史理解和按需推理。</small></span><span class="arrow">→</span></a>
-<a href="dexjoco.html"><span class="indexno">04</span><span><b>DexJoCo 实验</b><small>用夹钳的开合次数，检验模型是否真的读取历史。</small></span><span class="arrow">→</span></a>
-<a href="ablation.html"><span class="indexno">05</span><span><b>消融计划</b><small>分别观察输入长度、证据组合、输出顺序和短推理的影响。</small></span><span class="arrow">→</span></a>
-<a href="real.html"><span class="indexno">06</span><span><b>Zero-shot 评测</b><small>用 6 种图案与 6 种盘色，检验同一台机器人的未见配对。</small></span><span class="arrow">→</span></a>
+<a href="dexjoco.html"><span class="indexno">04</span><span><b>仿真评测</b><small>并列查看 RMBench、DexJoCo 的公开基线与同协议复测计划。</small></span><span class="arrow">→</span></a>
+<a href="ablation.html"><span class="indexno">05</span><span><b>消融计划</b><small>两组仿真、可选真机复核和 Crop 公平性控制。</small></span><span class="arrow">→</span></a>
+<a href="real.html"><span class="indexno">06</span><span><b>真机评测</b><small>真机主表、八项任务卡与未见组合，含 Z1 原始配对。</small></span><span class="arrow">→</span></a>
 <a href="papers.html"><span class="indexno">07</span><span><b>相关工作</b><small>对照 SageVLA-A2、Ora 等工作，区分已有能力与待验证的问题。</small></span><span class="arrow">→</span></a>
 <a href="datasets.html"><span class="indexno">08</span><span><b>数据与代码</b><small>查看训练数据、采集清单、计分规则和论文源码。</small></span><span class="arrow">→</span></a>
 </div></section>
@@ -64,7 +65,7 @@
 <p>操作所需的证据会随执行进度变化。当前图像能够定位工具，却未必能判断工具已经使用了几次。我们提出 SageVLA-D07，把历史视频、局部图像、指令修订和当前观测组织成不定长输入，用显式请求控制输出字段及顺序。共享模型既可直接生成连续臂手动作，也可先预测进度、当前状态、子目标或位置。研究将通过等预算对照、历史与目标的独立干预、输入与输出组合留出，以及同一机器人上的未见操作配对，检验上下文和短推理对闭环泛化的贡献。</p>
 </details>
 <nav class="pages" aria-label="相邻章节"><a href="../">← 项目记录</a><a href="method.html">输入与输出模板 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v0.2</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.3</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
 <script src="d07.js"></script>

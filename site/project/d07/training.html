@@ -7,7 +7,7 @@
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css">
+<link rel="stylesheet" href="d07.css?v=3">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
@@ -23,16 +23,16 @@
 <a class="sub" href="#s3-5">3.5　动作一致性</a>
 <a class="sub" href="#s3-6">3.6　变长批处理</a>
 <a class="sub" href="#s3-7">3.7　视觉前瞻与专家</a>
-<a href="dexjoco.html">04　DexJoCo 实验</a>
+<a href="dexjoco.html">04　仿真评测</a>
 <a href="ablation.html">05　消融计划</a>
-<a href="real.html">06　Zero-shot 评测</a>
+<a href="real.html">06　真机评测</a>
 <a href="papers.html">07　相关工作</a>
 <a href="datasets.html">08　数据与代码</a>
 </nav></details>
 <article>
 <span class="kicker">03　/　TRAINING　·　SageVLA-D07</span>
 <h1>历史输入与短 CoT 怎么训练？</h1>
-<p class="intro">D07 计划从 D0 C350 出发，在 DexJoCo 上做后训练。先让新的动作标记保留原本的控制能力，再扩大输入范围。以下把动作接口、历史和短推理拆开验证。</p>
+<p class="intro">D07 计划从 D0 C350 出发，先在 DexJoCo 上验证动作接口，再分别适配记忆任务和真机。先让新的动作标记保留原本的控制能力，再扩大输入范围。以下把动作接口、历史和短推理拆开验证。</p>
 <section id="s3-1"><span class="kicker">3.1　/　动作请求标记</span><h2>最小改动放在哪里？</h2>
 <p>D0 的公开 System 1 会检查条件序列中是否混入动作目标 token，随后生成前缀表示和位置索引，把部分层的 K/V 提供给连续动作专家。训练前先确认 C350 的权重版本、词表和训练配置。<sup><a href="datasets.html#ref4" title="D0 · System 1 源码">[4]</a></sup></p>
 <table><thead><tr><th scope="col">实现</th><th scope="col">保持不动的部分</th><th scope="col">额外动作</th></tr></thead><tbody><tr><td data-col="实现">A0　动作基线</td><td data-col="保持不动的部分">统一使用动作流匹配，固定观测、专家、归一化和采样步数。</td><td data-col="额外动作">记录固定样本输出、闭环成功率和耗时。论文原配方另设 R0。</td></tr><tr><td data-col="实现">A1　请求标记</td><td data-col="保持不动的部分">保留完整前缀 K/V 和同一动作专家。</td><td data-col="额外动作">在最后一个有效输入块后追加独立的动作请求标记，使专家可以关注该位置。</td></tr><tr><td data-col="实现">A1b　可选读出</td><td data-col="保持不动的部分">保持 A1 的信息通路。</td><td data-col="额外动作">在有需要时，将标记位置的隐藏态经零初始化残差投影送入动作专家，比较是否改善条件利用。</td></tr></tbody></table>
@@ -57,6 +57,8 @@ target         action[t : t+H]    仅供损失计算</code></pre>
 <p>真实控制保留自然短历史，另外报告开局结果。做纯长度实验时排除意外截短到 14、18 帧的训练样本，这两档只供内插评测。专门评测长度外推的模型要限制所有训练来源的最大历史长度。只改变时间跨度时，不能据此声称模型能处理更多 token。若视觉处理器把相邻帧合成时间块，记录处理后的真实长度。</p>
 </section>
 <section id="s3-4"><span class="kicker">3.4　/　短 CoT 监督</span><h2>如何让短 CoT 帮助控制？</h2>
+<p><b>分开监督目标和运动。</b> 任务字段描述当前目标、已确认进度与下一子目标。运动字段描述近期接触点、方向和抓取方式。例如 T07 中目标是取雨伞卡，运动意图是向右推至露边，再捏住卡边。参考 π1 对两级推理的区分。<sup><a href="datasets.html#ref32">[32]</a></sup></p>
+<p>允许从示教轨迹提取方向与接触变化作为训练标签。推理时只能读当前及过去观测和自生成字段。先按回合与任务条件划分，再生成短答、框与特写。T08 的撤卡加平放组合不进入任何训练分支。<a href="method.html#modes">查看四种预设动作模板 →</a></p>
 <p>让模型回答几个可以从观测核对的问题。已经做完什么，眼前处于什么状态，下一步的目标是什么。计数任务里再给出目标与进度的关系。用“已完成两次、目标三次、还差一次”作监督，比只给“继续”更容易检查出错的环节。</p>
 <ol>
 <li><b>制作标注。</b> 用夹爪、指关节或物体状态变化找候选事件，再用多视角确认实际结果。A2 用每回合 12–48 帧做离线分段。这里把分段结果回填到每个决策时刻，只允许当时已经确认的结果写进进度。尚未确认的记录为未知。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref23" title="A2 · 标注与预训练配方">[23]</a></sup></li>
@@ -83,8 +85,8 @@ target         action[t : t+H]    仅供损失计算</code></pre>
 <p>先检验只增加训练辅助损失的情形，评测时仍然只走动作路径。若再将预测特征喂给动作专家，需独立报告多一次推理带来的延迟，并保证部署时只接触模型预测。<sup><a href="datasets.html#ref12" title="ForeAct · Visual Foresight Planning">[12]</a></sup></p>
 <aside class="note "><b>公平比较</b><p>先在相同训练样本与更新次数下比较，再做总可训练参数量接近的补充对照。分别记录训练开销、动作推理开销和最终成功率，避免把模型容量带来的收益归给专家分工。</p></aside>
 </section>
-<nav class="pages" aria-label="相邻章节"><a href="method.html">← 输入与输出模板</a><a href="dexjoco.html">DexJoCo 实验 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-19">2026.12.19　/　v0.2</time></footer>
+<nav class="pages" aria-label="相邻章节"><a href="method.html">← 输入与输出模板</a><a href="dexjoco.html">仿真评测 →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.3</time></footer>
 </article></div></main>
 <script src="../nav.js"></script>
 <script src="d07.js"></script>

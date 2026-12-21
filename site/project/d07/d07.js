@@ -9,3 +9,22 @@
   window.addEventListener('resize', markChapter);
   markChapter();
 })();
+
+/* Make linked task instructions visible even when the card is collapsed. */
+(() => {
+  function openTask() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && target.matches('details.taskentry')) {
+      target.open = true;
+      target.scrollIntoView({block:'start'});
+    }
+  }
+  window.addEventListener('hashchange', openTask);
+  document.querySelectorAll('.d07num a[href^="#T"]').forEach(link => {
+    link.addEventListener('click', () => {
+      const card = document.getElementById(link.hash.slice(1));
+      if (card) card.open = true;
+    });
+  });
+  openTask();
+})();
