@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1050" viewBox="0 0 1200 1050" lang="zh-CN" role="img" aria-labelledby="title desc">
+<title id="title">D07 · Sys1 的单轮读出与跨轮反馈</title>
+<desc id="desc">当前证据、历史与配置构成可见前缀。Fixed 指定模板，Auto 在允许集合中由语言层选择。文字和同源裁图回到本轮上下文。两组 Query 分别连接视频、动作专用解码器。仅确认执行的动作与后续观测进入下轮事实记录。</desc>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8.5" refY="5" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#49637d"/></marker>
+  <marker id="green" markerWidth="10" markerHeight="10" refX="8.5" refY="5" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#197367"/></marker>
+  <marker id="rust" markerWidth="10" markerHeight="10" refX="8.5" refY="5" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ae551e"/></marker>
+  <style>
+    text{font-size:22px;font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',Arial,sans-serif;fill:#223f5a}
+    .head{font-size:26px;font-weight:700}.tag{font-size:20px;font-weight:700;letter-spacing:1px}
+    .small{font-size:20px}.bold{font-weight:700}.mid{text-anchor:middle}
+    .muted{fill:#49637d}.light{fill:#fff}.teal{fill:#14695e}.orange{fill:#9b491b}
+    .edge{stroke:#49637d;stroke-width:2.6;fill:none;marker-end:url(#arrow);stroke-linejoin:round}
+    .opt{stroke:#197367;stroke-dasharray:7 5;marker-end:url(#green)}
+    .loop{stroke:#ae551e;marker-end:url(#rust)}
+  </style>
+</defs>
+<rect width="1200" height="1050" rx="14" fill="white"/>
+<text x="78" y="42" class="tag muted">SAGEVLA-D07　/　SYS1</text>
+<text x="807" y="42" class="small muted">一次决策可以包含多个感知步骤</text>
+<g aria-label="交互历史"><rect x="80" y="66" width="345" height="133" rx="14" fill="#eff4fa" stroke="#c7d6e5"/>
+<text x="252" y="106" class="mid head ">交互历史</text>
+<text x="252" y="142" class="mid ">过去的观测、请求与预测</text>
+<text x="252" y="175" class="mid ">已执行动作与反馈</text>
+</g>
+<g aria-label="当前证据"><rect x="446" y="66" width="359" height="133" rx="14" fill="#eff4fa" stroke="#c7d6e5"/>
+<text x="625" y="106" class="mid head ">当前证据</text>
+<text x="625" y="142" class="mid ">指令、图像与参考信息</text>
+<text x="625" y="175" class="mid ">可选力觉和触觉文本</text>
+</g>
+<g aria-label="工作请求"><rect x="826" y="66" width="339" height="133" rx="14" fill="#f5f4ef" stroke="#ded9cb"/>
+<text x="995" y="106" class="mid head ">工作请求</text>
+<text x="995" y="142" class="mid ">历史预算、模态开关</text>
+<text x="995" y="175" class="mid ">指定模板或候选集合</text>
+</g>
+<path d="M252 199V229" class="edge "/>
+<path d="M625 199V229" class="edge "/>
+<path d="M995 199V229" class="edge "/>
+<rect x="80" y="232" width="1085" height="65" rx="12" fill="#edf3f9" stroke="#c7d6e5"/>
+<text x="622" y="273" class="mid bold">可见前缀　·　按角色、来源和物理时间组织，保留有效指令</text>
+<path d="M622 297V327" class="edge "/>
+<g aria-label="共享 VLM　·　多轮因果注意力"><rect x="80" y="330" width="1085" height="129" rx="14" fill="#193a58" stroke="#193a58"/>
+<text x="622" y="370" class="mid head light">共享 VLM　·　多轮因果注意力</text>
+<text x="622" y="406" class="mid light">Fixed 读取指定字段顺序　 /　 Auto 由原有语言层预测模板 Token</text>
+<text x="622" y="439" class="mid light">按需生成中间字段，再由运行器插入整组 Query</text>
+</g>
+<path d="M279 459V507" class="edge "/>
+<path d="M643 459V507" class="edge opt"/>
+<path d="M1015 459V507" class="edge "/>
+<g aria-label="原有语言层"><rect x="105" y="510" width="348" height="132" rx="14" fill="#fff4e8" stroke="#e4bea1"/>
+<text x="279" y="550" class="mid head orange">原有语言层</text>
+<text x="279" y="586" class="mid ">Think、Motion、问答</text>
+<text x="279" y="619" class="mid ">BBox、Point、CropBBox</text>
+</g>
+<g aria-label="Video Query × 8"><rect x="492" y="510" width="300" height="132" rx="14" fill="#e6f5f0" stroke="#9acaba"/>
+<text x="642" y="550" class="mid head teal">Video Query × 8</text>
+<text x="642" y="586" class="mid ">并行读取视频特征</text>
+<text x="642" y="619" class="mid ">前瞻分支可选</text>
+</g>
+<g aria-label="Action Query × 16"><rect x="865" y="510" width="300" height="132" rx="14" fill="#e4eefb" stroke="#94b6dd"/>
+<text x="1015" y="550" class="mid head ">Action Query × 16</text>
+<text x="1015" y="586" class="mid ">并行读取动作特征</text>
+<text x="1015" y="619" class="mid ">按需读取左侧视频条件</text>
+</g>
+<path d="M792 576H862" class="edge opt"/>
+<text x="828" y="560" class="mid small teal">前瞻</text>
+<path d="M279 642V693" class="edge loop"/>
+<path d="M642 642V693" class="edge opt"/>
+<path d="M1015 642V693" class="edge "/>
+<text x="1032" y="677" class="small muted">+ 本体状态</text>
+<g aria-label="轮内回填"><rect x="105" y="696" width="348" height="128" rx="14" fill="#fff4e8" stroke="#e4bea1"/>
+<text x="279" y="736" class="mid head orange">轮内回填</text>
+<text x="279" y="772" class="mid ">生成的文本或坐标</text>
+<text x="279" y="805" class="mid ">Zoom 追加同源高清裁图</text>
+</g>
+<g aria-label="Video Head"><rect x="492" y="696" width="300" height="128" rx="14" fill="#e6f5f0" stroke="#9acaba"/>
+<text x="642" y="736" class="mid head teal">Video Head</text>
+<text x="642" y="772" class="mid ">短期未来视觉特征</text>
+<text x="642" y="805" class="mid ">训练时对齐教师特征</text>
+</g>
+<g aria-label="Action Head"><rect x="865" y="696" width="300" height="128" rx="14" fill="#e4eefb" stroke="#94b6dd"/>
+<text x="1015" y="736" class="mid head ">Action Head</text>
+<text x="1015" y="772" class="mid ">流匹配生成连续动作</text>
+<text x="1015" y="805" class="mid ">预测 16 步，最多下发 4 步</text>
+</g>
+<path d="M105 762H74Q59 762 59 747V487Q59 475 74 475H138V462" class="edge loop"/>
+<text x="84" y="607" transform="rotate(-90 84 607)" class="mid small orange">同一决策</text>
+<path d="M1015 824V876" class="edge "/>
+<g aria-label="控制器执行"><rect x="865" y="879" width="300" height="122" rx="14" fill="#eff4fa" stroke="#c7d6e5"/>
+<text x="1015" y="919" class="mid head ">控制器执行</text>
+<text x="1015" y="955" class="mid ">确认实际执行步数</text>
+<text x="1015" y="988" class="mid ">接收新的观测</text>
+</g>
+<g aria-label="更新事实记录"><rect x="492" y="879" width="300" height="122" rx="14" fill="#eff4fa" stroke="#c7d6e5"/>
+<text x="642" y="919" class="mid head ">更新事实记录</text>
+<text x="642" y="955" class="mid ">仅回填确认执行段</text>
+<text x="642" y="988" class="mid ">保留失败和修订信息</text>
+</g>
+<g aria-label="下一轮决策"><rect x="105" y="879" width="348" height="122" rx="14" fill="#eff4fa" stroke="#c7d6e5"/>
+<text x="279" y="919" class="mid head ">下一轮决策</text>
+<text x="279" y="955" class="mid ">截断过期上下文</text>
+<text x="279" y="988" class="mid ">只复用完全一致的前缀</text>
+</g>
+<path d="M865 942H795" class="edge "/>
+<path d="M492 942H456" class="edge "/>
+<path d="M105 942H36Q20 942 20 926V152Q20 135 37 135H77" class="edge "/>
+</svg>
