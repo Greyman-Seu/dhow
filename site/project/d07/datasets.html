@@ -14,12 +14,68 @@
 #bread-tongs button{font:inherit;font-size:.85rem;padding:9px 4px;cursor:pointer;border:1px solid var(--rule);color:#244863;background:#f1f6fa;border-radius:6px}
 #bread-tongs button span{display:block;font:12px/1.6 var(--mono);margin-top:3px}
 #bread-tongs button:hover,#bread-tongs button[aria-pressed=true]{color:#fff;background:#165d59;border-color:#165d59}
-#bread-tongs td:first-child{width:25%;min-width:0}
-#bread-tongs td small{display:block;color:#456077;font-size:.78rem}
-#bread-tongs tr:target{background:#e8f6f0}
-#bread-tongs tr[id]{scroll-margin-top:26px}
 #bread-caption{font-size:.93rem}
-@media(max-width:760px){#bread-tongs td:first-child{width:auto}#bread-tongs td small{display:inline;margin-left:10px}}
+#bread-tongs :where(figure,details,div)[id]{scroll-margin-top:14px}
+#bread-flow{padding:16px clamp(6px,1.4vw,18px) 18px;background:linear-gradient(#fff,#f8fbfe)}
+#bread-flow figcaption{padding:0 6px}
+.bt-map{--wire:#7d99ad;display:flex;flex-direction:column;align-items:center;margin-top:18px}
+.bt-map a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#eaf3fc;border:1px solid #c3d7e9;border-radius:9px;color:#1d4b75;font-size:14px;text-decoration:none;line-height:1.5;padding:8px 3px;min-height:54px;min-width:0}
+.bt-map small{font:12px/1.5 var(--mono);margin-top:3px;color:#486988}
+.bt-map .bt-key{background:#e2f3f1;border-color:#96cfc4;color:#125950}
+.bt-map .bt-key small{color:#13675d}
+.bt-map .bt-end{background:#173e58;border-color:#173e58;color:white}
+.bt-map .bt-end small{color:#d3e6f2}
+.bt-map a:is(:hover,:focus-visible){background:#fff2e7;border-color:#bb5b2d;color:#943e18;box-shadow:0 3px 7px #173e5810}
+.bt-map .bt-end:is(:hover,:focus-visible) small{color:#943e18}
+.bt-one{width:min(270px,72%)}
+.bt-four,.bt-three,.bt-fan{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+.bt-four a,.bt-three a{margin:0 4px}
+.bt-arrow,.bt-fan,.bt-fan i{position:relative}
+.bt-arrow,.bt-fan::before,.bt-fan i::before{width:1.5px;background:var(--wire)}
+.bt-arrow{height:23px}
+.bt-fan{height:34px}
+.bt-fan::after,.bt-fan::before,.bt-fan i::before{content:"";position:absolute}
+.bt-fan::after{inset:50% 12.5% auto;height:1.5px;background:var(--wire)}
+.bt-three+.bt-fan::after{left:16.6667%;right:16.6667%}
+.bt-fan::before,.bt-fan i::before{left:50%;height:51%}
+.bt-out::before,.bt-in i::before{top:0}
+.bt-out i::before,.bt-in::before{bottom:0}
+.bt-arrow::after,.bt-out i::after,.bt-in i:first-child::after{content:"";position:absolute;width:6px;height:6px;border:solid var(--wire);border-width:0 1.5px 1.5px 0;bottom:2px;left:50%;transform:translateX(-44%) rotate(45deg)}
+.bt-in i:first-child::after{left:200%}
+.bt-three+.bt-in i:first-child::after{left:150%}
+#bread-tongs .bt-sample{border-top:1px solid var(--rule);background:#fff}
+#bread-tongs .bt-sample>summary{display:grid;grid-template-columns:3em 1fr auto auto;gap:5px 10px;align-items:center;list-style:none;color:var(--ink);cursor:pointer;padding:13px 5px;font-size:.94rem;font-weight:500}
+.bt-sample summary::-webkit-details-marker{display:none}
+.bt-sample>summary::after{content:'＋';color:#185f6a;grid-column:4;grid-row:1}
+.bt-sample[open]>summary::after{content:'−'}
+.bt-sample summary small{font-size:.78rem;color:#526982}
+.bt-sample summary em{font-size:.87rem;font-weight:400;color:#51677d;grid-column:2/-1;font-style:normal}
+#bread-tongs .bt-sample[open]>summary,#bread-tongs .bt-sample>summary:hover{background:#eff7f6}
+#bread-tongs .bt-sample:target>summary{box-shadow:inset 3px 0 #177469}
+.bt-body{padding:8px 5px 19px}
+.bt-body p{font-size:.92rem}
+.bt-tools{display:flex;gap:8px 15px;flex-wrap:wrap;align-items:center;font-size:.84rem}
+#bread-tongs .bt-tools button{padding:5px 12px}
+.bt-code{background:#132f42;color:#eef7ff;line-height:1.65;font-size:13.5px;padding:15px;margin:10px 0;border:0;tab-size:2;overflow-wrap:anywhere}
+.bt-code .bt-tag{color:#8de3d5}
+.bt-code .bt-pred{color:#ffcb8e}
+.bt-code .bt-comment{color:#a3bed3}
+.bt-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bt-pair .bt-code{font-size:13px;padding:12px}
+.bt-codebar{font:12px var(--mono);color:#496679;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bt-mask{border-left:2px solid #80bab0;background:#eef7f4;padding:9px 12px;font:13px/1.7 var(--mono);white-space:pre-wrap;color:#12584e}
+.bt-warning{border-color:#d58a55;background:#fff6ec;color:#864324}
+#bread-tongs .bt-sample summary small[data-sim]{color:#993f20}
+@media(max-width:815px){.bt-pair{grid-template-columns:1fr;gap:0}.bt-map a{font-size:12px}.bt-map small{font-size:10px}.bt-four a,.bt-three a{margin:0 2px;padding:7px 2px}.bt-four b{max-width:4.5em}.bt-three b{max-width:6.2em}.bt-map .bt-one{font-size:14px}.bt-map .bt-one small{font-size:12px}.bt-four small{letter-spacing:-.45px}#bread-tongs .bt-sample>summary{gap:5px;grid-template-columns:2.6em 1fr auto auto;font-size:.9rem}.bt-sample summary em{grid-column:1/-1}.bt-body{padding:8px 0 15px}.bt-code{font-size:13px;padding:11px}}
+
+@media(max-width:815px){
+  .bt-four b,.bt-three b{max-width:none;word-break:keep-all}
+  .bt-map wbr{display:block}
+  .bt-map b span{display:block}
+}
+#bread-rollout{margin:10px 0 16px}
+#bread-rollout pre{max-height:32rem;overflow:auto}
+#bread-tongs .bt-sample .bt-body .bt-mask{line-height:1.75}
 </style>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -36,6 +92,8 @@
 <a class="sub" href="#critical">关键证据变化</a>
 <a class="sub" href="#interventions">干扰、缺失与冲突</a>
 <a class="sub" href="#bread-tongs">面包夹 · 轨迹模板</a>
+<a class="sub" href="#bread-flow">任务派生流程图</a>
+<a class="sub" href="#bread-catalog">完整序列与监督</a>
 <div class="group">来源与实验清单</div>
 <a class="sub" href="#sources">数据来源</a>
 <a class="sub" href="#split">切分与留出</a>
@@ -162,7 +220,34 @@
 <h2>用面包夹搬面包，一条轨迹能教会模型什么？</h2>
 <p>右手拿起银色面包夹，夹住白盘里的面包，再把面包放到左边的木托盘上。以 Ora 的公开真机演示 <code>bread-tongs-2</code> 为例，同一时刻既能问“夹哪个物体”，也能要求“先定位，再行动”。两者可见的证据相同，监督目标不同。</p>
 <div class="quick"><a href="#bread-flow">任务派生流程图</a><a href="#bread-tasks">31 种任务</a><a href="#bread-docs">18 种轨迹文档</a><a href="#bread-views">12 种输入</a><a href="#bread-cases">6 种干预</a><a href="#bread-raw">原始动作与索引</a></div>
-<figure class="example">
+<figure class="example" id="bread-flow">
+<figcaption><b>从一条轨迹到多轮联合训练</b><span>点击节点查看原始记录、标注或示例</span></figcaption>
+<nav class="bt-map" aria-label="面包夹轨迹的任务派生流程">
+<a href="#bread-record" class="bt-one"><b>原始轨迹</b><small>bread-tongs-2</small></a>
+<div class="bt-arrow" aria-hidden="true"></div>
+<a href="#bread-episode" class="bt-one"><b>统一 Episode 标注</b><small>时刻 · 状态 · 动作索引</small></a>
+<div class="bt-fan bt-out" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="bt-four">
+<a href="#bread-A04" class=""><b>状态与<span>运动事实</span></b><small>A04 · 计数</small></a>
+<a href="#bread-B04" class=""><b>物体与<span>空间标注</span></b><small>B04 · 定位</small></a>
+<a href="#bread-D03" class=""><b>任务阶段<span>与推理</span></b><small>D03 · 决策</small></a>
+<a href="#bread-F06" class=""><b>动作与<span>未来视觉</span></b><small>F06 · Full</small></a>
+</div>
+<div class="bt-fan bt-in" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="bt-three">
+<a href="#bread-views" class=""><b>12 种<span>上下文配置</span></b><small>V01 – V12</small></a>
+<a href="#bread-tasks" class="bt-key"><b>31 种<span>任务模板</span></b><small>A01 – G01</small></a>
+<a href="#bread-cases" class=""><b>6 种<span>上下文干预</span></b><small>X01 – X06</small></a>
+</div>
+<div class="bt-fan bt-in" aria-hidden="true"><i></i><i></i><i></i></div>
+<a href="#bread-docs" class="bt-one bt-key"><b>18 种轨迹文档</b><small>P01 – P18</small></a>
+<div class="bt-arrow" aria-hidden="true"></div>
+<a href="#bread-check" class="bt-one"><b>合法性与因果检查</b><small>改令与失败分支</small></a>
+<div class="bt-arrow" aria-hidden="true"></div>
+<a href="#bread-train" class="bt-one bt-end"><b>D07 多轮联合训练</b><small>P10 · 逐轮监督</small></a>
+</nav></figure>
+<div class="quick"><a href="#bread-F06">F06 完整序列</a><a href="#bread-G01">G01 视觉前瞻</a><a href="#bread-P10">P10 问答与动作交错</a><a href="#bread-X02">X02 目标切换</a><a href="#bread-rollout">P17 全部 74 轮</a><a href="#bread-download">下载全部序列</a></div>
+<figure class="example" id="bread-record">
 <figcaption><b>五次判断与紧随其后的动作</b><span>日志时间 · 选择下方时刻定位视频</span></figcaption>
 <video id="bread-video" controls playsinline preload="none" poster="https://ora-omni.github.io/demos/bread-tongs-2/poster.jpg" src="https://ora-omni.github.io/demos/bread-tongs-2/scene.mp4" aria-label="Ora 双臂机器人使用面包夹将面包搬到木托盘的第三视角视频"></video>
 <div class="bt-stops" aria-label="关键观测时间"><button type="button" data-seek="0.353097" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I0　取工具</b><span>2.025 s</span></button><button type="button" data-seek="3.271247" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I1　对准面包</b><span>4.943 s</span></button><button type="button" data-seek="7.120654" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I2　搬向托盘</b><span>8.792 s</span></button><button type="button" data-seek="7.780885" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I3　选择落点</b><span>9.453 s</span></button><button type="button" data-seek="10.633666" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I4　放回夹子</b><span>12.305 s</span></button></div>
@@ -207,92 +292,1463 @@ I2     8.792377    39       40         41         A40
 I3     9.452607    43       44         45         A44
 I4     12.305388   60       61         62         A61</pre>
 <p>如需复核 A04，从 I0 开始把右夹爪命令达到 0.65 记作进入高值，降到 0.50 或更低记作退出。3.933 s 进入，5.800 s 退出，7.633 s 再进入。阈值只用于本例。A05 取 <code>twin.trails.right</code> 的第 248、253、258、263 号记录，索引从 0 开始。</p></details>
-<figure class="example" id="bread-flow">
-<figcaption><b>从一条轨迹到多轮联合训练</b><a href="bread-tongs-2-flow.webp" target="_blank" rel="noopener">查看原图 ↗</a></figcaption>
-<a href="bread-tongs-2-flow.webp" target="_blank" rel="noopener" style="display:block;cursor:zoom-in"><img src="bread-tongs-2-flow.webp" width="1500" height="1374" loading="lazy" decoding="async" style="display:block;width:100%;height:auto" alt="面包夹轨迹经统一标注，状态与运动、物体与空间、任务阶段与推理、动作与未来视觉四类信息派生出 31 种任务模板。结合 12 种上下文配置与 6 种干预，组织成 18 种轨迹文档，经合法性与因果检查后用于 D07 多轮联合训练。"></a>
-</figure>
-<h3>按数据用途查找示例</h3>
-<p class="fine">“计算”和“命令”可从日志读取或推导。“预测”保留原模型输出。“复核”“派生”“待提取”标明仍需完成的标注工作。“假设”表示补充场景，不能计入本次真机运行。点击编号可直达该条。</p><details class="deep" id="bread-tasks"><summary>31 种任务 · 一轮要学什么？</summary><div><p>前 24 条用 Understanding 生成文字、框或点。后 7 条请求连续动作，均包含有效任务和当前本体状态。这里的 A01 是状态任务编号，A1 是动作块。精确数值题需要可读的历史状态，只有 RGB 时改问方向或事件。</p>
-<h3>A　状态与运动</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
-<tr id="bread-A01"><td><a href="#bread-A01">A01</a> 夹爪状态<small>计算</small></td><td data-col="输入与问题">I2 前，右夹爪最近一次命令值是多少？</td><td data-col="候选监督">0.9909。取 command.q[263][13]，时间 8.767 s。</td></tr>
-<tr id="bread-A02"><td><a href="#bread-A02">A02</a> 运动方向<small>计算</small></td><td data-col="输入与问题">看 I2 前 0.5 秒右端轨迹，竖直方向如何变化？</td><td data-col="候选监督">z 从 0.9108 增至 0.9299，右端上升。</td></tr>
-<tr id="bread-A03"><td><a href="#bread-A03">A03</a> 最近事件<small>计算</small></td><td data-col="输入与问题">I2 前，右夹爪最近一次跨阈值事件是什么？</td><td data-col="候选监督">7.633 s 进入高值区，命令为 0.6898。</td></tr>
-<tr id="bread-A04"><td><a href="#bread-A04">A04</a> 事件计数<small>计算</small></td><td data-col="输入与问题">从 I0 到 I2，右夹爪进入高值区几次？</td><td data-col="候选监督">2 次，发生在 3.933 s 和 7.633 s。无法据此断言抓取成功两次。</td></tr>
-<tr id="bread-A05"><td><a href="#bread-A05">A05</a> 末端轨迹<small>计算</small></td><td data-col="输入与问题">给定历史运动记录，在 I2 前最后 0.5 秒等间隔取四个右端位置。</td><td data-col="候选监督">[0.3978,−0.0681,0.9108] → [0.3977,−0.0693,0.9201] → [0.3969,−0.0697,0.9225] → [0.3987,−0.0679,0.9299]。</td></tr>
-</tbody></table><h3>B　当前视觉与定位</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
-<tr id="bread-B01"><td><a href="#bread-B01">B01</a> 场景描述<small>复核</small></td><td data-col="输入与问题">I0 · 面包、盘子和工具怎么摆放？</td><td data-col="候选监督">面包放在白盘上，左侧是木托盘，右侧是银色夹子。</td></tr>
-<tr id="bread-B02"><td><a href="#bread-B02">B02</a> 属性问答<small>复核</small></td><td data-col="输入与问题">I0 · 白盘里的面包是什么颜色？</td><td data-col="候选监督">橙黄色。</td></tr>
-<tr id="bread-B03"><td><a href="#bread-B03">B03</a> 空间关系<small>预测</small></td><td data-col="输入与问题">I0 · 木托盘在面包的哪侧？</td><td data-col="候选监督">画面左侧。两个预测框的横向中心分别为 316 和 513.5。</td></tr>
-<tr id="bread-B04"><td><a href="#bread-B04">B04</a> 工具定位<small>预测</small></td><td data-col="输入与问题">I0 · 框出完成任务所需的工具。</td><td data-col="候选监督">银色面包夹 [600,452,689,725]。</td></tr>
-<tr id="bread-B05"><td><a href="#bread-B05">B05</a> 放置点<small>预测</small></td><td data-col="输入与问题">I3 · 指出面包应放在托盘的哪个位置。</td><td data-col="候选监督">[340,571]，在托盘预测框内。</td></tr>
-</tbody></table><h3>C　历史与任务进度</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
-<tr id="bread-C01"><td><a href="#bread-C01">C01</a> 视频描述<small>复核</small></td><td data-col="输入与问题">I0–I1 · 刚才右臂做了什么？</td><td data-col="候选监督">接近银色面包夹并拿起它。</td></tr>
-<tr id="bread-C02"><td><a href="#bread-C02">C02</a> 历史记忆<small>复核</small></td><td data-col="输入与问题">I0–I2 · 右手最先取了哪件工具？</td><td data-col="候选监督">银色面包夹。</td></tr>
-<tr id="bread-C03"><td><a href="#bread-C03">C03</a> 事件顺序<small>复核</small></td><td data-col="输入与问题">I0–I2 · 取夹子和夹面包哪一步在先？</td><td data-col="候选监督">先取夹子，随后用夹子夹取面包。</td></tr>
-<tr id="bread-C04"><td><a href="#bread-C04">C04</a> 任务进度<small>复核</small></td><td data-col="输入与问题">原指令和 I0–I2 · 还剩哪些步骤？</td><td data-col="候选监督">若确认已夹住面包，还需搬到木托盘并释放。</td></tr>
-<tr id="bread-C05"><td><a href="#bread-C05">C05</a> 结果确认<small>复核</small></td><td data-col="输入与问题">I1–I2 · 面包是否已被夹起？</td><td data-col="候选监督">Ora 判断已夹住。检查面包是否离开白盘并随夹子移动，证据不足则标记未确认。</td></tr>
-</tbody></table><h3>D　任务判断与运动意图</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
-<tr id="bread-D01"><td><a href="#bread-D01">D01</a> 任务分解<small>复核</small></td><td data-col="输入与问题">原指令和 I0 · 怎样完成任务？</td><td data-col="候选监督">取夹子，夹起面包，移到托盘，在托盘内释放。</td></tr>
-<tr id="bread-D02"><td><a href="#bread-D02">D02</a> 下一子任务<small>复核</small></td><td data-col="输入与问题">原指令和 I1 · 右手已有夹子，接下来做什么？</td><td data-col="候选监督">用夹子夹取白盘上的面包。</td></tr>
-<tr id="bread-D03"><td><a href="#bread-D03">D03</a> 任务判断<small>复核</small></td><td data-col="输入与问题">原指令和 I2 · 为什么要转向木托盘？</td><td data-col="候选监督">夹取后要将面包送到指令指定的木托盘。</td></tr>
-<tr id="bread-D04"><td><a href="#bread-D04">D04</a> 运动意图<small>复核</small></td><td data-col="输入与问题">I0–I2 和原指令 · 下一段如何移动？</td><td data-col="候选监督">保持夹持，抬高面包越过盘沿，再向托盘靠近。</td></tr>
-<tr id="bread-D05"><td><a href="#bread-D05">D05</a> 运动约束<small>复核</small></td><td data-col="输入与问题">I2 · 搬运阶段需要注意什么？</td><td data-col="候选监督">保持夹持和离桌间隙，面包到达支撑面后再松开。</td></tr>
-</tbody></table><h3>E　物理反馈、失败与干预</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
-<tr id="bread-E01"><td><a href="#bread-E01">E01</a> 物理反馈<small>假设</small></td><td data-col="输入与问题">假设 I2 时夹持力下降 20%，接触面积下降 35%。是否稳定？</td><td data-col="候选监督">可能滑移，需要检查接触。原记录没有这些读数。</td></tr>
-<tr id="bread-E02"><td><a href="#bread-E02">E02</a> 失败判断<small>假设</small></td><td data-col="输入与问题">假设夹子闭合并抬升后面包仍在盘中。哪里出了问题？</td><td data-col="候选监督">夹取未成功，可能没有夹住面包两侧。</td></tr>
-<tr id="bread-E03"><td><a href="#bread-E03">E03</a> 恢复计划<small>假设</small></td><td data-col="输入与问题">假设确认抓空。下一次如何调整？</td><td data-col="候选监督">重新张开夹子，对齐面包两侧再夹取。恢复动作需另采。</td></tr>
-<tr id="bread-E04"><td><a href="#bread-E04">E04</a> 指令更新<small>假设</small></td><td data-col="输入与问题">假设 I2 收到“改放回白盘”。当前目的地是什么？</td><td data-col="候选监督">白盘。保留改令前历史，替换后续目标。</td></tr>
-</tbody></table><h3>F / G　动作与前瞻</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
-<tr id="bread-F01"><td><a href="#bread-F01">F01</a> Direct<small>命令</small></td><td data-col="输入与问题">I0 · 用夹子把面包放到木托盘。</td><td data-col="候选监督">直接读出动作 → A1。</td></tr>
-<tr id="bread-F02"><td><a href="#bread-F02">F02</a> Grounding<small>预测</small></td><td data-col="输入与问题">I0 · 拿起银色夹子。</td><td data-col="候选监督">BBox [600,452,689,725] → A1。</td></tr>
-<tr id="bread-F03"><td><a href="#bread-F03">F03</a> Task<small>复核</small></td><td data-col="输入与问题">I0、I1 和原指令 · 继续。</td><td data-col="候选监督">Think 已拿起夹子，下一步夹面包 → A17。</td></tr>
-<tr id="bread-F04"><td><a href="#bread-F04">F04</a> Precision<small>复核</small></td><td data-col="输入与问题">I1 · 用夹子夹取白盘上的面包。</td><td data-col="候选监督">Think 定位面包 → BBox [456,438,571,698] → A17。</td></tr>
-<tr id="bread-F05"><td><a href="#bread-F05">F05</a> Motion<small>复核</small></td><td data-col="输入与问题">I2 和原指令 · 搬运面包。</td><td data-col="候选监督">Motion 保持夹持并抬升，移向托盘 → A40。</td></tr>
-<tr id="bread-F06"><td><a href="#bread-F06">F06</a> Full<small>复核</small></td><td data-col="输入与问题">I0–I2 和原指令 · 继续。</td><td data-col="候选监督">Think 夹取后要搬运 → Motion 抬升越过盘沿并移向托盘 → A40。</td></tr>
-<tr id="bread-G01"><td><a href="#bread-G01">G01</a> Foresight<small>待提取</small></td><td data-col="输入与问题">I2 和原指令 · 预测近期视觉变化并继续操作。</td><td data-col="候选监督">Video Query → Action Query → A40。按控制时间对齐未来 1–4 步的相机特征，缺帧屏蔽。</td></tr></tbody></table></div></details>
+<details class="fold07" id="bread-episode"><summary>统一 Episode 标注 · 五个关键时刻的 JSON</summary>
+<p>以下是将模型输出与命令分开索引的派生记录。<code>subtask</code> 是阶段标注。S0–S4 只表示各时刻对应的本体状态槽位，公开日志只给出状态分箱说明，不能用 <code>command.q</code> 的目标值替代实测状态。</p>
+<pre>{
+  "episode_id": "bread-tongs-2",
+  "source": "Ora-public-demo",
+  "instruction": "用面包夹把面包放到木托盘。",
+  "duration": 15.516,
+  "action_hz": 30,
+  "observations": 79,
+  "action_chunks": 74,
+  "events": [
+    {
+      "turn": 0,
+      "time": 2.024819262,
+      "subtask": "pick_tongs",
+      "bbox": [
+        600,
+        452,
+        689,
+        725
+      ],
+      "action_turn": 1,
+      "image": "I0",
+      "state": "S0",
+      "obs_seq": 1
+    },
+    {
+      "turn": 16,
+      "time": 4.942969554,
+      "subtask": "grasp_bread",
+      "bbox": [
+        456,
+        438,
+        571,
+        698
+      ],
+      "action_turn": 17,
+      "image": "I1",
+      "state": "S1",
+      "obs_seq": 17
+    },
+    {
+      "turn": 39,
+      "time": 8.792377072,
+      "subtask": "transport_bread",
+      "bbox": [
+        459,
+        427,
+        582,
+        694
+      ],
+      "action_turn": 40,
+      "image": "I2",
+      "state": "S2",
+      "obs_seq": 40
+    },
+    {
+      "turn": 43,
+      "time": 9.452607167,
+      "subtask": "place_bread",
+      "bbox": [
+        213,
+        470,
+        419,
+        705
+      ],
+      "point": [
+        340,
+        571
+      ],
+      "action_turn": 44,
+      "image": "I3",
+      "state": "S3",
+      "obs_seq": 44
+    },
+    {
+      "turn": 60,
+      "time": 12.305388162,
+      "subtask": "return_tongs",
+      "action_turn": 61,
+      "image": "I4",
+      "state": "S4",
+      "obs_seq": 61
+    }
+  ],
+  "availability": {
+    "multi_view": true,
+    "action_commands": true,
+    "model_predictions": true,
+    "force": false,
+    "tactile": false,
+    "instruction_revision": false,
+    "verified_expert_actions": false,
+    "measured_state_vectors": false,
+    "execution_receipts": false,
+    "raw_force_or_tactile": false
+  }
+}</pre>
+<div class="quick"><a href="#bread-A04">状态事件</a><a href="#bread-B04">工具定位</a><a href="#bread-D03">阶段判断</a><a href="#bread-F06">动作读出</a><a href="#bread-flow">↑ 返回流程图</a></div></details>
+<h3 id="bread-catalog">按数据用途查找完整序列</h3>
+<p>点击模板名称展开序列。I0–I4 表示五次观测，S0–S4 表示本体状态槽位。H_ 标识额外假设，ROI_ 表示需要提取的区域。坐标沿用 Ora 的 0–1000 表示。每条序列按交互顺序展示，橙色标记语言、坐标、路由与读出字段。外部提供的框或点按输入处理。</p>
+<p class="fine">命令和计算来自日志。预测需验证，派生与复核项为教学标注，待提取项需要对齐源视频。假设场景不具备真实分支监督。查询位置展开为 16 个 QA 或 8 个 QV。动作目标和损失在代码框下另列。CE、FM、MSE 分别表示交叉熵、流匹配损失和均方误差。</p>
+<details class="deep" id="bread-tasks"><summary>31 种任务 · 一轮要学什么？</summary><div><p>前 24 条用 Understanding 生成文字、框或点。后 7 条请求连续动作，均包含有效任务和当前本体状态。这里的 A01 是状态任务编号，A1 是动作块。精确数值题需要可读的历史状态，只有 RGB 时改问方向或事件。</p>
+<h3>A　状态与运动</h3>
+<details class="bt-sample" id="bread-A01" open>
+<summary><code>A01</code><b>夹爪状态</b><small>计算</small><em>I2 前，右夹爪最近一次命令值是多少？</em></summary>
+<div class="bt-body">
+<p class="bt-result">0.9909。取 command.q[263][13]，时间 8.767 s。</p>
+<div class="bt-codebar"><strong>Understanding · Gripper State</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I2&lt;/image&gt;
+&lt;command_history&gt;command.q[248:264, 13] at 30 Hz&lt;/command_history&gt;
+&lt;question&gt;What is the most recent right gripper command before I2?&lt;/question&gt;
+&lt;text&gt;0.9909&lt;/text&gt;</pre>
+<pre class="bt-mask">source = command.q[263,13]   •   text = CE</pre>
+<div class="bt-tools"><button type="button" data-copy="A01">复制序列</button><a href="#bread-A01">定位 A01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-A02">
+<summary><code>A02</code><b>运动方向</b><small>计算</small><em>看 I2 前 0.5 秒右端轨迹，竖直方向如何变化？</em></summary>
+<div class="bt-body">
+<p class="bt-result">z 从 0.9108 增至 0.9299，右端上升。</p>
+<div class="bt-codebar"><strong>Understanding · Motion Direction</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;trajectory&gt;twin.trails.right[248:264]&lt;/trajectory&gt;
+&lt;question&gt;Did the right end effector rise or descend from 8.267 s to 8.767 s?&lt;/question&gt;
+&lt;text&gt;It rose. The z coordinate increased from 0.9108 to 0.9299.&lt;/text&gt;</pre>
+<pre class="bt-mask">source = twin.trails.right[248:264]   •   text = CE</pre>
+<div class="bt-tools"><button type="button" data-copy="A02">复制序列</button><a href="#bread-A02">定位 A02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-A03">
+<summary><code>A03</code><b>最近事件</b><small>计算</small><em>I2 前，右夹爪最近一次跨阈值事件是什么？</em></summary>
+<div class="bt-body">
+<p class="bt-result">7.633 s 进入高值区，命令为 0.6898。</p>
+<div class="bt-codebar"><strong>Understanding · Gripper Event</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;command_history&gt;command.q[61:264, 13] at 30 Hz&lt;/command_history&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;Enter high at 0.65 or above and leave high at 0.50 or below. What was the most recent transition before I2?&lt;/question&gt;
+&lt;text&gt;The right gripper command entered the high range at 7.633 s.&lt;/text&gt;</pre>
+<pre class="bt-mask">source = command.q[61:264,13]   •   text = CE</pre>
+<div class="bt-tools"><button type="button" data-copy="A03">复制序列</button><a href="#bread-A03">定位 A03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-A04">
+<summary><code>A04</code><b>事件计数</b><small>计算</small><em>从 I0 到 I2，右夹爪进入高值区几次？</em></summary>
+<div class="bt-body">
+<p class="bt-result">2 次，发生在 3.933 s 和 7.633 s。无法据此断言抓取成功两次。</p>
+<div class="bt-codebar"><strong>Understanding · Action Counting</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;command_history&gt;command.q[61:264, 13] at 30 Hz&lt;/command_history&gt;
+&lt;question&gt;Enter high at 0.65 or above and leave high at 0.50 or below. How many times did the right gripper command enter the high range?&lt;/question&gt;
+&lt;text&gt;Twice, at 3.933 s and 7.633 s.&lt;/text&gt;</pre>
+<pre class="bt-mask">source = command.q[61:264,13]   •   text = CE</pre>
+<div class="bt-tools"><button type="button" data-copy="A04">复制序列</button><a href="#bread-A04">定位 A04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-A05">
+<summary><code>A05</code><b>末端轨迹</b><small>计算</small><em>给定历史运动记录，在 I2 前最后 0.5 秒等间隔取四个右端位置。</em></summary>
+<div class="bt-body">
+<p class="bt-result">[0.3978,−0.0681,0.9108] → [0.3977,−0.0693,0.9201] → [0.3969,−0.0697,0.9225] → [0.3987,−0.0679,0.9299]。</p>
+<div class="bt-codebar"><strong>Understanding · End-effector Trajectory</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I2&lt;/image&gt;
+&lt;trajectory&gt;twin.trails.right[248:264]&lt;/trajectory&gt;
+&lt;question&gt;Sample four equally spaced XYZ positions, including the first and last positions.&lt;/question&gt;
+&lt;text&gt;
+[[0.3978,-0.0681,0.9108],
+ [0.3977,-0.0693,0.9201],
+ [0.3969,-0.0697,0.9225],
+ [0.3987,-0.0679,0.9299]]
+&lt;/text&gt;</pre>
+<pre class="bt-mask">indices = [248,253,258,263]   •   text = CE</pre>
+<div class="bt-tools"><button type="button" data-copy="A05">复制序列</button><a href="#bread-A05">定位 A05</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<h3>B　当前视觉与定位</h3>
+<details class="bt-sample" id="bread-B01">
+<summary><code>B01</code><b>场景描述</b><small>复核</small><em>I0 · 面包、盘子和工具怎么摆放？</em></summary>
+<div class="bt-body">
+<p class="bt-result">面包放在白盘上，左侧是木托盘，右侧是银色夹子。</p>
+<div class="bt-codebar"><strong>Understanding · Scene Caption</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;Describe the manipulation scene.&lt;/question&gt;
+&lt;text&gt;A loaf of bread is on a white plate. Silver tongs are on the right and a brown wooden tray is on the left.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="B01">复制序列</button><a href="#bread-B01">定位 B01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-B02">
+<summary><code>B02</code><b>属性问答</b><small>复核</small><em>I0 · 白盘里的面包是什么颜色？</em></summary>
+<div class="bt-body">
+<p class="bt-result">橙黄色。</p>
+<div class="bt-codebar"><strong>Understanding · Object VQA</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;What color is the bread on the plate?&lt;/question&gt;
+&lt;text&gt;Golden orange.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="B02">复制序列</button><a href="#bread-B02">定位 B02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-B03">
+<summary><code>B03</code><b>空间关系</b><small>预测</small><em>I0 · 木托盘在面包的哪侧？</em></summary>
+<div class="bt-body">
+<p class="bt-result">画面左侧。两个预测框的横向中心分别为 316 和 513.5。</p>
+<div class="bt-codebar"><strong>Understanding · Spatial Relation</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;Is the wooden tray to the left or to the right of the bread in the image?&lt;/question&gt;
+&lt;text&gt;To the left.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="B03">复制序列</button><a href="#bread-B03">定位 B03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-B04">
+<summary><code>B04</code><b>工具定位</b><small>预测</small><em>I0 · 框出完成任务所需的工具。</em></summary>
+<div class="bt-body">
+<p class="bt-result">银色面包夹 [600,452,689,725]。</p>
+<div class="bt-codebar"><strong>Understanding · Object Grounding</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;Locate the tool required to pick up the bread.&lt;/question&gt;
+&lt;bbox&gt;[600,452,689,725]&lt;/bbox&gt;</pre>
+<pre class="bt-mask">BBox → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="B04">复制序列</button><a href="#bread-B04">定位 B04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-B05">
+<summary><code>B05</code><b>放置点</b><small>预测</small><em>I3 · 指出面包应放在托盘的哪个位置。</em></summary>
+<div class="bt-body">
+<p class="bt-result">[340,571]，在托盘预测框内。</p>
+<div class="bt-codebar"><strong>Understanding · Point Grounding</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Transfer the bread to the wooden tray.&lt;/instruction&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;question&gt;Where should the bread be placed?&lt;/question&gt;
+&lt;point&gt;[340,571]&lt;/point&gt;</pre>
+<pre class="bt-mask">Point → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="B05">复制序列</button><a href="#bread-B05">定位 B05</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<h3>C　历史与任务进度</h3>
+<details class="bt-sample" id="bread-C01">
+<summary><code>C01</code><b>视频描述</b><small>复核</small><em>I0–I1 · 刚才右臂做了什么？</em></summary>
+<div class="bt-body">
+<p class="bt-result">接近银色面包夹并拿起它。</p>
+<div class="bt-codebar"><strong>Understanding · Video Caption</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;question&gt;What did the right arm just do?&lt;/question&gt;
+&lt;text&gt;It reached for the silver tongs and picked them up.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="C01">复制序列</button><a href="#bread-C01">定位 C01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-C02">
+<summary><code>C02</code><b>历史记忆</b><small>复核</small><em>I0–I2 · 右手最先取了哪件工具？</em></summary>
+<div class="bt-body">
+<p class="bt-result">银色面包夹。</p>
+<div class="bt-codebar"><strong>Understanding · Memory QA</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;What tool did the robot pick up first?&lt;/question&gt;
+&lt;text&gt;Silver kitchen tongs.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="C02">复制序列</button><a href="#bread-C02">定位 C02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-C03">
+<summary><code>C03</code><b>事件顺序</b><small>复核</small><em>I0–I2 · 取夹子和夹面包哪一步在先？</em></summary>
+<div class="bt-body">
+<p class="bt-result">先取夹子，随后用夹子夹取面包。</p>
+<div class="bt-codebar"><strong>Understanding · Temporal Order</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;Which happened first, picking up the tongs or grasping the bread?&lt;/question&gt;
+&lt;text&gt;The robot picked up the tongs first.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="C03">复制序列</button><a href="#bread-C03">定位 C03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-C04">
+<summary><code>C04</code><b>任务进度</b><small>复核</small><em>原指令和 I0–I2 · 还剩哪些步骤？</em></summary>
+<div class="bt-body">
+<p class="bt-result">若确认已夹住面包，还需搬到木托盘并释放。</p>
+<div class="bt-codebar"><strong>Understanding · Task Progress</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;Which subtasks have been completed?&lt;/question&gt;
+&lt;text&gt;The robot has picked up the tongs and grasped the bread. Transport and placement remain.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="C04">复制序列</button><a href="#bread-C04">定位 C04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-C05">
+<summary><code>C05</code><b>结果确认</b><small>复核</small><em>I1–I2 · 面包是否已被夹起？</em></summary>
+<div class="bt-body">
+<p class="bt-result">Ora 判断已夹住。检查面包是否离开白盘并随夹子移动，证据不足则标记未确认。</p>
+<div class="bt-codebar"><strong>Understanding · Outcome Verification</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;Does the bread appear to be held by the tongs?&lt;/question&gt;
+&lt;text&gt;The bread appears to be held. Check that it moves with the tongs before marking the grasp successful.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="C05">复制序列</button><a href="#bread-C05">定位 C05</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<h3>D　任务判断与运动意图</h3>
+<details class="bt-sample" id="bread-D01">
+<summary><code>D01</code><b>任务分解</b><small>复核</small><em>原指令和 I0 · 怎样完成任务？</em></summary>
+<div class="bt-body">
+<p class="bt-result">取夹子，夹起面包，移到托盘，在托盘内释放。</p>
+<div class="bt-codebar"><strong>Understanding · Task Decomposition</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;Break the task into steps.&lt;/question&gt;
+&lt;text&gt;1. Pick up the tongs.
+2. Grasp the bread with the tongs.
+3. Carry it to the tray.
+4. Release it onto the tray.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="D01">复制序列</button><a href="#bread-D01">定位 D01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-D02">
+<summary><code>D02</code><b>下一子任务</b><small>复核</small><em>原指令和 I1 · 右手已有夹子，接下来做什么？</em></summary>
+<div class="bt-body">
+<p class="bt-result">用夹子夹取白盘上的面包。</p>
+<div class="bt-codebar"><strong>Understanding · Next Subtask</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;question&gt;What is the next subtask?&lt;/question&gt;
+&lt;text&gt;Use the tongs in the right hand to grasp the bread.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="D02">复制序列</button><a href="#bread-D02">定位 D02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-D03">
+<summary><code>D03</code><b>任务判断</b><small>复核</small><em>原指令和 I2 · 为什么要转向木托盘？</em></summary>
+<div class="bt-body">
+<p class="bt-result">夹取后要将面包送到指令指定的木托盘。</p>
+<div class="bt-codebar"><strong>Understanding · Task Reasoning</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;What is the next objective and why?&lt;/question&gt;
+&lt;text&gt;The bread is held by the tongs. Move it to the wooden tray specified in the instruction.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="D03">复制序列</button><a href="#bread-D03">定位 D03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-D04">
+<summary><code>D04</code><b>运动意图</b><small>复核</small><em>I0–I2 和原指令 · 下一段如何移动？</em></summary>
+<div class="bt-body">
+<p class="bt-result">保持夹持，抬高面包越过盘沿，再向托盘靠近。</p>
+<div class="bt-codebar"><strong>Understanding · Motion Reasoning</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;How should the right arm move next?&lt;/question&gt;
+&lt;text&gt;Maintain the grasp, lift the bread clear of the plate, and move toward the wooden tray.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="D04">复制序列</button><a href="#bread-D04">定位 D04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-D05">
+<summary><code>D05</code><b>运动约束</b><small>复核</small><em>I2 · 搬运阶段需要注意什么？</em></summary>
+<div class="bt-body">
+<p class="bt-result">保持夹持和离桌间隙，面包到达支撑面后再松开。</p>
+<div class="bt-codebar"><strong>Understanding · Motion Constraint</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;What constraints matter during transport?&lt;/question&gt;
+&lt;text&gt;Keep the tongs closed, clear the plate rim, and wait until the tray supports the bread before releasing it.&lt;/text&gt;</pre>
+<pre class="bt-mask">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="D05">复制序列</button><a href="#bread-D05">定位 D05</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<h3>E　物理反馈、失败与干预</h3>
+<details class="bt-sample" id="bread-E01">
+<summary><code>E01</code><b>物理反馈</b><small data-sim>假设</small><em>假设 I2 时夹持力下降 20%，接触面积下降 35%。是否稳定？</em></summary>
+<div class="bt-body">
+<p class="bt-result">可能滑移，需要检查接触。原记录没有这些读数。</p>
+<div class="bt-codebar"><strong>Understanding · Physical Feedback</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I2&lt;/image&gt;
+&lt;force&gt;Normal gripping force decreased by 20%.&lt;/force&gt;
+&lt;tactile&gt;Contact area decreased by 35%.&lt;/tactile&gt;
+&lt;question&gt;Is the current grasp stable?&lt;/question&gt;
+&lt;text&gt;The grasp may be unstable. Check contact before continuing.&lt;/text&gt;</pre>
+<pre class="bt-mask bt-warning">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="E01">复制序列</button><a href="#bread-E01">定位 E01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-E02">
+<summary><code>E02</code><b>失败判断</b><small data-sim>假设</small><em>假设夹子闭合并抬升后面包仍在盘中。哪里出了问题？</em></summary>
+<div class="bt-body">
+<p class="bt-result">夹取未成功，可能没有夹住面包两侧。</p>
+<div class="bt-codebar"><strong>Understanding · Failure Reflection</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I1&lt;/image&gt;
+&lt;command&gt;Close and lift the tongs.&lt;/command&gt;
+&lt;image&gt;H_empty_tongs_above_bread&lt;/image&gt;
+&lt;question&gt;What went wrong?&lt;/question&gt;
+&lt;text&gt;The bread stayed on the plate as the tongs rose. The grasp may have missed it.&lt;/text&gt;</pre>
+<pre class="bt-mask bt-warning">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="E02">复制序列</button><a href="#bread-E02">定位 E02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-E03">
+<summary><code>E03</code><b>恢复计划</b><small data-sim>假设</small><em>假设确认抓空。下一次如何调整？</em></summary>
+<div class="bt-body">
+<p class="bt-result">重新张开夹子，对齐面包两侧再夹取。恢复动作需另采。</p>
+<div class="bt-codebar"><strong>Understanding · Recovery Planning</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;command&gt;Close and lift the tongs.&lt;/command&gt;
+&lt;image&gt;H_empty_tongs_above_bread&lt;/image&gt;
+&lt;question&gt;How should the robot recover?&lt;/question&gt;
+&lt;text&gt;Reopen the tongs, align the jaws on opposite sides of the bread, and try again.&lt;/text&gt;</pre>
+<pre class="bt-mask bt-warning">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="E03">复制序列</button><a href="#bread-E03">定位 E03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-E04">
+<summary><code>E04</code><b>指令更新</b><small data-sim>假设</small><em>假设 I2 收到“改放回白盘”。当前目的地是什么？</em></summary>
+<div class="bt-body">
+<p class="bt-result">白盘。保留改令前历史，替换后续目标。</p>
+<div class="bt-codebar"><strong>Understanding · Instruction Revision</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Transfer the bread to the wooden tray.&lt;/instruction&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;instruction_update&gt;Actually, put the bread back on the white plate.&lt;/instruction_update&gt;
+&lt;question&gt;What is the current placement target?&lt;/question&gt;
+&lt;text&gt;The white plate.&lt;/text&gt;</pre>
+<pre class="bt-mask bt-warning">Text → CE  |  mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="E04">复制序列</button><a href="#bread-E04">定位 E04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<h3>F / G　动作与前瞻</h3>
+<details class="bt-sample" id="bread-F01">
+<summary><code>F01</code><b>Direct</b><small>命令</small><em>I0 · 用夹子把面包放到木托盘。</em></summary>
+<div class="bt-body">
+<p class="bt-result">直接读出动作 → A1。</p>
+<div class="bt-codebar"><strong>Direct</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;
+Use the tongs to transfer the bread to the tray.
+&lt;/instruction&gt;
+
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">Action → A1</pre>
+<div class="bt-tools"><button type="button" data-copy="F01">复制序列</button><a href="#bread-F01">定位 F01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-F02">
+<summary><code>F02</code><b>Grounding</b><small>预测</small><em>I0 · 拿起银色夹子。</em></summary>
+<div class="bt-body">
+<p class="bt-result">BBox [600,452,689,725] → A1。</p>
+<div class="bt-codebar"><strong>Grounding</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;
+Pick up the kitchen tongs.
+&lt;/instruction&gt;
+
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+
+&lt;bbox&gt;[600,452,689,725]&lt;/bbox&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">BBox → [600,452,689,725]  |  Action → A1</pre>
+<div class="bt-tools"><button type="button" data-copy="F02">复制序列</button><a href="#bread-F02">定位 F02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-F03">
+<summary><code>F03</code><b>Task</b><small>复核</small><em>I0、I1 和原指令 · 继续。</em></summary>
+<div class="bt-body">
+<p class="bt-result">Think 已拿起夹子，下一步夹面包 → A17。</p>
+<div class="bt-codebar"><strong>Task</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;
+Use the tongs to transfer the bread to the tray.
+&lt;/instruction&gt;
+
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+
+&lt;think&gt;
+The tongs are in the right hand.
+The next objective is to grasp the bread.
+&lt;/think&gt;
+
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">Think + Action → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="F03">复制序列</button><a href="#bread-F03">定位 F03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-F04">
+<summary><code>F04</code><b>Precision</b><small>复核</small><em>I1 · 用夹子夹取白盘上的面包。</em></summary>
+<div class="bt-body">
+<p class="bt-result">Think 定位面包 → BBox [456,438,571,698] → A17。</p>
+<div class="bt-codebar"><strong>Precision</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;
+Use the tongs to pick up the bread.
+&lt;/instruction&gt;
+
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+
+&lt;think&gt;
+Locate the bread on the white plate.
+&lt;/think&gt;
+
+&lt;bbox&gt;[456,438,571,698]&lt;/bbox&gt;
+
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">Think + BBox → [456,438,571,698]  |  Action → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="F04">复制序列</button><a href="#bread-F04">定位 F04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-F05">
+<summary><code>F05</code><b>Motion</b><small>复核</small><em>I2 和原指令 · 搬运面包。</em></summary>
+<div class="bt-body">
+<p class="bt-result">Motion 保持夹持并抬升，移向托盘 → A40。</p>
+<div class="bt-codebar"><strong>Motion</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;
+Transfer the bread to the wooden tray.
+&lt;/instruction&gt;
+
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+
+&lt;motion&gt;
+Maintain the grasp and lift the bread
+while moving toward the tray.
+&lt;/motion&gt;
+
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">Motion + Action → A40</pre>
+<div class="bt-tools"><button type="button" data-copy="F05">复制序列</button><a href="#bread-F05">定位 F05</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-F06" open>
+<summary><code>F06</code><b>Full</b><small>复核</small><em>I0–I2 和原指令 · 继续。</em></summary>
+<div class="bt-body">
+<p class="bt-result">Think 夹取后要搬运 → Motion 抬升越过盘沿并移向托盘 → A40。</p>
+<div class="bt-codebar"><strong>Full</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;
+Use the tongs to transfer the bread to the tray.
+&lt;/instruction&gt;
+
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+
+&lt;think&gt;
+The bread has been grasped.
+It now needs to be transported to the tray.
+&lt;/think&gt;
+
+&lt;motion&gt;
+Maintain the grasp, lift the bread,
+and move toward the tray.
+&lt;/motion&gt;
+
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">Think + Motion → CE
+Action → A40 · 5 × 14 原始命令 → 本体适配后计算 FM</pre>
+<div class="bt-tools"><button type="button" data-copy="F06">复制序列</button><a href="#bread-F06">定位 F06</a><a href="#bread-flow">↑ 返回流程图</a><a href="#bread-raw">查看 A40 数值</a><a href="#bread-G01">比较前瞻</a></div>
+</div></details>
+<details class="bt-sample" id="bread-G01">
+<summary><code>G01</code><b>Foresight</b><small>待提取</small><em>I2 和原指令 · 预测近期视觉变化并继续操作。</em></summary>
+<div class="bt-body">
+<p class="bt-result">Video Query → Action Query → A40。按控制时间对齐未来 1–4 步的相机特征，缺帧屏蔽。</p>
+<div class="bt-codebar"><strong>Foresight</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;
+Transfer the bread to the wooden tray.
+&lt;/instruction&gt;
+
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+
+&lt;video&gt;[QV1][QV2][QV3][QV4][QV5][QV6][QV7][QV8]&lt;/video&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">Video → MSE · t+1 至 t+4 的有效帧
+Action → A40 · 只读取预测表示</pre>
+<div class="bt-tools"><button type="button" data-copy="G01">复制序列</button><a href="#bread-G01">定位 G01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details></div></details>
 <details class="deep" id="bread-docs"><summary>18 种轨迹文档 · 多轮如何串起来？</summary><div><p>用五个关键时刻展示结构。实际组批还要保留中间的直接动作轮。历史只含当时已到达的信息，动作条件使用模型自行生成的中间字段。</p>
-<table><thead><tr><th scope="col">模板</th><th scope="col">组织方式</th><th scope="col">一条文档的示例</th></tr></thead><tbody>
-<tr id="bread-P01"><td><a href="#bread-P01">P01</a> Plain Action<small>命令</small></td><td data-col="组织方式">按单个决策点独立取样。</td><td data-col="一条文档的示例">I0 → A1，I1 → A17，I2 → A40。每次都提供有效指令。</td></tr>
-<tr id="bread-P02"><td><a href="#bread-P02">P02</a> Video History Action<small>命令</small></td><td data-col="组织方式">只累积历史画面，不加入历史对话。</td><td data-col="一条文档的示例">I0 → A1，再用 [I0,I1] → A17，最后用 [I0,I1,I2] → A40。</td></tr>
-<tr id="bread-P03"><td><a href="#bread-P03">P03</a> Multi-turn Action<small>命令</small></td><td data-col="组织方式">保留过去的模型输出与已经下发的命令。</td><td data-col="一条文档的示例">I0 → A1，追加截至 I1 的命令历史和 I1 → A17，再追加截至 I2 的记录和 I2 → A40。</td></tr>
-<tr id="bread-P04"><td><a href="#bread-P04">P04</a> Image QA<small>复核</small></td><td data-col="组织方式">同一帧派生独立问答。</td><td data-col="一条文档的示例">I0 有什么工具？银色夹子。面包在哪里？白盘上。托盘在哪侧？左侧。</td></tr>
-<tr id="bread-P05"><td><a href="#bread-P05">P05</a> Video QA<small>复核</small></td><td data-col="组织方式">逐次增加可见历史。</td><td data-col="一条文档的示例">I0–I1 取了什么？夹子。I0–I2 接下来做什么？把面包送到托盘。</td></tr>
-<tr id="bread-P06"><td><a href="#bread-P06">P06</a> Grounding<small>预测</small></td><td data-col="组织方式">顺序切换定位目标和字段。</td><td data-col="一条文档的示例">I0 夹子框 [600,452,689,725] → I1 面包框 [456,438,571,698] → I3 放置点 [340,571]。</td></tr>
-<tr id="bread-P07"><td><a href="#bread-P07">P07</a> Task CoT<small>复核</small></td><td data-col="组织方式">只在阶段变化时给出任务判断。</td><td data-col="一条文档的示例">I0 取工具 → A1，I1 夹面包 → A17，I2 转向托盘 → A40。中间轮直接预测动作。</td></tr>
-<tr id="bread-P08"><td><a href="#bread-P08">P08</a> Motion CoT<small>复核</small></td><td data-col="组织方式">在运动策略变化处给出短意图。</td><td data-col="一条文档的示例">I1 对齐面包两侧 → A17，I2 保持夹持并抬升 → A40，I3 接近支撑面再释放 → A44。</td></tr>
-<tr id="bread-P09"><td><a href="#bread-P09">P09</a> Hierarchical CoT<small>复核</small></td><td data-col="组织方式">同一轮先判断阶段，再给运动意图。</td><td data-col="一条文档的示例">I1 需要夹取 → 对齐两侧 → A17。I2 需要搬运 → 抬高并越过盘沿 → A40。</td></tr>
-<tr id="bread-P10"><td><a href="#bread-P10">P10</a> Interleaved QA-Action<small>复核</small></td><td data-col="组织方式">先提问再要求动作，逐轮保留历史。</td><td data-col="一条文档的示例">I0 用什么？银夹。框出它 → 夹子框。开始 → A1。I1 夹什么？面包。继续 → A17。I2 还剩什么？搬运、放置。继续 → A40。</td></tr>
-<tr id="bread-P11"><td><a href="#bread-P11">P11</a> Context Variation<small>派生</small></td><td data-col="组织方式">固定 I1 和动作时域，分别取三种前缀。</td><td data-col="一条文档的示例">“夹面包”、授权的外部框加“夹取框中物体”、原任务历史加“继续”，三者能唯一指代同一目标时配对到 A17。</td></tr>
-<tr id="bread-P12"><td><a href="#bread-P12">P12</a> Foresight<small>待提取</small></td><td data-col="组织方式">逐轮增加短期视觉监督。</td><td data-col="一条文档的示例">I1 → 未来特征和 A17，I2 → 未来特征和 A40。按控制步取帧，不用相隔数秒的 I3 代替。</td></tr>
-<tr id="bread-P13"><td><a href="#bread-P13">P13</a> Steering<small>假设</small></td><td data-col="组织方式">假设 I2 改令“放回白盘”。</td><td data-col="一条文档的示例">原指令 → I0 → A1 → I1 → A17 → I2 → 新指令 → 目的地为白盘。禁用 A40，另采后续动作。</td></tr>
-<tr id="bread-P14"><td><a href="#bread-P14">P14</a> Reflection<small>假设</small></td><td data-col="组织方式">假设夹子抬起后，面包仍在原位。</td><td data-col="一条文档的示例">保留失败尝试 → 检查面包是否随动 → 确认抓空 → 重新对齐。屏蔽错误动作，恢复动作另采。</td></tr>
-<tr id="bread-P15"><td><a href="#bread-P15">P15</a> Resume<small>派生</small></td><td data-col="组织方式">在 I2 截断，用此前可生成的摘要恢复。</td><td data-col="一条文档的示例">原任务＋“已取夹子并夹住面包”＋I2＋“继续” → 搬向托盘 → A40。摘要需先核实。</td></tr>
-<tr id="bread-P16"><td><a href="#bread-P16">P16</a> Physical Interaction<small>假设</small></td><td data-col="组织方式">假设 I2 检测到接触面积减小。</td><td data-col="一条文档的示例">触觉事实 → 判断有滑移风险 → 暂停搬运并检查夹持。修正轨迹需与真实读数同步。</td></tr>
-<tr id="bread-P17"><td><a href="#bread-P17">P17</a> Adaptive Routing<small>派生</small></td><td data-col="组织方式">用阶段事件提出模板候选，普通控制轮选 Direct。</td><td data-col="一条文档的示例">I0 Precision → I1 Grounding → I2 Full → I3 Precision → I4 Task。仅在选择有依据时监督路由。</td></tr>
-<tr id="bread-P18"><td><a href="#bread-P18">P18</a> Active Perception<small>假设</small></td><td data-col="组织方式">I0 模型请求局部图，系统返回同帧裁剪。</td><td data-col="一条文档的示例">CropBBox [550,400,740,780] → 高清局部图 → 对准夹子握持区 → 动作。示意框已扩展，原日志没有取图调用。</td></tr></tbody></table></div></details>
+
+<details class="bt-sample" id="bread-P01" open>
+<summary><code>P01</code><b>Plain Action</b><small>命令</small><em>按单个决策点独立取样。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0 → A1，I1 → A17，I2 → A40。每次都提供有效指令。</p>
+<div class="bt-codebar"><strong>Document · Plain Action</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;!-- Turn 0 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I4&lt;/image&gt;
+&lt;state&gt;S4&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">依次对齐 A1、A17、A40、A44、A61，逐轮检查有效字段。</pre>
+<div class="bt-tools"><button type="button" data-copy="P01">复制序列</button><a href="#bread-P01">定位 P01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P02">
+<summary><code>P02</code><b>Video History Action</b><small>命令</small><em>只累积历史画面，不加入历史对话。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0 → A1，再用 [I0,I1] → A17，最后用 [I0,I1,I2] → A40。</p>
+<div class="bt-codebar"><strong>Document · Video History Action</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;!-- Turn 0 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;image&gt;I4&lt;/image&gt;
+&lt;state&gt;S4&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">依次对齐 A1、A17、A40、A44、A61，逐轮检查有效字段。</pre>
+<div class="bt-tools"><button type="button" data-copy="P02">复制序列</button><a href="#bread-P02">定位 P02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P03">
+<summary><code>P03</code><b>Multi-turn Action</b><small>命令</small><em>保留过去的模型输出与已经下发的命令。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0 → A1，追加截至 I1 的命令历史和 I1 → A17，再追加截至 I2 的记录和 I2 → A40。</p>
+<div class="bt-codebar"><strong>Document · Multi-turn Action</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;!-- Turn 0 --&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;command_history&gt;command.q[61:149]&lt;/command_history&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;command_history&gt;command.q[149:264]&lt;/command_history&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;command_history&gt;command.q[264:284]&lt;/command_history&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;command_history&gt;command.q[284:370]&lt;/command_history&gt;
+&lt;image&gt;I4&lt;/image&gt;
+&lt;state&gt;S4&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">依次对齐 A1、A17、A40、A44、A61，逐轮检查有效字段。</pre>
+<div class="bt-tools"><button type="button" data-copy="P03">复制序列</button><a href="#bread-P03">定位 P03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P04">
+<summary><code>P04</code><b>Image QA</b><small>复核</small><em>同一帧派生独立问答。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0 有什么工具？银色夹子。面包在哪里？白盘上。托盘在哪侧？左侧。</p>
+<div class="bt-codebar"><strong>Document · Image QA</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;Describe the manipulation scene.&lt;/question&gt;
+&lt;text&gt;A loaf of bread is on a white plate. Silver tongs are on the right and a brown wooden tray is on the left.&lt;/text&gt;
+
+&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;Where is the bread?&lt;/question&gt;
+&lt;text&gt;On the white plate.&lt;/text&gt;
+
+&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;Is the wooden tray to the left or to the right of the bread in the image?&lt;/question&gt;
+&lt;text&gt;To the left.&lt;/text&gt;
+
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;question&gt;What is the intended destination?&lt;/question&gt;
+&lt;text&gt;The brown wooden tray.&lt;/text&gt;</pre>
+<pre class="bt-mask">四个独立文本问答 → CE</pre>
+<div class="bt-tools"><button type="button" data-copy="P04">复制序列</button><a href="#bread-P04">定位 P04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P05">
+<summary><code>P05</code><b>Video QA</b><small>复核</small><em>逐次增加可见历史。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0–I1 取了什么？夹子。I0–I2 接下来做什么？把面包送到托盘。</p>
+<div class="bt-codebar"><strong>Document · Video QA</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;question&gt;What did the right arm just do?&lt;/question&gt;
+&lt;text&gt;It reached for the silver tongs and picked them up.&lt;/text&gt;
+
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;question&gt;Which subtasks have been completed?&lt;/question&gt;
+&lt;text&gt;The robot has picked up the tongs and grasped the bread. Transport and placement remain.&lt;/text&gt;
+
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;question&gt;What is the robot doing now?&lt;/question&gt;
+&lt;text&gt;It is moving the bread toward the tray for placement.&lt;/text&gt;</pre>
+<pre class="bt-mask">三个独立历史前缀 → CE</pre>
+<div class="bt-tools"><button type="button" data-copy="P05">复制序列</button><a href="#bread-P05">定位 P05</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P06">
+<summary><code>P06</code><b>Grounding</b><small>预测</small><em>顺序切换定位目标和字段。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0 夹子框 [600,452,689,725] → I1 面包框 [456,438,571,698] → I3 放置点 [340,571]。</p>
+<div class="bt-codebar"><strong>Document · Grounding</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;question&gt;Locate the tool required to pick up the bread.&lt;/question&gt;
+&lt;bbox&gt;[600,452,689,725]&lt;/bbox&gt;
+
+&lt;image&gt;I1&lt;/image&gt;
+&lt;question&gt;Locate the loaf of bread.&lt;/question&gt;
+&lt;bbox&gt;[456,438,571,698]&lt;/bbox&gt;
+
+&lt;image&gt;I3&lt;/image&gt;
+&lt;question&gt;Locate the wooden tray.&lt;/question&gt;
+&lt;bbox&gt;[213,470,419,705]&lt;/bbox&gt;
+
+&lt;instruction&gt;Transfer the bread to the wooden tray.&lt;/instruction&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;question&gt;Where should the bread be placed?&lt;/question&gt;
+&lt;point&gt;[340,571]&lt;/point&gt;</pre>
+<pre class="bt-mask">三个框和一个点 → 坐标文本 CE</pre>
+<div class="bt-tools"><button type="button" data-copy="P06">复制序列</button><a href="#bread-P06">定位 P06</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P07">
+<summary><code>P07</code><b>Task CoT</b><small>复核</small><em>只在阶段变化时给出任务判断。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0 取工具 → A1，I1 夹面包 → A17，I2 转向托盘 → A40。中间轮直接预测动作。</p>
+<div class="bt-codebar"><strong>Document · Task CoT</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;!-- Turn 0 --&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;think&gt;Pick up the tongs first.&lt;/think&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;think&gt;The tongs are in the right hand. Grasp the bread next.&lt;/think&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;think&gt;The bread is held by the tongs. Move it to the tray.&lt;/think&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;think&gt;Place the bread inside the brown wooden tray.&lt;/think&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;image&gt;I4&lt;/image&gt;
+&lt;state&gt;S4&lt;/state&gt;
+&lt;think&gt;Return the empty tongs to the right of the plate.&lt;/think&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">依次对齐 A1、A17、A40、A44、A61，逐轮检查有效字段。</pre>
+<div class="bt-tools"><button type="button" data-copy="P07">复制序列</button><a href="#bread-P07">定位 P07</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P08">
+<summary><code>P08</code><b>Motion CoT</b><small>复核</small><em>在运动策略变化处给出短意图。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I1 对齐面包两侧 → A17，I2 保持夹持并抬升 → A40，I3 接近支撑面再释放 → A44。</p>
+<div class="bt-codebar"><strong>Document · Motion CoT</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;!-- Turn 0 --&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;motion&gt;Approach the handle of the tongs with the right gripper.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;motion&gt;Align the jaws on opposite sides of the bread.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;motion&gt;Keep the tongs closed and lift the bread clear of the plate.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;motion&gt;Lower the bread onto the tray and release it once supported.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;image&gt;I4&lt;/image&gt;
+&lt;state&gt;S4&lt;/state&gt;
+&lt;motion&gt;Move the empty tongs to the right of the white plate and set them down.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">依次对齐 A1、A17、A40、A44、A61，逐轮检查有效字段。</pre>
+<div class="bt-tools"><button type="button" data-copy="P08">复制序列</button><a href="#bread-P08">定位 P08</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P09">
+<summary><code>P09</code><b>Hierarchical CoT</b><small>复核</small><em>同一轮先判断阶段，再给运动意图。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I1 需要夹取 → 对齐两侧 → A17。I2 需要搬运 → 抬高并越过盘沿 → A40。</p>
+<div class="bt-codebar"><strong>Document · Hierarchical CoT</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;!-- Turn 0 --&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;think&gt;Pick up the tongs first.&lt;/think&gt;
+&lt;motion&gt;Approach the handle of the tongs with the right gripper.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;think&gt;The tongs are in the right hand. Grasp the bread next.&lt;/think&gt;
+&lt;motion&gt;Align the jaws on opposite sides of the bread.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;think&gt;The bread is held by the tongs. Move it to the tray.&lt;/think&gt;
+&lt;motion&gt;Keep the tongs closed and lift the bread clear of the plate.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;think&gt;Place the bread inside the brown wooden tray.&lt;/think&gt;
+&lt;motion&gt;Lower the bread onto the tray and release it once supported.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;image&gt;I4&lt;/image&gt;
+&lt;state&gt;S4&lt;/state&gt;
+&lt;think&gt;Return the empty tongs to the right of the plate.&lt;/think&gt;
+&lt;motion&gt;Move the empty tongs to the right of the white plate and set them down.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">依次对齐 A1、A17、A40、A44、A61，逐轮检查有效字段。</pre>
+<div class="bt-tools"><button type="button" data-copy="P09">复制序列</button><a href="#bread-P09">定位 P09</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P10">
+<summary><code>P10</code><b>Interleaved QA-Action</b><small>复核</small><em>先提问再要求动作，逐轮保留历史。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0 用什么？银夹。框出它 → 夹子框。开始 → A1。I1 夹什么？面包。继续 → A17。I2 还剩什么？搬运、放置。继续 → A40。</p>
+<div class="bt-codebar"><strong>Document · Interleaved QA-Action</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;!-- Turn 0 --&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;question&gt;Which tool is needed?&lt;/question&gt;
+&lt;text&gt;Silver kitchen tongs.&lt;/text&gt;
+&lt;question&gt;Locate that tool.&lt;/question&gt;
+&lt;bbox&gt;[600,452,689,725]&lt;/bbox&gt;
+&lt;request&gt;Pick up the tongs.&lt;/request&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;question&gt;Locate the object to grasp with the tongs.&lt;/question&gt;
+&lt;bbox&gt;[456,438,571,698]&lt;/bbox&gt;
+&lt;request&gt;Continue.&lt;/request&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;question&gt;What remains to be done?&lt;/question&gt;
+&lt;text&gt;Transport the bread and place it on the wooden tray.&lt;/text&gt;
+&lt;request&gt;Continue.&lt;/request&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;question&gt;Where should the bread be placed?&lt;/question&gt;
+&lt;point&gt;[340,571]&lt;/point&gt;
+&lt;request&gt;Continue.&lt;/request&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">文字与坐标 → CE  |  动作依次对应 A1、A17、A40、A44</pre>
+<div class="bt-tools"><button type="button" data-copy="P10">复制序列</button><a href="#bread-P10">定位 P10</a><a href="#bread-flow">↑ 返回流程图</a><a href="#bread-train">逐轮监督</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P11">
+<summary><code>P11</code><b>Context Variation</b><small>派生</small><em>固定 I1 和动作时域，分别取三种前缀。</em></summary>
+<div class="bt-body">
+<p class="bt-result">“夹面包”、授权的外部框加“夹取框中物体”、原任务历史加“继续”，三者能唯一指代同一目标时配对到 A17。</p>
+<div class="bt-codebar"><strong>Document · Context Variation</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;!-- View A --&gt;
+&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- View B --&gt;
+&lt;instruction&gt;Grasp the object in the box with the tongs.&lt;/instruction&gt;
+&lt;bbox source="external" camera="base_0_rgb"&gt;[456,438,571,698]&lt;/bbox&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- View C --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;think&gt;Pick up the tongs first.&lt;/think&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;request&gt;Continue.&lt;/request&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">三个独立视图 → A17  |  检查等价后才配对</pre>
+<div class="bt-tools"><button type="button" data-copy="P11">复制序列</button><a href="#bread-P11">定位 P11</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P12">
+<summary><code>P12</code><b>Foresight</b><small>待提取</small><em>逐轮增加短期视觉监督。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I1 → 未来特征和 A17，I2 → 未来特征和 A40。按控制步取帧，不用相隔数秒的 I3 代替。</p>
+<div class="bt-codebar"><strong>Document · Foresight</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;!-- Turn 0 --&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;video&gt;[QV1][QV2][QV3][QV4][QV5][QV6][QV7][QV8]&lt;/video&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;video&gt;[QV1][QV2][QV3][QV4][QV5][QV6][QV7][QV8]&lt;/video&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;video&gt;[QV1][QV2][QV3][QV4][QV5][QV6][QV7][QV8]&lt;/video&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;video&gt;[QV1][QV2][QV3][QV4][QV5][QV6][QV7][QV8]&lt;/video&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;image&gt;I4&lt;/image&gt;
+&lt;state&gt;S4&lt;/state&gt;
+&lt;video&gt;[QV1][QV2][QV3][QV4][QV5][QV6][QV7][QV8]&lt;/video&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">依次对齐 A1、A17、A40、A44、A61，逐轮检查有效字段。</pre>
+<div class="bt-tools"><button type="button" data-copy="P12">复制序列</button><a href="#bread-P12">定位 P12</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P13">
+<summary><code>P13</code><b>Steering</b><small data-sim>假设</small><em>假设 I2 改令“放回白盘”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">原指令 → I0 → A1 → I1 → A17 → I2 → 新指令 → 目的地为白盘。禁用 A40，另采后续动作。</p>
+<div class="bt-codebar"><strong>Document · Steering</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;!-- Turn 0 --&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;instruction_update&gt;Actually, put the bread back on the white plate.&lt;/instruction_update&gt;
+&lt;think&gt;The current destination is the white plate.&lt;/think&gt;
+&lt;motion&gt;Hold the bread securely and return it to the center of the plate.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask bt-warning">前两轮候选 A1、A17  |  改令后 mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="P13">复制序列</button><a href="#bread-P13">定位 P13</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P14">
+<summary><code>P14</code><b>Reflection</b><small data-sim>假设</small><em>假设夹子抬起后，面包仍在原位。</em></summary>
+<div class="bt-body">
+<p class="bt-result">保留失败尝试 → 检查面包是否随动 → 确认抓空 → 重新对齐。屏蔽错误动作，恢复动作另采。</p>
+<div class="bt-codebar"><strong>Document · Reflection</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+&lt;command&gt;Close and lift the tongs.&lt;/command&gt;
+&lt;image&gt;H_empty_tongs_above_bread&lt;/image&gt;
+&lt;state&gt;H_state_after_miss&lt;/state&gt;
+
+&lt;think&gt;The bread stayed on the plate. The grasp failed.&lt;/think&gt;
+
+&lt;motion&gt;Reopen the tongs, realign both jaws and try again.&lt;/motion&gt;
+
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask bt-warning">假设失败和恢复均无对应命令，mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="P14">复制序列</button><a href="#bread-P14">定位 P14</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P15">
+<summary><code>P15</code><b>Resume</b><small>派生</small><em>在 I2 截断，用此前可生成的摘要恢复。</em></summary>
+<div class="bt-body">
+<p class="bt-result">原任务＋“已取夹子并夹住面包”＋I2＋“继续” → 搬向托盘 → A40。摘要需先核实。</p>
+<div class="bt-codebar"><strong>Document · Resume</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;memory&gt;The right hand picked up the tongs and grasped the bread.&lt;/memory&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;request&gt;Continue.&lt;/request&gt;
+&lt;think&gt;Carry the bread to the wooden tray.&lt;/think&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">摘要只用过去证据  |  继续操作 → A40</pre>
+<div class="bt-tools"><button type="button" data-copy="P15">复制序列</button><a href="#bread-P15">定位 P15</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P16">
+<summary><code>P16</code><b>Physical Interaction</b><small data-sim>假设</small><em>假设 I2 检测到接触面积减小。</em></summary>
+<div class="bt-body">
+<p class="bt-result">触觉事实 → 判断有滑移风险 → 暂停搬运并检查夹持。修正轨迹需与真实读数同步。</p>
+<div class="bt-codebar"><strong>Document · Physical Interaction</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;force&gt;Normal gripping force decreased by 20%.&lt;/force&gt;
+&lt;tactile&gt;Contact area decreased by 35%.&lt;/tactile&gt;
+&lt;think&gt;The bread may be slipping.&lt;/think&gt;
+&lt;motion&gt;Pause transport and check the contact before moving farther.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask bt-warning">缺少传感记录和修正轨迹，mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="P16">复制序列</button><a href="#bread-P16">定位 P16</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-P17">
+<summary><code>P17</code><b>Adaptive Routing</b><small>派生</small><em>用阶段事件提出模板候选，普通控制轮选 Direct。</em></summary>
+<div class="bt-body">
+<p class="bt-result">I0 Precision → I1 Grounding → I2 Full → I3 Precision → I4 Task。仅在选择有依据时监督路由。</p>
+<div class="bt-codebar"><strong>Document · Adaptive Routing</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+
+&lt;mode&gt;auto&lt;/mode&gt;
+
+&lt;allowed&gt;Direct Grounding Task Precision Motion Full&lt;/allowed&gt;
+
+&lt;!-- Turn 0 --&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;route&gt;Precision&lt;/route&gt;
+&lt;think&gt;Pick up the tongs first.&lt;/think&gt;
+&lt;bbox&gt;[600,452,689,725]&lt;/bbox&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 1 --&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;route&gt;Grounding&lt;/route&gt;
+&lt;bbox&gt;[456,438,571,698]&lt;/bbox&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;route&gt;Full&lt;/route&gt;
+&lt;think&gt;The bread is held by the tongs. Move it to the tray.&lt;/think&gt;
+&lt;motion&gt;Keep the tongs closed and lift the bread clear of the plate.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;image&gt;I3&lt;/image&gt;
+&lt;state&gt;S3&lt;/state&gt;
+&lt;route&gt;Precision&lt;/route&gt;
+&lt;think&gt;Place the bread inside the brown wooden tray.&lt;/think&gt;
+&lt;bbox&gt;[213,470,419,705]&lt;/bbox&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;image&gt;I4&lt;/image&gt;
+&lt;state&gt;S4&lt;/state&gt;
+&lt;route&gt;Task&lt;/route&gt;
+&lt;think&gt;Return the empty tongs to the right of the plate.&lt;/think&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">候选 A1、A17、A40、A44、A61  |  未复核时 mask.route = false</pre>
+<div class="bt-tools"><button type="button" data-copy="P17">复制序列</button><a href="#bread-P17">定位 P17</a><a href="#bread-rollout">展开全部 74 轮</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="fold07" id="bread-rollout"><summary>P17 全部 74 个动作轮 · 从 A1 到 A78</summary>
+<p>把同帧的推理请求和动作请求合成一个 D07 决策轮。原日志第 0、16、39、43、60 轮只生成推理，分别并入 A1、A17、A40、A44、A61。其余 69 轮用 Direct 演示连续控制。这里的路由为 D07 候选标注，未运行 D07 推理。</p>
+<p class="fine">obs 表示原始观测序号，I0–I4 沿用五个时刻的别名。state 是待对齐的状态引用。注释里的轮号和动作编号只供查表，构造策略输入时移除。点击下载可获取完整 XML 片段与独立动作索引。</p>
+<pre id="bread-long" tabindex="0"></pre>
+<div class="quick"><a id="bread-long-download" hidden download="D07-bread-tongs-2.P17.json">下载 74 轮序列与动作索引</a><a href="#bread-flow">↑ 返回流程图</a></div></details>
+<details class="bt-sample" id="bread-P18">
+<summary><code>P18</code><b>Active Perception</b><small data-sim>假设</small><em>I0 模型请求局部图，系统返回同帧裁剪。</em></summary>
+<div class="bt-body">
+<p class="bt-result">CropBBox [550,400,740,780] → 高清局部图 → 对准夹子握持区 → 动作。示意框已扩展，原日志没有取图调用。</p>
+<div class="bt-codebar"><strong>Document · Active Perception</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Pick up the kitchen tongs.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;state&gt;S0&lt;/state&gt;
+&lt;crop_bbox camera="base_0_rgb"&gt;[550,400,740,780]&lt;/crop_bbox&gt;
+
+&lt;!-- Tool response --&gt;
+&lt;crop_image camera="base_0_rgb" source="I0" bbox="550,400,740,780"&gt;ROI_tongs&lt;/crop_image&gt;
+&lt;motion&gt;Approach the handle of the tongs with the right gripper.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask bt-warning">CropBBox → 坐标 CE  |  先核对工具返回图与时间，再决定能否对齐 A1</pre>
+<div class="bt-tools"><button type="button" data-copy="P18">复制序列</button><a href="#bread-P18">定位 P18</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details></div></details>
 <details class="deep" id="bread-views"><summary>12 种输入 · 同一个 I1 怎样重写？</summary><div><p>固定 I1、当前状态、Direct 和动作时域。每次只换可见证据，能独立确定目标才考虑复用 A17。</p>
-<table><thead><tr><th scope="col">模板</th><th scope="col">可见输入</th><th scope="col">标签与约束</th></tr></thead><tbody>
-<tr id="bread-V01"><td><a href="#bread-V01">V01</a> 文字指令<small>派生</small></td><td data-col="可见输入">I1＋“夹起白盘上的面包”。</td><td data-col="标签与约束">A17。用明确指令作为参照。</td></tr>
-<tr id="bread-V02"><td><a href="#bread-V02">V02</a> 视频历史<small>派生</small></td><td data-col="可见输入">I0–I1＋原指令。</td><td data-col="标签与约束">A17。只提供图像历史。</td></tr>
-<tr id="bread-V03"><td><a href="#bread-V03">V03</a> 多轮交互<small>派生</small></td><td data-col="可见输入">原指令＋I0 取工具的历史判断＋I1＋“继续”。</td><td data-col="标签与约束">A17。历史用当时的模型输出。</td></tr>
-<tr id="bread-V04"><td><a href="#bread-V04">V04</a> 命令历史<small>派生</small></td><td data-col="可见输入">I1＋截止前已下发的命令＋“夹取面包”。</td><td data-col="标签与约束">A17。未执行计划排除，命令与回执分开。</td></tr>
-<tr id="bread-V05"><td><a href="#bread-V05">V05</a> 参考图<small>假设</small></td><td data-col="可见输入">I1＋另行提供的面包样图＋“夹取同款”。</td><td data-col="标签与约束">可唯一指代时用 A17。原任务未展示参考图。</td></tr>
-<tr id="bread-V06"><td><a href="#bread-V06">V06</a> 外部框<small>派生</small></td><td data-col="可见输入">I1＋[456,438,571,698]＋“夹取框内物体”。</td><td data-col="标签与约束">可用 A17，关闭同框预测损失。复用 Ora 预测框仅作提示对照。</td></tr>
-<tr id="bread-V07"><td><a href="#bread-V07">V07</a> 外部点<small>派生</small></td><td data-col="可见输入">I1＋[514,568]＋“夹取点所指物体”。</td><td data-col="标签与约束">点取面包框中心并四舍五入，核对指代后可用 A17。该点不代表接触位置。</td></tr>
-<tr id="bread-V08"><td><a href="#bread-V08">V08</a> 局部特写<small>待提取</small></td><td data-col="可见输入">I1 全景＋预先确定的白盘区域特写＋“夹面包”。</td><td data-col="标签与约束">检查视图变换和可辨识性后用 A17。用答案选区只作上界。</td></tr>
-<tr id="bread-V09"><td><a href="#bread-V09">V09</a> 多视角<small>待提取</small></td><td data-col="可见输入">I1 主相机＋右腕相机＋原指令。</td><td data-col="标签与约束">对齐同一时刻的两路画面后用 A17。</td></tr>
-<tr id="bread-V10"><td><a href="#bread-V10">V10</a> 语言记忆<small>复核</small></td><td data-col="可见输入">I1＋“右手已取夹子”＋原指令。</td><td data-col="标签与约束">用此前已有证据生成摘要，确认后用 A17。</td></tr>
-<tr id="bread-V11"><td><a href="#bread-V11">V11</a> 物理反馈<small>假设</small></td><td data-col="可见输入">I1＋工具接触读数＋“夹取面包”。</td><td data-col="标签与约束">缺少传感器记录，跳过此视图。不可自行添加读数后沿用 A17。</td></tr>
-<tr id="bread-V12"><td><a href="#bread-V12">V12</a> 混合输入<small>派生</small></td><td data-col="可见输入">I0、I1、右腕图、进度摘要和白盘局部图。</td><td data-col="标签与约束">证据充分时可用 A17。历史与特写联合留出组禁用该组合。</td></tr></tbody></table></div></details>
+
+<details class="bt-sample" id="bread-V01" open>
+<summary><code>V01</code><b>文字指令</b><small>派生</small><em>I1＋“夹起白盘上的面包”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">A17。用明确指令作为参照。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">通过视图有效性检查后，Direct → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="V01">复制序列</button><a href="#bread-V01">定位 V01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V02">
+<summary><code>V02</code><b>视频历史</b><small>派生</small><em>I0–I1＋原指令。</em></summary>
+<div class="bt-body">
+<p class="bt-result">A17。只提供图像历史。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">通过视图有效性检查后，Direct → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="V02">复制序列</button><a href="#bread-V02">定位 V02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V03">
+<summary><code>V03</code><b>多轮交互</b><small>派生</small><em>原指令＋I0 取工具的历史判断＋I1＋“继续”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">A17。历史用当时的模型输出。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;think&gt;Pick up the tongs first.&lt;/think&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;request&gt;Continue.&lt;/request&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">通过视图有效性检查后，Direct → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="V03">复制序列</button><a href="#bread-V03">定位 V03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V04">
+<summary><code>V04</code><b>命令历史</b><small>派生</small><em>I1＋截止前已下发的命令＋“夹取面包”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">A17。未执行计划排除，命令与回执分开。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;command_history&gt;command.q[61:149] at 30 Hz&lt;/command_history&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">通过视图有效性检查后，Direct → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="V04">复制序列</button><a href="#bread-V04">定位 V04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V05">
+<summary><code>V05</code><b>参考图</b><small data-sim>假设</small><em>I1＋另行提供的面包样图＋“夹取同款”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">可唯一指代时用 A17。原任务未展示参考图。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Grasp the item matching the reference with the tongs.&lt;/instruction&gt;
+&lt;reference_image&gt;H_bread_reference&lt;/reference_image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask bt-warning">原始记录缺少独立样图，补齐前跳过。</pre>
+<div class="bt-tools"><button type="button" data-copy="V05">复制序列</button><a href="#bread-V05">定位 V05</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V06">
+<summary><code>V06</code><b>外部框</b><small>派生</small><em>I1＋[456,438,571,698]＋“夹取框内物体”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">可用 A17，关闭同框预测损失。复用 Ora 预测框仅作提示对照。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Grasp the object in the box with the tongs.&lt;/instruction&gt;
+&lt;bbox source="external" camera="base_0_rgb"&gt;[456,438,571,698]&lt;/bbox&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">Action → A17  |  mask.bbox = false</pre>
+<div class="bt-tools"><button type="button" data-copy="V06">复制序列</button><a href="#bread-V06">定位 V06</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V07">
+<summary><code>V07</code><b>外部点</b><small>派生</small><em>I1＋[514,568]＋“夹取点所指物体”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">点取面包框中心并四舍五入，核对指代后可用 A17。该点不代表接触位置。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Grasp the item indicated by the point with the tongs.&lt;/instruction&gt;
+&lt;point source="external" camera="base_0_rgb"&gt;[514,568]&lt;/point&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">Action → A17  |  mask.point = false</pre>
+<div class="bt-tools"><button type="button" data-copy="V07">复制序列</button><a href="#bread-V07">定位 V07</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V08">
+<summary><code>V08</code><b>局部特写</b><small>待提取</small><em>I1 全景＋预先确定的白盘区域特写＋“夹面包”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">检查视图变换和可辨识性后用 A17。用答案选区只作上界。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;crop_image source="I1" camera="base_0_rgb"&gt;ROI_plate&lt;/crop_image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">通过视图有效性检查后，Direct → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="V08">复制序列</button><a href="#bread-V08">定位 V08</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V09">
+<summary><code>V09</code><b>多视角</b><small>待提取</small><em>I1 主相机＋右腕相机＋原指令。</em></summary>
+<div class="bt-body">
+<p class="bt-result">对齐同一时刻的两路画面后用 A17。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image camera="right_wrist_0_rgb"&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">通过视图有效性检查后，Direct → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="V09">复制序列</button><a href="#bread-V09">定位 V09</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V10">
+<summary><code>V10</code><b>语言记忆</b><small>复核</small><em>I1＋“右手已取夹子”＋原指令。</em></summary>
+<div class="bt-body">
+<p class="bt-result">用此前已有证据生成摘要，确认后用 A17。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;memory&gt;The right hand has picked up the silver kitchen tongs.&lt;/memory&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">通过视图有效性检查后，Direct → A17</pre>
+<div class="bt-tools"><button type="button" data-copy="V10">复制序列</button><a href="#bread-V10">定位 V10</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V11">
+<summary><code>V11</code><b>物理反馈</b><small data-sim>假设</small><em>I1＋工具接触读数＋“夹取面包”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">缺少传感器记录，跳过此视图。不可自行添加读数后沿用 A17。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>假设场景 · 缺少实际分支</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;tactile&gt;Contact is present on both sides of the tong handle.&lt;/tactile&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask bt-warning">缺少同步触觉记录，mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="V11">复制序列</button><a href="#bread-V11">定位 V11</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-V12">
+<summary><code>V12</code><b>混合输入</b><small>派生</small><em>I0、I1、右腕图、进度摘要和白盘局部图。</em></summary>
+<div class="bt-body">
+<p class="bt-result">证据充分时可用 A17。历史与特写联合留出组禁用该组合。</p>
+<div class="bt-codebar"><strong>Direct · I1</strong><span>D07 示例序列</span></div>
+<pre class="bt-code" tabindex="0">&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I0&lt;/image&gt;
+&lt;memory&gt;The right hand has picked up the silver kitchen tongs.&lt;/memory&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;image camera="right_wrist_0_rgb"&gt;I1&lt;/image&gt;
+&lt;crop_image source="I1" camera="base_0_rgb"&gt;ROI_plate&lt;/crop_image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-mask">候选 A17  |  H3 输入组合留出组禁用</pre>
+<div class="bt-tools"><button type="button" data-copy="V12">复制序列</button><a href="#bread-V12">定位 V12</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details></div></details>
 <details class="deep" id="bread-cases"><summary>6 种干预 · 哪些变化会改变动作？</summary><div><p>比较两侧决策时，保持当前场景、机器人状态和输出模板一致。涉及新物理结果时需要分支示教。</p>
-<table><thead><tr><th scope="col">模板</th><th scope="col">对上下文的改动</th><th scope="col">预期行为与计分</th></tr></thead><tbody>
-<tr id="bread-X01"><td><a href="#bread-X01">X01</a> 等价表达<small>派生</small></td><td data-col="对上下文的改动">I1 用“夹起白盘上的面包”和“夹取框内物体”加面包框分别输入。</td><td data-col="预期行为与计分">两侧指向同一物体才共享 A17。固定动作噪声和时间，检验两侧是否都正确。</td></tr>
-<tr id="bread-X02"><td><a href="#bread-X02">X02</a> 关键变化<small>假设</small></td><td data-col="对上下文的改动">I2 保持画面不变，把“放入木托盘”改成“放回白盘”。</td><td data-col="预期行为与计分">木托盘分支可核对 A40。白盘分支必须另采，分别检查最终目的地。</td></tr>
-<tr id="bread-X03"><td><a href="#bread-X03">X03</a> 无关线索<small>派生</small></td><td data-col="对上下文的改动">I1 保留面包指令，加入先前画面中的纸杯特写。</td><td data-col="预期行为与计分">目标仍是面包，匹配视觉预算后比较 A17 对应操作。</td></tr>
-<tr id="bread-X04"><td><a href="#bread-X04">X04</a> 冗余证据<small>派生</small></td><td data-col="对上下文的改动">I1 同时给出面包名称、框和框中心点。</td><td data-col="预期行为与计分">应仍指向面包。与单一线索对照，关闭已给坐标的预测监督。</td></tr>
-<tr id="bread-X05"><td><a href="#bread-X05">X05</a> 证据缺失<small>假设</small></td><td data-col="对上下文的改动">另设两个同样合理的候选，撤去唯一样卡及缓存中的目标提示，只说“夹起同款”。</td><td data-col="预期行为与计分">只诊断能否识别信息不足。屏蔽欠定动作，允许时请求补充样图。</td></tr>
-<tr id="bread-X06"><td><a href="#bread-X06">X06</a> 历史冲突<small>假设</small></td><td data-col="对上下文的改动">假设旧判断为“已夹住”，新画面显示夹子空着，面包仍在盘里。</td><td data-col="预期行为与计分">按新证据修正进度，停止搬运并重新定位。不可沿用 A40。</td></tr></tbody></table></div></details>
-<p class="fine"><a id="bread-index" hidden download="D07-bread-tongs-2.examples.json">下载本例索引和 67 条模板说明（JSON）</a>　仅供设计与复核，原始图像和动作仍按源日志读取。<a href="#bread-P10">查看问答与动作交错示例</a> · <a href="#pair-data">配对与组批</a> · <a href="#schema">字段契约</a></p>
+
+<details class="bt-sample" id="bread-X01" open>
+<summary><code>X01</code><b>等价表达</b><small>派生</small><em>I1 用“夹起白盘上的面包”和“夹取框内物体”加面包框分别输入。</em></summary>
+<div class="bt-body">
+<p class="bt-result">两侧指向同一物体才共享 A17。固定动作噪声和时间，检验两侧是否都正确。</p>
+<div class="bt-codebar"><strong>对照 A / B</strong><span>D07 示例序列</span></div>
+<div class="bt-pair"><pre class="bt-code" tabindex="0">&lt;!-- View A --&gt;
+&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-code" tabindex="0">&lt;!-- View B --&gt;
+&lt;instruction&gt;Grasp the object in the box with the tongs.&lt;/instruction&gt;
+&lt;bbox source="external" camera="base_0_rgb"&gt;[456,438,571,698]&lt;/bbox&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre></div>
+<pre class="bt-mask">A、B 均可对齐 A17，确认等价后共享动作噪声和时间。</pre>
+<div class="bt-tools"><button type="button" data-copy="X01">复制序列</button><a href="#bread-X01">定位 X01</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-X02">
+<summary><code>X02</code><b>关键变化</b><small data-sim>假设</small><em>I2 保持画面不变，把“放入木托盘”改成“放回白盘”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">木托盘分支可核对 A40。白盘分支必须另采，分别检查最终目的地。</p>
+<div class="bt-codebar"><strong>对照 A / B</strong><span>假设场景 · 缺少实际分支</span></div>
+<div class="bt-pair"><pre class="bt-code" tabindex="0">&lt;!-- View A --&gt;
+&lt;instruction&gt;Transfer the bread to the wooden tray.&lt;/instruction&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-code" tabindex="0">&lt;!-- View B --&gt;
+&lt;instruction&gt;Transfer the bread to the wooden tray.&lt;/instruction&gt;
+&lt;image&gt;I2&lt;/image&gt;
+&lt;state&gt;S2&lt;/state&gt;
+&lt;instruction_update&gt;Put the bread back on the white plate.&lt;/instruction_update&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre></div>
+<pre class="bt-mask bt-warning">A → A40  |  B → 另采，mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="X02">复制序列</button><a href="#bread-X02">定位 X02</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-X03">
+<summary><code>X03</code><b>无关线索</b><small>派生</small><em>I1 保留面包指令，加入先前画面中的纸杯特写。</em></summary>
+<div class="bt-body">
+<p class="bt-result">目标仍是面包，匹配视觉预算后比较 A17 对应操作。</p>
+<div class="bt-codebar"><strong>对照 A / B</strong><span>D07 示例序列</span></div>
+<div class="bt-pair"><pre class="bt-code" tabindex="0">&lt;!-- View A --&gt;
+&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;image role="context" source="I0"&gt;ROI_background&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-code" tabindex="0">&lt;!-- View B --&gt;
+&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;image role="distractor" source="I0"&gt;ROI_paper_cups&lt;/image&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre></div>
+<pre class="bt-mask">A、B → A17  |  两个裁剪区应匹配视觉 Token 数。</pre>
+<div class="bt-tools"><button type="button" data-copy="X03">复制序列</button><a href="#bread-X03">定位 X03</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-X04">
+<summary><code>X04</code><b>冗余证据</b><small>派生</small><em>I1 同时给出面包名称、框和框中心点。</em></summary>
+<div class="bt-body">
+<p class="bt-result">应仍指向面包。与单一线索对照，关闭已给坐标的预测监督。</p>
+<div class="bt-codebar"><strong>对照 A / B</strong><span>D07 示例序列</span></div>
+<div class="bt-pair"><pre class="bt-code" tabindex="0">&lt;!-- View A --&gt;
+&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-code" tabindex="0">&lt;!-- View B --&gt;
+&lt;instruction&gt;Grasp the bread on the white plate with the tongs.&lt;/instruction&gt;
+&lt;bbox source="external" camera="base_0_rgb"&gt;[456,438,571,698]&lt;/bbox&gt;
+&lt;point&gt;[514,568]&lt;/point&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;state&gt;S1&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre></div>
+<pre class="bt-mask">A、B → A17  |  B 已提供框与点，关闭重复坐标监督。</pre>
+<div class="bt-tools"><button type="button" data-copy="X04">复制序列</button><a href="#bread-X04">定位 X04</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-X05">
+<summary><code>X05</code><b>证据缺失</b><small data-sim>假设</small><em>另设两个同样合理的候选，撤去唯一样卡及缓存中的目标提示，只说“夹起同款”。</em></summary>
+<div class="bt-body">
+<p class="bt-result">只诊断能否识别信息不足。屏蔽欠定动作，允许时请求补充样图。</p>
+<div class="bt-codebar"><strong>对照 A / B</strong><span>假设场景 · 缺少实际分支</span></div>
+<div class="bt-pair"><pre class="bt-code" tabindex="0">&lt;!-- View A --&gt;
+&lt;instruction&gt;Grasp the item matching the reference.&lt;/instruction&gt;
+&lt;reference_image&gt;H_bread_reference&lt;/reference_image&gt;
+&lt;image&gt;H_two_candidates&lt;/image&gt;
+&lt;state&gt;H_state_two_candidates&lt;/state&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-code" tabindex="0">&lt;!-- View B --&gt;
+&lt;instruction&gt;Grasp the item matching the reference.&lt;/instruction&gt;
+&lt;image&gt;H_two_candidates&lt;/image&gt;
+&lt;state&gt;H_state_two_candidates&lt;/state&gt;
+&lt;text&gt;Please show the reference image again.&lt;/text&gt;</pre></div>
+<pre class="bt-mask bt-warning">两支仅作诊断。B 的请求是允许澄清时的期望行为。</pre>
+<div class="bt-tools"><button type="button" data-copy="X05">复制序列</button><a href="#bread-X05">定位 X05</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details>
+<details class="bt-sample" id="bread-X06">
+<summary><code>X06</code><b>历史冲突</b><small data-sim>假设</small><em>假设旧判断为“已夹住”，新画面显示夹子空着，面包仍在盘里。</em></summary>
+<div class="bt-body">
+<p class="bt-result">按新证据修正进度，停止搬运并重新定位。不可沿用 A40。</p>
+<div class="bt-codebar"><strong>对照 A / B</strong><span>假设场景 · 缺少实际分支</span></div>
+<div class="bt-pair"><pre class="bt-code" tabindex="0">&lt;!-- View A --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;prediction&gt;The grasp is unconfirmed.&lt;/prediction&gt;
+&lt;image&gt;H_empty_tongs_above_bread&lt;/image&gt;
+&lt;state&gt;H_state_after_miss&lt;/state&gt;
+&lt;think&gt;The raised tongs are empty and the bread is still on the plate.&lt;/think&gt;
+&lt;motion&gt;Reopen and align the tongs for another attempt.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre>
+<pre class="bt-code" tabindex="0">&lt;!-- View B --&gt;
+&lt;instruction&gt;Use the tongs to transfer the bread to the tray.&lt;/instruction&gt;
+&lt;image&gt;I1&lt;/image&gt;
+&lt;prediction&gt;The bread is held by the tongs.&lt;/prediction&gt;
+&lt;image&gt;H_empty_tongs_above_bread&lt;/image&gt;
+&lt;state&gt;H_state_after_miss&lt;/state&gt;
+&lt;think&gt;The raised tongs are empty and the bread is still on the plate.&lt;/think&gt;
+&lt;motion&gt;Reopen and align the tongs for another attempt.&lt;/motion&gt;
+&lt;action&gt;[QA1][QA2][QA3][QA4][QA5][QA6][QA7][QA8][QA9][QA10][QA11][QA12][QA13][QA14][QA15][QA16]&lt;/action&gt;</pre></div>
+<pre class="bt-mask bt-warning">两支均需新失败证据与恢复示教，mask.action = false</pre>
+<div class="bt-tools"><button type="button" data-copy="X06">复制序列</button><a href="#bread-X06">定位 X06</a><a href="#bread-flow">↑ 返回流程图</a></div>
+</div></details></div></details>
+
+<details class="deep" id="bread-check"><summary>合法性与因果检查 · 同一帧能否复用动作？</summary><div>
+<p>依次检查源回合划分、证据到达时刻、指令版本、动作时域和监督来源。以下三条都用面包夹案例，只有第一条有条件地复用原动作。</p>
+<ol><li><a href="#bread-X01">X01 · 同一目标</a>　I1 文本和外部框都指向唯一面包时，两个视图可以配对到 A17。已给定框的分支关闭框预测损失。</li>
+<li><a href="#bread-X02">X02 · 改令</a>　I2 改为放回白盘后，原本指向木托盘的 A40 失效。跨改令的动作块截断，另采新目的地的后续动作。</li>
+<li><a href="#bread-P14">P14 · 抓空</a>　只有看见夹子抬起而面包仍在原位，才能将抓空写入当前历史。保留失败命令，屏蔽其模仿损失。</li></ol>
+<pre>same_episode_split = true
+policy_inputs = observations_received_by_cutoff + past_predictions
+external_bbox_given = true  →  mask.bbox = false
+destination_changed = true  →  mask.old_action = false
+no_verified_recovery = true →  mask.recovery_action = false</pre>
+<a href="#bread-flow">↑ 返回流程图</a></div></details>
+<details class="deep" id="bread-train"><summary>D07 多轮联合训练 · P10 如何逐轮分配监督？</summary><div>
+<p><a href="#bread-P10">打开 P10 的四轮完整序列</a>。同一物理时刻可先问答、再请求动作。每个动作轮只读取截止此时的观测与模型已生成的回答。系统返回图像、用户问题和动作 Query 不计入文本目标。</p>
+<pre>I0    工具名称＋工具框    CE    A1    FM
+I1    面包框             CE    A17   FM
+I2    进度回答           CE    A40   FM
+I3    放置点             CE    A44   FM</pre>
+<p>表中是复核通过后的候选损失。逐轮汇总各自的有效目标，再按有效数量归一化。语言分支可用教师标签做移位监督，动作分支需读取自己生成的前缀。原始命令通过本体适配、效果核验和时域对齐后才可用作动作目标。<a href="#bread-G01">G01</a> 另对有效未来帧计算特征误差。</p>
+<div class="quick"><a href="training.html">训练范式 →</a><a href="#bread-flow">↑ 返回流程图</a></div></div></details>
+<p class="fine" id="bread-download"><a id="bread-index" hidden download="D07-bread-tongs-2.examples.json">下载 67 条完整序列、监督说明和关键帧索引（JSON）</a>　仅供设计与复核，原始图像和动作仍按源日志读取。<a href="#bread-P10">查看问答与动作交错示例</a> · <a href="#pair-data">配对与组批</a> · <a href="#schema">字段契约</a></p>
 </section>
 <section id="sources"><span class="kicker">02.6　/　已有方法</span><h2>哪些数据设计可以复用？</h2>
 <table><thead><tr><th scope="col">依据</th><th scope="col">公开设计</th><th scope="col">D07 的处理</th></tr></thead><tbody>
@@ -640,18 +2096,70 @@ eval/{run_id}/                 # 部署预测、逐次评分、失败原因及�
   video.addEventListener('timeupdate', () => {
     if (!video.paused) choose(Math.max(0,stops.filter(b => Number(b.dataset.seek) <= video.currentTime).length - 1))
   })
-  const records = [...box.querySelectorAll('tr[id]')].map(row => ({
-    layer:row.closest('details').id.slice(6), id:row.id.slice(6),
-    name:row.cells[0].childNodes[1].textContent.trim(),
-    provenance:row.querySelector('small').textContent,
-    input:row.cells[1].textContent, target_or_rule:row.cells[2].textContent
-  }))
+  const samples = [...box.querySelectorAll('.bt-sample')]
+  const records = samples.map(el => {
+    const id = el.id.slice(6)
+    const code = [...el.querySelectorAll('.bt-code')]
+    const sequence = code.map(block => block.textContent).join('\n\n')
+    for (const block of code) {
+      const tokens = block.textContent.split(/(<[^>]+>)/g)
+      block.replaceChildren(...tokens.map(value => {
+        if (!value.startsWith('<')) return document.createTextNode(value)
+        const token = document.createElement('span')
+        token.className = value.startsWith('<!--') ? 'bt-comment' :
+          /^<\/?(motion|think|action|video|point|bbox|text|route|crop_bbox)\b/.test(value) ? 'bt-pred' : 'bt-tag'
+        token.textContent = value
+        return token
+      }))
+    }
+    const copy = el.querySelector('[data-copy]')
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(sequence)
+        copy.textContent = '已复制'
+      } catch {
+        const range = document.createRange()
+        range.selectNodeContents(el.querySelector('.bt-pair') || code[0])
+        window.getSelection().removeAllRanges()
+        window.getSelection().addRange(range)
+        copy.textContent = '已选中，请复制'
+      }
+      setTimeout(() => { copy.textContent = '复制序列' }, 2200)
+    })
+    return {
+      layer:el.closest('.deep').id.slice(6),id,
+      name:el.querySelector('summary b').textContent,
+      provenance:el.querySelector('summary small').textContent,
+      input:el.querySelector('summary em').textContent,
+      target_or_rule:el.querySelector('.bt-result').textContent,
+      sequence, supervision:el.querySelector('.bt-mask').textContent
+    }
+  })
   const info = {
     episode:'bread-tongs-2', source:'https://ora-omni.github.io/demos/bread-tongs-2/episode.json',
     source_blob_sha:'e9f5795bf31d21fd3a03aa26481f46f765056c8a', purpose:'design_examples_only',
     expert_verified:false, action_key:'chunks[].turn', coordinates:'base_0_rgb, 0–1000, model predictions',
-    video_start_s:1.671722645, keyframes:[{"observation":"I0","obs_seq":1,"obs_time_s":2.024819262,"reasoning_turn":0,"action_turn":1,"action_obs_seq":2,"grounding":[{"label":"silver kitchen tongs","camera":"base_0_rgb","xyxy":[600,452,689,725]},{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[455,438,572,698]},{"label":"brown wooden tray","camera":"base_0_rgb","xyxy":[213,470,419,705]}]},{"observation":"I1","obs_seq":17,"obs_time_s":4.942969554,"reasoning_turn":16,"action_turn":17,"action_obs_seq":18,"grounding":[{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[456,438,571,698]}]},{"observation":"I2","obs_seq":40,"obs_time_s":8.792377072,"reasoning_turn":39,"action_turn":40,"action_obs_seq":41,"grounding":[{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[459,427,582,694]}]},{"observation":"I3","obs_seq":44,"obs_time_s":9.452607167,"reasoning_turn":43,"action_turn":44,"action_obs_seq":45,"grounding":[{"label":"brown wooden tray","camera":"base_0_rgb","xyxy":[213,470,419,705]},{"label":"orange bread loaf placement destination","camera":"base_0_rgb","xy":[340,571]}]},{"observation":"I4","obs_seq":61,"obs_time_s":12.305388162,"reasoning_turn":60,"action_turn":61,"action_obs_seq":62,"grounding":[]}], examples:records
+    video_start_s:1.671722645, keyframes:[{"observation":"I0","obs_seq":1,"obs_time_s":2.024819262,"reasoning_turn":0,"action_turn":1,"action_obs_seq":2,"grounding":[{"label":"silver kitchen tongs","camera":"base_0_rgb","xyxy":[600,452,689,725]},{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[455,438,572,698]},{"label":"brown wooden tray","camera":"base_0_rgb","xyxy":[213,470,419,705]}]},{"observation":"I1","obs_seq":17,"obs_time_s":4.942969554,"reasoning_turn":16,"action_turn":17,"action_obs_seq":18,"grounding":[{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[456,438,571,698]}]},{"observation":"I2","obs_seq":40,"obs_time_s":8.792377072,"reasoning_turn":39,"action_turn":40,"action_obs_seq":41,"grounding":[{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[459,427,582,694]}]},{"observation":"I3","obs_seq":44,"obs_time_s":9.452607167,"reasoning_turn":43,"action_turn":44,"action_obs_seq":45,"grounding":[{"label":"brown wooden tray","camera":"base_0_rgb","xyxy":[213,470,419,705]},{"label":"orange bread loaf placement destination","camera":"base_0_rgb","xy":[340,571]}]},{"observation":"I4","obs_seq":61,"obs_time_s":12.305388162,"reasoning_turn":60,"action_turn":61,"action_obs_seq":62,"grounding":[]}], episode_index:JSON.parse(box.querySelector("#bread-episode pre").textContent), examples:records
   }
+  const chunkIndex = [[1,2,2.024819262],[2,3,2.488405867],[3,4,2.779312072],[4,5,2.946191406],[5,6,3.112609646],[6,7,3.279074051],[7,8,3.444869748],[8,9,3.611264076],[9,10,3.777171031],[10,11,3.946321218],[11,12,4.112047878],[12,13,4.277565451],[13,14,4.443164246],[14,15,4.613413714],[15,16,4.776725411],[17,18,4.942969554],[18,19,5.242257207],[19,20,5.461762831],[20,21,5.627010771],[21,22,5.79110409],[22,23,5.960157945],[23,24,6.128452953],[24,25,6.291289763],[25,26,6.460297534],[26,27,6.625889564],[27,28,6.792009373],[28,29,6.960466445],[29,30,7.127704717],[30,31,7.294094246],[31,32,7.45814987],[32,33,7.625031985],[33,34,7.792218024],[34,35,7.961717241],[35,36,8.125896836],[36,37,8.292586274],[37,38,8.460001369],[38,39,8.626651046],[40,41,8.792377072],[41,42,9.069234968],[42,43,9.283534587],[44,45,9.452607167],[45,46,9.754281414],[46,47,9.970339296],[47,48,10.136201296],[48,49,10.302745432],[49,50,10.470273161],[50,51,10.636623371],[51,52,10.805270016],[52,53,10.969938347],[53,54,11.137036593],[54,55,11.303445591],[55,56,11.469167977],[56,57,11.636447802],[57,58,11.803960028],[58,59,11.969695521],[59,60,12.13920006],[61,62,12.305388162],[62,63,12.606226794],[63,64,12.824577669],[64,65,12.987971564],[65,66,13.15757518],[66,67,13.322233599],[67,68,13.491840293],[68,69,13.658166196],[69,70,13.822103561],[70,71,13.988098461],[71,72,14.158346004],[72,73,14.322468002],[73,74,14.492416873],[74,75,14.656629492],[75,76,14.824265877],[76,77,14.991103442],[77,78,15.158724289],[78,79,15.326820157]]
+  const routeBlocks = records.find(item => item.id === 'P17').sequence.split(/<!-- Turn \d+ -->\n/)
+  const keys = info.keyframes.map(k => k.action_turn)
+  const action = records.find(item => item.id === 'F01').sequence.match(/<action>.*?<\/action>/)[0]
+  const rollout = {episode:info.episode, source:info.source, purpose:info.purpose, route_labels:'D07 candidates only', action_index:[], sequence:''}
+  const turns = chunkIndex.map(([turn,obs,t],i) => {
+    const k = keys.indexOf(turn)
+    const body = k >= 0 ? routeBlocks[k+1].trim() : [
+      '<image>obs_'+obs+'</image>', '<state>state_at_obs_'+obs+'</state>',
+      '<route>Direct</route>', action
+    ].join('\n')
+    rollout.action_index.push({step:i+1,obs_seq:obs,obs_time_s:t,command_turn:turn,reasoning_turn:k>=0?info.keyframes[k].reasoning_turn:null})
+    return '<!-- Step '+(i+1)+' | obs '+obs+' | '+t.toFixed(6)+' s | A'+turn+' -->\n'+body
+  })
+  rollout.sequence = routeBlocks[0].trim()+'\n\n'+turns.join('\n\n')
+  document.querySelector('#bread-long').textContent = rollout.sequence
+  const longLink = document.querySelector('#bread-long-download')
+  longLink.href = URL.createObjectURL(new Blob([JSON.stringify(rollout,null,2)], {type:'application/json'}))
+  longLink.hidden = false
   const link = box.querySelector('#bread-index')
   link.href = URL.createObjectURL(new Blob([JSON.stringify(info,null,2)],{type:'application/json'}))
   link.hidden = false
