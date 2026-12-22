@@ -8,107 +8,642 @@
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="d07.css?v=6">
+<style>
+.side .group.local{padding-top:18px;margin-top:11px;border-top:1px solid var(--rule)}
+.side a.sub{margin-left:9px;padding-block:4px}
+.ch0 .english{max-width:100%}
+.ch0 section{margin-top:42px;padding-top:28px}
+.ch0 section:first-of-type{margin-top:24px;padding-top:21px}
+.ch0 section>h2{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;font:600 clamp(1.4rem,2.45vw,1.72rem)/1.42 var(--serif);margin:0 0 19px;letter-spacing:-.015em}
+.ch0 h2 .part{font:500 1rem/1.4 var(--mono);color:var(--accent)}
+.ch0 h2 small{font:italic 1.03rem/1.35 Georgia,serif;color:#526b85}
+.ch0 section>h3{font:600 1.13rem/1.55 var(--serif);margin:29px 0 9px}
+.ch0 section>h4{font-size:1.02rem;line-height:1.5;margin:23px 0 7px}
+.ch0 section p{margin:9px 0;line-height:1.84}
+.ch0 section li{margin:4px 0}
+.ch0 section ul,.ch0 section ol{margin:9px 0 12px}
+.ch0 .summary{padding:14px 19px 15px;border-left:3px solid #288779;background:#edf7f4;color:#143d3c;margin:0 0 22px}
+.ch0 .summary h3{color:#175f59;font-size:.89rem;line-height:1.5;margin:0 0 4px}
+.ch0 .summary p{font-size:1.04rem;line-height:1.76;margin:0}
+.ch0 #overview>h3{margin:20px 0 5px}
+.ch0 blockquote{padding:12px 17px;margin:12px 0;border-left:3px solid #5587a2;background:#edf3f9}
+.ch0 section>p.supplement{margin:16px 0;color:#486076;font-size:.925rem}
+.ch0 .formula{font:italic 1.19rem/1.6 Georgia,serif;justify-content:center;color:#183f5f;row-gap:0}
+.ch0 .formula span{display:inline-block;white-space:nowrap}
+.ch0 sub{font-size:.73em}
+.ch0 .formula sup{font:italic .73em/1 Georgia,serif;margin:0}
+.ch0 .formula sub.word{font-style:normal}
+.ch0 .pathway{margin:13px 0 23px;text-align:center;font-size:.94rem}
+.ch0 .pathway>div{display:grid;grid-template-columns:1fr 42px 1fr;align-items:stretch}
+.ch0 .pathway .box{display:flex;flex-direction:column;justify-content:center;padding:12px 8px;border:1px solid #cfdeeb;background:#eef4fa;border-radius:7px;color:#3c5570}
+.ch0 .pathway .box strong{color:#19344e}
+.ch0 .pathway .arrow{display:flex;justify-content:center;align-items:center;font-size:1.3rem;color:#537593}
+.ch0 .pathway .core{color:#effafa;background:#1a3b55;border-color:#1a3b55}
+.ch0 .pathway .core strong{color:white}
+.ch0 .pathway .return{grid-template-columns:1fr 42px 1fr;margin:4px 0}
+.ch0 .pathway .return div{grid-column:3}
+.ch0 .pathway .return span{grid-area:1/1}
+.ch0 .pathway .world{background:#edf7f4;border-color:#bfded8}
+.ch0 .pathway .world strong{color:#166457}
+.ch0 .pathway .legend{margin:9px 0 0;font-size:.84rem;line-height:1.7;color:var(--muted)}
+.ch0 .d07arch figcaption{margin-top:7px}
+.ch0 a:focus-visible{outline:2px solid var(--accent)}
+.ch0 h3 a,.ch0 h4 a{color:inherit;text-underline-offset:.22em;text-decoration-color:#aec3d4;text-decoration-thickness:1px}
+.ch0 h3 a:hover,.ch0 h4 a:hover{color:var(--accent)}
+.ch0 .d07scroll{margin:15px 0}
+.ch0 .d07num :is(td,th):first-child{white-space:normal;min-width:8.2rem}
+.ch0 table .emphasis td{background:#e8f5f2;color:#145c54}
+.ch0 tr:target td{background:#fff1df}
+.ch0 pre{line-height:1.62}
+.ch0 table:not(.d07num) td{padding-block:9px}
+.ch0 #overview table td:first-child{max-width:14.5rem}
+.ch0 .links{display:flex;gap:5px 18px;flex-wrap:wrap;font-size:.91rem}
+.ch0 .links a,.ch0 small a{color:#285a79;text-decoration-color:#afc4d3}
+.ch0 .jump a{align-items:center}
+.ch0 .jump .indexno{margin:0}
+.ch0 .jump b{flex:1}
+.ch0 section :is(h3,h4)[id]{scroll-margin-top:10px}
+@media(max-width:760px){
+ .ch0 section{margin-top:30px;padding-top:21px}
+ .ch0 section>h2{gap:4px 9px}
+ .ch0 h2 small{flex-basis:100%;font-size:.95rem;margin-left:31px}
+ .ch0 section>h3{font-size:1.08rem}
+ .ch0 .summary{padding:12px 14px}
+ .ch0 .summary p{font-size:1rem}
+ .ch0 table:not(.d07num) td{padding:3px 0}
+ .ch0 #overview table td:first-child{max-width:none}
+ .ch0 .d07num :is(td,th):first-child{min-width:6.5rem;max-width:8.5rem}
+ .ch0 .pathway{font-size:.85rem}
+ .ch0 .pathway>div,.ch0 .pathway .return{grid-template-columns:1fr 26px 1fr}
+ .ch0 .pathway .box{padding:10px 7px}
+ .ch0 .formula{font-size:1.04rem;gap:3px 10px}
+ .ch0 pre{font-size:.81rem}
+}
+@media print{
+ .ch0 :is(h2,h3,h4){break-after:avoid}
+ .ch0 .d07num :is(td,th){white-space:normal;padding:.3rem}
+}
+</style>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
 <details class="side" open><summary>目录　/　00　研究总体设计</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
 <a href="index.html" aria-current="page">00　研究总体设计</a>
-<a class="sub" href="#questions">科学问题与假设</a>
-<a class="sub" href="#model">技术方法</a>
-<a class="sub" href="#hypothesis">验证目标</a>
-<a class="sub" href="#position">相关工作</a>
-<a class="sub" href="#chapters">阅读导航</a>
 <a href="method.html">01　模型详细设计</a>
 <a href="datasets.html">02　数据组织</a>
 <a href="training.html">03　训练范式</a>
 <a href="experiments.html">04　实验设计与消融</a>
 <a href="todo.html">05　TODO List</a>
+<div class="group local">本页提纲</div>
+<a class="sub" href="#overview">研究总览</a>
+<a class="sub" href="#motivation">研究动机</a>
+<a class="sub" href="#hypothesis">科学问题与研究假设</a>
+<a class="sub" href="#innovation">核心技术创新</a>
+<a class="sub" href="#model">模型架构</a>
+<a class="sub" href="#turns">多轮交互与工作模板</a>
+<a class="sub" href="#learning">数据构造与训练方法</a>
+<a class="sub" href="#position">与已有工作的区别</a>
+<a class="sub" href="#experiments">实验设计</a>
+<a class="sub" href="#sys2">Sys2 应用实验</a>
+<a class="sub" href="#contributions">预期贡献与研究风险</a>
 </nav></details><article class="ch0">
 <span class="kicker">00　研究总体设计　/　RESEARCH DESIGN</span>
 <h1>SageVLA-D07</h1>
-<p class="intro">面向多轮机器人操作的多模态上下文学习与利用</p>
 <p class="english" lang="en">Learning to Utilize Multimodal Context for Multi-Turn Robotic Manipulation</p>
-<section id="questions"><span class="kicker">科学问题</span><h2>同一个操作策略，能否用好不同任务所需的信息？</h2>
-<p>上层规划器（Sys2）或人可以判断任务需要哪段历史、哪个局部视图或哪种物理反馈。执行策略（Sys1）的输入一旦固定，这些信息就可能无处传递。即使允许传入，策略也可能忽略决定下一步动作的线索。</p><aside class="note teal"><b>核心假设</b><p>多轮、多模板联合训练可以让同一策略学会利用不同类型的证据。若这一假设成立，固定权重后，按任务预先选定的配置应比最佳全局固定配置取得更高成功率，或在相近成功率下缩短响应时间。</p></aside>
-</section>
-<section id="model"><span class="kicker">研究方法</span><h2>用一套权重连接多种观测与操作请求</h2>
-<ol class="methodlist">
-<li><b>按任务配置输入与推理</b><p>用有限模板指定输出顺序，独立设置历史跨度、局部特写、参考图和传感器文本。模型可以直接行动，也可以先定位、判断进度或规划运动。</p></li>
-<li><b>按轮记录交互</b><p>将指令、观测、模型预测、实际执行的动作和反馈按时间交错排列。后续决策以已发生的结果为准，每个有标注的决策点都可参与训练。</p></li>
-<li><b>共享表征，分别解码</b><p>语言层生成文字、框和点坐标。动作与视觉前瞻各用一组并行 Query，分别交给 Action Head 和 Video Head。</p></li>
-<li><b>用成对样本训练信息利用能力</b><p>同一决策点换一种等价表达，约束动作一致。保持当前画面不变、替换关键线索时，用两条分支各自的正确动作监督。</p></li>
-</ol><div class="quick"><a href="method.html#architecture">查看架构图</a><a href="datasets.html#data">四轮数据样例</a><a href="training.html#pairs">成对训练方法</a></div>
-</section>
-<section id="hypothesis"><span class="kicker">研究假设　/　待验证</span><h2>如何判断模型学到了什么</h2>
-<div class="evidence07">
-<a href="experiments.html#context"><span>H1</span><div><b>上下文利用</b><p>关键证据改变时，动作是否跟着正确改变？多轮记录能否帮助记忆与失败恢复？</p></div></a>
-<a href="experiments.html#h2"><span>H2</span><div><b>可配置操作 · 主要目标</b><p>按任务选择配置，能否比最佳全局固定配置做得更好，或在成功率相近时更快？</p></div></a>
-<a href="experiments.html#h3"><span>H3</span><div><b>组合泛化</b><p>单独学会的感知、推理与操作能力，能否首次在同一任务中组合使用？</p></div></a></div>
-<p><b>归因边界。</b> 三项核心实验均不调用 GPT。配置选择只使用开发集。即使未见组合上的收益有限，仍可独立检验按任务配置的价值。另测 <a href="experiments.html#sys2">Sys2 选择配置或提供额外信息</a>的收益。首阶段固定常规控制器，关闭力觉 Sys0。推理时扩展用于分析成本与收益。</p>
-</section>
-<section id="position"><span class="kicker">相关工作</span><h2>D07 在已有方法上检验什么</h2>
-<table><thead><tr><th scope="col">工作</th><th scope="col">借鉴的设计</th><th scope="col">D07 的检验重点</th></tr></thead><tbody>
-<tr><td data-col="工作">A2<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref18">[18]</a></sup></td><td data-col="借鉴的设计">在当前决策点读取采样视频历史，可选结构化输出。</td><td data-col="D07 的检验重点">在同等证据下比较单轮与交错多轮，分离历史内容和逐轮监督的影响。</td></tr>
-<tr><td data-col="工作">Ora<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref10">[10]</a><a href="datasets.html#ref13">[13]</a></sup></td><td data-col="借鉴的设计">连续交互、文字与离散动作回合，动作码再解码。</td><td data-col="D07 的检验重点">用并行 Query 读取连续动作条件，比较控制质量和端到端延迟。</td></tr>
-<tr><td data-col="工作">π1<sup><a href="datasets.html#ref32">[32]</a></sup></td><td data-col="借鉴的设计">任务级与运动级推理。</td><td data-col="D07 的检验重点">固定输入，分开测任务判断、运动意图和直接动作。</td></tr>
-<tr><td data-col="工作">D0<sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref4">[4]</a></sup></td><td data-col="借鉴的设计">连续臂手控制和分层执行。</td><td data-col="D07 的检验重点">以 Sys1 的前缀 K/V 为基线，隔离动作读出方式的影响。</td></tr>
-<tr><td data-col="工作">VisionLLM v2、OpenVLA-OFT<sup><a href="datasets.html#ref38">[38]</a><a href="datasets.html#ref40">[40]</a></sup></td><td data-col="借鉴的设计">专用解码器与并行动作预测。</td><td data-col="D07 的检验重点">检验这些接口能否用于多轮、多配置的连续控制。</td></tr></tbody></table><p><a href="../d05/">D05</a> 研究腕力和指尖力的互补。D07 研究操作策略如何利用已经提供的信息。<a href="../sys1/">Dhow S1</a> 则研究如何主动获取信息、动态构造上下文。D07 的模板和参数范围预先定义。</p><details class="deep"><summary>论文与代码对照 · A2、Ora、π1、D0 等</summary><div><section id="s7-1"><span class="kicker">SageVLA-A2</span><h2>从历史视频到带执行结果的多轮记录</h2>
-<p>在推卡例子里，历史视频可以显示卡边有没有露出。交互记录还能区分“原先判断该往哪推”“控制器执行了多少”“卡片实际上移动了多少”。三条线索是否比同样的图像更有用，要看受阻后能否恢复。</p>
-<table><thead><tr><th scope="col">比较项</th><th scope="col">A2 的公开实现</th><th scope="col">D07 的方案</th></tr></thead><tbody>
-<tr><td data-col="比较项">历史组织</td><td data-col="A2 的公开实现">按时间采样头部相机历史，另可加入示范、任务规格、当前多视角和状态。预训练教程用 32 个常规历史槽、步距 15 帧。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref17">[17]</a><a href="datasets.html#ref18">[18]</a><a href="datasets.html#ref23">[23]</a></sup></td><td data-col="D07 的方案">逐轮保留当时的指令与修订、观测、历史预测和推理。动作执行后，再补入真实执行片段及新反馈。</td></tr>
-<tr><td data-col="比较项">监督单元</td><td data-col="A2 的公开实现">论文 §2 图 5 和公开训练接口围绕当前决策点构造输出。教程可用上一段动作描述构造 Memory。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref19">[19]</a><a href="datasets.html#ref23">[23]</a></sup></td><td data-col="D07 的方案">同一交错序列有多个有效决策点。按各轮标签计算损失，控制有效监督点总数，单独测末轮与逐轮的差异。</td></tr>
-<tr><td data-col="比较项">请求与顺序</td><td data-col="A2 的公开实现">Memory、Scene、Subtask 可按需出现，保持相对顺序。给定字段先于生成字段，同一字段不能同时给定和预测。<sup><a href="datasets.html#ref19">[19]</a><a href="datasets.html#ref20">[20]</a></sup></td><td data-col="D07 的方案">各轮使用有限模板，历史帧、交互轮数、腕视图、局部图与物理文本可配置。将外部空间提示与模型自己的坐标预测分开计分。</td></tr>
-<tr><td data-col="比较项">连续动作条件</td><td data-col="A2 的公开实现">专家在全注意力层读取主干中离散动作起始位之前的 K/V。可先生成文字。FDM 先动作后未来图，IDM 先未来图后动作，后者的专家可见前置图像表示。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref21">[21]</a><a href="datasets.html#ref22">[22]</a></sup></td><td data-col="D07 的方案">目标方案只向动作解码器提供 Action Query 读出的上下文特征，另接状态和流匹配输入。前置模型预测可见，真实动作标签与未来图像隔离。</td></tr>
-</tbody></table>
-<p><b>预训练与后训练要分开解释。</b> A2 表 6 在相同下游历史条件下比较 2B 模型预训练有无历史，RMBench 均值分别为 64.70% 和 47.69%。该表按十个设置等权，4B 的 86.70% 也属此口径。D07 的<a href="experiments.html#rm">九任务复测</a>独立列出。仅在后训练加历史，结论也限于后训练。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref34">[34]</a><a href="datasets.html#ref35">[35]</a></sup></p>
-<p><b>同一权重，并非每个任务都因文字受益。</b> A2 图 9 在预训练见过的 ARX-ACONE 与 ARX-LIFT2 上评测，未做目标任务微调。作者报告审计了任务、指令、操作顺序与摆位，多数测试物体是新的。下表仅列 A2 原文结果。<sup><a href="datasets.html#ref16">[16]</a></sup></p>
-<table><thead><tr><th scope="col">A2 真机任务</th><th scope="col">开文字 / 关文字</th><th scope="col">论文指标</th></tr></thead><tbody><tr><td data-col="A2 真机任务">按指令选物</td><td data-col="开文字 / 关文字">85.7% / 47.6%</td><td data-col="论文指标">抓取成功率，7 个目标 × 3 种布局。</td></tr><tr><td data-col="A2 真机任务">叠杯</td><td data-col="开文字 / 关文字">85.0% / 68.3%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr><tr><td data-col="A2 真机任务">倒液</td><td data-col="开文字 / 关文字">82.2% / 91.1%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr><tr><td data-col="A2 真机任务">制作三明治</td><td data-col="开文字 / 关文字">70.0% / 10.0%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr></tbody></table>
-<p class="fine">后三项计平均步骤完成率，无法据此换算整单成功率。A2 图 14 在单张 RTX 5090 上报告每段动作推理耗时，开文字为 764.5 ms，跳过文字为 128.6 ms。D07 另测自有硬件上从观测就绪到首条可执行动作的延迟。<sup><a href="datasets.html#ref16">[16]</a></sup></p>
-</section>
-<section id="s7-2"><span class="kicker">Ora</span><h2>一个动作回合怎样变成双臂轨迹？</h2>
-<p>Ora 在同一条长序列里交错组织新观测、推理与动作。下面追踪公开的双臂 Rot6D 配置，将输入协议、动作表示、加速机制分开核对。</p>
-<ol>
-<li><b>采集。</b> 指令与顶视、左腕、右腕图像共同提供上下文。双臂绝对末端状态共 20 维，每侧为位置 3 维、旋转 6 维和夹爪 1 维。<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref9">[9]</a></sup></li>
-<li><b>路由。</b> TRT-LLM 端依据首个生成 token 区分推理文本、动作，或配置允许的任务结束。动作分支逐槽检查合法码。历史保留另由回合和片段边界管理。<sup><a href="datasets.html#ref10">[10]</a><a href="datasets.html#ref11">[11]</a></sup></li>
-<li><b>还原动作。</b> 公开的 FSQ 编解码器用 5 个离散码表示一段动作，码表大小为 4,096。解码器把整段码还原为 5 × 20 的归一化动作。每侧的平移和旋转均相对观测时实测末端位姿，另有夹爪命令。<sup><a href="datasets.html#ref9">[9]</a><a href="datasets.html#ref13">[13]</a><a href="datasets.html#ref44">[44]</a></sup></li>
-<li><b>加速与执行。</b> DFlash2 可成块提出候选 token，策略模型验证。五个轨迹点按 30 Hz 执行，覆盖约 167 ms。30 Hz 描述动作点频率，不能由此推算每秒完成多少次完整推理。<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref15">[15]</a></sup></li>
-</ol>
-<p><b>D07 比较的是动作表示与条件路径。</b> 在完成模板要求的自回归文本后，运行器一次插入一组已知 Query。主干计算对应隐藏态，连续动作头据此解码。推测解码和并行 Query 针对不同环节，不能由设计推断哪种方案更快。</p>
-<p class="fine">截至 2026 年 12 月 21 日核对时，Ora 官方 README 仍将技术报告列为待发布。文中的 9B 模型和 1M token 窗口来自项目说明。Playground 的 FP8 预设为 131,072 token。标称容量、部署上限与实际有效长度须分开记录。本文仅据公开说明与代码描述其接口。<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref15">[15]</a></sup></p>
-</section>
-<section id="s7-3"><span class="kicker">交互与调度</span><h2>谁决定下一轮需要什么？</h2>
-<table><thead><tr><th scope="col">方向</th><th scope="col">如何组织下一轮</th><th scope="col">主要验证</th></tr></thead><tbody>
-<tr><td data-col="方向">Ora<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref10">[10]</a></sup></td><td data-col="如何组织下一轮">在持续交互中依靠模型生成的起始 token 路由文本或动作。</td><td data-col="主要验证">持续交互任务表现与执行时延。</td></tr>
-<tr><td data-col="方向">SageVLA-D07</td><td data-col="如何组织下一轮">调用方从预登记集合选模板和参数。允许换轮时改变选择。配置对照中 GPT 只能选白名单，不能注入目标、答案、策略或真值坐标。</td><td data-col="主要验证">与全局固定配置比较闭环收益，另测等价重排和未见组合。模型自主选择列为扩展。</td></tr>
-<tr><td data-col="方向">Dhow S1<sup><a href="datasets.html#ref2">[2]</a></sup></td><td data-col="如何组织下一轮">Sys2 设计可执行的取数程序，Harness 根据现场需要获取并组织信息。</td><td data-col="主要验证">动态补充求解条件对跨场景执行的作用。</td></tr>
-</tbody></table>
-<p><b>项目边界。</b> D0 提供分层控制和连续臂手动作的基础。D05 研究手内操作时腕力与指尖力的互补。D07 第一阶段只研究 Sys1，关闭力觉 Sys0。Dhow S1 是另一条项目线，名称中的 S1 与 D0 的 System 1 含义不同。<sup><a href="datasets.html#ref2">[2]</a><a href="datasets.html#ref3">[3]</a></sup></p>
-</section>
-<section id="decoders"><span class="kicker">专用解码器</span><h2>从完整前缀到 Query 读出，沿用了哪些设计？</h2>
-<table><thead><tr><th scope="col">技术来源</th><th scope="col">原文与源码能确认什么</th><th scope="col">D07 如何检验</th></tr></thead><tbody>
-<tr><td data-col="技术来源">D0 · System 1<sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref4">[4]</a><a href="datasets.html#ref24">[24]</a></sup></td><td data-col="原文与源码能确认什么">公开动作分支排除目标动作 token，在全注意力层建立前缀 K/V，连续专家结合状态与噪声动作解码。论文联合训练配方与该分支默认设置需分开记录。</td><td data-col="D07 如何检验">A0 保留完整前缀，A1 增加动作请求标记，A1b 再混入标记隐藏态。R1 改用并行 Query 特征，动作专家不再直读全前缀。</td></tr>
-<tr><td data-col="技术来源">VisionLLM v2 · Super Link<sup><a href="datasets.html#ref38">[38]</a><a href="datasets.html#ref39">[39]</a></sup></td><td data-col="原文与源码能确认什么">§3.2 由语言模型输出路由标记，随后插入任务专用的可学习 Query，投影末层隐藏态给对应视觉解码器。表 5 比较 Query 数，附表 A9 对比直接读标记。</td><td data-col="D07 如何检验">运行器按模板插入标记和 Query。仅 Action、Video 各加一个专用头。文本、任务与运动推理、VQA、框和点坐标统一由原语言层自回归生成。</td></tr>
-<tr><td data-col="技术来源">OpenVLA-OFT<sup><a href="datasets.html#ref40">[40]</a><a href="datasets.html#ref41">[41]</a><a href="datasets.html#ref42">[42]</a></sup></td><td data-col="原文与源码能确认什么">§IV-B 展示空动作位并行解码与动作分块。公开回归路径置零动作嵌入，收集末层隐藏态，按时间步重排后用 MLP 做连续回归。</td><td data-col="D07 如何检验">首版用可学习的 Query 表征条件，再做动作流匹配。比较成功率、训练成本、显存和闭环延迟，独立报告动作头迭代耗时。</td></tr>
-</tbody></table>
-<p>专用 Query、动作分块与并行解码都有先例。D07 要检验的是，在共享多轮上下文时，这种读出能否保留当前任务所需的证据。已知 Query 可以一起计算，依赖前序预测的动作必须等这些条件就绪。Foresight 中动作读取前置 Video Query 表征，真实未来观测只作标签。<a href="method.html#architecture">查看结构图</a> · <a href="method.html#mask">核对可见性</a></p>
-</section>
-<section id="s7-4"><span class="kicker">实验依据</span><h2>哪些信息值得保留，哪些推理值得执行？</h2>
-<p><b>任务与运动。</b> π1 的任务级推理用观测核对上个子任务和当前进度，再选新目标。运动级推理描述接触与空间关系、接下来几秒的状态变化和达成它的动作。图 9 中，模型先考虑把平放的量角器滑到桌缘，方便抓取。这里根据论文的两级推理说明设计短文本监督，未核实可直接迁移的 π1 训练实现。<sup><a href="datasets.html#ref32">[32]</a></sup></p>
-<p>在 D07 的<a href="datasets.html#s3-4">运动标注</a>中，把“要取哪张卡”与“朝缺口推至露边再捏取”分开。分别开关 Task 和 Motion，控制观测条件和输出成本。除检查方向与接触点，还要看闭环成功。仅给正确文字是离线上界。<a href="experiments.html#s5-5">检查字段是否真的改变决策</a></p>
-<p><b>何时推理。</b> AWARE（<i>Think Less, Act Better</i>，§III）在离线示教上让冻结的完整推理策略评估多种字段子集，包含全保留和全省略。依据解码动作与示教动作的 L1 误差选择，误差相同时优先短路径。再用动作分布和隐藏态做一致性蒸馏，让学生根据状态生成所需字段。<sup><a href="datasets.html#ref36">[36]</a><a href="datasets.html#ref43">[43]</a></sup></p>
-<p>D07 首先考察按任务选取整套观测与输出配置的价值。后续再比较按步骤切换、GPT 选择和策略自主选择。所有在线选择器共享可见条件，禁止读取示教动作或事后结果。分别记录请求类型错误率、有效动作率和端到端延迟。</p>
-<p><b>关键历史与空间定位。</b> SimpleMemVLA 在 PickXtimes 中比较遮掉一次操作和遮掉等长无事件片段的影响。ECoT 用子任务、框及末端位置等字段约束动作。D07 的<a href="experiments.html#s4-2">夹钳诊断</a>固定当前状态，替换真实开合历史，再独立改变局部图。关键帧只从当时已到达的观测选取。<sup><a href="datasets.html#ref25">[25]</a><a href="datasets.html#ref27">[27]</a></sup></p>
-<p><b>视觉前瞻。</b> ForeAct 以设想的未来观测与子任务描述引导策略。D07 先测未来特征辅助监督，再让动作读取预测表征。生成图像再编码是额外扩展，单列推理耗时。<sup><a href="datasets.html#ref12">[12]</a></sup></p>
-<p><b>接触反馈。</b> ForceVLA2 §3.1–3.2 以力觉提示支持长时任务理解，同时将力观测传给动作专家用于短时力位控制。D07 只把传感窗口中的事实写为可选文本。<a href="experiments.html#contact">独立海绵诊断</a>比较读数、趋势及单一来源。真机主表关闭这两类额外文本。<sup><a href="datasets.html#ref37">[37]</a></sup></p>
-</section>
-</div></details>
+<p class="intro">面向多轮机器人操作的多模态上下文学习与利用</p>
 
+<section id="overview"><h2><span class="part">00</span>研究总览</h2>
+<div class="summary"><h3>一句话总结</h3><p>让机器人操作模型能够持续理解和利用多样化的上下文信息，在固定模型权重下，通过不同的输入配置和推理方式，适应多样化的操作任务。</p></div>
+<h3 id="questions">核心科学问题</h3>
+<p>如何构建一个统一的机器人操作策略，使其能够有效利用不同长度、不同组成和不同来源的上下文信息，并将其转化为正确的物理操作决策？</p>
+<h3>核心科学假设</h3>
+<p>不同操作任务虽然具有不同的信息需求和决策过程，但可以共享底层的具身理解与操作表征。</p>
+<p>通过多轮多模态交互建模、多种上下文条件下的联合训练和可配置的具身推理，同一个模型能够在推理阶段根据已有信息调用不同的操作能力，并具备一定的能力组合泛化潜力。</p>
+<h3>核心技术</h3>
+<table><thead><tr><th scope="col">技术组成</th><th scope="col">核心设计</th><th scope="col">解决的问题</th></tr></thead><tbody>
+<tr><td data-col="技术组成">Configurable Multimodal Context</td><td data-col="核心设计">可配置的多模态上下文</td><td data-col="解决的问题">如何承接多样化信息</td></tr>
+<tr><td data-col="技术组成">Multi-Turn Embodied Interaction</td><td data-col="核心设计">多轮交互与逐轮监督</td><td data-col="解决的问题">如何持续积累和利用信息</td></tr>
+<tr><td data-col="技术组成">Unified Representation &amp; Task-Specific Decoding</td><td data-col="核心设计">共享表征、并行 Query 与专用解码</td><td data-col="解决的问题">如何将信息转化为操作</td></tr>
+<tr><td data-col="技术组成">Context-Aware Joint Training</td><td data-col="核心设计">多上下文、多模板联合训练</td><td data-col="解决的问题">如何训练出有效利用上下文的能力</td></tr>
+</tbody></table>
+<h3>主要验证目标</h3>
+<ul><li>多轮交互能否提供超越视觉历史的决策价值？</li><li>有效的上下文信息能否提升真实操作能力？</li><li>同一模型能否通过不同配置适应不同任务？</li><li>模型能否组合已有能力，解决训练中未见的问题？</li></ul>
 </section>
-<section id="chapters"><span class="kicker">阅读导航</span><h2>从研究方案到实验验收</h2>
-<div class="jump"><a href="method.html"><span class="indexno">01</span><span><b>模型详细设计</b><small>架构图、输入输出、Query 读出与推理代码</small></span><span class="arrow">→</span></a><a href="datasets.html"><span class="indexno">02</span><span><b>数据组织</b><small>轨迹切分、因果样本、传感器文本与数据下载</small></span><span class="arrow">→</span></a><a href="training.html"><span class="indexno">03</span><span><b>训练范式</b><small>多模板采样、成对监督、损失与阶段验收</small></span><span class="arrow">→</span></a><a href="experiments.html"><span class="indexno">04</span><span><b>实验设计与消融</b><small>六张主表、仿真与真机协议、独立 Sys2 对照</small></span><span class="arrow">→</span></a><a href="todo.html"><span class="indexno">05</span><span><b>TODO List</b><small>按优先级跟踪实现、复现和评测进度</small></span><span class="arrow">→</span></a></div>
+<section id="motivation"><h2><span class="part">01</span>研究动机<small lang="en">Motivation</small></h2>
+<h3>1.1 上层智能与底层操作能力之间的差距</h3>
+<p>随着通用多模态大模型能力的提升，Sys2 已经具备较强的任务理解、知识推理、问题分析与任务规划能力。</p>
+<p>面对复杂的物理操作任务，Sys2 或人类可以分析以下问题。</p>
+<ul><li>当前任务需要哪些信息。</li><li>哪些历史观测与当前决策相关。</li><li>哪些物体或区域需要重点关注。</li><li>是否需要参考图像、局部特写或物理反馈。</li><li>下一步需要进行何种推理与操作。</li></ul>
+<p>然而，许多现有操作策略采用相对固定的输入结构、上下文组织方式和输出形式，对不同来源的信息缺乏统一的承接与利用机制。</p>
+<p>即使上层智能能够准确分析问题、找到有效信息，底层操作模型也未必能利用这些信息完成任务。</p>
+<p><strong>这种上下层之间的能力不匹配，可能成为制约通用具身智能系统的重要瓶颈。</strong></p>
+<h3>1.2 不同任务具有不同的信息需求</h3>
+<table><thead><tr><th scope="col">操作场景</th><th scope="col">所需信息</th><th scope="col">所需决策能力</th></tr></thead><tbody>
+<tr><td data-col="操作场景">普通抓取</td><td data-col="所需信息">当前场景、任务指令</td><td data-col="所需决策能力">直接动作生成</td></tr>
+<tr><td data-col="操作场景">指定目标抓取</td><td data-col="所需信息">参考图、BBox、Point</td><td data-col="所需决策能力">空间指代与定位</td></tr>
+<tr><td data-col="操作场景">精细插入</td><td data-col="所需信息">局部特写、腕部视角</td><td data-col="所需决策能力">精细空间理解</td></tr>
+<tr><td data-col="操作场景">重复操作</td><td data-col="所需信息">历史图像、执行记录</td><td data-col="所需决策能力">进度理解与计数</td></tr>
+<tr><td data-col="操作场景">长程任务</td><td data-col="所需信息">历史决策、任务状态</td><td data-col="所需决策能力">记忆与任务分解</td></tr>
+<tr><td data-col="操作场景">接触操作</td><td data-col="所需信息">腕力及触觉变化</td><td data-col="所需决策能力">物理状态判断</td></tr>
+<tr><td data-col="操作场景">失败恢复</td><td data-col="所需信息">历史动作、执行反馈</td><td data-col="所需决策能力">错误识别与策略修正</td></tr>
+<tr><td data-col="操作场景">新组合任务</td><td data-col="所需信息">多种历史与空间信息</td><td data-col="所需决策能力">能力组合与泛化</td></tr>
+</tbody></table>
+<p>一个通用的操作策略需要能够利用这些不同的信息条件。</p>
+<p>同时，增加上下文会引入额外的计算成本、信息冗余和干扰，因此需要研究不同信息在不同任务中的实际价值。</p>
+<h3>1.3 从视觉历史到完整交互历史</h3>
+<p>以夹钳计数为例。</p>
+<p>任务要求机器人将夹钳举起，恰好夹合三次。</p>
+<p>当前图像中夹钳处于张开状态，但可能对应两种完全不同的决策。</p>
+<ul><li>已经夹合两次，需要继续夹合一次。</li><li>已经夹合三次，需要停止夹合。</li></ul>
+<p>视觉历史能够帮助模型区分这两种情况。</p>
+<p>如果机器人发出了夹合命令，夹钳却因接触异常没有完成闭合，模型还需要区分以下信息。</p>
+<ul><li>自己原本计划做什么。</li><li>实际执行了哪些动作。</li><li>物理环境产生了怎样的变化。</li><li>当前任务究竟完成到了哪一步。</li></ul>
+<p>这进一步引出完整多轮交互建模的必要性。</p>
+<h3>1.4 D07 在整体技术路线中的位置</h3>
+<figure class="pathway" aria-label="Sys2 或人类选择工作模板和参考信息，统一 Sys1 负责感知、推理与动作。环境反馈进入下一轮。">
+<div>
+<div class="box"><strong>Sys2 / Human</strong>任务理解与信息需求分析</div>
+<span class="arrow" aria-hidden="true">→</span>
+<div class="box"><strong>输入配置与工作模板</strong>参考信息与任务条件</div>
+</div>
+<div class="return"><div class="arrow" aria-hidden="true">↓</div></div>
+<div>
+<div class="box world"><strong>物理环境</strong>多样化物理操作任务</div>
+<span class="arrow" aria-hidden="true">←</span>
+<div class="box core"><strong>统一 Sys1 · D07 研究范围</strong>多模态上下文理解<br>可配置具身推理<br>连续动作生成</div>
+</div>
+<figcaption class="legend">物理环境将新增观测与执行反馈送回 Sys1，进入下一轮决策。</figcaption>
+</figure>
+<table><thead><tr><th scope="col">项目</th><th scope="col">主要研究问题</th></tr></thead><tbody>
+<tr><td data-col="项目">SageVLA-D0</td><td data-col="主要研究问题">如何实现异步分层控制与高频物理交互</td></tr>
+<tr><td data-col="项目"><a href="../d05/">SageVLA-D05</a></td><td data-col="主要研究问题">如何利用腕力与指尖力的互补信息改善灵巧操作</td></tr>
+<tr class="emphasis"><td data-col="项目"><strong>SageVLA-D07</strong></td><td data-col="主要研究问题"><strong>如何使统一的操作策略有效承接与利用多样化上下文</strong></td></tr>
+<tr><td data-col="项目"><a href="../sys1/">Dhow S1</a></td><td data-col="主要研究问题">如何利用上层智能主动发现、获取并动态组织解决问题所需要的信息</td></tr>
+</tbody></table>
+<p>D07 聚焦 Sys1 本身的能力建设。Sys2 是研究动机和应用方式，核心技术与实验允许独立于 Sys2 成立。</p>
+<div class="links"><a href="experiments.html#history">夹钳计数交互示例 →</a></div>
 </section>
+<section id="hypothesis"><h2><span class="part">02</span>核心科学问题与研究假设</h2>
+<h3>2.1 核心科学问题</h3>
+<blockquote>在模型权重固定的情况下，一个统一的操作策略能否持续理解和利用多样化的上下文信息，根据不同任务的决策需求选择合适的推理路径，并将已有能力组合起来完成新的操作任务？</blockquote>
+<h3>2.2 三个递进的研究假设</h3>
+<table><thead><tr><th scope="col">层次</th><th scope="col">研究假设</th><th scope="col">验证内容</th></tr></thead><tbody>
+<tr><td data-col="层次">H1 上下文利用</td><td data-col="研究假设">有效的历史信息、空间信息及交互反馈能够改善操作决策</td><td data-col="验证内容">信息利用、记忆、失败恢复</td></tr>
+<tr class="emphasis"><td data-col="层次"><strong>H2 可配置操作</strong></td><td data-col="研究假设">不同任务具有不同的最优上下文与推理配置</td><td data-col="验证内容">同权重按任务配置的收益</td></tr>
+<tr><td data-col="层次">H3 组合泛化</td><td data-col="研究假设">分别学习的能力能够在新的上下文条件下组合使用</td><td data-col="验证内容">未见输入、输出及技能组合</td></tr>
+</tbody></table>
+<h4 id="h1">H1 · Context Utilization</h4>
+<p>模型能否真正利用输入的信息？</p>
+<ul><li>改变历史记录，模型能够相应改变操作进度判断。</li><li>改变参考图像，模型能够抓取不同的目标。</li><li>提供局部特写，模型能够改善精细定位。</li><li>提供已执行动作与反馈，模型能够修正错误决策。</li></ul>
+<h4 id="h2">H2 · Configurable Manipulation</h4>
+<p>不同的任务需要不同的信息和推理方式。</p>
+<ul><li>简单操作可以直接生成动作。</li><li>历史依赖任务可以增加历史信息。</li><li>空间任务可以加入特写与定位。</li><li>复杂任务可以开启任务级和运动级推理。</li></ul>
+<p>核心验证是按任务选择配置，能否优于开发集选出的最佳全局固定配置，或者在相近成功率下降低推理成本。</p>
+<h4 id="h3">H3 · Compositional Generalization</h4>
+<p>模型分别掌握的能力，能否在推理阶段重新组合？</p>
+<p>训练时，模型分别学习两项能力。</p>
+<ul><li>从历史图像中理解已经完成的操作次数。</li><li>从局部特写中读取目标次数。</li></ul>
+<p>测试时首次同时提供历史图像和局部特写，取消其他数字提示，验证能否正确完成操作。</p>
+<p>这是 D07 追求的部分 Zero-shot 能力。</p>
+</section>
+<section id="innovation"><h2><span class="part">03</span>核心技术创新</h2>
+<h3>核心研究创新</h3>
+<p><strong>面向机器人操作的多模态上下文利用学习。</strong></p>
+<p>研究如何通过统一的交互表示与训练机制，使同一操作模型能够在不同上下文条件下学习、调用和组合操作能力。</p>
+<h3>三个支撑性技术方向</h3>
+<table><thead><tr><th scope="col">方向</th><th scope="col">内容</th></tr></thead><tbody>
+<tr class="emphasis"><td data-col="方向"><strong>统一多轮交互建模</strong></td><td data-col="内容">将观测、推理、动作、执行与反馈组织为连续因果序列</td></tr>
+<tr class="emphasis"><td data-col="方向"><strong>上下文与推理的可配置联合学习</strong></td><td data-col="内容">在同一模型上联合训练多种信息条件与工作模板</td></tr>
+<tr class="emphasis"><td data-col="方向"><strong>统一表征与专用解码</strong></td><td data-col="内容">通过并行 Query 连接连续动作与视觉预测解码器</td></tr>
+</tbody></table>
+<p>其中，最需要进一步研究的是<strong>怎样训练出能够有效利用不同上下文的模型</strong>。</p>
+</section>
+<section id="model"><h2><span class="part">04</span>模型架构<small lang="en">Model Architecture</small></h2>
+<h3 id="architecture">4.1 整体架构</h3>
+<p>D07 采用共享多模态主干，结合自回归语言生成和任务专用解码。</p>
+<figure class="d07arch"><a href="d07-sys1.svg?v=6" target="_blank" rel="noopener"><img src="d07-sys1.svg?v=6" width="1200" height="860" alt="历史、当前观测及模板进入共享 VLM。原有语言层生成文本、框和点。两组 Query 分别连接视频和连续动作解码器。本体状态参与动作解码，物理反馈写回下一轮。"></a><figcaption>图中表示主要的数据路径。存在输出依赖时，动作 Query 需要读取本轮先前生成的字段。 <a href="d07-sys1.svg?v=6" target="_blank" rel="noopener">放大原图 ↗</a></figcaption></figure>
+<h3>4.2 输入定义</h3>
+<p>模型在第 t 轮根据可见上下文和当前请求做出决策。</p>
+<div class="formula"><span>Y<sub>t</sub> = π<sub>θ</sub>(C<sub>t</sub>, r<sub>t</sub>)</span></div>
+<ul><li><i>C<sub>t</sub></i> 为当前可见的多模态上下文。</li><li><i>r<sub>t</sub></i> 为当前工作模板与配置参数。</li><li><i>Y<sub>t</sub></i> 为当前轮产生的一个或多个输出。</li></ul>
+<p>模型参数 <i>θ</i> 在推理阶段保持固定。</p>
+<h4>支持的输入模态</h4>
+<table><thead><tr><th scope="col">输入</th><th scope="col">表示方式</th><th scope="col">是否可选</th></tr></thead><tbody>
+<tr><td data-col="输入">Instruction</td><td data-col="表示方式">Text</td><td data-col="是否可选">按任务需要</td></tr>
+<tr><td data-col="输入">Current Image</td><td data-col="表示方式">Visual Tokens</td><td data-col="是否可选">操作任务默认使用</td></tr>
+<tr><td data-col="输入">Wrist Image</td><td data-col="表示方式">Visual Tokens</td><td data-col="是否可选">✓</td></tr>
+<tr><td data-col="输入">History</td><td data-col="表示方式">历史视觉与交互序列</td><td data-col="是否可选">✓</td></tr>
+<tr><td data-col="输入">Crop</td><td data-col="表示方式">Visual Tokens</td><td data-col="是否可选">✓</td></tr>
+<tr><td data-col="输入">Reference Image</td><td data-col="表示方式">Visual Tokens</td><td data-col="是否可选">✓</td></tr>
+<tr><td data-col="输入">BBox</td><td data-col="表示方式">坐标文本</td><td data-col="是否可选">✓</td></tr>
+<tr><td data-col="输入">Point</td><td data-col="表示方式">坐标文本</td><td data-col="是否可选">✓</td></tr>
+<tr><td data-col="输入">Force</td><td data-col="表示方式">描述性文本</td><td data-col="是否可选">✓</td></tr>
+<tr><td data-col="输入">Tactile</td><td data-col="表示方式">描述性文本</td><td data-col="是否可选">✓</td></tr>
+<tr><td data-col="输入">State</td><td data-col="表示方式">数值本体状态</td><td data-col="是否可选">动作分支使用</td></tr>
+<tr><td data-col="输入">Previous Output</td><td data-col="表示方式">已有预测与执行记录</td><td data-col="是否可选">✓</td></tr>
+</tbody></table>
+<p>上下文长度随历史轮次、图像数量、文本长度和输入配置变化。</p>
+<h3>4.3 输出定义</h3>
+<table><thead><tr><th scope="col">输出类型</th><th scope="col">解码方式</th></tr></thead><tbody>
+<tr><td data-col="输出类型">Text</td><td data-col="解码方式">VLM 自回归生成</td></tr>
+<tr><td data-col="输出类型">VQA</td><td data-col="解码方式">VLM 自回归生成</td></tr>
+<tr><td data-col="输出类型">Task Reasoning</td><td data-col="解码方式">VLM 自回归生成</td></tr>
+<tr><td data-col="输出类型">Motion Reasoning</td><td data-col="解码方式">VLM 自回归生成</td></tr>
+<tr><td data-col="输出类型">BBox</td><td data-col="解码方式">坐标文本生成</td></tr>
+<tr><td data-col="输出类型">Point</td><td data-col="解码方式">坐标文本生成</td></tr>
+<tr><td data-col="输出类型">Action</td><td data-col="解码方式">并行 Query + Action Head</td></tr>
+<tr><td data-col="输出类型">Video</td><td data-col="解码方式">并行 Query + Video Head</td></tr>
+</tbody></table>
+<p><strong>只有 Action 和 Video 使用额外的专用解码器。</strong></p>
+<p>BBox、Point 均沿用语言模型自身的文本输出能力。</p>
+<h3>4.4 特殊 Token 与并行 Query</h3>
+<p>动作读出使用一组动作 Query。</p>
+<pre><code>&lt;action&gt;
+    [QA1] [QA2] ... [QAN]
+&lt;/action&gt;</code></pre>
+<p>视觉前瞻使用另一组视频 Query。</p>
+<pre><code>&lt;video&gt;
+    [QV1] [QV2] ... [QVM]
+&lt;/video&gt;</code></pre>
+<p>运行器根据请求插入预定义的 Query，通过共享主干并行计算相应位置的特征。</p>
+<div class="formula"><span>Z<sub>a</sub> = H[I<sub>a</sub>]</span><span>Z<sub>v</sub> = H[I<sub>v</sub>]</span></div>
+<p>两组特征分别送入对应的解码器。</p>
+<div class="formula"><span>Â = D<sub>a</sub>(Z<sub>a</sub>, q<sub>t</sub>)</span><span>V̂ = D<sub>v</sub>(Z<sub>v</sub>)</span></div>
+<ul><li><i>H</i> 表示共享主干的隐藏状态。</li><li><i>Z<sub>a</sub></i> 表示动作任务特征。</li><li><i>Z<sub>v</sub></i> 表示视觉前瞻特征。</li><li><i>q<sub>t</sub></i> 表示本体状态。</li></ul>
+<p>独立任务可以并行解码。存在依赖关系的输出按照因果顺序处理。</p>
+<h4>第一版建议实现</h4>
+<table><thead><tr><th scope="col">参数</th><th scope="col">建议起步方案</th></tr></thead><tbody>
+<tr><td data-col="参数">Backbone</td><td data-col="建议起步方案">优先复用 D0 Sys1 的 VLM</td></tr>
+<tr><td data-col="参数">Action Queries</td><td data-col="建议起步方案">16 个，后续消融</td></tr>
+<tr><td data-col="参数">Action Head</td><td data-col="建议起步方案">Flow Matching Decoder</td></tr>
+<tr><td data-col="参数">Action Horizon</td><td data-col="建议起步方案">16 步作为候选</td></tr>
+<tr><td data-col="参数">Video Head</td><td data-col="建议起步方案">独立视觉特征预测解码器</td></tr>
+<tr><td data-col="参数">Feature Readout</td><td data-col="建议起步方案">优先使用最后一层隐藏态</td></tr>
+<tr><td data-col="参数">BBox / Point</td><td data-col="建议起步方案">归一化坐标文本</td></tr>
+<tr><td data-col="参数">Force Sys0</td><td data-col="建议起步方案">关闭</td></tr>
+</tbody></table>
+<p>以上属于待验证的工程起点。</p>
+<p>第一阶段先跑通语言与动作路径，确认多轮与多模板训练有效，再接入 Video Head。</p>
+<div class="links"><a href="method.html#architecture">模型详细设计 →</a> <a href="method.html#gather">Query 读出代码 →</a></div>
+</section>
+<section id="turns"><h2><span class="part">05</span>多轮交互与工作模板</h2>
+<h3>5.1 多轮交互序列</h3>
+<p>每一轮可以具有不同的输入组成和输出请求。</p>
+<pre><code>&lt;instruction&gt;取出指定零件并放入盒子&lt;/instruction&gt;
 
+&lt;!-- Turn 1 --&gt;
+&lt;image&gt;参考图像&lt;/image&gt;
+&lt;text&gt;已记录目标&lt;/text&gt;
+
+&lt;!-- Turn 2 --&gt;
+&lt;image&gt;当前场景&lt;/image&gt;
+&lt;think&gt;目标位于托盘左侧&lt;/think&gt;
+&lt;bbox&gt;[0.12,0.31,0.43,0.68]&lt;/bbox&gt;
+&lt;action&gt;[QA1]...[QAN]&lt;/action&gt;
+
+&lt;!-- Turn 3 --&gt;
+&lt;executed&gt;上轮实际执行的动作片段&lt;/executed&gt;
+&lt;image&gt;新观测&lt;/image&gt;
+&lt;force&gt;夹爪+X方向受力增加&lt;/force&gt;
+&lt;tactile&gt;食指接触面积减小&lt;/tactile&gt;
+&lt;motion&gt;调整夹持位置后再抬升&lt;/motion&gt;
+&lt;action&gt;[QA1]...[QAN]&lt;/action&gt;
+
+&lt;!-- Turn 4 --&gt;
+&lt;image&gt;新的观测&lt;/image&gt;
+&lt;action&gt;[QA1]...[QAN]&lt;/action&gt;</code></pre>
+<ol><li><strong>一轮可以有多个输出。</strong> 例如 Think → BBox → Action。</li><li><strong>一条训练样本可以包含多个完整轮次。</strong> 每个有效轮次均可参与监督。</li><li><strong>过去的预测与实际执行结果分别记录。</strong> 一段动作只执行了部分时，后续历史仅写入已执行部分。</li></ol>
+<h3 id="templates">5.2 有限的预定义工作模板</h3>
+<p>D07 使用八种预定义工作模板。表内 T0–T7 为模板序号，调用时使用模板名。</p>
+<table><thead><tr><th scope="col">ID</th><th scope="col">模板</th><th scope="col">输出顺序</th></tr></thead><tbody>
+<tr><td data-col="ID">T0</td><td data-col="模板"><a href="method.html#modes">Direct</a></td><td data-col="输出顺序">Action</td></tr>
+<tr><td data-col="ID">T1</td><td data-col="模板"><a href="method.html#modes">Grounding</a></td><td data-col="输出顺序">BBox → Action</td></tr>
+<tr><td data-col="ID">T2</td><td data-col="模板"><a href="method.html#modes">Task</a></td><td data-col="输出顺序">Think → Action</td></tr>
+<tr><td data-col="ID">T3</td><td data-col="模板"><a href="method.html#modes">Precision</a></td><td data-col="输出顺序">Think → BBox → Action</td></tr>
+<tr><td data-col="ID">T4</td><td data-col="模板"><a href="method.html#modes">Motion</a></td><td data-col="输出顺序">Motion → Action</td></tr>
+<tr><td data-col="ID">T5</td><td data-col="模板"><a href="method.html#modes">Full</a></td><td data-col="输出顺序">Think → Motion → Action</td></tr>
+<tr><td data-col="ID">T6</td><td data-col="模板"><a href="method.html#modes">Foresight</a></td><td data-col="输出顺序">Video → Action</td></tr>
+<tr><td data-col="ID">T7</td><td data-col="模板"><a href="method.html#modes">Understanding</a></td><td data-col="输出顺序">Text / BBox / Point</td></tr>
+</tbody></table>
+<p>输入参数独立配置。</p>
+<pre><code>config = {
+    "history_length": 16,
+    "history_stride": 5,
+    "history_turns": 4,
+    "use_crop": True,
+    "use_wrist": True,
+    "use_force_text": False,
+    "use_tactile_text": False,
+    "template_id": "Precision",
+}</code></pre>
+<p>同一模板可以搭配不同的输入参数，同一任务的不同轮次也允许切换模板。</p>
+<p>D07 的输入内容具有可变性，模板集合和参数范围由系统预先定义。</p>
+<h3>5.3 Task Reasoning 与 Motion Reasoning</h3>
+<p>借鉴 π1 的分层运动推理思想。</p>
+<table><thead><tr><th scope="col">层级</th><th scope="col">关注问题</th><th scope="col">示例</th></tr></thead><tbody>
+<tr><td data-col="层级">Memory</td><td data-col="关注问题">已经完成了什么</td><td data-col="示例">已经抓取目标</td></tr>
+<tr><td data-col="层级">Scene</td><td data-col="关注问题">当前是什么状态</td><td data-col="示例">卡片平贴托台</td></tr>
+<tr><td data-col="层级">Task Reasoning</td><td data-col="关注问题">接下来需要完成什么</td><td data-col="示例">创造抓取空间</td></tr>
+<tr><td data-col="层级">Motion Reasoning</td><td data-col="关注问题">具体应该如何运动</td><td data-col="示例">向右推动，使卡边露出</td></tr>
+<tr><td data-col="层级">Action</td><td data-col="关注问题">具体连续控制指令</td><td data-col="示例">连续末端及手指动作</td></tr>
+</tbody></table>
+<p>Memory、Scene、Task Reasoning 和 Motion Reasoning 均通过 VLM 原有语言层生成。连续动作由 Action Head 解码。</p>
+<p>模型可以直接生成动作，也可以先生成选定的中间判断，再利用这些判断生成动作。</p>
+<h3 id="physical">5.4 Force 与 Tactile</h3>
+<p>D07 第一阶段只研究 Sys1。</p>
+<p>腕力与触觉均以文本描述形式输入。</p>
+<pre><code>&lt;force&gt;
+当前主要受力方向为夹爪坐标系 +X。
+过去 0.5 秒 Fx 从 0.8 N 增加到 3.2 N。
+&lt;/force&gt;
+
+&lt;tactile&gt;
+过去 0.3 秒食指接触面积减小。
+拇指法向力基本稳定。
+&lt;/tactile&gt;</code></pre>
+<p>区分三类信息。</p>
+<table><thead><tr><th scope="col">类型</th><th scope="col">内容</th><th scope="col">来源</th></tr></thead><tbody>
+<tr><td data-col="类型">物理观测</td><td data-col="内容">Fx 增加、接触面积减小</td><td data-col="来源">传感器摘要程序</td></tr>
+<tr><td data-col="类型">状态判断</td><td data-col="内容">可能出现滑动或卡滞</td><td data-col="来源">模型推理</td></tr>
+<tr><td data-col="类型">运动策略</td><td data-col="内容">调整夹持、重新对准</td><td data-col="来源">模型预测</td></tr>
+</tbody></table>
+<p>物理文本按需作为当前轮新增观测加入，无需全部放在初始指令中，也无须每轮强制重复。</p>
+<div class="links"><a href="method.html#modes">模板接口 →</a> <a href="datasets.html#signals">物理反馈文本 →</a></div>
+</section>
+<section id="learning"><h2><span class="part">06</span>数据构造与训练方法</h2>
+<h3>6.1 一条轨迹，多种上下文条件</h3>
+<p>同一条机器人示教轨迹，可以派生出多个具有不同上下文条件的训练样本。</p>
+<p>以同一个抓取决策点为例。</p>
+<table><thead><tr><th scope="col">样本</th><th scope="col">输入</th><th scope="col">输出</th></tr></thead><tbody>
+<tr><td data-col="样本">A</td><td data-col="输入">当前图像＋文字指令</td><td data-col="输出">Action</td></tr>
+<tr><td data-col="样本">B</td><td data-col="输入">当前图像＋历史</td><td data-col="输出">Action</td></tr>
+<tr><td data-col="样本">C</td><td data-col="输入">当前图像＋参考图</td><td data-col="输出">BBox → Action</td></tr>
+<tr><td data-col="样本">D</td><td data-col="输入">当前图像＋Crop</td><td data-col="输出">Motion → Action</td></tr>
+<tr><td data-col="样本">E</td><td data-col="输入">多轮交互历史</td><td data-col="输出">Think → Action</td></tr>
+<tr><td data-col="样本">F</td><td data-col="输入">多轮历史＋局部图像</td><td data-col="输出">Think → BBox → Action</td></tr>
+</tbody></table>
+<p>仅在不同输入均能够确定正确动作时复用监督标签。</p>
+<p>如果删除某个关键线索后，样本已经无法唯一确定目标，就不应该继续强制模型输出原来的动作。</p>
+<h3>6.2 多轮逐轮监督</h3>
+<p>一个 Batch 中可以包含不同轮数的训练序列。</p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="训练样本、Turn 1、Turn 2、Turn 3"><table class="d07num"><thead><tr><th scope="col">训练样本</th><th scope="col">Turn 1</th><th scope="col">Turn 2</th><th scope="col">Turn 3</th></tr></thead><tbody>
+<tr><td data-col="训练样本">Episode A</td><td data-col="Turn 1">Text</td><td data-col="Turn 2">Think → BBox → Action</td><td data-col="Turn 3">Motion → Action</td></tr>
+<tr><td data-col="训练样本">Episode B</td><td data-col="Turn 1">Action</td><td data-col="Turn 2">—</td><td data-col="Turn 3">—</td></tr>
+</tbody></table></div>
+<p>该 Batch 一共包含三个有效的动作监督位置。</p>
+<p>通过记录每个动作 Query 的索引，将特征聚合后统一送入动作解码器。</p>
+<p>固定动作时域后，特征与动作张量的形状如下。</p>
+<div class="formula"><span>Z<sub>a</sub> ∈ ℝ<sup>N<sub>a</sub> × Q<sub>a</sub> × d</sup></span><span>A ∈ ℝ<sup>N<sub>a</sub> × H × D</sup></span></div>
+<p>其中 <i>N<sub>a</sub></i> 表示有效动作决策点数量，允许大于 Batch Size。</p>
+<h3>6.3 多任务联合训练</h3>
+<p>联合训练的基础目标包含三类损失。</p>
+<div class="formula"><span>ℒ = λ<sub>t</sub> ℒ<sub class="word">text</sub></span><span>+ λ<sub>a</sub> ℒ<sub class="word">action</sub></span><span>+ λ<sub>v</sub> ℒ<sub class="word">video</sub></span></div>
+<table><thead><tr><th scope="col">损失</th><th scope="col">监督内容</th></tr></thead><tbody>
+<tr><td data-col="损失">Text Loss</td><td data-col="监督内容">VQA、Think、Motion、BBox、Point</td></tr>
+<tr><td data-col="损失">Action Loss</td><td data-col="监督内容">连续动作流匹配</td></tr>
+<tr><td data-col="损失">Video Loss</td><td data-col="监督内容">未来视觉表示预测</td></tr>
+</tbody></table>
+<p>每类损失按照有效监督数量分别归一化，并控制同一决策点派生多份样本后的总权重。</p>
+<h3 id="pairs">6.4 两个重点训练机制</h3>
+<h4>A. 等价上下文下的动作一致性</h4>
+<p>同一个物理决策可以通过不同的信息来源确定。</p>
+<ul><li>历史图像提供进度，文字提供目标。</li><li>局部特写提供目标，文字提供已确认进度。</li></ul>
+<p>当两份上下文都足以确定相同的动作时，模型应当产生一致的动作预测。</p>
+<p>可以在相同状态、动作噪声和流匹配时刻下，增加预测速度的一致性约束。</p>
+<div class="formula"><span>ℒ<sub class="word">cons</sub> = ‖v<sub>θ</sub>(C<sub>i</sub>) − v<sub>θ</sub>(C<sub>j</sub>)‖²</span></div>
+<p>只对经过确认的等价条件施加约束。</p>
+<h4>B. 关键上下文变化下的决策敏感性</h4>
+<p>仅要求一致性可能导致模型忽略真正重要的输入。</p>
+<p>因此，还需要构造关键证据发生改变的训练样本。</p>
+<ul><li>当前场景相同，参考图不同。</li><li>当前夹钳状态相同，历史次数不同。</li><li>当前抓取状态相同，目标盘指令不同。</li><li>当前图像相似，接触状态不同。</li></ul>
+<p>模型应当根据改变后的信息产生对应的正确动作。</p>
+<p>优先使用真实或者仿真构造的成对动作监督，后续再研究额外的对比损失。</p>
+<p>上下文利用能力需要同时满足两个要求。</p>
+<ul><li>对等价信息表达的稳定性。</li><li>对关键决策信息变化的敏感性。</li></ul>
+<h3>6.5 分阶段训练</h3>
+<table><thead><tr><th scope="col">阶段</th><th scope="col">内容</th><th scope="col">目标</th></tr></thead><tbody>
+<tr><td data-col="阶段">S0</td><td data-col="内容">D0 Sys1 基线复现</td><td data-col="目标">确认基础操作能力</td></tr>
+<tr><td data-col="阶段">S1</td><td data-col="内容">特殊 Query 与 Action Head</td><td data-col="目标">验证独立读出架构</td></tr>
+<tr><td data-col="阶段">S2</td><td data-col="内容">变长历史与多轮交互</td><td data-col="目标">获得交互记忆能力</td></tr>
+<tr><td data-col="阶段">S3</td><td data-col="内容">多种输入条件与输出模板联合训练</td><td data-col="目标">获得配置适应能力</td></tr>
+<tr><td data-col="阶段">S4</td><td data-col="内容">上下文一致性与关键证据训练</td><td data-col="目标">提升信息利用能力</td></tr>
+<tr><td data-col="阶段">S5</td><td data-col="内容">Video Head 与视觉前瞻</td><td data-col="目标">验证视觉预测的辅助价值</td></tr>
+<tr><td data-col="阶段">S6</td><td data-col="内容">独立组合留出评测</td><td data-col="目标">验证泛化边界</td></tr>
+</tbody></table>
+<p>所有组合留出协议必须在训练开始之前确定。</p>
+<div class="links"><a href="datasets.html#data">完整四轮样本 →</a> <a href="training.html#loss">损失与训练配方 →</a></div>
+</section>
+<section id="position"><h2><span class="part">07</span>与已有工作的区别</h2>
+<h3 id="s7-1">7.1 总体对比</h3>
+<table><thead><tr><th scope="col">维度</th><th scope="col">SageVLA-A2</th><th scope="col">Ora</th><th scope="col">D07 设计</th></tr></thead><tbody>
+<tr><td data-col="维度">主要建模方式</td><td data-col="SageVLA-A2">统一自回归具身推理</td><td data-col="Ora">长上下文连续交互</td><td data-col="D07 设计">可配置多轮交互建模</td></tr>
+<tr><td data-col="维度">历史组织</td><td data-col="SageVLA-A2">历史视频为主</td><td data-col="Ora">多轮交错序列</td><td data-col="D07 设计">多轮观测、预测、执行与反馈</td></tr>
+<tr><td data-col="维度">输出选择</td><td data-col="SageVLA-A2">可选字段与生成顺序</td><td data-col="Ora">自主选择思考或行动</td><td data-col="D07 设计">有限工作模板与输入参数</td></tr>
+<tr><td data-col="维度">动作表示</td><td data-col="SageVLA-A2">离散 FAST 与连续动作专家</td><td data-col="Ora">FSQ 离散动作表示</td><td data-col="D07 设计">连续动作表征</td></tr>
+<tr><td data-col="维度">动作解码</td><td data-col="SageVLA-A2">可见前缀 KV</td><td data-col="Ora">动作 Token 与 Codec</td><td data-col="D07 设计">并行 Query 与 Action Head</td></tr>
+<tr><td data-col="维度">视觉预测</td><td data-col="SageVLA-A2">离散未来图像生成</td><td data-col="Ora">以公开实现范围为准</td><td data-col="D07 设计">Video Query 与 Video Head</td></tr>
+<tr><td data-col="维度">主要研究目标</td><td data-col="SageVLA-A2">统一推理与泛化</td><td data-col="Ora">实时长上下文机器人智能</td><td data-col="D07 设计">上下文利用与配置适应能力</td></tr>
+</tbody></table>
+<h3 id="s7-2">7.2 各项工作的技术关系</h3>
+<table><thead><tr><th scope="col">参考工作</th><th scope="col">借鉴内容</th><th scope="col">D07 重点探索</th></tr></thead><tbody>
+<tr><td data-col="参考工作"><a href="datasets.html#ref16">SageVLA-A2</a></td><td data-col="借鉴内容">视觉历史、多任务统一学习</td><td data-col="D07 重点探索">从视觉历史扩展到完整交互历史</td></tr>
+<tr><td data-col="参考工作"><a href="datasets.html#ref8">Ora</a></td><td data-col="借鉴内容">多轮交错、持续交互</td><td data-col="D07 重点探索">上下文配置与专用任务解码</td></tr>
+<tr><td data-col="参考工作"><a href="datasets.html#ref32">π1</a></td><td data-col="借鉴内容">任务级、运动级推理</td><td data-col="D07 重点探索">可配置推理深度与推理内容</td></tr>
+<tr><td data-col="参考工作"><a href="datasets.html#ref3">SageVLA-D0</a></td><td data-col="借鉴内容">连续动作专家与机器人控制</td><td data-col="D07 重点探索">Sys1 的多模态上下文能力</td></tr>
+<tr id="decoders"><td data-col="参考工作"><a href="datasets.html#ref38">VisionLLM v2</a></td><td data-col="借鉴内容">共享主干与专用 Decoder</td><td data-col="D07 重点探索">具身操作中的统一任务接口</td></tr>
+<tr><td data-col="参考工作"><a href="datasets.html#ref40">OpenVLA-OFT</a></td><td data-col="借鉴内容">并行动作解码</td><td data-col="D07 重点探索">多轮交互中的多任务特征读出</td></tr>
+</tbody></table>
+<p>上述架构组件已有相关技术先例。</p>
+<p><strong>D07 的论文贡献，需要建立在新的上下文学习方法及其可验证的操作收益上。</strong></p>
+<div class="links"><a href="datasets.html#s8-5">论文与公开实现 →</a></div>
+</section>
+<section id="experiments"><h2><span class="part">08</span>实验设计<small lang="en">Experiments</small></h2>
+<p>真机验证操作能力，仿真用于分析机制。</p>
+<p>两套仿真基准和八项真机任务分别报告。下表中的“—”表示待测。</p>
+<h3 id="table1"><a href="experiments.html#table1">Table 1. Real-World Manipulation</a></h3>
+<p>真机跨方法主对比，全程不依赖 GPT。</p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="Method、T01、T02、T03、T04、T05、T06、T07、T08、Avg."><table class="d07num"><thead><tr><th scope="col">Method</th><th scope="col"><a href="experiments.html#T01">T01</a></th><th scope="col"><a href="experiments.html#T02">T02</a></th><th scope="col"><a href="experiments.html#T03">T03</a></th><th scope="col"><a href="experiments.html#T04">T04</a></th><th scope="col"><a href="experiments.html#T05">T05</a></th><th scope="col"><a href="experiments.html#T06">T06</a></th><th scope="col"><a href="experiments.html#T07">T07</a></th><th scope="col"><a href="experiments.html#T08">T08</a></th><th scope="col">Avg.</th></tr></thead><tbody>
+<tr><td data-col="Method">π0.5</td><td data-col="T01">—</td><td data-col="T02">—</td><td data-col="T03">—</td><td data-col="T04">—</td><td data-col="T05">—</td><td data-col="T06">—</td><td data-col="T07">—</td><td data-col="T08">—</td><td data-col="Avg.">—</td></tr>
+<tr><td data-col="Method">MemoryVLA</td><td data-col="T01">—</td><td data-col="T02">—</td><td data-col="T03">—</td><td data-col="T04">—</td><td data-col="T05">—</td><td data-col="T06">—</td><td data-col="T07">—</td><td data-col="T08">—</td><td data-col="Avg.">—</td></tr>
+<tr><td data-col="Method">SageVLA-D0</td><td data-col="T01">—</td><td data-col="T02">—</td><td data-col="T03">—</td><td data-col="T04">—</td><td data-col="T05">—</td><td data-col="T06">—</td><td data-col="T07">—</td><td data-col="T08">—</td><td data-col="Avg.">—</td></tr>
+<tr><td data-col="Method">SageVLA-A2</td><td data-col="T01">—</td><td data-col="T02">—</td><td data-col="T03">—</td><td data-col="T04">—</td><td data-col="T05">—</td><td data-col="T06">—</td><td data-col="T07">—</td><td data-col="T08">—</td><td data-col="Avg.">—</td></tr>
+<tr class="emphasis"><td data-col="Method"><strong>SageVLA-D07</strong></td><td data-col="T01">—</td><td data-col="T02">—</td><td data-col="T03">—</td><td data-col="T04">—</td><td data-col="T05">—</td><td data-col="T06">—</td><td data-col="T07">—</td><td data-col="T08">—</td><td data-col="Avg.">—</td></tr>
+</tbody></table></div>
+<p>首轮所有方法共享原始观测来源、示教、机器人和测试条件。</p>
+<p>D07 在开发阶段锁定主表配置，保留模型自身的推理能力，关闭额外的力触觉文本与力觉 Sys0。</p>
+<h4>八项真机任务</h4>
+<table><thead><tr><th scope="col">编号</th><th scope="col">任务</th><th scope="col">验证能力</th></tr></thead><tbody>
+<tr><td data-col="编号"><a href="experiments.html#T01">T01</a></td><td data-col="任务">未见物体与目标盘配对</td><td data-col="验证能力">指令组合泛化</td></tr>
+<tr><td data-col="编号"><a href="experiments.html#T02">T02</a></td><td data-col="任务">记住已撤走的图案</td><td data-col="验证能力">历史记忆</td></tr>
+<tr><td data-col="编号"><a href="experiments.html#T03">T03</a></td><td data-col="任务">抓起后修改目标盘</td><td data-col="验证能力">指令更新</td></tr>
+<tr><td data-col="编号"><a href="experiments.html#T04">T04</a></td><td data-col="任务">人机接力完成计数</td><td data-col="验证能力">历史事件理解</td></tr>
+<tr><td data-col="编号"><a href="experiments.html#T05">T05</a></td><td data-col="任务">按未见顺序完成操作</td><td data-col="验证能力">顺序泛化</td></tr>
+<tr><td data-col="编号"><a href="experiments.html#T06">T06</a></td><td data-col="任务">按细小编号插管</td><td data-col="验证能力">精细视觉与定位</td></tr>
+<tr><td data-col="编号"><a href="experiments.html#T07">T07</a></td><td data-col="任务">推卡后抓取</td><td data-col="验证能力">运动策略</td></tr>
+<tr><td data-col="编号"><a href="experiments.html#T08">T08</a></td><td data-col="任务">记住目标再推卡取件</td><td data-col="验证能力">多种能力组合</td></tr>
+</tbody></table>
+<h4>试验预算</h4>
+<table><thead><tr><th scope="col">阶段</th><th scope="col">数量</th></tr></thead><tbody>
+<tr><td data-col="阶段">先导实验</td><td data-col="数量">62 次</td></tr>
+<tr><td data-col="阶段">训练示教</td><td data-col="数量">472 条</td></tr>
+<tr><td data-col="阶段">正式主项</td><td data-col="数量">416 次/策略</td></tr>
+<tr><td data-col="阶段">正式对照</td><td data-col="数量">372 次/策略</td></tr>
+<tr><td data-col="阶段">正式总计</td><td data-col="数量">788 次/策略</td></tr>
+</tbody></table>
+<h3 id="table2"><a href="experiments.html#h1">Table 2. Multi-Turn Interaction Modeling</a></h3>
+<p>验证完整交互历史与多轮训练的收益。</p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="Method、视觉历史、历史预测、执行反馈、逐轮监督、Memory、Recovery、Long Horizon"><table class="d07num"><thead><tr><th scope="col">Method</th><th scope="col">视觉历史</th><th scope="col">历史预测</th><th scope="col">执行反馈</th><th scope="col">逐轮监督</th><th scope="col">Memory</th><th scope="col">Recovery</th><th scope="col">Long Horizon</th></tr></thead><tbody>
+<tr><td data-col="Method">Current Frame</td><td data-col="视觉历史"></td><td data-col="历史预测"></td><td data-col="执行反馈"></td><td data-col="逐轮监督"></td><td data-col="Memory">—</td><td data-col="Recovery">—</td><td data-col="Long Horizon">—</td></tr>
+<tr><td data-col="Method">Video History</td><td data-col="视觉历史">✓</td><td data-col="历史预测"></td><td data-col="执行反馈"></td><td data-col="逐轮监督"></td><td data-col="Memory">—</td><td data-col="Recovery">—</td><td data-col="Long Horizon">—</td></tr>
+<tr><td data-col="Method">+ Historical Prediction</td><td data-col="视觉历史">✓</td><td data-col="历史预测">✓</td><td data-col="执行反馈"></td><td data-col="逐轮监督"></td><td data-col="Memory">—</td><td data-col="Recovery">—</td><td data-col="Long Horizon">—</td></tr>
+<tr><td data-col="Method">Flattened Interaction</td><td data-col="视觉历史">✓</td><td data-col="历史预测">✓</td><td data-col="执行反馈">✓</td><td data-col="逐轮监督"></td><td data-col="Memory">—</td><td data-col="Recovery">—</td><td data-col="Long Horizon">—</td></tr>
+<tr><td data-col="Method">Multi-turn Last Loss</td><td data-col="视觉历史">✓</td><td data-col="历史预测">✓</td><td data-col="执行反馈">✓</td><td data-col="逐轮监督"></td><td data-col="Memory">—</td><td data-col="Recovery">—</td><td data-col="Long Horizon">—</td></tr>
+<tr class="emphasis"><td data-col="Method"><strong>Multi-turn All Loss</strong></td><td data-col="视觉历史">✓</td><td data-col="历史预测">✓</td><td data-col="执行反馈">✓</td><td data-col="逐轮监督">✓</td><td data-col="Memory">—</td><td data-col="Recovery">—</td><td data-col="Long Horizon">—</td></tr>
+</tbody></table></div>
+<p>三组对照分别检验以下问题。</p>
+<ul><li>增加了哪些历史信息。</li><li>相同信息采用多轮组织是否更有效。</li><li>逐轮监督是否改善学习效率及最终能力。</li></ul>
+<h3 id="table3"><a href="experiments.html#context">Table 3. Context Utilization</a></h3>
+<p>固定模型权重、当前观测和输出模板，改变输入上下文。</p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="Context Condition、历史计数、目标回指、精细定位、指令修订、失败恢复"><table class="d07num"><thead><tr><th scope="col">Context Condition</th><th scope="col">历史计数</th><th scope="col">目标回指</th><th scope="col">精细定位</th><th scope="col">指令修订</th><th scope="col">失败恢复</th></tr></thead><tbody>
+<tr><td data-col="Context Condition">Base Context</td><td data-col="历史计数">—</td><td data-col="目标回指">—</td><td data-col="精细定位">—</td><td data-col="指令修订">—</td><td data-col="失败恢复">—</td></tr>
+<tr><td data-col="Context Condition">Relevant Context</td><td data-col="历史计数">—</td><td data-col="目标回指">—</td><td data-col="精细定位">—</td><td data-col="指令修订">—</td><td data-col="失败恢复">—</td></tr>
+<tr><td data-col="Context Condition">Irrelevant Context</td><td data-col="历史计数">—</td><td data-col="目标回指">—</td><td data-col="精细定位">—</td><td data-col="指令修订">—</td><td data-col="失败恢复">—</td></tr>
+<tr><td data-col="Context Condition">Missing Context</td><td data-col="历史计数">—</td><td data-col="目标回指">—</td><td data-col="精细定位">—</td><td data-col="指令修订">—</td><td data-col="失败恢复">—</td></tr>
+<tr><td data-col="Context Condition">Counterfactual Context</td><td data-col="历史计数">—</td><td data-col="目标回指">—</td><td data-col="精细定位">—</td><td data-col="指令修订">—</td><td data-col="失败恢复">—</td></tr>
+<tr><td data-col="Context Condition">Equivalent Context</td><td data-col="历史计数">—</td><td data-col="目标回指">—</td><td data-col="精细定位">—</td><td data-col="指令修订">—</td><td data-col="失败恢复">—</td></tr>
+</tbody></table></div>
+<table><thead><tr><th scope="col">信息干预</th><th scope="col">要验证的问题</th></tr></thead><tbody>
+<tr><td data-col="信息干预">加入有效信息</td><td data-col="要验证的问题">能否获得操作收益</td></tr>
+<tr><td data-col="信息干预">加入等量无关信息</td><td data-col="要验证的问题">是否只是 Token 数量带来收益</td></tr>
+<tr><td data-col="信息干预">删除关键证据</td><td data-col="要验证的问题">模型是否真正依赖这些信息</td></tr>
+<tr><td data-col="信息干预">替换有效证据</td><td data-col="要验证的问题">动作能否随决策条件正确改变</td></tr>
+<tr><td data-col="信息干预">等价信息重排</td><td data-col="要验证的问题">模型能否保持决策稳定</td></tr>
+</tbody></table>
+<p>对于反事实条件，必须根据修改后的任务目标重新确定正确行为。</p>
+<p>同时报告以下指标。</p>
+<ul><li>上下文带来的成功率增益。</li><li>关键证据改变后的成对正确率。</li><li>等价输入下的决策一致性。</li><li>首次正确动作比例。</li></ul>
+<p>有条件时，给 A2 等基线提供相同证据，比较不同模型的信息利用增益。</p>
+<h3 id="table4"><a href="experiments.html#h2">Table 4. Configurable Manipulation</a></h3>
+<p><strong>验证同一模型能否通过不同的配置获得不同的操作能力。</strong></p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="Configuration、General、Memory、Spatial、Motion、Joint、Avg.、P95"><table class="d07num"><thead><tr><th scope="col">Configuration</th><th scope="col">General</th><th scope="col">Memory</th><th scope="col">Spatial</th><th scope="col">Motion</th><th scope="col">Joint</th><th scope="col">Avg.</th><th scope="col">P95</th></tr></thead><tbody>
+<tr><td data-col="Configuration">Direct</td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+<tr><td data-col="Configuration">+ History</td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+<tr><td data-col="Configuration">+ Crop</td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+<tr><td data-col="Configuration">+ Grounding</td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+<tr><td data-col="Configuration">+ Task Reasoning</td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+<tr><td data-col="Configuration">+ Motion Reasoning</td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+<tr><td data-col="Configuration">Full</td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+<tr><td data-col="Configuration">Best Global Fixed</td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+<tr class="emphasis"><td data-col="Configuration"><strong>Per-Task Config</strong></td><td data-col="General">—</td><td data-col="Memory">—</td><td data-col="Spatial">—</td><td data-col="Motion">—</td><td data-col="Joint">—</td><td data-col="Avg.">—</td><td data-col="P95">—</td></tr>
+</tbody></table></div>
+<p>所有配置使用完全相同的模型权重。</p>
+<p>最佳全局固定配置和按任务配置均在开发集进行选择，冻结后在独立测试集验证。</p>
+<p>主要指标为两种配置在独立测试集上的宏平均成功率之差。</p>
+<div class="formula"><span>Δ<sub class="word">config</sub> = SR<sub class="word">per-task</sub> − SR<sub class="word">global</sub></span></div>
+<p>需要同时考虑推理时间和实际部署成本。</p>
+<p>即使全量配置表现最好，也可以进一步验证较低预算的配置能否在简单任务上保持性能并减少延迟。</p>
+<h3 id="table5"><a href="experiments.html#h3">Table 5. Compositional Generalization</a></h3>
+<p>验证进一步的 Zero-shot 能力。</p>
+<table><thead><tr><th scope="col">泛化类型</th><th scope="col">训练阶段</th><th scope="col">测试阶段</th></tr></thead><tbody>
+<tr><td data-col="泛化类型">输入组合</td><td data-col="训练阶段">History、Crop 分别出现</td><td data-col="测试阶段">History + Crop</td></tr>
+<tr><td data-col="泛化类型">输出组合</td><td data-col="训练阶段">Progress → Action、BBox → Action</td><td data-col="测试阶段">Progress → BBox → Action</td></tr>
+<tr><td data-col="泛化类型">物体配对</td><td data-col="训练阶段">已见物体与目的地</td><td data-col="测试阶段">未见物体与目的地配对</td></tr>
+<tr><td data-col="泛化类型">操作顺序</td><td data-col="训练阶段">已见技能序列</td><td data-col="测试阶段">未见技能排列</td></tr>
+<tr><td data-col="泛化类型">技能组合</td><td data-col="训练阶段">记忆选卡、推卡抓取</td><td data-col="测试阶段">记忆选卡后推卡抓取</td></tr>
+</tbody></table>
+<p>沿用 T07/T08 的四格设计。</p>
+<table><thead><tr><th scope="col">样卡状态</th><th scope="col">卡片预先露边</th><th scope="col">卡片完全平放</th></tr></thead><tbody>
+<tr><td data-col="样卡状态">样卡始终可见</td><td data-col="卡片预先露边">已见</td><td data-col="卡片完全平放">已见</td></tr>
+<tr><td data-col="样卡状态">样卡展示后撤走</td><td data-col="卡片预先露边">已见</td><td data-col="卡片完全平放"><strong>未见组合 T08</strong></td></tr>
+</tbody></table>
+<p>训练、开发、先导以及所有派生监督均排除第四格。</p>
+<p>分别报告目标选择正确率、推卡方向正确率和最终任务成功率。</p>
+<h3 id="table6"><a href="experiments.html#readout">Table 6. Architecture &amp; Training Ablation</a></h3>
+<table><thead><tr><th scope="col">实验</th><th scope="col">验证目标</th></tr></thead><tbody>
+<tr><td data-col="实验">Full Prefix KV vs Query Readout</td><td data-col="验证目标">独立任务读出的有效性</td></tr>
+<tr><td data-col="实验">Single Query vs Multiple Queries</td><td data-col="验证目标">并行读出的表征容量</td></tr>
+<tr><td data-col="实验">Single-turn vs Multi-turn</td><td data-col="验证目标">多轮组织的作用</td></tr>
+<tr><td data-col="实验">Last Loss vs All-turn Loss</td><td data-col="验证目标">逐轮监督的作用</td></tr>
+<tr><td data-col="实验">Fixed vs Variable History</td><td data-col="验证目标">历史长度适应能力</td></tr>
+<tr><td data-col="实验">Single vs Mixed Templates</td><td data-col="验证目标">多模板联合学习</td></tr>
+<tr><td data-col="实验">With/Without Consistency Loss</td><td data-col="验证目标">等价上下文学习的作用</td></tr>
+<tr><td data-col="实验">With/Without Paired Training</td><td data-col="验证目标">关键证据利用能力</td></tr>
+<tr><td data-col="实验">Auxiliary CoT vs Generated CoT</td><td data-col="验证目标">中间推理是否参与决策</td></tr>
+<tr><td data-col="实验">With/Without Video Head</td><td data-col="验证目标">视觉前瞻的价值</td></tr>
+</tbody></table>
+<h3 id="s7-4">仿真与真机的分工</h3>
+<div class="d07scroll" tabindex="0" role="region" aria-label="实验内容、RMBench、DexJoCo 扩展、真机"><table class="d07num"><thead><tr><th scope="col">实验内容</th><th scope="col">RMBench</th><th scope="col">DexJoCo 扩展</th><th scope="col">真机</th></tr></thead><tbody>
+<tr><td data-col="实验内容">跨方法对比</td><td data-col="RMBench">✓</td><td data-col="DexJoCo 扩展">✓</td><td data-col="真机">✓</td></tr>
+<tr><td data-col="实验内容">多轮交互</td><td data-col="RMBench">✓</td><td data-col="DexJoCo 扩展">✓</td><td data-col="真机">可选</td></tr>
+<tr><td data-col="实验内容">History Scaling</td><td data-col="RMBench">✓</td><td data-col="DexJoCo 扩展">✓</td><td data-col="真机">可选</td></tr>
+<tr><td data-col="实验内容">上下文干预</td><td data-col="RMBench">✓</td><td data-col="DexJoCo 扩展">✓</td><td data-col="真机">核心案例</td></tr>
+<tr><td data-col="实验内容">多模板配置</td><td data-col="RMBench"></td><td data-col="DexJoCo 扩展">✓</td><td data-col="真机">可选</td></tr>
+<tr><td data-col="实验内容">Motion Reasoning</td><td data-col="RMBench"></td><td data-col="DexJoCo 扩展">✓</td><td data-col="真机">可选</td></tr>
+<tr><td data-col="实验内容">架构消融</td><td data-col="RMBench">✓</td><td data-col="DexJoCo 扩展">✓</td><td data-col="真机"></td></tr>
+<tr><td data-col="实验内容">组合泛化</td><td data-col="RMBench"></td><td data-col="DexJoCo 扩展">✓</td><td data-col="真机">✓</td></tr>
+<tr><td data-col="实验内容">物理反馈文本</td><td data-col="RMBench"></td><td data-col="DexJoCo 扩展">可选</td><td data-col="真机">✓</td></tr>
+</tbody></table></div>
+<p>额外真机消融仍然保留 0、32、96 次三个预算选项。未做真机消融时，模块收益的结论限定在对应的仿真条件。</p>
+<div class="links"><a href="experiments.html#tasks">八项任务卡 →</a> <a href="experiments.html#s5-1">完整消融矩阵 →</a> <a href="datasets.html#trials">实验清单与计分工具 →</a></div>
+</section>
+<section id="sys2"><h2><span class="part">09</span>Sys2 应用实验</h2>
+<p>这一部分独立于核心论文验证。</p>
+<h3 id="s7-3">9.1 Sys2 作为配置选择器</h3>
+<p>GPT 分析当前任务，并从预定义配置中选择一个工作模式。</p>
+<pre><code>{
+  "history_length": 16,
+  "use_crop": true,
+  "template_id": "Precision"
+}</code></pre>
+<p>此阶段 GPT 只提供配置选择，不提供正确目标、真值框或运动策略。</p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="方法、Success、Latency、Cost"><table class="d07num"><thead><tr><th scope="col">方法</th><th scope="col">Success</th><th scope="col">Latency</th><th scope="col">Cost</th></tr></thead><tbody>
+<tr><td data-col="方法">Fixed Minimal</td><td data-col="Success">—</td><td data-col="Latency">—</td><td data-col="Cost">—</td></tr>
+<tr><td data-col="方法">Fixed Maximum</td><td data-col="Success">—</td><td data-col="Latency">—</td><td data-col="Cost">—</td></tr>
+<tr><td data-col="方法">Best Global Fixed</td><td data-col="Success">—</td><td data-col="Latency">—</td><td data-col="Cost">—</td></tr>
+<tr><td data-col="方法">Random Selection</td><td data-col="Success">—</td><td data-col="Latency">—</td><td data-col="Cost">—</td></tr>
+<tr><td data-col="方法">Rule-based Selection</td><td data-col="Success">—</td><td data-col="Latency">—</td><td data-col="Cost">—</td></tr>
+<tr><td data-col="方法">Human Selection</td><td data-col="Success">—</td><td data-col="Latency">—</td><td data-col="Cost">—</td></tr>
+<tr><td data-col="方法">GPT Selection</td><td data-col="Success">—</td><td data-col="Latency">—</td><td data-col="Cost">—</td></tr>
+</tbody></table></div>
+<p>记录完整系统的成本和时延。</p>
+<h3>9.2 Sys2 作为额外信息提供者</h3>
+<p>进一步允许 GPT 提供下列信息。</p>
+<ul><li>参考图像与特写区域。</li><li>BBox 或 Point。</li><li>任务分解。</li><li>运动策略描述。</li><li>失败原因分析。</li></ul>
+<p>这种设置需要独立评测。</p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="模型、无外部信息、相同外部信息、Gain"><table class="d07num"><thead><tr><th scope="col">模型</th><th scope="col">无外部信息</th><th scope="col">相同外部信息</th><th scope="col">Gain</th></tr></thead><tbody>
+<tr><td data-col="模型">SageVLA-A2</td><td data-col="无外部信息">—</td><td data-col="相同外部信息">—</td><td data-col="Gain">—</td></tr>
+<tr><td data-col="模型">SageVLA-D0</td><td data-col="无外部信息">—</td><td data-col="相同外部信息">—</td><td data-col="Gain">—</td></tr>
+<tr><td data-col="模型">SageVLA-D07</td><td data-col="无外部信息">—</td><td data-col="相同外部信息">—</td><td data-col="Gain">—</td></tr>
+</tbody></table></div>
+<p>仅对具备对应输入能力或完成明确适配的模型比较，额外报告适配成本。</p>
+<p>这样可以区分上层模型产生信息的能力，以及底层操作模型利用信息的能力。</p>
+<p><strong>D07 的核心研究问题、方法与主要实验均可独立于 Sys2 验证。</strong></p>
+<div class="links"><a href="experiments.html#sys2">独立评测口径 →</a></div>
+</section>
+<section id="contributions"><h2><span class="part">10</span>论文预期贡献与研究风险</h2>
+<h3>10.1 预期论文贡献</h3>
+<h4>Contribution 1 — Unified Multi-Turn Embodied Modeling</h4>
+<p>提出统一的多轮具身交互建模框架，将异构观测、历史推理、实际执行与物理反馈纳入同一个操作策略。</p>
+<h4>Contribution 2 — Context Utilization Learning</h4>
+<p>研究多种上下文条件下的联合学习机制，通过等价上下文一致性和关键证据变化训练，提高模型对多样化信息的有效利用能力。</p>
+<h4>Contribution 3 — Configurable and Compositional Manipulation</h4>
+<p>建立覆盖上下文利用、推理配置与能力组合泛化的评测体系，验证固定模型权重下不同信息与推理配置对操作能力的影响。</p>
+<p>目前三项均为预期贡献，最终表述需要根据实验结果确定。</p>
+<h3>10.2 不同实验结果对应的论文价值</h3>
+<table><thead><tr><th scope="col">实验结果</th><th scope="col">可支持的研究结论</th></tr></thead><tbody>
+<tr><td data-col="实验结果">多轮有效、模板配置有效、组合泛化有效</td><td data-col="可支持的研究结论">统一多轮操作模型与能力组合泛化</td></tr>
+<tr><td data-col="实验结果">多轮有效、配置有效、组合泛化有限</td><td data-col="可支持的研究结论">可配置的多轮具身操作模型</td></tr>
+<tr><td data-col="实验结果">上下文利用有效，推理模板收益有限</td><td data-col="可支持的研究结论">多模态上下文利用学习</td></tr>
+<tr><td data-col="实验结果">成功率相近，但配置后速度显著提高</td><td data-col="可支持的研究结论">自适应推理预算与操作效率</td></tr>
+<tr><td data-col="实验结果">仅 GPT 加入后显著提高</td><td data-col="可支持的研究结论">需要进一步区分系统收益与 Sys1 方法贡献</td></tr>
+<tr><td data-col="实验结果">所有核心实验均无明显收益</td><td data-col="可支持的研究结论">需要重新审视训练方法与研究假设</td></tr>
+</tbody></table>
+<p>最低研究目标包括三点。</p>
+<ol><li>多轮交互或上下文联合训练具有独立收益。</li><li>模型能够正确利用不同来源的关键决策信息。</li><li>同一模型通过不同配置可以获得可复现的性能或效率收益。</li></ol>
+<p>组合泛化作为进一步的研究目标，结论取决于独立留出评测。</p>
+</section>
+<nav class="jump" id="chapters" aria-label="详细章节"><a href="method.html"><span class="indexno">01</span><b>模型详细设计</b><span class="arrow">→</span></a><a href="datasets.html"><span class="indexno">02</span><b>数据组织</b><span class="arrow">→</span></a><a href="training.html"><span class="indexno">03</span><b>训练范式</b><span class="arrow">→</span></a><a href="experiments.html"><span class="indexno">04</span><b>实验设计与消融</b><span class="arrow">→</span></a><a href="todo.html"><span class="indexno">05</span><b>TODO List</b><span class="arrow">→</span></a></nav>
 <nav class="pages" aria-label="相邻章节"><a href="../">← 项目记录</a><a href="method.html">01　模型详细设计 →</a></nav>
 <footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6</time></footer>
 </article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
