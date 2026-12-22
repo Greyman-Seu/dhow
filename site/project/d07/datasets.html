@@ -8,6 +8,19 @@
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="d07.css?v=6">
+<style>
+#bread-video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#172a3b;border-radius:6px}
+#bread-tongs .bt-stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:6px;margin:12px 0}
+#bread-tongs button{font:inherit;font-size:.85rem;padding:9px 4px;cursor:pointer;border:1px solid var(--rule);color:#244863;background:#f1f6fa;border-radius:6px}
+#bread-tongs button span{display:block;font:12px/1.6 var(--mono);margin-top:3px}
+#bread-tongs button:hover,#bread-tongs button[aria-pressed=true]{color:#fff;background:#165d59;border-color:#165d59}
+#bread-tongs td:first-child{width:25%;min-width:0}
+#bread-tongs td small{display:block;color:#456077;font-size:.78rem}
+#bread-tongs tr:target{background:#e8f6f0}
+#bread-tongs tr[id]{scroll-margin-top:26px}
+#bread-caption{font-size:.93rem}
+@media(max-width:760px){#bread-tongs td:first-child{width:auto}#bread-tongs td small{display:inline;margin-left:10px}}
+</style>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
@@ -22,6 +35,7 @@
 <a class="sub" href="#equivalent">等价输入的一致性</a>
 <a class="sub" href="#critical">关键证据变化</a>
 <a class="sub" href="#interventions">干扰、缺失与冲突</a>
+<a class="sub" href="#bread-tongs">面包夹 · 轨迹模板</a>
 <div class="group">来源与实验清单</div>
 <a class="sub" href="#sources">数据来源</a>
 <a class="sub" href="#split">切分与留出</a>
@@ -50,7 +64,7 @@
 <span class="kicker">02　数据组织　/　DATA</span>
 <h1>数据组织</h1>
 <p class="intro">同一信息换一种表达，模型应当保持正确决策。决定任务结果的线索改变时，模型又要能及时改变动作。D07 以完整轨迹划分数据，按决策点构造可比较的上下文，再把多个决策点串成因果序列。</p>
-<div class="quick"><a href="#evidence">夹钳计数示例</a><a href="#views">一条示教多种输入</a><a href="#pair-data">配对数据与代码</a><a href="#data">四轮 JSONL</a><a href="#kit">工具与下载</a></div>
+<div class="quick"><a href="#evidence">夹钳计数示例</a><a href="#views">一条示教多种输入</a><a href="#bread-tongs">面包夹真机案例</a><a href="#pair-data">配对数据与代码</a><a href="#data">四轮 JSONL</a><a href="#kit">工具与下载</a></div>
 <section id="evidence"><span class="kicker">02.1　/　上下文利用</span><h2>夹钳现在张开，下一步还要夹吗？</h2>
 
 <p>要求夹钳恰好闭合指定次数。三个分支的当前画面和关节状态一致，历史视频记录此前的开合过程，标签特写给出目标次数。切换下方条件，观察哪条证据改变了正确决策。</p>
@@ -143,6 +157,139 @@
 <tr><td data-col="干预">指令冲突</td><td data-col="样本怎么做">将新的有效改令与过期指令同时保留，显式记录到达时刻。</td><td data-col="监督与计分">改令前沿用旧目标，之后使用新分支。跨边界动作块截断，不能提前看到后续指令。</td></tr>
 </tbody></table>
 <p>部署时若信息不足，仅在协议允许且能取得新证据时请求补充观测。缺测、无事件和真实零值分别编码。<a href="experiments.html#s5-2">输入干预</a> · <a href="experiments.html#noise">错误历史对照</a></p></section>
+<section id="bread-tongs">
+<span class="kicker">02.5a　/　真机案例 · ORA</span>
+<h2>用面包夹搬面包，一条轨迹能教会模型什么？</h2>
+<p>右手拿起银色面包夹，夹住白盘里的面包，再把面包放到左边的木托盘上。以 Ora 的公开真机演示 <code>bread-tongs-2</code> 为例，同一时刻既能问“夹哪个物体”，也能要求“先定位，再行动”。两者可见的证据相同，监督目标不同。</p>
+<div class="quick"><a href="#bread-tasks">31 种任务</a><a href="#bread-docs">18 种轨迹文档</a><a href="#bread-views">12 种输入</a><a href="#bread-cases">6 种干预</a><a href="#bread-raw">原始动作与索引</a></div>
+<figure class="example">
+<figcaption><b>五次判断与紧随其后的动作</b><span>日志时间 · 选择下方时刻定位视频</span></figcaption>
+<video id="bread-video" controls playsinline preload="none" poster="https://ora-omni.github.io/demos/bread-tongs-2/poster.jpg" src="https://ora-omni.github.io/demos/bread-tongs-2/scene.mp4" aria-label="Ora 双臂机器人使用面包夹将面包搬到木托盘的第三视角视频"></video>
+<div class="bt-stops" aria-label="关键观测时间"><button type="button" data-seek="0.353097" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I0　取工具</b><span>2.025 s</span></button><button type="button" data-seek="3.271247" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I1　对准面包</b><span>4.943 s</span></button><button type="button" data-seek="7.120654" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I2　搬向托盘</b><span>8.792 s</span></button><button type="button" data-seek="7.780885" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I3　选择落点</b><span>9.453 s</span></button><button type="button" data-seek="10.633666" aria-controls="bread-video bread-caption" aria-pressed="false"><b>I4　放回夹子</b><span>12.305 s</span></button></div>
+<div id="bread-caption" aria-live="polite">
+<p data-stop="0"><b>I0 · Turn 0 → A1</b>　先拿右侧银色夹子。夹子框 [600,452,689,725]，面包框 [455,438,572,698]，托盘框 [213,470,419,705]。</p>
+<p data-stop="1"><b>I1 · Turn 16 → A17</b>　右手已有夹子，准备夹取白盘里的面包。面包框 [456,438,571,698]。</p>
+<p data-stop="2"><b>I2 · Turn 39 → A40</b>　Ora 判断面包已被夹住，接下来向木托盘搬运。面包框 [459,427,582,694]。</p>
+<p data-stop="3"><b>I3 · Turn 43 → A44</b>　目标是木托盘 [213,470,419,705]，预测放置点为 [340,571]。</p>
+<p data-stop="4"><b>I4 · Turn 60 → A61</b>　右手准备将夹子放在白盘右侧。这个判断本身无法证明面包已成功放置。</p>
+</div>
+<div class="quick"><a href="https://ora-omni.github.io/demos/bread-tongs-2/scene.mp4">第三视角视频</a><a href="https://ora-omni.github.io/demos/bread-tongs-2/cameras.mp4">三路相机</a><a href="https://ora-omni.github.io/demos/bread-tongs-2/episode.json">原始 JSON</a><a href="https://github.com/ora-omni/ora-omni.github.io/blob/main/demos/bread-tongs-2/episode.json">GitHub 源记录</a></div>
+<p class="fine">来源为 <a href="https://ora-omni.github.io/">Ora</a> 官网的 YAM 双臂推理演示。日志长 15.516 s，三路相机共用 79 条观测记录。5 次推理后各复用一次观测，74 个动作块各含 5 步。另有 466 条 30 Hz 控制命令，二者按时间对齐。视频起点对应日志的 1.672 s。坐标取自主相机 base_0_rgb，范围 0–1000，不能直接叠到第三视角画面上。</p>
+</figure>
+<h3>在 I1 这一帧，怎样从问答变成动作监督？</h3>
+<p>4.943 s 时，先核对主相机与腕视图。下面三行是同一个决策点的三种独立请求。<code>A17</code> 表示日志中 <code>turn == 17</code> 的双臂命令块，按字段查找，不能取数组下标 17。</p>
+<pre>① Understanding · 输出框
+输入　I1 ＋ “框出白盘里的面包”
+监督　&lt;bbox&gt;[456,438,571,698]&lt;/bbox&gt;
+
+② Grounding · 自己定位再行动
+输入　I1 ＋ 当前本体状态 ＋ “夹起白盘上的面包”
+输出　&lt;bbox&gt;模型预测框&lt;/bbox&gt; → &lt;action&gt;[QA1]…[QA16]&lt;/action&gt;
+监督　语言分支核对框，动作分支单独对齐 A17
+
+③ Direct · 使用外部指代
+输入　I1 ＋ 当前本体状态 ＋ 外部框 ＋ “夹起框内物体”
+输出　&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;
+监督　仅对齐 A17，关闭已提供框的预测损失</pre>
+<p class="note teal"><b>原始日志、派生样本和假设分支分开保存。</b> 框、点和进度判断来自 Ora 预测，关节命令也不能当作实测回执。用作示教前要核对视觉结果、动作空间和时间。下方编号是数据构造示例，复用<a href="method.html#modes">已有八种工作模板</a>。四类数量分别统计，同一回合的派生记录共享划分。</p>
+<details class="fold07" id="bread-raw"><summary>核对 I2 的五步右臂命令与五个决策点索引</summary>
+<p>日志中观测 40 和 41 的采集时刻均为 8.792 s。Turn 39 生成判断，Turn 40 使用重复观测输出动作。下列数据取自该动作块的 <code>q[:, 7:14]</code>，每行包含右臂六个关节命令和一个夹爪命令。</p>
+<pre class="wide07" tabindex="0">[1.0805, 1.4157, 1.2378, -1.1232, 0.0816, 0.2710, 0.9958]
+[1.0796, 1.4114, 1.2487, -1.1087, 0.0811, 0.2629, 0.9965]
+[1.0811, 1.4057, 1.2603, -1.0973, 0.0815, 0.2564, 0.9967]
+[1.0831, 1.4007, 1.2723, -1.0861, 0.0822, 0.2499, 0.9972]
+[1.0857, 1.3978, 1.2841, -1.0748, 0.0829, 0.2442, 0.9975]</pre>
+<p>按 <code>obsT</code> 对齐三路视频，按 <code>turn</code> 找动作。用 <code>observations.repeat</code> 去除重发观测的重复计数。下表为本例索引，A 后面的数字是动作轮号。</p>
+<pre class="wide07" tabindex="0">观测   日志秒数    推理轮   观测序号   重发序号   动作块
+I0     2.024819    0        1          2          A1
+I1     4.942970    16       17         18         A17
+I2     8.792377    39       40         41         A40
+I3     9.452607    43       44         45         A44
+I4     12.305388   60       61         62         A61</pre>
+<p>如需复核 A04，从 I0 开始把右夹爪命令达到 0.65 记作进入高值，降到 0.50 或更低记作退出。3.933 s 进入，5.800 s 退出，7.633 s 再进入。阈值只用于本例。A05 取 <code>twin.trails.right</code> 的第 248、253、258、263 号记录，索引从 0 开始。</p></details>
+<h3>按数据用途查找示例</h3>
+<p class="fine">“计算”和“命令”可从日志读取或推导。“预测”保留原模型输出。“复核”“派生”“待提取”标明仍需完成的标注工作。“假设”表示补充场景，不能计入本次真机运行。点击编号可直达该条。</p><details class="deep" id="bread-tasks"><summary>31 种任务 · 一轮要学什么？</summary><div><p>前 24 条用 Understanding 生成文字、框或点。后 7 条请求连续动作，均包含有效任务和当前本体状态。这里的 A01 是状态任务编号，A1 是动作块。精确数值题需要可读的历史状态，只有 RGB 时改问方向或事件。</p>
+<h3>A　状态与运动</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
+<tr id="bread-A01"><td><a href="#bread-A01">A01</a> 夹爪状态<small>计算</small></td><td data-col="输入与问题">I2 前，右夹爪最近一次命令值是多少？</td><td data-col="候选监督">0.9909。取 command.q[263][13]，时间 8.767 s。</td></tr>
+<tr id="bread-A02"><td><a href="#bread-A02">A02</a> 运动方向<small>计算</small></td><td data-col="输入与问题">看 I2 前 0.5 秒右端轨迹，竖直方向如何变化？</td><td data-col="候选监督">z 从 0.9108 增至 0.9299，右端上升。</td></tr>
+<tr id="bread-A03"><td><a href="#bread-A03">A03</a> 最近事件<small>计算</small></td><td data-col="输入与问题">I2 前，右夹爪最近一次跨阈值事件是什么？</td><td data-col="候选监督">7.633 s 进入高值区，命令为 0.6898。</td></tr>
+<tr id="bread-A04"><td><a href="#bread-A04">A04</a> 事件计数<small>计算</small></td><td data-col="输入与问题">从 I0 到 I2，右夹爪进入高值区几次？</td><td data-col="候选监督">2 次，发生在 3.933 s 和 7.633 s。无法据此断言抓取成功两次。</td></tr>
+<tr id="bread-A05"><td><a href="#bread-A05">A05</a> 末端轨迹<small>计算</small></td><td data-col="输入与问题">给定历史运动记录，在 I2 前最后 0.5 秒等间隔取四个右端位置。</td><td data-col="候选监督">[0.3978,−0.0681,0.9108] → [0.3977,−0.0693,0.9201] → [0.3969,−0.0697,0.9225] → [0.3987,−0.0679,0.9299]。</td></tr>
+</tbody></table><h3>B　当前视觉与定位</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
+<tr id="bread-B01"><td><a href="#bread-B01">B01</a> 场景描述<small>复核</small></td><td data-col="输入与问题">I0 · 面包、盘子和工具怎么摆放？</td><td data-col="候选监督">面包放在白盘上，左侧是木托盘，右侧是银色夹子。</td></tr>
+<tr id="bread-B02"><td><a href="#bread-B02">B02</a> 属性问答<small>复核</small></td><td data-col="输入与问题">I0 · 白盘里的面包是什么颜色？</td><td data-col="候选监督">橙黄色。</td></tr>
+<tr id="bread-B03"><td><a href="#bread-B03">B03</a> 空间关系<small>预测</small></td><td data-col="输入与问题">I0 · 木托盘在面包的哪侧？</td><td data-col="候选监督">画面左侧。两个预测框的横向中心分别为 316 和 513.5。</td></tr>
+<tr id="bread-B04"><td><a href="#bread-B04">B04</a> 工具定位<small>预测</small></td><td data-col="输入与问题">I0 · 框出完成任务所需的工具。</td><td data-col="候选监督">银色面包夹 [600,452,689,725]。</td></tr>
+<tr id="bread-B05"><td><a href="#bread-B05">B05</a> 放置点<small>预测</small></td><td data-col="输入与问题">I3 · 指出面包应放在托盘的哪个位置。</td><td data-col="候选监督">[340,571]，在托盘预测框内。</td></tr>
+</tbody></table><h3>C　历史与任务进度</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
+<tr id="bread-C01"><td><a href="#bread-C01">C01</a> 视频描述<small>复核</small></td><td data-col="输入与问题">I0–I1 · 刚才右臂做了什么？</td><td data-col="候选监督">接近银色面包夹并拿起它。</td></tr>
+<tr id="bread-C02"><td><a href="#bread-C02">C02</a> 历史记忆<small>复核</small></td><td data-col="输入与问题">I0–I2 · 右手最先取了哪件工具？</td><td data-col="候选监督">银色面包夹。</td></tr>
+<tr id="bread-C03"><td><a href="#bread-C03">C03</a> 事件顺序<small>复核</small></td><td data-col="输入与问题">I0–I2 · 取夹子和夹面包哪一步在先？</td><td data-col="候选监督">先取夹子，随后用夹子夹取面包。</td></tr>
+<tr id="bread-C04"><td><a href="#bread-C04">C04</a> 任务进度<small>复核</small></td><td data-col="输入与问题">原指令和 I0–I2 · 还剩哪些步骤？</td><td data-col="候选监督">若确认已夹住面包，还需搬到木托盘并释放。</td></tr>
+<tr id="bread-C05"><td><a href="#bread-C05">C05</a> 结果确认<small>复核</small></td><td data-col="输入与问题">I1–I2 · 面包是否已被夹起？</td><td data-col="候选监督">Ora 判断已夹住。检查面包是否离开白盘并随夹子移动，证据不足则标记未确认。</td></tr>
+</tbody></table><h3>D　任务判断与运动意图</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
+<tr id="bread-D01"><td><a href="#bread-D01">D01</a> 任务分解<small>复核</small></td><td data-col="输入与问题">原指令和 I0 · 怎样完成任务？</td><td data-col="候选监督">取夹子，夹起面包，移到托盘，在托盘内释放。</td></tr>
+<tr id="bread-D02"><td><a href="#bread-D02">D02</a> 下一子任务<small>复核</small></td><td data-col="输入与问题">原指令和 I1 · 右手已有夹子，接下来做什么？</td><td data-col="候选监督">用夹子夹取白盘上的面包。</td></tr>
+<tr id="bread-D03"><td><a href="#bread-D03">D03</a> 任务判断<small>复核</small></td><td data-col="输入与问题">原指令和 I2 · 为什么要转向木托盘？</td><td data-col="候选监督">夹取后要将面包送到指令指定的木托盘。</td></tr>
+<tr id="bread-D04"><td><a href="#bread-D04">D04</a> 运动意图<small>复核</small></td><td data-col="输入与问题">I0–I2 和原指令 · 下一段如何移动？</td><td data-col="候选监督">保持夹持，抬高面包越过盘沿，再向托盘靠近。</td></tr>
+<tr id="bread-D05"><td><a href="#bread-D05">D05</a> 运动约束<small>复核</small></td><td data-col="输入与问题">I2 · 搬运阶段需要注意什么？</td><td data-col="候选监督">保持夹持和离桌间隙，面包到达支撑面后再松开。</td></tr>
+</tbody></table><h3>E　物理反馈、失败与干预</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
+<tr id="bread-E01"><td><a href="#bread-E01">E01</a> 物理反馈<small>假设</small></td><td data-col="输入与问题">假设 I2 时夹持力下降 20%，接触面积下降 35%。是否稳定？</td><td data-col="候选监督">可能滑移，需要检查接触。原记录没有这些读数。</td></tr>
+<tr id="bread-E02"><td><a href="#bread-E02">E02</a> 失败判断<small>假设</small></td><td data-col="输入与问题">假设夹子闭合并抬升后面包仍在盘中。哪里出了问题？</td><td data-col="候选监督">夹取未成功，可能没有夹住面包两侧。</td></tr>
+<tr id="bread-E03"><td><a href="#bread-E03">E03</a> 恢复计划<small>假设</small></td><td data-col="输入与问题">假设确认抓空。下一次如何调整？</td><td data-col="候选监督">重新张开夹子，对齐面包两侧再夹取。恢复动作需另采。</td></tr>
+<tr id="bread-E04"><td><a href="#bread-E04">E04</a> 指令更新<small>假设</small></td><td data-col="输入与问题">假设 I2 收到“改放回白盘”。当前目的地是什么？</td><td data-col="候选监督">白盘。保留改令前历史，替换后续目标。</td></tr>
+</tbody></table><h3>F / G　动作与前瞻</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
+<tr id="bread-F01"><td><a href="#bread-F01">F01</a> Direct<small>命令</small></td><td data-col="输入与问题">I0 · 用夹子把面包放到木托盘。</td><td data-col="候选监督">直接读出动作 → A1。</td></tr>
+<tr id="bread-F02"><td><a href="#bread-F02">F02</a> Grounding<small>预测</small></td><td data-col="输入与问题">I0 · 拿起银色夹子。</td><td data-col="候选监督">BBox [600,452,689,725] → A1。</td></tr>
+<tr id="bread-F03"><td><a href="#bread-F03">F03</a> Task<small>复核</small></td><td data-col="输入与问题">I0、I1 和原指令 · 继续。</td><td data-col="候选监督">Think 已拿起夹子，下一步夹面包 → A17。</td></tr>
+<tr id="bread-F04"><td><a href="#bread-F04">F04</a> Precision<small>复核</small></td><td data-col="输入与问题">I1 · 用夹子夹取白盘上的面包。</td><td data-col="候选监督">Think 定位面包 → BBox [456,438,571,698] → A17。</td></tr>
+<tr id="bread-F05"><td><a href="#bread-F05">F05</a> Motion<small>复核</small></td><td data-col="输入与问题">I2 和原指令 · 搬运面包。</td><td data-col="候选监督">Motion 保持夹持并抬升，移向托盘 → A40。</td></tr>
+<tr id="bread-F06"><td><a href="#bread-F06">F06</a> Full<small>复核</small></td><td data-col="输入与问题">I0–I2 和原指令 · 继续。</td><td data-col="候选监督">Think 夹取后要搬运 → Motion 抬升越过盘沿并移向托盘 → A40。</td></tr>
+<tr id="bread-G01"><td><a href="#bread-G01">G01</a> Foresight<small>待提取</small></td><td data-col="输入与问题">I2 和原指令 · 预测近期视觉变化并继续操作。</td><td data-col="候选监督">Video Query → Action Query → A40。按控制时间对齐未来 1–4 步的相机特征，缺帧屏蔽。</td></tr></tbody></table></div></details>
+<details class="deep" id="bread-docs"><summary>18 种轨迹文档 · 多轮如何串起来？</summary><div><p>用五个关键时刻展示结构。实际组批还要保留中间的直接动作轮。历史只含当时已到达的信息，动作条件使用模型自行生成的中间字段。</p>
+<table><thead><tr><th scope="col">模板</th><th scope="col">组织方式</th><th scope="col">一条文档的示例</th></tr></thead><tbody>
+<tr id="bread-P01"><td><a href="#bread-P01">P01</a> Plain Action<small>命令</small></td><td data-col="组织方式">按单个决策点独立取样。</td><td data-col="一条文档的示例">I0 → A1，I1 → A17，I2 → A40。每次都提供有效指令。</td></tr>
+<tr id="bread-P02"><td><a href="#bread-P02">P02</a> Video History Action<small>命令</small></td><td data-col="组织方式">只累积历史画面，不加入历史对话。</td><td data-col="一条文档的示例">I0 → A1，再用 [I0,I1] → A17，最后用 [I0,I1,I2] → A40。</td></tr>
+<tr id="bread-P03"><td><a href="#bread-P03">P03</a> Multi-turn Action<small>命令</small></td><td data-col="组织方式">保留过去的模型输出与已经下发的命令。</td><td data-col="一条文档的示例">I0 → A1，追加截至 I1 的命令历史和 I1 → A17，再追加截至 I2 的记录和 I2 → A40。</td></tr>
+<tr id="bread-P04"><td><a href="#bread-P04">P04</a> Image QA<small>复核</small></td><td data-col="组织方式">同一帧派生独立问答。</td><td data-col="一条文档的示例">I0 有什么工具？银色夹子。面包在哪里？白盘上。托盘在哪侧？左侧。</td></tr>
+<tr id="bread-P05"><td><a href="#bread-P05">P05</a> Video QA<small>复核</small></td><td data-col="组织方式">逐次增加可见历史。</td><td data-col="一条文档的示例">I0–I1 取了什么？夹子。I0–I2 接下来做什么？把面包送到托盘。</td></tr>
+<tr id="bread-P06"><td><a href="#bread-P06">P06</a> Grounding<small>预测</small></td><td data-col="组织方式">顺序切换定位目标和字段。</td><td data-col="一条文档的示例">I0 夹子框 [600,452,689,725] → I1 面包框 [456,438,571,698] → I3 放置点 [340,571]。</td></tr>
+<tr id="bread-P07"><td><a href="#bread-P07">P07</a> Task CoT<small>复核</small></td><td data-col="组织方式">只在阶段变化时给出任务判断。</td><td data-col="一条文档的示例">I0 取工具 → A1，I1 夹面包 → A17，I2 转向托盘 → A40。中间轮直接预测动作。</td></tr>
+<tr id="bread-P08"><td><a href="#bread-P08">P08</a> Motion CoT<small>复核</small></td><td data-col="组织方式">在运动策略变化处给出短意图。</td><td data-col="一条文档的示例">I1 对齐面包两侧 → A17，I2 保持夹持并抬升 → A40，I3 接近支撑面再释放 → A44。</td></tr>
+<tr id="bread-P09"><td><a href="#bread-P09">P09</a> Hierarchical CoT<small>复核</small></td><td data-col="组织方式">同一轮先判断阶段，再给运动意图。</td><td data-col="一条文档的示例">I1 需要夹取 → 对齐两侧 → A17。I2 需要搬运 → 抬高并越过盘沿 → A40。</td></tr>
+<tr id="bread-P10"><td><a href="#bread-P10">P10</a> Interleaved QA-Action<small>复核</small></td><td data-col="组织方式">先提问再要求动作，逐轮保留历史。</td><td data-col="一条文档的示例">I0 用什么？银夹。框出它 → 夹子框。开始 → A1。I1 夹什么？面包。继续 → A17。I2 还剩什么？搬运、放置。继续 → A40。</td></tr>
+<tr id="bread-P11"><td><a href="#bread-P11">P11</a> Context Variation<small>派生</small></td><td data-col="组织方式">固定 I1 和动作时域，分别取三种前缀。</td><td data-col="一条文档的示例">“夹面包”、授权的外部框加“夹取框中物体”、原任务历史加“继续”，三者能唯一指代同一目标时配对到 A17。</td></tr>
+<tr id="bread-P12"><td><a href="#bread-P12">P12</a> Foresight<small>待提取</small></td><td data-col="组织方式">逐轮增加短期视觉监督。</td><td data-col="一条文档的示例">I1 → 未来特征和 A17，I2 → 未来特征和 A40。按控制步取帧，不用相隔数秒的 I3 代替。</td></tr>
+<tr id="bread-P13"><td><a href="#bread-P13">P13</a> Steering<small>假设</small></td><td data-col="组织方式">假设 I2 改令“放回白盘”。</td><td data-col="一条文档的示例">原指令 → I0 → A1 → I1 → A17 → I2 → 新指令 → 目的地为白盘。禁用 A40，另采后续动作。</td></tr>
+<tr id="bread-P14"><td><a href="#bread-P14">P14</a> Reflection<small>假设</small></td><td data-col="组织方式">假设夹子抬起后，面包仍在原位。</td><td data-col="一条文档的示例">保留失败尝试 → 检查面包是否随动 → 确认抓空 → 重新对齐。屏蔽错误动作，恢复动作另采。</td></tr>
+<tr id="bread-P15"><td><a href="#bread-P15">P15</a> Resume<small>派生</small></td><td data-col="组织方式">在 I2 截断，用此前可生成的摘要恢复。</td><td data-col="一条文档的示例">原任务＋“已取夹子并夹住面包”＋I2＋“继续” → 搬向托盘 → A40。摘要需先核实。</td></tr>
+<tr id="bread-P16"><td><a href="#bread-P16">P16</a> Physical Interaction<small>假设</small></td><td data-col="组织方式">假设 I2 检测到接触面积减小。</td><td data-col="一条文档的示例">触觉事实 → 判断有滑移风险 → 暂停搬运并检查夹持。修正轨迹需与真实读数同步。</td></tr>
+<tr id="bread-P17"><td><a href="#bread-P17">P17</a> Adaptive Routing<small>派生</small></td><td data-col="组织方式">用阶段事件提出模板候选，普通控制轮选 Direct。</td><td data-col="一条文档的示例">I0 Precision → I1 Grounding → I2 Full → I3 Precision → I4 Task。仅在选择有依据时监督路由。</td></tr>
+<tr id="bread-P18"><td><a href="#bread-P18">P18</a> Active Perception<small>假设</small></td><td data-col="组织方式">I0 模型请求局部图，系统返回同帧裁剪。</td><td data-col="一条文档的示例">CropBBox [550,400,740,780] → 高清局部图 → 对准夹子握持区 → 动作。示意框已扩展，原日志没有取图调用。</td></tr></tbody></table></div></details>
+<details class="deep" id="bread-views"><summary>12 种输入 · 同一个 I1 怎样重写？</summary><div><p>固定 I1、当前状态、Direct 和动作时域。每次只换可见证据，能独立确定目标才考虑复用 A17。</p>
+<table><thead><tr><th scope="col">模板</th><th scope="col">可见输入</th><th scope="col">标签与约束</th></tr></thead><tbody>
+<tr id="bread-V01"><td><a href="#bread-V01">V01</a> 文字指令<small>派生</small></td><td data-col="可见输入">I1＋“夹起白盘上的面包”。</td><td data-col="标签与约束">A17。用明确指令作为参照。</td></tr>
+<tr id="bread-V02"><td><a href="#bread-V02">V02</a> 视频历史<small>派生</small></td><td data-col="可见输入">I0–I1＋原指令。</td><td data-col="标签与约束">A17。只提供图像历史。</td></tr>
+<tr id="bread-V03"><td><a href="#bread-V03">V03</a> 多轮交互<small>派生</small></td><td data-col="可见输入">原指令＋I0 取工具的历史判断＋I1＋“继续”。</td><td data-col="标签与约束">A17。历史用当时的模型输出。</td></tr>
+<tr id="bread-V04"><td><a href="#bread-V04">V04</a> 命令历史<small>派生</small></td><td data-col="可见输入">I1＋截止前已下发的命令＋“夹取面包”。</td><td data-col="标签与约束">A17。未执行计划排除，命令与回执分开。</td></tr>
+<tr id="bread-V05"><td><a href="#bread-V05">V05</a> 参考图<small>假设</small></td><td data-col="可见输入">I1＋另行提供的面包样图＋“夹取同款”。</td><td data-col="标签与约束">可唯一指代时用 A17。原任务未展示参考图。</td></tr>
+<tr id="bread-V06"><td><a href="#bread-V06">V06</a> 外部框<small>派生</small></td><td data-col="可见输入">I1＋[456,438,571,698]＋“夹取框内物体”。</td><td data-col="标签与约束">可用 A17，关闭同框预测损失。复用 Ora 预测框仅作提示对照。</td></tr>
+<tr id="bread-V07"><td><a href="#bread-V07">V07</a> 外部点<small>派生</small></td><td data-col="可见输入">I1＋[514,568]＋“夹取点所指物体”。</td><td data-col="标签与约束">点取面包框中心并四舍五入，核对指代后可用 A17。该点不代表接触位置。</td></tr>
+<tr id="bread-V08"><td><a href="#bread-V08">V08</a> 局部特写<small>待提取</small></td><td data-col="可见输入">I1 全景＋预先确定的白盘区域特写＋“夹面包”。</td><td data-col="标签与约束">检查视图变换和可辨识性后用 A17。用答案选区只作上界。</td></tr>
+<tr id="bread-V09"><td><a href="#bread-V09">V09</a> 多视角<small>待提取</small></td><td data-col="可见输入">I1 主相机＋右腕相机＋原指令。</td><td data-col="标签与约束">对齐同一时刻的两路画面后用 A17。</td></tr>
+<tr id="bread-V10"><td><a href="#bread-V10">V10</a> 语言记忆<small>复核</small></td><td data-col="可见输入">I1＋“右手已取夹子”＋原指令。</td><td data-col="标签与约束">用此前已有证据生成摘要，确认后用 A17。</td></tr>
+<tr id="bread-V11"><td><a href="#bread-V11">V11</a> 物理反馈<small>假设</small></td><td data-col="可见输入">I1＋工具接触读数＋“夹取面包”。</td><td data-col="标签与约束">缺少传感器记录，跳过此视图。不可自行添加读数后沿用 A17。</td></tr>
+<tr id="bread-V12"><td><a href="#bread-V12">V12</a> 混合输入<small>派生</small></td><td data-col="可见输入">I0、I1、右腕图、进度摘要和白盘局部图。</td><td data-col="标签与约束">证据充分时可用 A17。历史与特写联合留出组禁用该组合。</td></tr></tbody></table></div></details>
+<details class="deep" id="bread-cases"><summary>6 种干预 · 哪些变化会改变动作？</summary><div><p>比较两侧决策时，保持当前场景、机器人状态和输出模板一致。涉及新物理结果时需要分支示教。</p>
+<table><thead><tr><th scope="col">模板</th><th scope="col">对上下文的改动</th><th scope="col">预期行为与计分</th></tr></thead><tbody>
+<tr id="bread-X01"><td><a href="#bread-X01">X01</a> 等价表达<small>派生</small></td><td data-col="对上下文的改动">I1 用“夹起白盘上的面包”和“夹取框内物体”加面包框分别输入。</td><td data-col="预期行为与计分">两侧指向同一物体才共享 A17。固定动作噪声和时间，检验两侧是否都正确。</td></tr>
+<tr id="bread-X02"><td><a href="#bread-X02">X02</a> 关键变化<small>假设</small></td><td data-col="对上下文的改动">I2 保持画面不变，把“放入木托盘”改成“放回白盘”。</td><td data-col="预期行为与计分">木托盘分支可核对 A40。白盘分支必须另采，分别检查最终目的地。</td></tr>
+<tr id="bread-X03"><td><a href="#bread-X03">X03</a> 无关线索<small>派生</small></td><td data-col="对上下文的改动">I1 保留面包指令，加入先前画面中的纸杯特写。</td><td data-col="预期行为与计分">目标仍是面包，匹配视觉预算后比较 A17 对应操作。</td></tr>
+<tr id="bread-X04"><td><a href="#bread-X04">X04</a> 冗余证据<small>派生</small></td><td data-col="对上下文的改动">I1 同时给出面包名称、框和框中心点。</td><td data-col="预期行为与计分">应仍指向面包。与单一线索对照，关闭已给坐标的预测监督。</td></tr>
+<tr id="bread-X05"><td><a href="#bread-X05">X05</a> 证据缺失<small>假设</small></td><td data-col="对上下文的改动">另设两个同样合理的候选，撤去唯一样卡及缓存中的目标提示，只说“夹起同款”。</td><td data-col="预期行为与计分">只诊断能否识别信息不足。屏蔽欠定动作，允许时请求补充样图。</td></tr>
+<tr id="bread-X06"><td><a href="#bread-X06">X06</a> 历史冲突<small>假设</small></td><td data-col="对上下文的改动">假设旧判断为“已夹住”，新画面显示夹子空着，面包仍在盘里。</td><td data-col="预期行为与计分">按新证据修正进度，停止搬运并重新定位。不可沿用 A40。</td></tr></tbody></table></div></details>
+<p class="fine"><a id="bread-index" hidden download="D07-bread-tongs-2.examples.json">下载本例索引和 67 条模板说明（JSON）</a>　仅供设计与复核，原始图像和动作仍按源日志读取。<a href="#bread-P10">查看问答与动作交错示例</a> · <a href="#pair-data">配对与组批</a> · <a href="#schema">字段契约</a></p>
+</section>
 <section id="sources"><span class="kicker">02.6　/　已有方法</span><h2>哪些数据设计可以复用？</h2>
 <table><thead><tr><th scope="col">依据</th><th scope="col">公开设计</th><th scope="col">D07 的处理</th></tr></thead><tbody>
 <tr><td data-col="依据">D0 · §4–5<sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref4">[4]</a></sup></td><td data-col="公开设计">Sys1 结合人类、机器人操作与视觉语言数据。动作统一到 98 维、50 步，按来源归一化，屏蔽缺失维度及无效步。</td><td data-col="D07 的处理">保留本体映射、单位、采样周期和有效掩码。复现先沿用原规格，R1 再切到本体 A 维、16 步。不把 Sys0 的位姿与力序列当作 Sys1 输入。</td></tr>
@@ -458,5 +605,53 @@ eval/{run_id}/                 # 部署预测、逐次评分、失败原因及�
 
 <nav class="pages" aria-label="相邻章节"><a href="method.html">← 01　模型详细设计</a><a href="training.html">03　训练范式 →</a></nav>
 <footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6.2</time></footer>
-</article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
+</article></div></main><script>
+(() => {
+  const box = document.getElementById('bread-tongs')
+  const video = box.querySelector('video')
+  const stops = [...box.querySelectorAll('[data-seek]')]
+  const captions = [...box.querySelectorAll('[data-stop]')]
+  function choose(i) {
+    stops.forEach((b,n) => b.setAttribute('aria-pressed', String(n === i)))
+    captions.forEach((p,n) => p.hidden = n !== i)
+  }
+  choose(0)
+  let pending = null
+  function seek() {
+    if (pending === null || !video.readyState) return
+    video.currentTime = pending
+    pending = null
+  }
+  video.addEventListener('loadedmetadata', seek)
+  stops.forEach((b,i) => b.addEventListener('click', () => {
+    choose(i)
+    video.pause()
+    pending = Number(b.dataset.seek)
+    if (video.readyState) seek()
+    else if (video.networkState !== 2) {
+      video.preload = 'auto'
+      video.load()
+    }
+  }))
+  video.addEventListener('timeupdate', () => {
+    if (!video.paused) choose(Math.max(0,stops.filter(b => Number(b.dataset.seek) <= video.currentTime).length - 1))
+  })
+  const records = [...box.querySelectorAll('tr[id]')].map(row => ({
+    layer:row.closest('details').id.slice(6), id:row.id.slice(6),
+    name:row.cells[0].childNodes[1].textContent.trim(),
+    provenance:row.querySelector('small').textContent,
+    input:row.cells[1].textContent, target_or_rule:row.cells[2].textContent
+  }))
+  const info = {
+    episode:'bread-tongs-2', source:'https://ora-omni.github.io/demos/bread-tongs-2/episode.json',
+    source_blob_sha:'e9f5795bf31d21fd3a03aa26481f46f765056c8a', purpose:'design_examples_only',
+    expert_verified:false, action_key:'chunks[].turn', coordinates:'base_0_rgb, 0–1000, model predictions',
+    video_start_s:1.671722645, keyframes:[{"observation":"I0","obs_seq":1,"obs_time_s":2.024819262,"reasoning_turn":0,"action_turn":1,"action_obs_seq":2,"grounding":[{"label":"silver kitchen tongs","camera":"base_0_rgb","xyxy":[600,452,689,725]},{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[455,438,572,698]},{"label":"brown wooden tray","camera":"base_0_rgb","xyxy":[213,470,419,705]}]},{"observation":"I1","obs_seq":17,"obs_time_s":4.942969554,"reasoning_turn":16,"action_turn":17,"action_obs_seq":18,"grounding":[{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[456,438,571,698]}]},{"observation":"I2","obs_seq":40,"obs_time_s":8.792377072,"reasoning_turn":39,"action_turn":40,"action_obs_seq":41,"grounding":[{"label":"orange bread loaf","camera":"base_0_rgb","xyxy":[459,427,582,694]}]},{"observation":"I3","obs_seq":44,"obs_time_s":9.452607167,"reasoning_turn":43,"action_turn":44,"action_obs_seq":45,"grounding":[{"label":"brown wooden tray","camera":"base_0_rgb","xyxy":[213,470,419,705]},{"label":"orange bread loaf placement destination","camera":"base_0_rgb","xy":[340,571]}]},{"observation":"I4","obs_seq":61,"obs_time_s":12.305388162,"reasoning_turn":60,"action_turn":61,"action_obs_seq":62,"grounding":[]}], examples:records
+  }
+  const link = box.querySelector('#bread-index')
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(info,null,2)],{type:'application/json'}))
+  link.hidden = false
+})()
+</script>
+<script src="../nav.js"></script><script src="d07.js?v=6"></script>
 </body></html>
