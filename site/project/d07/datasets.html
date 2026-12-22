@@ -161,7 +161,7 @@
 <span class="kicker">02.5a　/　真机案例 · ORA</span>
 <h2>用面包夹搬面包，一条轨迹能教会模型什么？</h2>
 <p>右手拿起银色面包夹，夹住白盘里的面包，再把面包放到左边的木托盘上。以 Ora 的公开真机演示 <code>bread-tongs-2</code> 为例，同一时刻既能问“夹哪个物体”，也能要求“先定位，再行动”。两者可见的证据相同，监督目标不同。</p>
-<div class="quick"><a href="#bread-tasks">31 种任务</a><a href="#bread-docs">18 种轨迹文档</a><a href="#bread-views">12 种输入</a><a href="#bread-cases">6 种干预</a><a href="#bread-raw">原始动作与索引</a></div>
+<div class="quick"><a href="#bread-flow">任务派生流程图</a><a href="#bread-tasks">31 种任务</a><a href="#bread-docs">18 种轨迹文档</a><a href="#bread-views">12 种输入</a><a href="#bread-cases">6 种干预</a><a href="#bread-raw">原始动作与索引</a></div>
 <figure class="example">
 <figcaption><b>五次判断与紧随其后的动作</b><span>日志时间 · 选择下方时刻定位视频</span></figcaption>
 <video id="bread-video" controls playsinline preload="none" poster="https://ora-omni.github.io/demos/bread-tongs-2/poster.jpg" src="https://ora-omni.github.io/demos/bread-tongs-2/scene.mp4" aria-label="Ora 双臂机器人使用面包夹将面包搬到木托盘的第三视角视频"></video>
@@ -207,6 +207,10 @@ I2     8.792377    39       40         41         A40
 I3     9.452607    43       44         45         A44
 I4     12.305388   60       61         62         A61</pre>
 <p>如需复核 A04，从 I0 开始把右夹爪命令达到 0.65 记作进入高值，降到 0.50 或更低记作退出。3.933 s 进入，5.800 s 退出，7.633 s 再进入。阈值只用于本例。A05 取 <code>twin.trails.right</code> 的第 248、253、258、263 号记录，索引从 0 开始。</p></details>
+<figure class="example" id="bread-flow">
+<figcaption><b>从一条轨迹到多轮联合训练</b><a href="bread-tongs-2-flow.webp" target="_blank" rel="noopener">查看原图 ↗</a></figcaption>
+<a href="bread-tongs-2-flow.webp" target="_blank" rel="noopener" style="display:block;cursor:zoom-in"><img src="bread-tongs-2-flow.webp" width="1500" height="1374" loading="lazy" decoding="async" style="display:block;width:100%;height:auto" alt="面包夹轨迹经统一标注，状态与运动、物体与空间、任务阶段与推理、动作与未来视觉四类信息派生出 31 种任务模板。结合 12 种上下文配置与 6 种干预，组织成 18 种轨迹文档，经合法性与因果检查后用于 D07 多轮联合训练。"></a>
+</figure>
 <h3>按数据用途查找示例</h3>
 <p class="fine">“计算”和“命令”可从日志读取或推导。“预测”保留原模型输出。“复核”“派生”“待提取”标明仍需完成的标注工作。“假设”表示补充场景，不能计入本次真机运行。点击编号可直达该条。</p><details class="deep" id="bread-tasks"><summary>31 种任务 · 一轮要学什么？</summary><div><p>前 24 条用 Understanding 生成文字、框或点。后 7 条请求连续动作，均包含有效任务和当前本体状态。这里的 A01 是状态任务编号，A1 是动作块。精确数值题需要可读的历史状态，只有 RGB 时改问方向或事件。</p>
 <h3>A　状态与运动</h3><table><thead><tr><th scope="col">模板</th><th scope="col">输入与问题</th><th scope="col">候选监督</th></tr></thead><tbody>
