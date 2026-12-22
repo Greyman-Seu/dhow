@@ -1,111 +1,18 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="回到论文和代码，核对方法边界与实验依据。">
-<title>相关工作 · SageVLA-D07 · Dhow</title>
-<link rel="icon" href="../../assets/dhow.svg">
-<link rel="stylesheet" href="../../assets/styles.css">
-<link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=5">
-</head><body>
-<a class="skip-link" href="#main">跳到正文</a>
-<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
-<main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>目录　/　08　相关工作</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
-<a href="index.html">00　研究总览</a>
-<a href="intro.html">01　研究动机</a>
-<a href="method.html">02　模型架构与模板</a>
-<a href="training.html">03　数据与训练</a>
-<a href="implementation.html">04　工程实现</a>
-<a href="experiments.html">05　实验与主对比</a>
-<a href="dexjoco.html">06　仿真基准</a>
-<a href="ablation.html">06b　消融与成本</a>
-<a href="real.html">07　真机实验</a>
-<a href="papers.html" aria-current="page">08　相关工作</a>
-<a class="sub" href="#boundary">证据边界</a>
-<a class="sub" href="#s7-1">SageVLA-A2</a>
-<a class="sub" href="#s7-2">Ora</a>
-<a class="sub" href="#s7-3">交互与调度</a>
-<a class="sub" href="#decoders">解码器</a>
-<a class="sub" href="#s7-4">实验依据</a>
-<a class="sub" href="#s7-5">任务出处</a>
-<a href="datasets.html">09　资源与下载</a>
-</nav></details>
-<article><span class="kicker">08　/　RELATED WORK　·　SageVLA-D07</span>
-<h1>多轮策略还需要证明什么？</h1>
-<p class="intro">A2 已能选择部分推理字段，Ora 已能把观测、推理与动作交错组织。D07 计划检验三件事。交互记录能否纠正下一步动作？同一套权重能否按任务选出更合适的配置？分开学到的能力能否在新条件下一起使用？</p>
-<div class="quick"><a href="#s7-1">A2 的决策点</a><a href="#s7-2">Ora 的动作路径</a><a href="#decoders">专用解码</a><a href="#s7-4">推理与反馈</a><a href="#s7-5">八项任务出处</a></div>
-<section id="boundary"><span class="kicker">证据边界</span><h2>从现有证据推到哪一步？</h2>
-<table><thead><tr><th scope="col">待验假设</th><th scope="col">已有依据</th><th scope="col">D07 需要补的对照</th></tr></thead><tbody>
-<tr><td data-col="待验假设"><a href="experiments.html#h1">H1 多轮交互</a></td><td data-col="已有依据">A2 用历史视频，Ora 维护多轮上下文。SimpleMemVLA 已用事件遮蔽检验计数。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref25">[25]</a></sup></td><td data-col="D07 需要补的对照">对齐图像与时间跨度，分别加入历史预测、真实执行和反馈。再固定相同证据，比较展平与分轮、末轮与逐轮监督。</td></tr>
-<tr><td data-col="待验假设"><a href="experiments.html#h2">H2 按任务配置</a></td><td data-col="已有依据">A2 的推理收益随任务变化。π1 区分任务和运动推理。AWARE 学习在当前状态保留哪些推理字段。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref32">[32]</a><a href="datasets.html#ref36">[36]</a></sup></td><td data-col="D07 需要补的对照">冻结同一模型，在开发集选全局配置和分任务配置。独立测试成功率与端到端延迟，计入取帧、裁剪、选择和生成。</td></tr>
-<tr><td data-col="待验假设"><a href="experiments.html#h3">H3 能力组合</a></td><td data-col="已有依据">A2 报告已见本体上的零样本指令跟随。ECoT 展示空间和动作中间监督。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref27">[27]</a></sup></td><td data-col="D07 需要补的对照">分别留出输入、输出、配对、顺序和技能组合。T08 只换样卡应改变选卡，只换缺口应改变推向。</td></tr>
-</tbody></table>
-<p>若配置偏好只在测试后逐列取最大值时出现，只能说明有选择空间。若推理文字更准而动作未改善，只能报告预测质量。即使未见组合失败，H1 和 H2 仍按各自对照报告。</p>
-</section>
-<section id="s7-1"><span class="kicker">8.1　/　SageVLA-A2</span><h2>从历史视频到带执行结果的多轮记录</h2>
-<p>在推卡例子里，历史视频可以显示卡边有没有露出。交互记录还能区分“原先判断该往哪推”“控制器执行了多少”“卡片实际上移动了多少”。三条线索是否比同样的图像更有用，要看受阻后能否恢复。</p>
-<table><thead><tr><th scope="col">比较项</th><th scope="col">A2 的公开实现</th><th scope="col">D07 的方案</th></tr></thead><tbody>
-<tr><td data-col="比较项">历史组织</td><td data-col="A2 的公开实现">按时间采样头部相机历史，另可加入示范、任务规格、当前多视角和状态。预训练教程用 32 个常规历史槽、步距 15 帧。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref17">[17]</a><a href="datasets.html#ref18">[18]</a><a href="datasets.html#ref23">[23]</a></sup></td><td data-col="D07 的方案">逐轮保留当时的指令与修订、观测、历史预测和推理。动作执行后，再补入真实执行片段及新反馈。</td></tr>
-<tr><td data-col="比较项">监督单元</td><td data-col="A2 的公开实现">论文 §2 图 5 和公开训练接口围绕当前决策点构造输出。教程可用上一段动作描述构造 Memory。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref19">[19]</a><a href="datasets.html#ref23">[23]</a></sup></td><td data-col="D07 的方案">同一交错序列有多个有效决策点。按各轮标签计算损失，控制有效监督点总数，单独测末轮与逐轮的差异。</td></tr>
-<tr><td data-col="比较项">请求与顺序</td><td data-col="A2 的公开实现">Memory、Scene、Subtask 可按需出现，保持相对顺序。给定字段先于生成字段，同一字段不能同时给定和预测。<sup><a href="datasets.html#ref19">[19]</a><a href="datasets.html#ref20">[20]</a></sup></td><td data-col="D07 的方案">各轮使用有限模板，历史帧、交互轮数、腕视图、局部图与物理文本可配置。将外部空间提示与模型自己的坐标预测分开计分。</td></tr>
-<tr><td data-col="比较项">连续动作条件</td><td data-col="A2 的公开实现">专家在全注意力层读取主干中离散动作起始位之前的 K/V。可先生成文字。FDM 先动作后未来图，IDM 先未来图后动作，后者的专家可见前置图像表示。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref21">[21]</a><a href="datasets.html#ref22">[22]</a></sup></td><td data-col="D07 的方案">目标方案只向动作解码器提供 Action Query 读出的上下文特征，另接状态和流匹配输入。前置模型预测可见，真实动作标签与未来图像隔离。</td></tr>
-</tbody></table>
-<p><b>预训练与后训练要分开解释。</b> A2 表 6 在相同下游历史条件下比较 2B 模型预训练有无历史，RMBench 均值分别为 64.70% 和 47.69%。该表按十个设置等权，4B 的 86.70% 也属此口径。D07 的<a href="dexjoco.html#rm">九任务复测</a>独立列出。仅在后训练加历史，结论也限于后训练。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref34">[34]</a><a href="datasets.html#ref35">[35]</a></sup></p>
-<p><b>同一权重，并非每个任务都因文字受益。</b> A2 图 9 在预训练见过的 ARX-ACONE 与 ARX-LIFT2 上评测，未做目标任务微调。作者报告审计了任务、指令、操作顺序与摆位，多数测试物体是新的。下表仅列 A2 原文结果。<sup><a href="datasets.html#ref16">[16]</a></sup></p>
-<table><thead><tr><th scope="col">A2 真机任务</th><th scope="col">开文字 / 关文字</th><th scope="col">论文指标</th></tr></thead><tbody><tr><td data-col="A2 真机任务">按指令选物</td><td data-col="开文字 / 关文字">85.7% / 47.6%</td><td data-col="论文指标">抓取成功率，7 个目标 × 3 种布局。</td></tr><tr><td data-col="A2 真机任务">叠杯</td><td data-col="开文字 / 关文字">85.0% / 68.3%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr><tr><td data-col="A2 真机任务">倒液</td><td data-col="开文字 / 关文字">82.2% / 91.1%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr><tr><td data-col="A2 真机任务">制作三明治</td><td data-col="开文字 / 关文字">70.0% / 10.0%</td><td data-col="论文指标">平均步骤完成率，15 次。</td></tr></tbody></table>
-<p class="fine">后三项计平均步骤完成率，无法据此换算整单成功率。A2 图 14 在单张 RTX 5090 上报告每段动作推理耗时，开文字为 764.5 ms，跳过文字为 128.6 ms。D07 另测自有硬件上从观测就绪到首条可执行动作的延迟。<sup><a href="datasets.html#ref16">[16]</a></sup></p>
-</section>
-<section id="s7-2"><span class="kicker">8.2　/　Ora</span><h2>一个动作回合怎样变成双臂轨迹？</h2>
-<p>Ora 在同一条长序列里交错组织新观测、推理与动作。下面追踪公开的双臂 Rot6D 配置，将输入协议、动作表示、加速机制分开核对。</p>
-<ol>
-<li><b>采集。</b> 指令与顶视、左腕、右腕图像共同提供上下文。双臂绝对末端状态共 20 维，每侧为位置 3 维、旋转 6 维和夹爪 1 维。<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref9">[9]</a></sup></li>
-<li><b>路由。</b> TRT-LLM 端依据首个生成 token 区分推理文本、动作，或配置允许的任务结束。动作分支逐槽检查合法码。历史保留另由回合和片段边界管理。<sup><a href="datasets.html#ref10">[10]</a><a href="datasets.html#ref11">[11]</a></sup></li>
-<li><b>还原动作。</b> 公开的 FSQ 编解码器用 5 个离散码表示一段动作，码表大小为 4,096。解码器把整段码还原为 5 × 20 的归一化动作。每侧的平移和旋转均相对观测时实测末端位姿，另有夹爪命令。<sup><a href="datasets.html#ref9">[9]</a><a href="datasets.html#ref13">[13]</a><a href="datasets.html#ref44">[44]</a></sup></li>
-<li><b>加速与执行。</b> DFlash2 可成块提出候选 token，策略模型验证。五个轨迹点按 30 Hz 执行，覆盖约 167 ms。30 Hz 描述动作点频率，不能由此推算每秒完成多少次完整推理。<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref15">[15]</a></sup></li>
-</ol>
-<p><b>D07 比较的是动作表示与条件路径。</b> 在完成模板要求的自回归文本后，运行器一次插入一组已知 Query。主干计算对应隐藏态，连续动作头据此解码。推测解码和并行 Query 针对不同环节，不能由设计推断哪种方案更快。</p>
-<p class="fine">截至 2026 年 12 月 21 日核对时，Ora 官方 README 仍将技术报告列为待发布。文中的 9B 模型和 1M token 窗口来自项目说明。Playground 的 FP8 预设为 131,072 token。标称容量、部署上限与实际有效长度须分开记录。本文仅据公开说明与代码描述其接口。<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref15">[15]</a></sup></p>
-</section>
-<section id="s7-3"><span class="kicker">8.3　/　策略与调度</span><h2>谁决定下一轮需要什么？</h2>
-<table><thead><tr><th scope="col">方向</th><th scope="col">如何组织下一轮</th><th scope="col">主要验证</th></tr></thead><tbody>
-<tr><td data-col="方向">Ora<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref10">[10]</a></sup></td><td data-col="如何组织下一轮">在持续交互中依靠模型生成的起始 token 路由文本或动作。</td><td data-col="主要验证">持续交互任务表现与执行时延。</td></tr>
-<tr><td data-col="方向">SageVLA-D07</td><td data-col="如何组织下一轮">调用方从预登记集合选模板和参数。允许换轮时改变选择。GPT 只能选白名单，不能注入目标、答案、策略或真值坐标。</td><td data-col="主要验证">与全局固定配置比较闭环收益，另测等价重排和未见组合。模型自主选择列为扩展。</td></tr>
-<tr><td data-col="方向">Dhow S1<sup><a href="datasets.html#ref2">[2]</a></sup></td><td data-col="如何组织下一轮">Sys2 设计可执行的取数程序，Harness 根据现场需要获取并组织信息。</td><td data-col="主要验证">动态补充求解条件对跨场景执行的作用。</td></tr>
-</tbody></table>
-<p><b>项目边界。</b> D0 提供分层控制和连续臂手动作的基础。D05 研究手内操作时腕力与指尖力的互补。D07 第一阶段只研究 Sys1，关闭力觉 Sys0。Dhow S1 是另一条项目线，名称中的 S1 与 D0 的 System 1 含义不同。<sup><a href="datasets.html#ref2">[2]</a><a href="datasets.html#ref3">[3]</a></sup></p>
-</section>
-<section id="decoders"><span class="kicker">8.4　/　共享主干与专用解码</span><h2>从完整前缀到 Query 读出，沿用了哪些设计？</h2>
-<table><thead><tr><th scope="col">技术来源</th><th scope="col">原文与源码能确认什么</th><th scope="col">D07 如何检验</th></tr></thead><tbody>
-<tr><td data-col="技术来源">D0 · System 1<sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref4">[4]</a><a href="datasets.html#ref24">[24]</a></sup></td><td data-col="原文与源码能确认什么">公开动作分支排除目标动作 token，在全注意力层建立前缀 K/V，连续专家结合状态与噪声动作解码。论文联合训练配方与该分支默认设置需分开记录。</td><td data-col="D07 如何检验">A0 保留完整前缀，A1 增加动作请求标记，A1b 再混入标记隐藏态。R1 改用并行 Query 特征，动作专家不再直读全前缀。</td></tr>
-<tr><td data-col="技术来源">VisionLLM v2 · Super Link<sup><a href="datasets.html#ref38">[38]</a><a href="datasets.html#ref39">[39]</a></sup></td><td data-col="原文与源码能确认什么">§3.2 由语言模型输出路由标记，随后插入任务专用的可学习 Query，投影末层隐藏态给对应视觉解码器。表 5 比较 Query 数，附表 A9 对比直接读标记。</td><td data-col="D07 如何检验">运行器按模板插入标记和 Query。仅 Action、Video 各加一个专用头。文本、任务与运动推理、VQA、框和点坐标统一由原语言层自回归生成。</td></tr>
-<tr><td data-col="技术来源">OpenVLA-OFT<sup><a href="datasets.html#ref40">[40]</a><a href="datasets.html#ref41">[41]</a><a href="datasets.html#ref42">[42]</a></sup></td><td data-col="原文与源码能确认什么">§IV-B 展示空动作位并行解码与动作分块。公开回归路径置零动作嵌入，收集末层隐藏态，按时间步重排后用 MLP 做连续回归。</td><td data-col="D07 如何检验">首版用可学习的 Query 表征条件，再做动作流匹配。比较成功率、训练成本、显存和闭环延迟，独立报告动作头迭代耗时。</td></tr>
-</tbody></table>
-<p>专用 Query、动作分块与并行解码都有先例。D07 要检验的是，在共享多轮上下文时，这种读出能否保留当前任务所需的证据。已知 Query 可以一起计算，依赖前序预测的动作必须等这些条件就绪。Foresight 中动作读取前置 Video Query 表征，真实未来观测只作标签。<a href="method.html#architecture">查看结构图</a> · <a href="implementation.html#mask">核对可见性</a></p>
-</section>
-<section id="s7-4"><span class="kicker">8.5　/　实验设计参考</span><h2>哪些信息值得保留，哪些推理值得执行？</h2>
-<p><b>任务与运动。</b> π1 的任务级推理用观测核对上个子任务和当前进度，再选新目标。运动级推理描述接触与空间关系、接下来几秒的状态变化和达成它的动作。图 9 中，模型先考虑把平放的量角器滑到桌缘，方便抓取。这里根据论文的两级推理说明设计短文本监督，未核实可直接迁移的 π1 训练实现。<sup><a href="datasets.html#ref32">[32]</a></sup></p>
-<p>在 D07 的<a href="training.html#s3-4">运动标注</a>中，把“要取哪张卡”与“朝缺口推至露边再捏取”分开。分别开关 Task 和 Motion，控制观测条件和输出成本。除检查方向与接触点，还要看闭环成功。仅给正确文字是离线上界。<a href="ablation.html#s5-5">检查字段是否真的改变决策</a></p>
-<p><b>何时推理。</b> AWARE（<i>Think Less, Act Better</i>，§III）在离线示教上让冻结的完整推理策略评估多种字段子集，包含全保留和全省略。依据解码动作与示教动作的 L1 误差选择，误差相同时优先短路径。再用动作分布和隐藏态做一致性蒸馏，让学生根据状态生成所需字段。<sup><a href="datasets.html#ref36">[36]</a><a href="datasets.html#ref43">[43]</a></sup></p>
-<p>D07 首先考察按任务选取整套观测与输出配置的价值。后续再比较按步骤切换、GPT 选择和策略自主选择。所有在线选择器共享可见条件，禁止读取示教动作或事后结果。分别记录请求类型错误率、有效动作率和端到端延迟。</p>
-<p><b>关键历史与空间定位。</b> SimpleMemVLA 在 PickXtimes 中比较遮掉一次操作和遮掉等长无事件片段的影响。ECoT 用子任务、框及末端位置等字段约束动作。D07 的<a href="dexjoco.html#s4-2">夹钳诊断</a>固定当前状态，替换真实开合历史，再独立改变局部图。关键帧只从当时已到达的观测选取。<sup><a href="datasets.html#ref25">[25]</a><a href="datasets.html#ref27">[27]</a></sup></p>
-<p><b>视觉前瞻。</b> ForeAct 以设想的未来观测与子任务描述引导策略。D07 先测未来特征辅助监督，再让动作读取预测表征。生成图像再编码是额外扩展，单列推理耗时。<sup><a href="datasets.html#ref12">[12]</a></sup></p>
-<p><b>接触反馈。</b> ForceVLA2 §3.1–3.2 以力觉提示支持长时任务理解，同时将力观测传给动作专家用于短时力位控制。D07 只把传感窗口中的事实写为可选文本。<a href="real.html#contact">独立海绵诊断</a>比较读数、趋势及单一来源。真机主表关闭这两类额外文本。<sup><a href="datasets.html#ref37">[37]</a></sup></p>
-</section>
-<section id="s7-5"><span class="kicker">8.6　/　真机任务依据</span><h2>八项真机任务怎样改编？</h2>
-<table><thead><tr><th scope="col">设计来源</th><th scope="col">D07 的实验改动</th></tr></thead><tbody>
-<tr><td data-col="设计来源">CLIPort 与 A2<sup><a href="datasets.html#ref28">[28]</a><a href="datasets.html#ref16">[16]</a></sup></td><td data-col="D07 的实验改动"><a href="real.html#T01">T01</a> 保留可见物体和盘，留出物体与盘色配对。<a href="real.html#T05">T05</a> 用软片替代食材，留出完整排列，按整单成功计分。</td></tr>
-<tr><td data-col="设计来源">HALO 与 MemoryVLA<sup><a href="datasets.html#ref29">[29]</a><a href="datasets.html#ref31">[31]</a></sup></td><td data-col="D07 的实验改动"><a href="real.html#T02">T02</a> 比较样卡保留与撤走。<a href="real.html#T04">T04</a> 借鉴 Store N Objects，人先投入一或两枚白块，机器人补足三枚后再投绿块。</td></tr>
-<tr><td data-col="设计来源">Ora、Inner Monologue 与 DTU-Bench<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref30">[30]</a><a href="datasets.html#ref26">[26]</a></sup></td><td data-col="D07 的实验改动"><a href="real.html#T03">T03</a> 在物体离桌 3 cm 时更新指令，对照从一开始就给新目标和中途重申旧目标。</td></tr>
-<tr><td data-col="设计来源">D0 与 ActiveVLA<sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref33">[33]</a></sup></td><td data-col="D07 的实验改动"><a href="real.html#T06">T06</a> 在插管中加入小字选孔。ActiveVLA 研究主动视角和三维放大，这里只裁同源图像的整块编号区，分报选孔与插入。</td></tr>
-<tr><td data-col="设计来源">π1 与 ECoT<sup><a href="datasets.html#ref32">[32]</a><a href="datasets.html#ref27">[27]</a></sup></td><td data-col="D07 的实验改动"><a href="real.html#T07">T07</a> 用托台缺口控制推向。<a href="real.html#joint">T08</a> 从四格中留出撤卡与平放同时出现的条件，测记忆与推卡能否配合。</td></tr>
-</tbody></table>
-<p class="fine">这些任务的道具、组合划分和计分规则属于 D07 研究设计。上述论文成绩不能直接填入<a href="experiments.html#table1">真机主表</a>。D07 结果均待测。</p>
-</section>
-<nav class="pages" aria-label="相邻章节"><a href="real.html">← 真机实验</a><a href="datasets.html">资源与下载 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.5</time></footer>
-</article></div></main>
-<script src="../nav.js"></script>
-<script src="d07.js?v=5"></script>
-</body></html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>D07 · 章节已迁移</title>
+<link rel="canonical" href="index.html#position"></head>
+<body><p><a href="index.html#position">前往新版 D07 对应章节 →</a></p>
+<script>
+const destinations = new Map(Object.entries({
+  "main": "index.html#position",
+  "boundary": "index.html#position",
+  "s7-1": "index.html#s7-1",
+  "s7-2": "index.html#s7-2",
+  "s7-3": "index.html#s7-3",
+  "decoders": "index.html#decoders",
+  "s7-4": "index.html#s7-4",
+  "s7-5": "experiments.html#s7-5"
+}))
+location.replace(destinations.get(location.hash.slice(1)) || "index.html#position")
+</script></body></html>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" lang="zh-CN" role="img" aria-labelledby="title desc">
 <title id="title">SageVLA-D07 多轮交互与专用解码</title>
-<desc id="desc">历史记录、新观测与有限模板输入共享 VLM。语言层自回归生成短判断、运动意图和坐标文本。按模板插入 Video Query 或 Action Query，读出主干特征，分别预测未来视觉特征与连续动作。前瞻模式下动作可读在先的视频查询。机器人实际执行的部分与观测反馈进入下一轮。</desc>
+<desc id="desc">历史记录、新观测与预定义模板输入共享 VLM。语言层自回归生成短判断、运动意图和坐标文本。按模板插入 Video Query 或 Action Query，读出主干特征，分别预测未来视觉特征与连续动作。前瞻模式下动作可读在先的视频查询。机器人实际执行的部分与观测反馈进入下一轮。</desc>
 <defs>
   <marker id="arrow" markerWidth="10" markerHeight="10" refX="8.5" refY="5" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#49637d"/></marker>
   <marker id="green" markerWidth="10" markerHeight="10" refX="8.5" refY="5" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#197367"/></marker>
@@ -23,12 +23,12 @@
   <rect x="452" y="65" width="372" height="143" rx="14" fill="#eff4fa" stroke="#c7d6e5"/>
   <rect x="851" y="65" width="317" height="143" rx="14" fill="#f5f4ef" stroke="#ded9cb"/>
   <text x="103" y="107" class="head">交互历史</text>
-  <text x="103" y="148">样卡、旧指令与模型预测</text>
+  <text x="103" y="148">历史图像、指令与预测</text>
   <text x="103" y="182">已执行动作与反馈</text>
   <text x="475" y="107" class="head">新增观测</text>
   <text x="475" y="148">当前图像、可选局部特写</text>
   <text x="475" y="182">指令修订、可选力触觉文本</text>
-  <text x="874" y="107" class="head">有限模板</text>
+  <text x="874" y="107" class="head">预定义模板</text>
   <text x="874" y="148">历史长度、模态开关</text>
   <text x="874" y="182">输出字段与顺序</text>
   <path d="M253 208v36" class="edge"/><path d="M638 208v36" class="edge"/><path d="M1009 208v36" class="edge"/>
@@ -78,10 +78,10 @@
 <g aria-label="执行与反馈">
   <rect x="80" y="734" width="1088" height="96" rx="14" fill="#eef3f8" stroke="#bfcede"/>
   <text x="1009" y="773" class="mid bold">机器人执行</text>
-  <text x="1009" y="807" class="mid">例如向缺口推卡</text>
+  <text x="1009" y="807" class="mid">下发部分动作段</text>
   <path d="M862 782h-99" class="edge"/>
   <text x="599" y="773" class="mid bold">物理环境反馈</text>
-  <text x="599" y="807" class="mid">例如卡边已露出</text>
+  <text x="599" y="807" class="mid">执行回执与新观测</text>
   <path d="M435 782h-70" class="edge"/>
   <text x="218" y="773" class="mid bold">进入第 t + 1 轮</text>
   <text x="218" y="807" class="mid">动作只回填执行段</text>

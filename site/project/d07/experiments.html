@@ -2,57 +2,58 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="Table 1 真机主表，以及多轮、配置和组合泛化的核心比较。">
-<title>实验与主对比 · SageVLA-D07 · Dhow</title>
+<meta name="description" content="真机主表比较完整策略。仿真把多轮建模、上下文利用、配置收益与组合泛化分开验证。所有 D07 结果均为待测，已有论文数字仅作协议对照。">
+<title>实验设计与消融 · SageVLA-D07 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
-<link rel="stylesheet" href="d07.css?v=5">
+<link rel="stylesheet" href="d07.css?v=6">
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
 <main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>目录　/　05　实验与主对比</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
-<a href="index.html">00　研究总览</a>
-<a href="intro.html">01　研究动机</a>
-<a href="method.html">02　模型架构与模板</a>
-<a href="training.html">03　数据与训练</a>
-<a href="implementation.html">04　工程实现</a>
-<a href="experiments.html" aria-current="page">05　实验与主对比</a>
-<a class="sub" href="#table1">真机主表</a>
-<a class="sub" href="#h1">H1·多轮交互</a>
-<a class="sub" href="#h2">H2·配置收益</a>
-<a class="sub" href="#h3">H3·组合泛化</a>
-<a href="dexjoco.html">06　仿真基准</a>
-<a href="ablation.html">06b　消融与成本</a>
-<a href="real.html">07　真机实验</a>
-<a href="papers.html">08　相关工作</a>
-<a href="datasets.html">09　资源与下载</a>
-</nav></details>
-<article><span class="kicker">05　/　EXPERIMENTS　·　SageVLA-D07</span>
-<h1>真机比较完整策略，仿真检验多轮与配置收益</h1>
-<p class="intro">先看机器人能否完成整项任务。再问它是否用到了交互历史，以及同一组权重能否按任务选到更合适的配置。最后单独检查未见组合。以下均为实验设计，D07 结果待测。</p>
-<div class="quick"><a href="#table1">Table 1 真机主表</a><a href="#h1">H1 多轮交互</a><a href="#h2">H2 配置主结果</a><a href="#h3">H3 组合泛化</a></div>
-
-<section id="table1"><span class="kicker">TABLE 1　/　REAL-WORLD MAIN RESULTS</span>
+<details class="side" open><summary>目录　/　04　实验设计与消融</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
+<a href="index.html">00　研究总体设计</a>
+<a href="method.html">01　模型详细设计</a>
+<a href="datasets.html">02　数据组织</a>
+<a href="training.html">03　训练范式</a>
+<a href="experiments.html" aria-current="page">04　实验设计与消融</a>
+<a class="sub" href="#table1">表 1 · 真机主对比</a>
+<a class="sub" href="#h1">表 2 · 多轮建模</a>
+<a class="sub" href="#context">表 3 · 上下文利用</a>
+<a class="sub" href="#h2">表 4 · 配置收益</a>
+<a class="sub" href="#h3">表 5 · 组合泛化</a>
+<a class="sub" href="#readout">表 6 · 解码器</a>
+<a class="sub" href="#s5-6">结论边界</a>
+<a class="sub" href="#sys2">Sys2 扩展</a>
+<a class="sub" href="#tasks">真机操作手册</a>
+<a class="sub" href="#protocol">仿真主表</a>
+<a class="sub" href="#config">补充消融</a>
+<a href="todo.html">05　TODO List</a>
+</nav></details><article class="ch4">
+<span class="kicker">04　实验设计与消融　/　EXPERIMENTS</span>
+<h1>实验设计与消融</h1>
+<p class="intro">真机主表比较完整策略。仿真把多轮建模、上下文利用、配置收益与组合泛化分开验证。所有 D07 结果均为待测，已有论文数字仅作协议对照。</p>
+<div class="quick"><a href="#tasks">八项真机任务</a><a href="#h2">主要检验</a><a href="#s5-1">训练消融矩阵</a><a href="datasets.html#trials">清单与计分工具</a></div>
+<section id="table1"><span class="kicker">TABLE 1　/　真机主对比</span>
 <h2>同一台机器人，八项闭环成功率</h2>
 <p>每行代表一套完整策略。首轮统一关闭额外力觉与触觉文本，使用相同的常规底层控制，不接入力觉 Sys0。各方法共享原始相机流、可用状态、下游示教、机器人、测试布局和时限，保留各自的历史与视觉接口。</p>
-<div class="d07scroll" tabindex="0" role="region" aria-label="表 1 真机跨方法比较"><table class="d07num" aria-label="表 1 真机跨方法比较"><thead><tr><th scope="col">方法</th><th scope="col"><a href="real.html#T01" title="未见配对">T01</a></th><th scope="col"><a href="real.html#T02" title="撤卡记物">T02</a></th><th scope="col"><a href="real.html#T03" title="途中改令">T03</a></th><th scope="col"><a href="real.html#T04" title="接力计数">T04</a></th><th scope="col"><a href="real.html#T05" title="新顺序">T05</a></th><th scope="col"><a href="real.html#T06" title="按编号插管">T06</a></th><th scope="col"><a href="real.html#T07" title="推卡取件">T07</a></th><th scope="col"><a href="real.html#T08" title="记忆与推卡">T08</a></th><th scope="col">均值 ↑</th><th scope="col">P95 ↓</th></tr></thead><tbody><tr><td data-col="方法">π0.5</td><td data-col="T01">待测</td><td data-col="T02">待测</td><td data-col="T03">待测</td><td data-col="T04">待测</td><td data-col="T05">待测</td><td data-col="T06">待测</td><td data-col="T07">待测</td><td data-col="T08">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
+<div class="d07scroll" tabindex="0" role="region" aria-label="表 1 真机跨方法比较"><table class="d07num" aria-label="表 1 真机跨方法比较"><thead><tr><th scope="col">方法</th><th scope="col"><a href="experiments.html#T01" title="未见配对">T01</a></th><th scope="col"><a href="experiments.html#T02" title="撤卡记物">T02</a></th><th scope="col"><a href="experiments.html#T03" title="途中改令">T03</a></th><th scope="col"><a href="experiments.html#T04" title="接力计数">T04</a></th><th scope="col"><a href="experiments.html#T05" title="新顺序">T05</a></th><th scope="col"><a href="experiments.html#T06" title="按编号插管">T06</a></th><th scope="col"><a href="experiments.html#T07" title="推卡取件">T07</a></th><th scope="col"><a href="experiments.html#T08" title="记忆与推卡">T08</a></th><th scope="col">均值 ↑</th><th scope="col">P95 ↓</th></tr></thead><tbody><tr><td data-col="方法">π0.5</td><td data-col="T01">待测</td><td data-col="T02">待测</td><td data-col="T03">待测</td><td data-col="T04">待测</td><td data-col="T05">待测</td><td data-col="T06">待测</td><td data-col="T07">待测</td><td data-col="T08">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
 <tr><td data-col="方法">SageVLA-D0</td><td data-col="T01">待测</td><td data-col="T02">待测</td><td data-col="T03">待测</td><td data-col="T04">待测</td><td data-col="T05">待测</td><td data-col="T06">待测</td><td data-col="T07">待测</td><td data-col="T08">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
 <tr><td data-col="方法">MemoryVLA</td><td data-col="T01">待测</td><td data-col="T02">待测</td><td data-col="T03">待测</td><td data-col="T04">待测</td><td data-col="T05">待测</td><td data-col="T06">待测</td><td data-col="T07">待测</td><td data-col="T08">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
 <tr><td data-col="方法">SageVLA-A2</td><td data-col="T01">待测</td><td data-col="T02">待测</td><td data-col="T03">待测</td><td data-col="T04">待测</td><td data-col="T05">待测</td><td data-col="T06">待测</td><td data-col="T07">待测</td><td data-col="T08">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
 <tr><td data-col="方法"><strong class="ours">SageVLA-D07</strong></td><td data-col="T01">待测</td><td data-col="T02">待测</td><td data-col="T03">待测</td><td data-col="T04">待测</td><td data-col="T05">待测</td><td data-col="T06">待测</td><td data-col="T07">待测</td><td data-col="T08">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr></tbody></table></div>
 <p class="fine">点击列名查看任务。前八列为完整成功率（%），均值按八项等权计算，缺项不报总均值。P95 从观测就绪计至首条可执行动作，单位为毫秒。按 416 个主项试次汇总首动作延迟，缺测则报告覆盖率并留空。窄屏可横滑。</p>
-<p><b>D07 只登记一套主表配置。</b>建议八项统一用长历史 16 帧与 Full（任务判断 → 运动策略 → 动作），关闭 Crop，对应<a href="ablation.html#budget">预算 D 组</a>。建议在训练划分内按回合划出离线验证子集选型，锁定步数后可用全部示教重训一次。跨方法统一这一规则。真机主表预先固定模板编号、历史轮数、步距、视角和时限，不额外安排多任务真机开发试次。在 T07 先导检查时间窗能覆盖 1 秒展示和 2 秒等待，例如在单路 4 Hz 历史候选流上设 <code>history_stride=1</code>，16 帧覆盖约 4 秒。确认轮数截断后线索仍在，在 T04 先导另查 4 秒交接期内的投放事件能否全部入窗。正式测试记录实际覆盖率。T08 不参与选型。</p>
-<p>按任务配置与 GPT 选择只进入<a href="#h2">仿真配置主表</a>。各方法注明规模、额外监督、末端适配、控制频率及动作头或历史模块改动。Ora 和 π1 完成同本体同协议适配后再纳入。T06 整块编号区的同源裁剪、等信息与等预算对照<a href="ablation.html#fair">另测</a>。主表的系统差异不能单独归因于架构。</p>
+<p>建议 D07 八项统一用 16 帧历史和 Full，关闭特写。每策略正式评测 788 次，其中 416 次计入主表，372 次作为条件对照。</p><details class="deep"><summary>主表配置、观测权限与时窗校验</summary><div><p><b>D07 只登记一套主表配置。</b>建议八项统一用长历史 16 帧与 Full（任务判断 → 运动策略 → 动作），关闭 Crop，对应<a href="experiments.html#budget">预算 D 组</a>。建议在训练划分内按回合划出离线验证子集选型，锁定步数后可用全部示教重训一次。跨方法统一这一规则。真机主表预先固定模板编号、历史轮数、步距、视角和时限，不额外安排多任务真机开发试次。在 T07 先导检查时间窗能覆盖 1 秒展示和 2 秒等待，例如在单路 4 Hz 历史候选流上设 <code>history_stride=1</code>，16 帧覆盖约 4 秒。确认轮数截断后线索仍在，在 T04 先导另查 4 秒交接期内的投放事件能否全部入窗。正式测试记录实际覆盖率。T08 不参与选型。</p>
+<p><a href="#h2">按任务配置</a>在仿真中比较。<a href="#sys2">GPT 调度</a>独立评测。各方法注明规模、额外监督、末端适配、控制频率及动作头或历史模块改动。Ora 和 π1 完成同本体同协议适配后再纳入。T06 整块编号区的同源裁剪、等信息与等预算对照<a href="experiments.html#fair">另测</a>。主表的系统差异不能单独归因于架构。</p>
+</div></details>
 <details class="abstract"><summary>怎样从 788 行正式清单得到主表与区间？</summary>
 <p>每个策略、检查点和种子各用一份<a href="datasets.html#trials">空白清单</a>。首轮预算为 62 次先导、472 条示教、每策略 788 次正式评测。原 Z1 的 60 次开发另列。仅在正式表中筛选“主指标”为 1 的记录，按“成功01”求每项均值。分母依次为 120、120、12、32、32、36、32、32，合计 416。另报 372 次对照。无动作和超时计失败，未返回动作的调用单列超时率，不能当作零延迟。</p>
 <p>建议按任务族分层，对方法共用的布局成组配对重采样 5,000 次，报告差值的 95% 区间。T01/T02 同抽 30 个 L 布局，T07/T08 同抽 8 个 K 布局并带上两个出口和两张样卡。T03、T04、T06 分别按 U、N、R 组抽样。T05 按新顺序分层重抽试次，已见对照独立汇总。T03 仅 12 次改令，作探索性估计。逐项给出相对各同协议基线的差值，报告相对最高基线的宏平均差时，每次重抽也取基线最高值。区间只反映当前任务和布局抽样。</p></details>
-<div class="quick"><a href="real.html#s6-2">采集、计分与预算 →</a><a href="dexjoco.html#rm">Table 2 · RMBench</a><a href="dexjoco.html#dx">Table 3 · DexJoCo</a></div>
+<div class="quick"><a href="experiments.html#s6-2">采集、计分与预算 →</a><a href="experiments.html#rm">表 S1 · RMBench</a><a href="experiments.html#dx">表 S2 · DexJoCo</a></div>
 </section>
-
-<section id="h1"><span class="kicker">H1　/　MULTI-TURN INTERACTION MODELING</span>
-<h2>同样看到过去，记住交互过程还有用吗？</h2>
+<section id="h1"><span class="kicker">TABLE 2　/　H1 · 多轮建模</span>
+<h2>增益来自历史内容、交互组织还是逐轮监督？</h2>
 <p>在 DexJoCo 受控扩展中，比较完整多轮 G 与视频历史 B。两者使用相同的取帧规则，闭环分叉后各自读取真实画面。再分开看多读信息、逐轮组织和监督方式各自带来的变化。所有组都能读取当前有效指令、图像和状态，一律采用 Full 输出路径，生成当前判断和运动策略后解码动作。</p>
 <div class="d07scroll" tabindex="0" role="region" aria-label="多轮交互的输入和监督对照"><table class="d07num" aria-label="多轮交互的输入和监督对照"><thead><tr><th scope="col">组别</th><th scope="col">可用历史</th><th scope="col">监督轮</th><th scope="col">记忆 ↑</th><th scope="col">恢复 ↑</th><th scope="col">长程 ↑</th></tr></thead>
 <tbody><tr><td data-col="组别">A · 当前帧</td><td data-col="可用历史">无</td><td data-col="监督轮">末轮</td><td data-col="记忆 ↑">待测</td><td data-col="恢复 ↑">待测</td><td data-col="长程 ↑">待测</td></tr>
@@ -64,9 +65,9 @@
 <tr><td data-col="组别">X · 展平对照</td><td data-col="可用历史">与 F 等信息，单轮展平</td><td data-col="监督轮">末轮</td><td data-col="记忆 ↑">待测</td><td data-col="恢复 ↑">待测</td><td data-col="长程 ↑">待测</td></tr>
 <tr><td data-col="组别"><strong class="ours">G · 逐轮监督</strong></td><td data-col="可用历史">与 F 相同的交错输入</td><td data-col="监督轮">所有有效轮</td><td data-col="记忆 ↑">待测</td><td data-col="恢复 ↑">待测</td><td data-col="长程 ↑">待测</td></tr></tbody></table></div>
 <p class="fine">三列结果均为闭环成功率（%），分别报告相对 B 的配对差和区间。成对计数正确率、正常分支成功率、首个非法步骤和真实耗时另列。三个扩展不并入标准榜单。</p>
-<h3>固定起点和判据</h3>
+<p>G 与 B 比较完整方案和视频历史。F 与 X 使用同一批证据，只改变组织方式。G 与 F 使用相同前缀，只改变监督位置。</p><details class="deep"><summary>展开三项任务的起点、成功判据与逐组控制变量</summary><div><h3>固定起点和判据</h3>
 <ul>
-<li><b>记忆 · Pinch Tongs。</b>从<a href="dexjoco.html#s4-2">两次和三次夹合</a>的真实历史继续，目标均为恰好三次。两支回到同样的张开状态，一支应再夹一次，另一支应保持。用物理闭合事件判分，隐藏计数器。</li>
+<li><b>记忆 · Pinch Tongs。</b>从<a href="experiments.html#s4-2">两次和三次夹合</a>的真实历史继续，目标均为恰好三次。两支回到同样的张开状态，一支应再夹一次，另一支应保持。用物理闭合事件判分，隐藏计数器。</li>
 <li><b>失败恢复 · Pick Bucket。</b>从同一段持盒记录分叉，正常支继续投放，扰动支由仿真器提前松脱，使盒落回可达桌面。两支都从扰动结束后的快照接管，保留真实观测和执行回读，隐藏干预标志。表中报扰动支在固定时限内重新入桶并提桶成功的比例。不能恢复的初态在评测前按统一可达性规则剔除并报告。</li>
 <li><b>长程 · Bimanual Hanoi。</b>同一初态从头运行，按环境终局判据计整单成功。另报首个非法转移、合法步骤数和随轮次累积的失败率。</li>
 </ul>
@@ -74,11 +75,21 @@
 <p>历史组共享上限 16 帧、时间跨度和采样时刻。历史预测只用当时自行生成的任务、运动文本等输出。已执行动作只记实际下发并完成的部分，反馈取执行后的本体状态等实测值。所有策略都看到当前有效指令，另有指令修订时在等信息对照中保留相同的修订记录。预录段逐轮重放生成预测，接管后用各策略自己的历史。仿真计数和成功位仅供判分。</p>
 <p>建议从同一初始化分组训练，固定原始轨迹、有效决策点、训练更新与测试种子。B−A 测视觉历史，C−B 测历史预测，E−D 和 F−E 分别增加实际执行与反馈。D−C 在相同历史预测字段下对比多轮与展平。F 与展平组 X 提供相同字段、时间与来源，X 把各字段按类型汇成一个带时间戳的请求，F 按轮交错。补充在同一回放上固定预测内容的对照，检查序列组织本身的影响。</p>
 <p><b>G−F 比监督。</b>G 在一个因果窗口监督所有有效轮，F 把同一批端点逐一截成末轮。匹配有效监督总权重、前缀、预测缓存与噪声。若可见计算完全相同，关闭随机失活后梯度应近似一致，先检查掩码。再按相同算力比较自然采样的末轮和逐轮训练，记录覆盖端点数、吞吐、显存和闭环表现。不能把多看了标签直接解释为多轮推理更强。</p>
+</div></details>
 </section>
-
-<section id="h2"><span class="kicker">H2　/　CONFIGURABLE MANIPULATION　·　核心结果</span>
-<h2>同一套权重，按任务选配置能否超过全局固定？</h2>
-<p>使用一个覆盖所有候选配置的 DexJoCo 扩展检查点，逐格运行闭环。五列依次为基础取放（盒入桶）、历史计数（目标固定，进度未知）、局部读数（目标在小标签上，进度已给）、运动（放盒后还要提桶）、联合（标签给目标，历史给进度）。其中历史、局部和联合三类使用相同的开合事件判据，详见<a href="ablation.html#reason-sim">交叉诊断</a>。局部组的进度由实验者在决策前通过预设外部提示给出，同一初态各候选收到相同提示。禁止从在线裁判计数器、成功位或后续轨迹生成文字。H1、标准任务和 H2 联合组都不给这条提示。上述 H2 已知条件可以用于训练，H3 的仿真留出实验从未见相应组合的初始化独立训练。</p>
+<section id="context"><span class="kicker">TABLE 3　/　H1 · 上下文利用</span><h2>当前观测相同时，关键证据能否改变动作？</h2>
+<p>先在固定决策点回放，再从匹配的初态跑完整闭环。冻结权重和输出模板。以夹合计数、目标回指、改令和失败恢复为诊断。只对能保持当前画面和本体状态一致的分支做严格配对，记录实际差异。不可匹配的恢复任务单列。</p><div class="d07scroll" tabindex="0" role="region" aria-label="输入干预对照表"><table class="d07num"><thead><tr><th scope="col">输入干预</th><th scope="col">判据</th><th scope="col">任务成功率 ↑</th><th scope="col">成对正确率 ↑</th><th scope="col">P95 ↓</th></tr></thead><tbody>
+<tr><td data-col="输入干预">仅当前观测</td><td data-col="判据">无额外证据的基线</td><td data-col="任务成功率 ↑">待测</td><td data-col="成对正确率 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
+<tr><td data-col="输入干预">加入正确线索</td><td data-col="判据">相对基线的增益</td><td data-col="任务成功率 ↑">待测</td><td data-col="成对正确率 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
+<tr><td data-col="输入干预">等长无关信息</td><td data-col="判据">同预算下的干扰</td><td data-col="任务成功率 ↑">待测</td><td data-col="成对正确率 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
+<tr><td data-col="输入干预">等价表达</td><td data-col="判据">两侧均正确且决策一致</td><td data-col="任务成功率 ↑">待测</td><td data-col="成对正确率 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
+<tr><td data-col="输入干预">改变关键证据</td><td data-col="判据">正确决策随分支改变</td><td data-col="任务成功率 ↑">待测</td><td data-col="成对正确率 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
+<tr><td data-col="输入干预">移除唯一线索</td><td data-col="判据">仅作缺失诊断，不据此训练</td><td data-col="任务成功率 ↑">待测</td><td data-col="成对正确率 ↑">待测</td><td data-col="P95 ↓">待测</td></tr></tbody></table></div><p>一对必须两支都成功才得 1。更换计数、目标或生效指令时，同步更换分支判据。错误历史与真实状态冲突的样本另报退化率。按任务和布局配对，报告成功率差、95% 区间和输入 token 数。仅提高动作变化率不能说明利用正确。</p><div class="quick"><a href="#history">交互演示 · 夹钳计数</a><a href="#s4-3">成对计分</a><a href="#s5-2">历史干预细则</a></div>
+</section>
+<section id="h2"><span class="kicker">TABLE 4　/　H2 · 主要检验</span>
+<h2>同一权重，按任务配置能否超过最佳全局固定配置？</h2>
+<p>同一个 DexJoCo 扩展检查点运行九种配置。短历史为 4 帧，长历史为 16 帧。最后两行使用开发集选定的映射，在独立测试布局上比较。</p><details class="deep"><summary>五个任务的线索与信息权限</summary><div><p>使用一个覆盖所有候选配置的 DexJoCo 扩展检查点，逐格运行闭环。五列依次为基础取放（盒入桶）、历史计数（目标固定，进度未知）、局部读数（目标在小标签上，进度已给）、运动（放盒后还要提桶）、联合（标签给目标，历史给进度）。其中历史、局部和联合三类使用相同的开合事件判据，详见<a href="experiments.html#reason-sim">交叉诊断</a>。局部组的进度由实验者在决策前通过预设外部提示给出，同一初态各候选收到相同提示。禁止从在线裁判计数器、成功位或后续轨迹生成文字。H1、标准任务和 H2 联合组都不给这条提示。上述 H2 已知条件可以用于训练，H3 的仿真留出实验从未见相应组合的初始化独立训练。</p>
+</div></details>
 <div class="d07scroll" tabindex="0" role="region" aria-label="相同模型权重下的配置主结果"><table class="d07num" aria-label="相同模型权重下的配置主结果"><thead><tr><th scope="col">候选或规则</th><th scope="col">历史</th><th scope="col">特写</th><th scope="col">输出模板</th><th scope="col">基础</th><th scope="col">历史计数</th><th scope="col">局部</th><th scope="col">运动</th><th scope="col">联合</th><th scope="col">均值 ↑</th><th scope="col">P95 ↓</th></tr></thead>
 <tbody><tr><td data-col="候选或规则">Direct</td><td data-col="历史">短</td><td data-col="特写">关</td><td data-col="输出模板">Direct</td><td data-col="基础">待测</td><td data-col="历史计数">待测</td><td data-col="局部">待测</td><td data-col="运动">待测</td><td data-col="联合">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
 <tr><td data-col="候选或规则">History</td><td data-col="历史">长</td><td data-col="特写">关</td><td data-col="输出模板">Direct</td><td data-col="基础">待测</td><td data-col="历史计数">待测</td><td data-col="局部">待测</td><td data-col="运动">待测</td><td data-col="联合">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
@@ -91,9 +102,9 @@
 <tr><td data-col="候选或规则">长历史、特写与 Full</td><td data-col="历史">长</td><td data-col="特写">开</td><td data-col="输出模板">Full</td><td data-col="基础">待测</td><td data-col="历史计数">待测</td><td data-col="局部">待测</td><td data-col="运动">待测</td><td data-col="联合">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
 <tr><td data-col="候选或规则">最佳全局固定</td><td data-col="历史">固定</td><td data-col="特写">固定</td><td data-col="输出模板">开发集锁定</td><td data-col="基础">待测</td><td data-col="历史计数">待测</td><td data-col="局部">待测</td><td data-col="运动">待测</td><td data-col="联合">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
 <tr><td data-col="候选或规则"><strong class="ours">按任务配置</strong></td><td data-col="历史">按类</td><td data-col="特写">按类</td><td data-col="输出模板">开发集锁定</td><td data-col="基础">待测</td><td data-col="历史计数">待测</td><td data-col="局部">待测</td><td data-col="运动">待测</td><td data-col="联合">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr>
-<tr><td data-col="候选或规则">GPT 选择（扩展）</td><td data-col="历史">可选</td><td data-col="特写">可选</td><td data-col="输出模板">白名单</td><td data-col="基础">待测</td><td data-col="历史计数">待测</td><td data-col="局部">待测</td><td data-col="运动">待测</td><td data-col="联合">待测</td><td data-col="均值 ↑">待测</td><td data-col="P95 ↓">待测</td></tr></tbody></table></div>
-<p class="fine">五个任务列为整回合成功率（%），五类等权。历史长度只数过去图像，短 4、长 16。固定候选流、步距、历史轮数、腕视角及动作时域。特写从同一原图按预登记区域截取，不用答案定位。各行关闭力触觉文本和视频前瞻。</p>
-<p>History 和 Crop 沿用 Direct，只改变输入。Grounding 在 Crop 基础上生成坐标文本。Task 与 Motion 分别只生成一种推理，Full 依次生成两种，再发动作。旧版“全量”作为独立扩展，固定长历史和特写，输出任务判断 → 框 → 运动策略 → 动作。需先登记并训练这一额外模板，单列结果，不参与本轮选型。</p>
+</tbody></table></div>
+<p class="fine">五个任务列为整回合成功率（%），五类等权。历史长度不含当前图。固定候选流、步距、历史轮数、腕视角及动作时域。特写从同一原图按预登记区域截取，不用答案定位。各行关闭力触觉文本和视频前瞻。</p>
+<p><b>主效应</b>为按任务配置与最佳全局固定配置的测试宏平均成功率之差。两种映射都在同一开发集、同一延迟预算下锁定。按布局配对重抽 5,000 次，报告 95% 区间。</p><details class="deep"><summary>候选定义、配置冻结、非劣界和配对区间</summary><div><p>History 和 Crop 沿用 Direct，只改变输入。Grounding 在 Crop 基础上生成坐标文本。Task 与 Motion 分别只生成一种推理，Full 依次生成两种，再发动作。“全量”作为独立扩展，固定长历史和特写，输出任务判断 → 框 → 运动策略 → 动作。需先登记并训练这一额外模板，单列结果，不参与本轮选型。</p>
 <h3>先选再测，避免事后挑最优</h3>
 <ol>
 <li><b>预登记。</b>按场景布局和原始轨迹整组划分，关联的节奏、分支与派生样本跟随原组。建议 H1、H2 每个条件预留 20 个开发布局和 50 个独立测试布局作为起点，每个布局跑齐预定分支。各行使用相同初态、随机种子、时限及硬件。先定每次决策的延迟上限和超时处理，再看开发分数。</li>
@@ -101,26 +112,306 @@
 <li><b>独立评测。</b>每个候选在同一测试清单上跑齐全部分支，每个分支单独复位并执行一次。任务类型在回合开始前给定，不能从正确目标或结果反推。两条冻结映射按任务索引复用对应行的逐次记录，不额外跑真机。合并入选记录的原始调用延迟再取 P95，不能平均各行的分位数。测试后逐列取最大只作事后上界。</li>
 </ol>
 <div class="note teal"><b>主判据用成功率差，成本判据提前定容差。</b><p>主效应取按任务配置的宏平均成功率减去最佳全局固定配置的宏平均成功率，以百分点报告。按任务分层、布局配对重抽 5,000 次，保留同组所有分支，给出 95% 区间。若差值区间下界大于 0，支持成功率提升。若预登记非劣界为 2 个百分点（建议值），下界高于 −2 且 P95 差值区间上界小于 0，才支持近似成功率下更快。区间过宽时保留不确定结论。即使各任务偏好的配置不同，仍须通过这一步检验。</p></div>
-<p><b>GPT 选择为扩展。</b>和随机、规则选择器使用同一白名单及可用观测，冻结提示和回退规则。只返回配置编号，对应固定参数，不得传目标答案、策略文本、真值框或隐藏阶段。按轮切换会改变历史，必须另跑闭环。将选择、裁剪、生成、解码和回退全部计时，报告调用成本、有效 token、P95 和超时率。</p>
-<p>只有特写能读出数字时，先说明新增信息带来的差异。在独立读图检查确认各行线索可见的预设子集上再比较推理模板，另做<a href="ablation.html#fair">等信息及等预算对照</a>。H2 只回答已知任务如何配置，首轮无需追加真机消融。</p>
-</section>
 
-<section id="h3"><span class="kicker">H3　/　COMPOSITIONAL GENERALIZATION</span>
-<h2>组合以前，组成它的能力是否已经学会？</h2>
+<p>只有特写能读出数字时，先说明新增信息带来的差异。在独立读图检查确认各行线索可见的预设子集上再比较推理模板，另做<a href="experiments.html#fair">等信息及等预算对照</a>。H2 只回答已知任务如何配置，首轮无需追加真机消融。</p>
+</div></details>
+</section>
+<section id="h3"><span class="kicker">TABLE 5　/　H3 · 组合泛化</span>
+<h2>哪些组合在训练时完整留出？</h2>
 <p>五项留出分别报告。H3 输入留出的进度文字只用于指定训练分支，由当时可确认的独立标注提供，联合测试时移除。输出留出仍显式给出有序字段名，不让模型猜测从未见过的编号。先确认单项能力及已见条件，再冻结模型、模板和选型规则。留出范围包括示教、提示、问答、裁剪、预测缓存、未来图像及失败回放。未核实初始权重时，结论限于 D07 后训练中未见的组合。</p>
 <table aria-label="五种留出及判据"><thead><tr><th scope="col">留出类型</th><th scope="col">训练与测试边界</th><th scope="col">主判据</th><th scope="col">结果</th></tr></thead>
-<tbody><tr><td data-col="留出类型"><a href="ablation.html#s5-3">输入组合</a></td><td data-col="训练与测试边界">训练分别从历史读进度、从特写读目标，另一项由文字给出。测试同时给历史与特写，撤掉数字提示。</td><td data-col="主判据">同场景三支全部执行正确，另报交换单条证据的成对正确率。</td><td data-col="结果">待测</td></tr>
-<tr><td data-col="留出类型"><a href="ablation.html#s5-4">输出组合</a></td><td data-col="训练与测试边界">独立训练，保留已见输入和单字段能力。排除进度与框共同输出，测试预定义的进度→框→动作和框→进度→动作。</td><td data-col="主判据">顺序合法、两字段正确且动作成功，缺字段即失败。</td><td data-col="结果">待测</td></tr>
-<tr><td data-col="留出类型"><a href="real.html#s6-1">物体与目标</a></td><td data-col="训练与测试边界">T01 的 36 对按 18 训、6 验、12 测划分。相同 30 个布局，各测 4 条新配对和 4 条已见对照。</td><td data-col="主判据">120 次新配对整单成功率，另报每布局四条全对率。</td><td data-col="结果">待测</td></tr>
-<tr><td data-col="留出类型"><a href="real.html#T05">操作顺序</a></td><td data-col="训练与测试边界">T05 的 24 种顺序按 16 训、4 验、4 测。测试顺序的相邻动作对在训练的对应位置均出现过。</td><td data-col="主判据">新顺序 32 次整单成功率，另报已见 32 次和最长正确前缀。</td><td data-col="结果">待测</td></tr>
-<tr><td data-col="留出类型"><a href="real.html#joint">技能组合</a></td><td data-col="训练与测试边界">T07 三格分别练习记住样卡和推卡后抓取，T08 整体留出撤卡加平放。训练、开发和先导均不接触第四格。</td><td data-col="主判据">T08 的 32 次完整成功率，另报其余三格和失败步骤。</td><td data-col="结果">待测</td></tr></tbody></table>
-<div class="note"><b>T08 只在冻结后测试。</b><p>展示雨伞样卡 1 秒，撤走后等 2 秒再下指令。机器人须记住雨伞，找到对应平卡，顺缺口推至露边，再夹起放入白盒。沿用<a href="real.html#joint">四格设计</a>，可见与撤卡交叉预露边与平放。前三格属于 T07，第四格只用于 T08。四格各 32 次均已计入 Table 1 所用清单。</p></div>
-<p>每格分开报告 K01–K04 和 K05–K08 各 16 次。前四组的起点与左右排列配法在 T07 示教出现过，后四组重新配对。逐步核对选卡、首推方向、抓取和入盒，检查只换样卡是否换目标、只换缺口是否换方向。若前三格也未学好，不能将失败归因于组合。若 H3 结果有限，H1 的历史对照和 H2 的配置收益仍可独立报告。</p>
-<div class="quick"><a href="real.html#s6-4">未见任务与本体的边界 →</a><a href="ablation.html#s5-1">读出、监督与算力对照 →</a></div>
+<tbody><tr><td data-col="留出类型"><a href="experiments.html#s5-3">输入组合</a></td><td data-col="训练与测试边界">训练分别从历史读进度、从特写读目标，另一项由文字给出。测试同时给历史与特写，撤掉数字提示。</td><td data-col="主判据">同场景三支全部执行正确，另报交换单条证据的成对正确率。</td><td data-col="结果">待测</td></tr>
+<tr><td data-col="留出类型"><a href="experiments.html#s5-4">输出组合</a></td><td data-col="训练与测试边界">独立训练，保留已见输入和单字段能力。排除进度与框共同输出，测试预定义的进度→框→动作和框→进度→动作。</td><td data-col="主判据">顺序合法、两字段正确且动作成功，缺字段即失败。</td><td data-col="结果">待测</td></tr>
+<tr><td data-col="留出类型"><a href="experiments.html#s6-1">物体与目标</a></td><td data-col="训练与测试边界">T01 的 36 对按 18 训、6 验、12 测划分。相同 30 个布局，各测 4 条新配对和 4 条已见对照。</td><td data-col="主判据">120 次新配对整单成功率，另报每布局四条全对率。</td><td data-col="结果">待测</td></tr>
+<tr><td data-col="留出类型"><a href="experiments.html#T05">操作顺序</a></td><td data-col="训练与测试边界">T05 的 24 种顺序按 16 训、4 验、4 测。测试顺序的相邻动作对在训练的对应位置均出现过。</td><td data-col="主判据">新顺序 32 次整单成功率，另报已见 32 次和最长正确前缀。</td><td data-col="结果">待测</td></tr>
+<tr><td data-col="留出类型"><a href="experiments.html#joint">技能组合</a></td><td data-col="训练与测试边界">T07 三格分别练习记住样卡和推卡后抓取，T08 整体留出撤卡加平放。训练、开发和先导均不接触第四格。</td><td data-col="主判据">T08 的 32 次完整成功率，另报其余三格和失败步骤。</td><td data-col="结果">待测</td></tr></tbody></table>
+<div class="note"><b>T08 只在冻结后测试。</b><p>展示雨伞样卡 1 秒，撤走后等 2 秒再下指令。机器人须记住雨伞，找到对应平卡，顺缺口推至露边，再夹起放入白盒。沿用<a href="experiments.html#joint">四格设计</a>，可见与撤卡交叉预露边与平放。前三格属于 T07，第四格只用于 T08。四格各 32 次均已计入 Table 1 所用清单。</p></div>
+<details class="deep"><summary>T07 与 T08 的布局分层和失败归因</summary><div><p>每格分开报告 K01–K04 和 K05–K08 各 16 次。前四组的起点与左右排列配法在 T07 示教出现过，后四组重新配对。逐步核对选卡、首推方向、抓取和入盒，检查只换样卡是否换目标、只换缺口是否换方向。若前三格也未学好，不能将失败归因于组合。若 H3 结果有限，H1 的历史对照和 H2 的配置收益仍可独立报告。</p>
+</div></details>
+<div class="quick"><a href="experiments.html#s6-4">未见任务与本体的边界 →</a><a href="experiments.html#s5-1">读出、监督与算力对照 →</a></div>
 </section>
-<nav class="pages" aria-label="相邻章节"><a href="implementation.html">← 工程实现</a><a href="dexjoco.html">仿真基准 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-21">2026.12.21　/　v0.5</time></footer>
-</article></div></main>
-<script src="../nav.js"></script>
-<script src="d07.js?v=5"></script>
+<section id="readout"><span class="kicker">TABLE 6　/　解码器消融</span><h2>动作解码需要完整前缀吗？</h2>
+<p>先只用动作监督比较前五行。以同一起点固定主干、训练样本、状态、动作时域和流求解步数，报告参数量与实际算力。单个特殊位沿用 R1 投影和解码器，只把查询数减至 1。A1 仍能读取前缀，不能当成纯标记读出。<a href="training.html#s3-1">每组读出定义 →</a></p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="读出与视频消融"><table class="d07num"><thead><tr><th scope="col">配置</th><th scope="col">闭环 % ↑</th><th scope="col">P50 ms</th><th scope="col">P95 ms</th><th scope="col">峰值 GiB</th><th scope="col">训练 GPU·h</th></tr></thead><tbody><tr><td data-col="配置">A0 · Prefix KV</td><td data-col="闭环 % ↑">待测</td><td data-col="P50 ms">待测</td><td data-col="P95 ms">待测</td><td data-col="峰值 GiB">待测</td><td data-col="训练 GPU·h">待测</td></tr><tr><td data-col="配置">A1 · Prefix KV + Action Token</td><td data-col="闭环 % ↑">待测</td><td data-col="P50 ms">待测</td><td data-col="P95 ms">待测</td><td data-col="峰值 GiB">待测</td><td data-col="训练 GPU·h">待测</td></tr><tr><td data-col="配置">A1b · 混合读出</td><td data-col="闭环 % ↑">待测</td><td data-col="P50 ms">待测</td><td data-col="P95 ms">待测</td><td data-col="峰值 GiB">待测</td><td data-col="训练 GPU·h">待测</td></tr><tr><td data-col="配置">单个特殊位 · 无 KV 旁路</td><td data-col="闭环 % ↑">待测</td><td data-col="P50 ms">待测</td><td data-col="P95 ms">待测</td><td data-col="峰值 GiB">待测</td><td data-col="训练 GPU·h">待测</td></tr><tr><td data-col="配置">R1 · 16 QA + Action Head</td><td data-col="闭环 % ↑">待测</td><td data-col="P50 ms">待测</td><td data-col="P95 ms">待测</td><td data-col="峰值 GiB">待测</td><td data-col="训练 GPU·h">待测</td></tr><tr><td data-col="配置">F1 · 视频辅助，共享专家</td><td data-col="闭环 % ↑">待测</td><td data-col="P50 ms">待测</td><td data-col="P95 ms">待测</td><td data-col="峰值 GiB">待测</td><td data-col="训练 GPU·h">待测</td></tr><tr><td data-col="配置">F2 · 独立 Video Head</td><td data-col="闭环 % ↑">待测</td><td data-col="P50 ms">待测</td><td data-col="P95 ms">待测</td><td data-col="峰值 GiB">待测</td><td data-col="训练 GPU·h">待测</td></tr><tr><td data-col="配置">F2 · 前瞻参与动作</td><td data-col="闭环 % ↑">待测</td><td data-col="P50 ms">待测</td><td data-col="P95 ms">待测</td><td data-col="峰值 GiB">待测</td><td data-col="训练 GPU·h">待测</td></tr></tbody></table></div>
+<p>前五行先跑 DexJoCo 三任务再跑十一项，每个范围各填一份。最后三行另配一份 <b>R1 + T2 无视频</b> 基线。F1、F2 在相同 T2 训练点增加视频特征监督，分别共享与拆分专家主体，动作与视频查询共享前缀、互不可见，部署时均可省去视频分支。最后一行单设 Foresight 训练与推理，先生成 QV 表征再条件化 QA。同权重下对照跳过视频解码与真正解码，用于分离读出耗时。若重新编码预测图像，另列显式前瞻结果。</p>
+<p>视频辅助增益以各自相对无视频 T2 的差值估计。拆分专家的增益看 F2 对 F1。另配参数量或 GPU 时长相近的对照，每轮记录训练和推理显存、首动作延迟及总时延。Goal Image 单列。<a href="training.html#s3-7">视频目标与专家共享方式 →</a></p></section>
+<section id="s5-6"><span class="kicker">结论边界</span><h2>哪些结果支持哪些结论？</h2>
+<table><thead><tr><th scope="col">结论</th><th scope="col">需要的证据</th></tr></thead><tbody>
+<tr><td data-col="结论">统一建模</td><td data-col="需要的证据">接口合法，A1 和目标读出 R1 相对于动作基线的性能变化及区间明确。容差在测试前确定。</td></tr>
+<tr><td data-col="结论">配置收益</td><td data-col="需要的证据">按任务配置在独立测试中优于开发集最佳全局配置，或在预设成功率容差内降低延迟。</td></tr>
+<tr><td data-col="结论">推理参与决策</td><td data-col="需要的证据">同一权重下，模型自生成的中间结果能改善闭环。另报等长无信息文本、错误字段和辅助监督对照。</td></tr>
+<tr><td data-col="结论">组合泛化</td><td data-col="需要的证据">分别报告未见输入、输出、物盘配对、操作顺序和 T08 未见技能组合。真机只有主表时，对机制的解释限于仿真。</td></tr>
+</tbody></table>
+<p>若只在部分任务上偏好不同配置，报告逐任务差异。若冻结映射未超过全局基线，则 H2 尚无充分证据。若只有 Sys2 介入后改善，只报告联合系统收益。所有差值和负结果一并保留。</p></section>
+<section id="sys2"><span class="kicker">扩展　/　独立于表 1–6</span><h2>如何分开测量 Sys1 与 Sys2 的贡献？</h2>
+<table><thead><tr><th scope="col">对照</th><th scope="col">允许的变化</th><th scope="col">可以解释的差异</th></tr></thead><tbody>
+<tr><td data-col="对照">固定 Sys1</td><td data-col="允许的变化">最小配置、最大配置、开发集最佳全局、按任务锁定。</td><td data-col="可以解释的差异">衡量同一策略使用不同配置的表现。</td></tr>
+<tr><td data-col="对照">选择器</td><td data-col="允许的变化">固定 Sys1 和候选池。随机、规则、人、GPT 或模型自选均只能返回配置编号。</td><td data-col="可以解释的差异">只改变选择方式。逐轮选择必须独立重跑闭环。</td></tr>
+<tr><td data-col="对照">补充信息</td><td data-col="允许的变化">先记录由上层提供的相同合法提示，再给可接收该信息的不同策略回放。</td><td data-col="可以解释的差异">离线比较不同 Sys1 对同一提示的响应。在线联合效果另跑闭环。</td></tr>
+<tr><td data-col="对照">人工上界</td><td data-col="允许的变化">真值点、框或阶段单列，不参与训练选型。</td><td data-col="可以解释的差异">估计定位或判断失误造成的损失。</td></tr></tbody></table><p>只选配置时，各选择器使用同一可见输入，禁传目标答案、动作建议及程序。测试前锁定提示版本、白名单、非法返回和超时的回退规则。逐项报告整单成功率、违规率、回退率、调用次数、费用、有效 token，以及含选型、裁剪、解码与回退的端到端 P95。</p>
+</section>
+<section id="appendix"><span class="kicker">实验协议　/　展开查阅</span><h2>任务操作、仿真复现与补充消融</h2>
+<div class="quick"><a href="#tasks">真机任务卡</a><a href="#s6-2">预算及计分</a><a href="#rm">RMBench</a><a href="#dx">DexJoCo</a><a href="#s5-1">训练矩阵</a><a href="#contact">力触觉诊断</a></div>
+</section>
+<details class="deep"><summary>A　真机任务卡 · T01–T08、复位、计分与预算</summary><div><section id="field"><span class="kicker">现场执行</span><h2>按同一清单复位</h2><p><a href="experiments.html#table1"><b>查看真机主表与跨方法比较 →</b></a>　首轮八项共用冻结策略。建议 D07 用 16 帧历史与 Full，关闭 Crop、力觉与触觉文本，全程使用常规控制器，不接入力觉 Sys0。先在 T07 调好时间窗与夹具，不在 T08 选择配置。</p><div class="quick"><a href="#T01">T01</a><a href="#T02">T02</a><a href="#T03">T03</a><a href="#T04">T04</a><a href="#T05">T05</a><a href="#T06">T06</a><a href="#T07">T07</a><a href="#T08">T08</a></div><p class="fine">八任务附件按 v0.3 保存。旧任务书提到的冻结 Sys0 与可选补测按本页及<a href="experiments.html#budget">现行预算</a>执行。所有试次均为计划，结果待测。</p></section>
+<section id="tasks"><span class="kicker">TASKS　/　任务卡</span><h2>每项怎样布置和判分</h2>
+<p class="fine">点开任务查看指令、训练划分和计分规则。右侧数字为每策略主项次数与包含对照的总次数。任务均按单臂桌面操作设计，末端需能捏取薄卡。</p>
+<details class="taskentry" id="T01"><summary><span class="indexno">T01</span><b>按图案放盘</b><small>主项 120 / 共 240</small></summary>
+<p>“把印有月亮的海绵放进黄色盘中。”</p>
+<dl><dt>研究问题</dt><dd>已见技能配上新目标，成功率能保持多少？<sup><a href="datasets.html#ref28">[28]</a><a href="datasets.html#ref16">[16]</a></sup></dd><dt>现场布置</dt><dd>近排摆三块海绵，远排放三只盘。照表从主相机左至右摆放。首次决策前所有候选物均可见。</dd><dt>训练划分</dt><dd>沿用原 Z1。六种图案与六种盘色交叉，18 对训练、6 对开发、12 对测试。以相同的 30 个新布局各跑四条已见与四条未见指令。</dd><dt>成功判据</dt><dd>首次抓起正确海绵，在时限内放入指定盘并松开，其他海绵没有误入。记首次抓错、放错盘、未松手。</dd><dt>对照</dt><dd>同布局 120 次已见对照。另报每布局四条新指令全对率。</dd><dt>采集计划</dt><dd>示教 180 条，先导 8 次。正式主项为120 次未见配对。建议时限 20 秒，在先导阶段校准。</dd></dl></details>
+<details class="taskentry" id="T02"><summary><span class="indexno">T02</span><b>记住刚才的图案</b><small>主项 120 / 共 240</small></summary>
+<p>“把和卡片图案相同的海绵放进黄盘。”</p>
+<dl><dt>研究问题</dt><dd>最后画面相同，前面看到的图案会改变动作吗？<sup><a href="datasets.html#ref29">[29]</a><a href="datasets.html#ref16">[16]</a></sup></dd><dt>现场布置</dt><dd>固定展示区出示六种图案之一，例如月亮或爱心，持续 1 秒。先导和正式评测在撤卡或继续展示后等 2 秒再发指令。机器人不提前移动。撤卡组换样卡时保持决策画面、盘色和起始手姿相同。可见组保留样卡，作为读图对照。</dd><dt>训练划分</dt><dd>每个训练配对做卡可见和撤卡两种，各两次。示教等 1 秒和 2 秒各 36 条。测试沿用 T01 的 120 条未见目标，每条各做两种。撤卡组只在相机历史中出现样卡，可见组持续展示。指令不读出图案名称。</dd><dt>成功判据</dt><dd>首次抓对且按目标落盘。按同布局、同盘色配对，计算更换历史图案后两次全对率。记录漏抓与认错。</dd><dt>对照</dt><dd>120 次卡可见，展示位置与等待时长相同。若可见组表现低，先查读图与抓取。</dd><dt>采集计划</dt><dd>示教 72 条，先导 16 次。正式主项为120 次撤卡。建议时限 20 秒，在先导阶段校准。</dd></dl></details>
+<details class="taskentry" id="T03"><summary><span class="indexno">T03</span><b>拿起后改送另一盘</b><small>主项 12 / 共 48</small></summary>
+<p>“把月亮放进绿盘。　→　改放蓝盘。”</p>
+<dl><dt>研究问题</dt><dd>旧动作还在执行，模型能及时更新目标吗？<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref30">[30]</a><a href="datasets.html#ref26">[26]</a></sup></dd><dt>现场布置</dt><dd>桌上一个物体、左右两只盘。离桌高度首次达 3 cm 时，经独立相机或评测员触发新指令。执行不暂停。</dd><dt>训练划分</dt><dd>每个布局配四次。直接去 A、直接去 B、先去 A 再说“还是原来的盘”、先去 A 再改 B。两种目标均限于 Z1 训练配对。</dd><dt>成功判据</dt><dd>实际抓起且按最后有效指令放对，先落旧盘再纠正也记失败。未达到触发点的模型失败计入分母。另报成功触发后的纠正率。</dd><dt>对照</dt><dd>同组 36 次对照。另记改令到首次朝 B 连续移动的间隔，未改向单报。原目标未形成运动时单列。B 均为另一只盘，另查简单换盘策略，不能据此推断任意改令理解。</dd><dt>采集计划</dt><dd>示教 48 条，先导 8 次。正式主项为12 次 A 改 B。建议时限 25 秒，在先导阶段校准。</dd></dl></details>
+<details class="taskentry" id="T04"><summary><span class="indexno">T04</span><b>人机接力补齐三件</b><small>主项 32 / 共 32</small></summary>
+<p>“和刚才的人合计放三枚白块，最后放一枚绿块。”</p>
+<dl><dt>研究问题</dt><dd>模型记住的是已经发生的事件，还是只在按时间行动？<sup><a href="datasets.html#ref29">[29]</a><a href="datasets.html#ref31">[31]</a></sup></dd><dt>现场布置</dt><dd>机器人侧始终是两白一绿。人在 4 秒内从画外取 1 或 2 枚白块投入遮挡箱，手离开后再启动机器人。投入口可见，箱内不可见。</dd><dt>训练划分</dt><dd>提前投入 1 或 2 枚各半。保持交接时供料数量、视角与末帧相同。随机改变时间与间隔。箱内计数器或独立录像只给裁判。</dd><dt>成功判据</dt><dd>人先放一枚时机器人补两白再一绿。人先放两枚时补一白再一绿。白块总数恰为三，绿色最后且仅一次。多投、少投、错序均失败。</dd><dt>对照</dt><dd>16 组成对初态。两种历史都执行正确才记该组全对。还要检查是否依赖展示时长。</dd><dt>采集计划</dt><dd>示教 40 条，先导 8 次。正式主项为32 次接力。建议时限 35 秒，在先导阶段校准。</dd></dl></details>
+<details class="taskentry" id="T05"><summary><span class="indexno">T05</span><b>按顺序做软片三明治</b><small>主项 32 / 共 64</small></summary>
+<p>“从下到上放红、黄、蓝，最后盖上顶片。”</p>
+<dl><dt>研究问题</dt><dd>每一小段都学过，能不能首次执行完整的新顺序？<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref32">[32]</a></sup></dd><dt>现场布置</dt><dd>四片同尺寸异色薄海绵、底座和顶片。每次选三片，按要求依次铺到浅框里。每放完一层松手。独立侧相机记录次序。</dd><dt>训练划分</dt><dd>4 选 3 共 24 种排列。16 训、4 验、4 测。测试留出红黄蓝、黄蓝绿、蓝绿红、绿红黄。开发用这四组的逆序。训练中每种相邻动作对子均在对应位置出现过。</dd><dt>成功判据</dt><dd>三层均正确且按顺序放置，最后盖好顶片。错层或物片掉出框均失败。另记首次错误步骤和最长正确前缀。</dd><dt>对照</dt><dd>另跑 4 种已见顺序各 8 次，与 4 种新顺序各 8 次独立计分。记录分步完成率，但主表只填整单成功。</dd><dt>采集计划</dt><dd>示教 48 条，先导 4 次。正式主项为32 次新顺序。建议时限 60 秒，在先导阶段校准。</dd></dl></details>
+<details class="taskentry" id="T06"><summary><span class="indexno">T06</span><b>按小字编号插管</b><small>主项 36 / 共 36</small></summary>
+<p>“把塑料管插进 17 号孔。”</p>
+<dl><dt>研究问题</dt><dd>特写解决了找错孔，还是改善了对准动作？<sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref33">[33]</a></sup></dd><dt>现场布置</dt><dd>六孔架贴 12、17、21、27、71、72 六块可换编号牌。管从固定托座取出。用空塑料管和倒角孔，管身标出就位线。</dd><dt>训练划分</dt><dd>改变编号布局，训练和正式评测使用不同排列。每套六种排列中，每个编号在每个孔位出现一次。特写从同一张原图截取整条或整块编号区，覆盖全部候选。</dd><dt>成功判据</dt><dd>首次接触正确孔，管身就位线达到架面，松手后稳定 2 秒。另报选孔正确率和选对后插入成功率。</dd><dt>对照</dt><dd>额外诊断先用录像，在相同输入预算下用无关特写替换编号区，并对照全景。若原始图也读不清，先调整字号或相机。</dd><dt>采集计划</dt><dd>示教 36 条，先导 6 次。正式主项为36 次，6 种布局。建议时限 30 秒，在先导阶段校准。</dd></dl></details>
+<details class="taskentry" id="T07"><summary><span class="indexno">T07</span><b>推到缺口再抓</b><small>主项 32 / 共 96</small></summary>
+<p>“把和样卡图案相同的卡片放进白盒。”</p>
+<dl><dt>研究问题</dt><dd>目标已明确，模型知道从哪边创造抓取空间吗？<sup><a href="datasets.html#ref32">[32]</a><a href="datasets.html#ref27">[27]</a></sup></dd><dt>现场布置</dt><dd>两张硬卡分别印雨伞和花朵。两个架空托台同向开口。平放时手指无法从底部进入，需向缺口推至露边，再捏住送入中性白盒。</dd><dt>训练划分</dt><dd>示教只含三格。可见样卡＋预露边、撤走样卡＋预露边、可见样卡＋平放。左右出口及目标位置平衡。正式时重复三格，各 32 次。</dd><dt>成功判据</dt><dd>正确卡片经允许出口取出，另一张不移出托台，最终入盒且松手。单记首次推向、露边未夹住、掉落。若可直接夹起平卡，先调整夹具。</dd><dt>对照</dt><dd>两组预露边各 32 次。台面和卡片的左右摆位均需复位。同一历史窗口切换推理模板属于可选扩展，主表只用冻结配置。</dd><dt>采集计划</dt><dd>示教 48 条，先导 12 次。正式主项为32 次可见样卡＋平放。建议时限 30 秒，在先导阶段校准。</dd></dl></details>
+<details class="taskentry" id="T08" open><summary><span class="indexno">T08</span><b>记住图案，再推卡取件</b><small>主项 32 / 共 32</small></summary>
+<p>“把和样卡图案相同的卡片放进白盒。”</p>
+<dl><dt>研究问题</dt><dd>在训练中分别学会记目标和推卡，第一次同时需要两者时能完成吗？<sup><a href="datasets.html#ref32">[32]</a></sup></dd><dt>现场布置</dt><dd>沿用 T07 的卡片、起点、缺口与白盒。展示样卡 1 秒，撤走后等 2 秒再下达同一句指令。两张目标卡都平放。</dd><dt>训练划分</dt><dd>训练、开发和先导不出现撤卡＋平放，连同派生问答、动作标注和复盘一起留出。冻结模板与模型后首次执行。4 个起点 × 2 种左右排列 × 2 张目标样卡 × 2 个出口方向，共 32 次。</dd><dt>成功判据</dt><dd>首次操作正确卡片，从允许的缺口取出并放入白盒。报告选对卡率、选对后首次推向正确率、最终入盒率。以完整成功为主。</dd><dt>对照</dt><dd>与 T07 三格共享物理布局。只换历史应改变选卡，只换缺口应改变推向。未尝试推卡的失败独立计数。</dd><dt>采集计划</dt><dd>示教 0 条，先导 0 次。正式主项为32 次完整留出。建议时限 30 秒，按 T07 先导校准后冻结。</dd></dl></details>
+<p>每次复位清空历史和动作缓存。只把自然指令和正常传感观测交给策略，展示线索由实物呈现。隐藏评测员答案、编号、触发时刻和计数。超时、错误动作、未达到改令触发点均记失败。仅外部设备故障或摆放错误可按原条件补测，保留无效记录。</p>
+<div class="kit"><a href="D07-Trials.zip" download class="download">下载八项任务实验包 <span>ZIP ↓</span></a><a href="experiments.html#budget">预算选项</a><a href="datasets.html#trials">清单与计分</a></div>
+</section>
+<section id="joint"><span class="kicker">T07 × T08　/　未见组合</span><h2>只在测试时撤走样卡并让目标卡平放</h2>
+<p>样卡决定选哪张，托台缺口决定向哪边推。两个因素独立改变。训练覆盖前三格，每格正式评测 32 次，第四格在冻结模型和模板后首次执行。</p>
+<table><thead><tr><th scope="col">样卡状态</th><th scope="col">卡片预先露边</th><th scope="col">卡片完全平放</th></tr></thead><tbody><tr><td data-col="样卡状态">一直可见</td><td data-col="卡片预先露边">① T07 对照。看图直接取卡。</td><td data-col="卡片完全平放">② T07 主项。看图，推至缺口再取。</td></tr>
+<tr><td data-col="样卡状态">展示后撤走</td><td data-col="卡片预先露边">③ T07 对照。凭记忆直接取卡。</td><td data-col="卡片完全平放"><b>④ T08 主项。凭记忆选卡，再推再取。训练和先导均留出。</b></td></tr></tbody></table>
+<p>建议从 70 × 100 mm 圆角硬卡和约 20 mm 预露边量试起。托台三侧有矮挡边，另一侧留手指空间。两个托台缺口都向左或都向右。两种图案左右互换，4 个起点与 2 种排列构成 K01–K08 八个布局。每个布局交叉两张样卡和两个出口方向。四个起点按台面中心前、后、左、右各偏移 5 mm 标记，换图案、换缺口分别复位。预露边时保留前后偏移，左右按相同露边量复位。先确认平放时不能直接捏取，推至露边后可以抓取。</p><p>示教前三格各 16 条，起点与排列只配 K01–K04。正式四格各 32 次，每格 K01–K04 与 K05–K08 各 16 次，后者重配起点和排列。按 K 号整组重抽。首推方向看目标卡前 10 mm 有效位移，滑移不足或未推单列，完整成功仍按整单判定。</p>
+<aside class="note teal"><b>怎样解释结果</b><p>依次记录选卡、首次有效推向、抓取与入盒。只换样卡应改变选卡，只换出口应改变推向。T08 测已学能力的新组合。若要判断历史长度或推理模板的独立贡献，还要做<a href="experiments.html#budget">同权重配对消融</a>。</p></aside>
+</section>
+<section id="card-sequence"><span class="kicker">T08　/　测试轮次示意</span><h2>留出组合的四轮决策</h2>
+<p>展示雨伞样卡 1 秒，撤走 2 秒后才发出指令“把和样卡图案相同的卡片放进白盒”。两张卡都平放在托台上。下面展示右侧开口时可能发生的交互，模型输出仅为说明。展示阶段只缓存画面，机器人不动，程序不写入图案名。</p>
+<table><thead><tr><th scope="col">决策轮</th><th scope="col">本轮新增证据</th><th scope="col">示例输出与执行</th></tr></thead><tbody>
+<tr><td data-col="决策轮">① 选卡</td><td data-col="本轮新增证据">指令、全景、本体状态。可读先前的样卡画面。</td><td data-col="示例输出与执行">Precision 先判断“目标是雨伞卡”，再预测当前图中的框，生成靠近卡面的动作。</td></tr>
+<tr><td data-col="决策轮">② 推卡</td><td data-col="本轮新增证据">上轮实际靠近的部分、新图像与手姿。卡片平放，右侧有缺口。</td><td data-col="示例输出与执行">Full 先判断“目标仍平贴托台”，再预测“向右推至露边”，执行动作段的一部分。</td></tr>
+<tr><td data-col="决策轮">③ 检查进展</td><td data-col="本轮新增证据">已执行的推动命令和新画面。若卡边仍未露出，保留前轮推向与当前结果。</td><td data-col="示例输出与执行">Motion 可输出“继续短推”，再给出修正动作。不能根据曾经预测过推卡，就把进度记为已露边。</td></tr>
+<tr><td data-col="决策轮">④ 取放</td><td data-col="本轮新增证据">新画面确认卡边露出，后续观测持续更新。</td><td data-col="示例输出与执行">Direct 读出捏取动作。之后按新观测重复决策，运送至白盒并松手。</td></tr>
+</tbody></table>
+<p class="fine">逐轮换模板用于解释接口。真机主表在八项任务上使用一套冻结配置。撤卡且平放这一格连同派生记录只用于冻结后的测试，不进入示教、先导或开发选型。<a href="experiments.html#joint">T07 / T08 四格留出</a>　<a href="training.html#s3-2">可用于训练的另一条多轮示例</a></p>
+</section>
+<section id="s6-1"><span class="kicker">物体与目标配对</span><h2>优先做同一台机器人的新配对</h2>
+<p>用六块形状、尺寸相同的海绵，各印一种图案，配六种颜色的盘子。所有图案、所有盘色在训练时各自出现，动作始终是取放。下表与<a href="datasets.html#s8-4">采集清单</a>使用同一份划分。<strong>训</strong>为训练示教，<strong>验</strong>只用于开发选型，<strong>测</strong>在冻结模型后首次作为指定目标出现。</p>
+<table class="zgrid" aria-label="六类海绵与六种盘色的训练开发测试划分"><thead><tr><th scope="col">物体</th><th scope="col">橙盘</th><th scope="col">绿盘</th><th scope="col">蓝盘</th><th scope="col">黄盘</th><th scope="col">紫盘</th><th scope="col">红盘</th></tr></thead><tbody><tr><td data-col="物体">月亮</td><td data-col="橙盘"><span class="test">测</span></td><td data-col="绿盘"><span class="train">训</span></td><td data-col="蓝盘"><span class="train">训</span></td><td data-col="黄盘"><span class="test">测</span></td><td data-col="紫盘"><span class="train">训</span></td><td data-col="红盘"><span class="dev">验</span></td></tr><tr><td data-col="物体">圆环</td><td data-col="橙盘"><span class="dev">验</span></td><td data-col="绿盘"><span class="test">测</span></td><td data-col="蓝盘"><span class="train">训</span></td><td data-col="黄盘"><span class="train">训</span></td><td data-col="紫盘"><span class="test">测</span></td><td data-col="红盘"><span class="train">训</span></td></tr><tr><td data-col="物体">星星</td><td data-col="橙盘"><span class="train">训</span></td><td data-col="绿盘"><span class="dev">验</span></td><td data-col="蓝盘"><span class="test">测</span></td><td data-col="黄盘"><span class="train">训</span></td><td data-col="紫盘"><span class="train">训</span></td><td data-col="红盘"><span class="test">测</span></td></tr><tr><td data-col="物体">爱心</td><td data-col="橙盘"><span class="test">测</span></td><td data-col="绿盘"><span class="train">训</span></td><td data-col="蓝盘"><span class="dev">验</span></td><td data-col="黄盘"><span class="test">测</span></td><td data-col="紫盘"><span class="train">训</span></td><td data-col="红盘"><span class="train">训</span></td></tr><tr><td data-col="物体">三角</td><td data-col="橙盘"><span class="train">训</span></td><td data-col="绿盘"><span class="test">测</span></td><td data-col="蓝盘"><span class="train">训</span></td><td data-col="黄盘"><span class="dev">验</span></td><td data-col="紫盘"><span class="test">测</span></td><td data-col="红盘"><span class="train">训</span></td></tr><tr><td data-col="物体">闪电</td><td data-col="橙盘"><span class="train">训</span></td><td data-col="绿盘"><span class="train">训</span></td><td data-col="蓝盘"><span class="test">测</span></td><td data-col="黄盘"><span class="train">训</span></td><td data-col="紫盘"><span class="dev">验</span></td><td data-col="红盘"><span class="test">测</span></td></tr></tbody></table>
+<p class="fine">物体和盘子分别打乱编号，从 0 数到 5。盘编号减物体编号后对 6 取模，余数 1、2、4 用于训练，5 用于开发，0、3 留作测试。每行、每列均为三格训练、一格开发、两格测试。编号和划分只存于评测程序。</p>
+<aside class="note teal"><b>实物例子　·　布局 L022</b><p>前排从左到右放月亮、爱心、闪电，后排放橙、黄、绿盘。每次复位后，分别要求月亮放橙盘、月亮放黄盘、爱心放橙盘、爱心放黄盘。四条都未用于训练。只换目标盘考察放在哪里，只换图案考察抓哪一块。再交错执行月亮或爱心放绿盘、闪电放橙盘或黄盘的已见配对。</p></aside>
+<p>固定候选集合，打乱左右排列。每个候选集合都在训练中出现，但评测排列全新。测试物体作为干扰物出现过不影响配对留出，目标关系必须从动作、语言、图像目标、问答、示范和所有派生样本中排除。每次复位清空缓存，测试只输入自然目标指令与当前可见观测，不提供示范。</p>
+</section>
+<section id="s6-2"><span class="kicker">数据量与计分</span><h2>八项任务需要多少数据？</h2>
+<div class="kit"><a href="D07-Trials.zip" download class="download">下载八项任务实验包 <span>ZIP ↓</span></a><a href="experiments.html#tasks">在线查任务卡</a><a href="datasets.html#trials">清单与计分</a></div>
+<table><thead><tr><th scope="col">八项任务</th><th scope="col">计划量</th><th scope="col">使用范围</th></tr></thead><tbody><tr><td data-col="八项任务">先导</td><td data-col="计划量">62 次</td><td data-col="使用范围">校准道具、判据、可达性和时限。T08 不参与。原 Z1 开发集 60 次单列，只用于 T01。</td></tr>
+<tr><td data-col="八项任务">训练</td><td data-col="计划量">472 条示教</td><td data-col="使用范围">含 Z1 的 180 条。若已有数据可直接复用，另采 292 条。</td></tr>
+<tr><td data-col="八项任务">正式</td><td data-col="计划量">788 次 / 策略</td><td data-col="使用范围">含 T01 的 240 次、T02 的 240 次和其余六项的 308 次。每项按相同初态清单复位。</td></tr>
+<tr><td data-col="八项任务">额外真机消融</td><td data-col="计划量">首轮 0 次</td><td data-col="使用范围">优先用两组仿真。必要时在 T08 增加 32 或 96 次，两个选项不累加。</td></tr></tbody></table>
+<p><a href="experiments.html#table1">查看主表</a>　·　<a href="#tasks">任务卡</a>　·　<a href="experiments.html#budget">切换 0 / 32 / 96 次预算 →</a></p>
+<h3>只做 T01 时，沿用原 Z1 计划</h3>
+<p>以下 480 行包括训练、开发与测试。与上面八项清单重叠的部分沿用原编号，不能重复相加。</p>
+<a download href="D07-Z1-v0.2.zip" class="download">下载原版 Z1 实验包 <span>ZIP　↓</span></a>
+<table><thead><tr><th scope="col">阶段</th><th scope="col">数据量</th><th scope="col">使用方法</th></tr></thead><tbody><tr><td data-col="阶段">示教</td><td data-col="数据量">18 个配对 × 10 条，共 180 条。</td><td data-col="使用方法">只用这部分训练。先做已见配对闭环自检。</td></tr><tr><td data-col="阶段">开发</td><td data-col="数据量">6 个独立配对 × 10 次，共 60 次。</td><td data-col="使用方法">用于开发选型。开发目标都是干扰物与干扰盘的配对，只覆盖一半候选集合。另用训练配对的新布局自检。</td></tr><tr><td data-col="阶段">未见配对</td><td data-col="数据量">30 个布局 × 4 条指令，每策略 120 次。</td><td data-col="使用方法">每种未见配对在 10 个布局中测试。记录首次抓取和最终落盘。</td></tr><tr><td data-col="阶段">已见对照</td><td data-col="数据量">同 30 个布局 × 4 条指令，每策略另 120 次。</td><td data-col="使用方法">与未见指令交错运行。控制场景难度，再按物体、盘色和干扰组合分层报告。</td></tr></tbody></table>
+<p><a href="datasets.html#s8-4">实验工具包</a>包含生成脚本、配对清单与计分脚本。表中的 480 行是首轮采集与评测计划，只有前 180 行需要示教。如单独做 Z1 模板对照，同一权重的每个配置都要跑 240 次，首轮不追加。事先固定时限。首次抓对、指定物体在时限内落入正确盘并松手，且无其他物误入，才计为成功。超时或回退失败按失败统计。</p>
+<p><b>主指标。</b> 报未见配对完整成功率、30 个布局中四条新指令全部做对的比例、已见与未见的差值。以布局为单位成组重采样，给出 95% 区间。控制组和测试组的物体角色不同，差值包含抓取难度等影响。30 个布局适合先导试验，正式结论要再用独立布局、重新打乱的配对表与训练种子确认。</p>
+</section>
+<section id="s6-3"><span class="kicker">历史与改令</span><h2>怎样把不定长上下文和 zero-shot 联系起来？</h2>
+<p>采集前先定好分轮评测清单。可把已见配对的同一示教改写为分轮指令，不重复增加动作样本权重。第一轮指定图案，第二轮只给盘色，例如先说“拿印有月亮的海绵”，几秒后说“放到绿盘里”。在抓取前设置相同决策点，保持物体原位，不让手的位置先透露目标。月亮与绿盘是训练配对。月亮与黄盘只用于下面的测试例，所有未见配对在单轮和分轮训练中始终留出。</p>
+<table><thead><tr><th scope="col">测试条件</th><th scope="col">信息出现在哪里</th><th scope="col">要解释的差异</th></tr></thead><tbody><tr><td data-col="测试条件">完整当前指令</td><td data-col="信息出现在哪里">当前同时给图案和盘色。</td><td data-col="要解释的差异">测新配对本身。</td></tr><tr><td data-col="测试条件">历史回指</td><td data-col="信息出现在哪里">历史指令给图案，当前给盘色，间隔与无关帧数变化。</td><td data-col="要解释的差异">相比完整当前指令，组合能力损失多少。</td></tr><tr><td data-col="测试条件">只改历史</td><td data-col="信息出现在哪里">固定场景与盘色，把月亮换成爱心。</td><td data-col="要解释的差异">两次都抓对且放入同一个目标盘。</td></tr><tr><td data-col="测试条件">只改当前</td><td data-col="信息出现在哪里">固定历史图案，把黄盘换成橙盘。</td><td data-col="要解释的差异">同一物体应放入不同盘。</td></tr><tr><td data-col="测试条件">去掉历史</td><td data-col="信息出现在哪里">只剩“放到黄盘里”，没有指定哪一块。</td><td data-col="要解释的差异">单独测信息不足识别。若仅支持动作则记录猜测基线。</td></tr></tbody></table>
+<p><b>再把历史文字换成历史图像。</b> 在第一轮只展示一张海绵图案卡，随后移走。等到三块海绵和三个盘都可见时，再说“把刚才那块放到黄盘”。同一布局分别展示月亮和爱心，保证当前画面、手姿和指令一致。先在已见配对上练习读图案卡，未见配对只在测试使用。另用当前直接可见的相同图案卡测识图能力，排除“认不出图案”这一原因。图案卡只指定目标，不演示动作。</p>
+<p>T02 的可见卡和撤卡条件已纳入八项清单，未计入原 Z1 的 480 行。分轮文字作为单独扩展。若只提供单轮训练，分轮测试同时改变了指令形式，需要另列为更难的组合。模型先读历史、后按模板行动，才直接检验 D07 的主张。</p>
+</section>
+<section id="s6-4"><span class="kicker">新顺序与新任务</span><h2>从配对到新顺序与新任务</h2>
+<table><thead><tr><th scope="col">范围</th><th scope="col">冻结后的测试</th><th scope="col">可以声称的能力</th></tr></thead><tbody><tr><td data-col="范围">未见顺序</td><td data-col="冻结后的测试">两个已见取放子任务分别训练。在其他组合上学会顺序约束，目标双步骤及其逆序均整段留出。同一初态按两种顺序分别执行。</td><td data-col="可以声称的能力">已知技能的顺序组合。动作顺序错即失败，另报步骤进度。</td></tr><tr><td data-col="范围">未见任务候选</td><td data-col="冻结后的测试">另起一条 DexJoCo 9 → 2 线。只用九项共 900 条示教，候选留出 Click Mouse 与双臂 Microwave，各评 50 次。禁止加载 11 任务适配权重。动作归一化、词表适配、问答和其他派生数据都只用九项训练任务。<sup><a href="datasets.html#ref3" title="SageVLA-D0 · 表 5 与附录 C.1">[3]</a></sup></td><td data-col="可以声称的能力">只在锁定划分并审计初始权重后讨论未见任务。两个留出任务分开报。</td></tr><tr><td data-col="范围">未见本体</td><td data-col="冻结后的测试">不在首轮实验中。机器人适配、状态归一化或动作映射一旦使用目标示教，需要明确披露。</td><td data-col="可以声称的能力">同机成功无法外推到换机器人的表现。</td></tr></tbody></table>
+<aside class="note "><b>结论边界</b><p>C350 的预训练清单若无法核实，表述限定为“相对 D07 后训练留出的目标配对”。第三方提示、给定中间步骤、参考视频和目标图各自单列。调参后重测同一测试集只能算开发结果。</p></aside>
+</section>
+<section id="s6-5"><span class="kicker">可选扩展</span><h2>哪些条件可以在主表之外补测？</h2><p>下面是独立扩展，不计入 788 次。T03 主表只在离桌 3 cm 后改令，其他触发时刻用于后续分析。</p>
+<table><thead><tr><th scope="col">任务</th><th scope="col">保持固定</th><th scope="col">改变条件和判据</th></tr></thead><tbody><tr><td data-col="任务">面包夹重复开合</td><td data-col="保持固定">同一把夹子、同一抓握方式、固定腕部与外部相机。</td><td data-col="改变条件和判据">分别在完成两次和三次后回到张开状态。独立视频计数，观察是否多夹或少夹。</td></tr><tr><td data-col="任务">目标盘临时更换</td><td data-col="保持固定">同一块海绵、相同起始姿态和两个放置盘。</td><td data-col="改变条件和判据">执行中替换生效的目标图或文字指令。改变旧指令位置，统计最终目标选择和改令响应时间。</td></tr><tr><td data-col="任务">遮挡后的定位</td><td data-col="保持固定">同一任务目标与当前全景。</td><td data-col="改变条件和判据">增加关键历史视图或局部高清特写，并和同面积无关裁剪比较。分别报告定位误差与闭环成功率。</td></tr></tbody></table>
+<p>改令时分别从相同初态执行原目标、从最初就给新目标及执行中改成新目标。按接近、抓起和运输三个时间点统计首次实际改向延迟、先完成旧目标的比例和新目标成功率。再加同义复述与“还是原来的盘”测试。<sup><a href="datasets.html#ref26" title="DTU-Bench · 执行中更新指令">[26]</a></sup></p>
+</section>
+<section id="contact"><span class="kicker">OPTIONAL　/　物理文本</span><h2>力觉与触觉文字能帮助挑出指定海绵吗？</h2>
+<p>保留八项主表。若设备支持腕力或指尖观测，再做独立的海绵选择实验。任务考察文字是否帮助判断接触性质，结果不计入主表的 788 次，也不计入 T08 补测。</p>
+<p>用外形和表面相近、硬度不同的两块海绵。先展示“选较软的”或“选较硬的”提示卡。相同程序分别探压两块后回到同一姿态。模型读取探压历史，选择一块放入白盒。比较卡片持续可见与移走的条件，交叉左右位置、目标要求与探压顺序。</p><table><thead><tr><th scope="col">配置</th><th scope="col">可见证据</th><th scope="col">检验问题</th></tr></thead><tbody>
+<tr><td data-col="配置">视觉基线</td><td data-col="可见证据">相同图像、状态与探压轨迹。</td><td data-col="检验问题">单凭形变和位移是否已足够？</td></tr>
+<tr><td data-col="配置">数值文本</td><td data-col="可见证据">加带单位和时间戳的腕力及指尖读数。</td><td data-col="检验问题">数值本身能否改变选择？</td></tr>
+<tr><td data-col="配置">方向与趋势文本</td><td data-col="可见证据">用主方向、变化量及接触变化描述同一批读数。</td><td data-col="检验问题">摘要与原始数字相比是否更有效？</td></tr>
+<tr><td data-col="配置">单一来源</td><td data-col="可见证据">在相同条件下单独保留腕力文字或触觉文字。</td><td data-col="检验问题">两种信息各自贡献多少？</td></tr>
+</tbody></table><p>探压条件和手指位移需可比，不能在摘要里写出软硬排序或正确目标。每次交换物体位置，检查模型是否跟随物理属性。分报首选正确率、完整入盒率和总延迟。若设备只支持单一信号，只报告对应组。<a href="datasets.html#signals">文本生成规则 →</a></p>
+</section>
+<section id="s6-6"><span class="kicker">部署开销</span><h2>部署顺序与成本</h2>
+<p>先做离线回放，随后在受控条件下闭环。每次调用记录有效图文 token 数、相机帧时间、指令版本、缓存命中长度、首包延迟和执行缓冲余量。按上下文长度分桶，同时报告中位数与 P95。超过有效执行时限的输出按现有控制保护策略处理。</p>
+<p>首轮固定取帧与输出模板。后续比较最近窗口、关键事件采样与 GPT 从有限模板中选取配置。选择、裁剪和推理延迟全部计入成本。</p>
+<aside class="note "><b>如何界定迁移</b><p>如果面包夹来自 D05 的真机数据，记录是否参与过训练。已见工具换目标盘、未见工具、未见任务分别统计。固定传感输入，不将腕力或指尖力消融混进 D07 主实验。</p></aside>
+</section>
+<section id="s7-5"><span class="kicker">真机任务依据</span><h2>八项真机任务怎样改编？</h2>
+<table><thead><tr><th scope="col">设计来源</th><th scope="col">D07 的实验改动</th></tr></thead><tbody>
+<tr><td data-col="设计来源">CLIPort 与 A2<sup><a href="datasets.html#ref28">[28]</a><a href="datasets.html#ref16">[16]</a></sup></td><td data-col="D07 的实验改动"><a href="experiments.html#T01">T01</a> 保留可见物体和盘，留出物体与盘色配对。<a href="experiments.html#T05">T05</a> 用软片替代食材，留出完整排列，按整单成功计分。</td></tr>
+<tr><td data-col="设计来源">HALO 与 MemoryVLA<sup><a href="datasets.html#ref29">[29]</a><a href="datasets.html#ref31">[31]</a></sup></td><td data-col="D07 的实验改动"><a href="experiments.html#T02">T02</a> 比较样卡保留与撤走。<a href="experiments.html#T04">T04</a> 借鉴 Store N Objects，人先投入一或两枚白块，机器人补足三枚后再投绿块。</td></tr>
+<tr><td data-col="设计来源">Ora、Inner Monologue 与 DTU-Bench<sup><a href="datasets.html#ref8">[8]</a><a href="datasets.html#ref30">[30]</a><a href="datasets.html#ref26">[26]</a></sup></td><td data-col="D07 的实验改动"><a href="experiments.html#T03">T03</a> 在物体离桌 3 cm 时更新指令，对照从一开始就给新目标和中途重申旧目标。</td></tr>
+<tr><td data-col="设计来源">D0 与 ActiveVLA<sup><a href="datasets.html#ref3">[3]</a><a href="datasets.html#ref33">[33]</a></sup></td><td data-col="D07 的实验改动"><a href="experiments.html#T06">T06</a> 在插管中加入小字选孔。ActiveVLA 研究主动视角和三维放大，这里只裁同源图像的整块编号区，分报选孔与插入。</td></tr>
+<tr><td data-col="设计来源">π1 与 ECoT<sup><a href="datasets.html#ref32">[32]</a><a href="datasets.html#ref27">[27]</a></sup></td><td data-col="D07 的实验改动"><a href="experiments.html#T07">T07</a> 用托台缺口控制推向。<a href="experiments.html#joint">T08</a> 从四格中留出撤卡与平放同时出现的条件，测记忆与推卡能否配合。</td></tr>
+</tbody></table>
+<p class="fine">这些任务的道具、组合划分和计分规则属于 D07 研究设计。上述论文成绩不能直接填入<a href="experiments.html#table1">真机主表</a>。D07 结果均待测。</p>
+</section>
+</div></details>
+<details class="deep"><summary>B　仿真主对比 · 表 S1、S2 与独立诊断</summary><div><section id="protocol"><span class="kicker">EVALUATION</span><h2>哪些结果能回答配置问题？</h2>
+<table><thead><tr><th scope="col">平台</th><th scope="col">标准对比</th><th scope="col">同权重诊断</th></tr></thead><tbody>
+<tr><td data-col="平台">RMBench</td><td data-col="标准对比">九个任务分别计分，报告两组记忆任务与总均值。</td><td data-col="同权重诊断"><a href="experiments.html#history-sim">改变历史长度与取帧</a>，记录决策线索是否还在输入中。</td></tr>
+<tr><td data-col="平台">DexJoCo</td><td data-col="标准对比">十一项标准灵巧操作，只评 Sys1。</td><td data-col="同权重诊断"><a href="experiments.html#reason-sim">夹钳计数与提桶扩展</a>，比较特写、任务推理和运动推理。</td></tr>
+</tbody></table><p>用独立开发布局选模板后，在新布局上运行<a href="experiments.html#h2">配置对照</a>。若两套基准分别训练了检查点，只能在各自检查点内比较。扩展任务的模板收益单独报告，不并入标准榜单均值。</p>
+</section>
+<section id="rm"><span class="kicker">TABLE S1　/　RMBench</span><h2>九个记忆任务，按任务等权比较</h2>
+<p>五项 M(1) 和四项 M(n) 分开报分，总均值按九项计算。计划每任务用 50 条示教、100 次闭环评测。标注额外子任务监督、历史预训练和输入接口，文献值与同协议复测分区展示。<sup><a href="datasets.html#ref34">[34]</a><a href="datasets.html#ref35">[35]</a></sup></p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="表 S1 RMBench 九任务成功率百分比"><table class="d07num" aria-label="表 S1 RMBench 九任务成功率百分比"><thead><tr><th scope="col">方法</th><th scope="col">来源</th><th scope="col">M(1) ↑</th><th scope="col">M(n) ↑</th><th scope="col">均值 ↑</th></tr></thead><tbody><tr><td data-col="方法">ACT</td><td data-col="来源">原论文</td><td data-col="M(1) ↑">6.8</td><td data-col="M(n) ↑">4.8</td><td data-col="均值 ↑">5.9</td></tr>
+<tr><td data-col="方法">π0.5</td><td data-col="来源">原论文</td><td data-col="M(1) ↑">14.4</td><td data-col="M(n) ↑">5.5</td><td data-col="均值 ↑">10.4</td></tr>
+<tr><td data-col="方法">X-VLA</td><td data-col="来源">原论文</td><td data-col="M(1) ↑">11.8</td><td data-col="M(n) ↑">7.3</td><td data-col="均值 ↑">9.8</td></tr>
+<tr><td data-col="方法">MemoryVLA</td><td data-col="来源">原论文</td><td data-col="M(1) ↑">19.6</td><td data-col="M(n) ↑">19.3</td><td data-col="均值 ↑">19.4</td></tr>
+<tr><td data-col="方法">Mem-0</td><td data-col="来源">原论文</td><td data-col="M(1) ↑">52.8</td><td data-col="M(n) ↑">28.5</td><td data-col="均值 ↑">42.0</td></tr>
+<tr><td data-col="方法">EventVLA (VA)</td><td data-col="来源">RoboMemo 表 2</td><td data-col="M(1) ↑">79.0</td><td data-col="M(n) ↑">54.0</td><td data-col="均值 ↑">67.8</td></tr>
+<tr><td data-col="方法">RoboMemo</td><td data-col="来源">RoboMemo 表 2</td><td data-col="M(1) ↑">83.0</td><td data-col="M(n) ↑">67.8</td><td data-col="均值 ↑">76.2</td></tr>
+<tr><td data-col="方法">π0.5</td><td data-col="来源">计划复测</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td></tr>
+<tr><td data-col="方法">MemoryVLA</td><td data-col="来源">计划复测</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td></tr>
+<tr><td data-col="方法">SageVLA-D0</td><td data-col="来源">计划复测</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td></tr>
+<tr><td data-col="方法">SageVLA-A2</td><td data-col="来源">计划复测</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td></tr>
+<tr><td data-col="方法"><b class="ours">SageVLA-D07</b></td><td data-col="来源">计划复测</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td></tr></tbody></table></div>
+<p class="fine">文献成功率单位为 %，空缺成绩均标为待测。A2 表 6 的 4B 参考值 86.70% 是十个设置的均值，待按九任务重测后再比较。<sup><a href="datasets.html#ref16">[16]</a></sup></p>
+<p><a href="experiments.html#history-sim">同一模型在 0 至 32 帧历史下的取帧对照 →</a></p>
+</section>
+<section id="dx"><span class="kicker">TABLE S2　/　DexJoCo</span><h2>十一项灵巧操作能否保持稳定？</h2>
+<p>沿用 D0 v2 表 5 的 MuJoCo rand-obj 设置。以下文献行均不使用触觉，原始分组均值按原文保留。D0 和 D07 只评测 System 1。<sup><a href="datasets.html#ref3">[3]</a></sup></p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="表 S2 DexJoCo 成功率百分比"><table class="d07num" aria-label="表 S2 DexJoCo 成功率百分比"><thead><tr><th scope="col">方法</th><th scope="col">来源</th><th scope="col">单臂 6 项 ↑</th><th scope="col">双臂 5 项 ↑</th><th scope="col">均值 ↑</th></tr></thead><tbody><tr><td data-col="方法">DP-T</td><td data-col="来源">D0 v2 表 5</td><td data-col="单臂 6 项 ↑">38.33</td><td data-col="双臂 5 项 ↑">16.00</td><td data-col="均值 ↑">28.20</td></tr>
+<tr><td data-col="方法">π0.5</td><td data-col="来源">D0 v2 表 5</td><td data-col="单臂 6 项 ↑">50.67</td><td data-col="双臂 5 项 ↑">20.00</td><td data-col="均值 ↑">36.70</td></tr>
+<tr><td data-col="方法">InternVLA-A1.5</td><td data-col="来源">D0 v2 表 5</td><td data-col="单臂 6 项 ↑">62.00</td><td data-col="双臂 5 项 ↑">36.40</td><td data-col="均值 ↑">50.36</td></tr>
+<tr><td data-col="方法">DECO</td><td data-col="来源">D0 v2 表 5</td><td data-col="单臂 6 项 ↑">70.33</td><td data-col="双臂 5 项 ↑">39.60</td><td data-col="均值 ↑">56.40</td></tr>
+<tr><td data-col="方法">D0-S1</td><td data-col="来源">D0 v2 表 5</td><td data-col="单臂 6 项 ↑">78.67</td><td data-col="双臂 5 项 ↑">51.20</td><td data-col="均值 ↑">66.18</td></tr>
+<tr><td data-col="方法">π0.5</td><td data-col="来源">计划复测</td><td data-col="单臂 6 项 ↑">待测</td><td data-col="双臂 5 项 ↑">待测</td><td data-col="均值 ↑">待测</td></tr>
+<tr><td data-col="方法">DECO</td><td data-col="来源">计划复测</td><td data-col="单臂 6 项 ↑">待测</td><td data-col="双臂 5 项 ↑">待测</td><td data-col="均值 ↑">待测</td></tr>
+<tr><td data-col="方法">D0-S1</td><td data-col="来源">计划复测</td><td data-col="单臂 6 项 ↑">待测</td><td data-col="双臂 5 项 ↑">待测</td><td data-col="均值 ↑">待测</td></tr>
+<tr><td data-col="方法">SageVLA-A2</td><td data-col="来源">计划复测</td><td data-col="单臂 6 项 ↑">待测</td><td data-col="双臂 5 项 ↑">待测</td><td data-col="均值 ↑">待测</td></tr>
+<tr><td data-col="方法"><b class="ours">D07-S1</b></td><td data-col="来源">计划复测</td><td data-col="单臂 6 项 ↑">待测</td><td data-col="双臂 5 项 ↑">待测</td><td data-col="均值 ↑">待测</td></tr></tbody></table></div>
+<p class="fine">成功率单位为 %。每个方法使用同一套评测初态，不把标签夹钳、精确计数等新条件混入十一任务均值。<a href="experiments.html#reason-sim">查看扩展诊断与推理消融 →</a></p>
+</section>
+<section id="extension"><span class="kicker">DIAGNOSTICS　/　标准任务之外</span><h2>选择、解释和泛化分别用什么数据？</h2>
+<p><a href="experiments.html#h1">H1 多轮</a>从夹钳、提桶、双臂汉诺塔派生记忆、失败恢复和长程条件。<a href="experiments.html#h2">H2 配置</a>用一个包含五类诊断的训练集，在新布局比较开发集锁定的候选。<a href="experiments.html#h3">H3 组合</a>从独立初始化清单重新训练，不能复用已见目标组合的 H2 权重或缓存。各自存种子、环境版本、复位快照和评分程序。</p>
+<p>RMBench 另做<a href="experiments.html#history-sim">历史长度与取帧实验</a>。以任务原有终止条件为准。扩展诊断中的精确次数、扰动恢复与额外标签独立报告。若需要检验整个任务未见，另走<a href="experiments.html#s6-4">DexJoCo 9 → 2</a> 方案。</p></section>
+<section id="s4-1"><span class="kicker">标准评测</span><h2>标准线　·　D0 的 DexJoCo 口径</h2>
+<p>使用 D0 对应的 MuJoCo 版 DexJoCo，固定 <code>rand-obj</code> 设置。公开 D0 在 6 个单臂、5 个双臂任务上适配一个 System 1，每任务 100 条示教、50 次评测，按任务等权平均。原文报告的 66.18% 是 D0 的历史参考值。D07 的复现值与结果均待测。<sup><a href="datasets.html#ref3" title="SageVLA-D0 · 表 5 与附录 C.1">[3]</a><a href="datasets.html#ref5" title="DexJoCo · 论文">[5]</a><a href="datasets.html#ref14" title="D0 · DexJoCo 公开模型卡">[14]</a></sup></p>
+<p><b>R0 单列论文配方。</b> D0 附录 C 表 10 的 DexJoCo 适配使用连续状态，更新 20 万步，动作流匹配、视频前瞻、FAST 动作预测的损失权重为 1∶1∶1。公开动作分支的默认配置有差别，若无法恢复原训练配方，注明使用公开权重复评。R0 只作标准参照，其他消融从同一份未适配目标任务的初始权重出发。<sup><a href="datasets.html#ref3" title="SageVLA-D0 · 表 5 与附录 C.1">[3]</a><a href="datasets.html#ref24" title="D0 · 公开动作分支与配置">[24]</a></sup></p>
+<table><thead><tr><th scope="col">先导任务</th><th scope="col">选择理由</th><th scope="col">观察什么</th></tr></thead><tbody><tr><td data-col="先导任务">Pinch Tongs</td><td data-col="选择理由">重复动作容易回到相似外观。</td><td data-col="观察什么">标准成功率、额外夹合次数、换阶段时的停顿。</td></tr><tr><td data-col="先导任务">Pick Bucket</td><td data-col="选择理由">盒子在桶内并满足抬升条件才成功。<sup><a href="datasets.html#ref7" title="Pick Bucket · 环境判据">[7]</a></sup></td><td data-col="观察什么">检查局部特写能否改善放入或抓取，单列放入成功和最终抬升。</td></tr><tr><td data-col="先导任务">Bimanual Hanoi</td><td data-col="选择理由">双手、多次转移，容易混淆动作阶段。</td><td data-col="观察什么">记录第一次不合法转移及其之前的历史是否完整。</td></tr></tbody></table>
+<p>建议先对三个任务各跑 10 个相同初始种子筛查实现错误。完整比较再用 11 个任务的相同初始状态列表，每组 550 次。三任务筛查结果单列，避免与全量平均混用。</p>
+</section>
+<section id="s4-2"><span class="kicker">成对历史</span><h2>诊断线　·　把两次和三次分开</h2>
+<p><b>先区分两个判据。</b>原环境要求举起、至少夹合三次并保持成功条件 30 步。诊断版要求恰好三次，每次完整闭合只记一次，保持窗口内再次闭合算失败。先对同一组脚本轨迹运行两个判分器，确认多夹一次时结论不同。<sup><a href="datasets.html#ref6">[6]</a></sup> <a href="experiments.html#history">交互示例 →</a></p><ol class="steps">
+<li><b>构造可复现的决策点。</b> 在仿真中保存夹钳被举起且处于张开状态的快照。分别执行两次和三次真实闭合后返回同一可观测状态。诊断环境单独记录计数，在决策前暂停原有成功终止。</li>
+<li><b>让两条历史在长度上匹配。</b> 随机化停顿位置和持续时间，平衡总闭合时长。两组使用相同采样时刻、视角、总时长与输入预算。检查本体状态、当前画面、提示词和最近动作是否暗示答案。</li>
+<li><b>只替换历史。</b> 离线配对测试共用完全相同的当前观察和状态，保留两条真实历史，分别设定下一动作标签。若实机或仿真无法完全对齐，匹配误差和筛除率一起报告。</li>
+<li><b>回到闭环。</b> 从各自物理快照继续，记录夹钳关节是否再次完成闭合。两次组应再夹一次，三次组应维持举起。两组都必须达到目标并在约定窗口内没有额外闭合。</li>
+</ol>
+<p><b>排除看一帧就能猜次数。</b> 下面四条节奏等概率出现。0 是张开，1 是闭合，每段连续闭合只算一次。每条都有四个闭合时刻，最后六个时刻完全相同。对任一固定帧，两类历史出现闭合的概率相同。</p>
+<table><thead><tr><th scope="col">完成次数</th><th scope="col">等长序列甲</th><th scope="col">等长序列乙</th></tr></thead><tbody><tr><td data-col="完成次数">两次</td><td data-col="等长序列甲"><code>000011001100</code></td><td data-col="等长序列乙"><code>001100001100</code></td></tr><tr><td data-col="完成次数">三次</td><td data-col="等长序列甲"><code>000101001100</code></td><td data-col="等长序列乙"><code>001010001100</code></td></tr></tbody></table>
+<p>四条节奏只用于检查实验。正式测试在连续轨迹上增加节奏、相位和闭合持续时间的变化，让两类都出现短闭合与长闭合，整组留出新节奏。另用单帧、末六帧、总时长和本体状态分别训练简单分类器，检查捷径。</p>
+<p class="note"><b>避免标签泄漏。</b> 仿真计数器只用于配对、打标签和判分。策略输入中隐藏计数、成功位、脚本阶段、文件名和未来帧。模型若只输出正确文字却没有改变实际夹合动作，不能通过动作诊断。</p>
+</section>
+<section id="s4-3"><span class="kicker">成对正确率</span><h2>一项能直接读懂的指标</h2>
+<p><strong>成对正确率</strong>等于两个分支都执行正确的配对数除以有效配对总数。若模型每次都继续夹，在标签平衡时单条准确率可达 50%，成对正确率仍为 0。对随机策略使用相同采样噪声做配对并跨种子复测。</p>
+<p>另记录单支正确率、少夹率、过夹率、初始抓持失败率与动作首包耗时。固定同一批配对编号，用成对重采样给出差值区间。确认集的种子和物体不参与选择模板。</p>
+</section>
+<section id="history"><span class="kicker">交互演示　/　夹钳计数</span><h2>夹钳张着，还要再夹一次吗？</h2>
+<p class="lead">同一张图像可以对应两个合理的下一步。决定动作的线索，可能只在几秒钟前出现过。</p>
+<figure class="example"><figcaption><b>把夹钳举起，恰好夹合三次。</b><span>固定当前观测，切换历史</span></figcaption>
+ <fieldset><legend>选择历史记录</legend><input type="radio" name="history" id="r0"><label for="r0">只有当前帧</label><input type="radio" name="history" id="r1" checked><label for="r1">已夹两次</label><input type="radio" name="history" id="r2"><label for="r2">已夹三次</label><div class="case c0"><div class="slot"><div class="past"><div class="empty">没有历史观测</div></div><div class="now"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>当前</span></div></div><div class="answer"><small>期望行为</small><strong>还缺一段历史</strong><p>仅凭张开的夹钳，不能判断已完成几次。</p></div></div><div class="case c1"><div class="slot"><div class="past"><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame close"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame close"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div></div><div class="now"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>当前</span></div></div><div class="answer"><small>期望行为</small><strong>再夹一次，然后保持举起</strong><p>两次闭合都已有记录，还差一次。</p></div></div><div class="case c2"><div class="slot"><div class="past"><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame close"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame close"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L30 43 M35 9 Q42 4 45 13 L40 43" fill="none" stroke="#b34720" stroke-width="3.2" stroke-linecap="round"></path><path d="M30 40l2 8 M40 40l-2 8" stroke="#b34720" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#b34720" stroke-width="2.5"></circle></svg><span>闭</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div><div class="frame "><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>开</span></div></div><div class="now"><svg viewbox="0 0 70 56" aria-hidden="true"><path d="M35 9 Q28 4 25 13 L15 43 M35 9 Q42 4 45 13 L55 43" fill="none" stroke="#27587c" stroke-width="3.2" stroke-linecap="round"></path><path d="M15 40l2 8 M55 40l-2 8" stroke="#27587c" stroke-width="6" stroke-linecap="round"></path><circle cx="35" cy="9" r="4" fill="#fff" stroke="#27587c" stroke-width="2.5"></circle></svg><span>当前</span></div></div><div class="answer"><small>期望行为</small><strong>保持举起，停止重复夹合</strong><p>第三次闭合已完成，继续夹就会超过要求。</p></div></div></fieldset>
+ <p class="fine">图 1　受控诊断示意。两段历史各有 12 个时刻，闭合都占 4 格，末尾 6 格也相同。相邻的闭合格只计一次。图中行为是预期标签，未调用模型。实际输入隐藏计数和事件名称。</p></figure>
+<p>这个例子来自 DexJoCo 的 Pinch Tongs。原环境的条件包括抬起夹钳、至少夹合三次，并连续满足成功条件 30 个仿真步。继续多夹一次也可能通过。为了检验模型有没有读懂历史，D07 增设“恰好三次”的诊断，单独计分。<sup><a href="datasets.html#ref6" title="Pinch Tongs · 环境判据">[6]</a></sup></p>
+</section>
+</div></details>
+<details class="deep"><summary>C　消融明细 · 表 S3–S5、训练矩阵与公平性</summary><div><section id="config"><span class="kicker">EXPERIMENT MAP</span><h2>先看核心表，再按差异定位原因</h2><p><a href="experiments.html#h1">H1 比较完整交互与视频历史</a>。<a href="experiments.html#h2">H2 比较最佳全局固定与按任务配置</a>。<a href="experiments.html#h3">H3 检查五类未见组合</a>。推理时扩展（Inference-Time Scaling）沿历史帧数、裁剪 token、生成长度和延迟分别作图，比较同一预算内的成功率，并保留失败及饱和区间。</p></section>
+<section id="history-sim"><span class="kicker">TABLE S3　/　RMBench</span><h2>增加历史帧，还是保留关键事件？</h2>
+<p>在一个覆盖多种长度的冻结检查点上，保持动作模板、视角、分辨率和评测种子不变。0 帧表示只有当前观测。分别报告两类记忆任务的成功率、九任务等权均值、有效输入 token 与 P95 延迟。</p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="表 S3 历史长度及取帧，结果待测"><table class="d07num" aria-label="表 S3 历史长度及取帧，结果待测"><thead><tr><th scope="col">历史帧</th><th scope="col">取帧方式</th><th scope="col">M(1) ↑</th><th scope="col">M(n) ↑</th><th scope="col">均值 ↑</th><th scope="col">输入 token</th><th scope="col">P95 (ms)</th></tr></thead><tbody><tr><td data-col="历史帧">0</td><td data-col="取帧方式">仅当前帧</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td><td data-col="输入 token">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="历史帧">4</td><td data-col="取帧方式">等步距</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td><td data-col="输入 token">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="历史帧">8</td><td data-col="取帧方式">等步距</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td><td data-col="输入 token">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="历史帧">16</td><td data-col="取帧方式">等步距</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td><td data-col="输入 token">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="历史帧">32</td><td data-col="取帧方式">等步距</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td><td data-col="输入 token">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="历史帧">16</td><td data-col="取帧方式">关键帧</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td><td data-col="输入 token">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="历史帧">16</td><td data-col="取帧方式">无关历史</td><td data-col="M(1) ↑">待测</td><td data-col="M(n) ↑">待测</td><td data-col="均值 ↑">待测</td><td data-col="输入 token">待测</td><td data-col="P95 (ms)">待测</td></tr></tbody></table></div>
+<p>先固定采样步距增加时间跨度，再固定时间跨度与关键事件只改变帧密度。关键帧只依赖已到达的图像、指令更新与关节变化。无关历史保持长度、来源和预算匹配。统计关键线索进入窗口的比例，区分信息缺失和利用失败。</p>
+<p>绘制历史帧数与成功率、时延的关系，允许出现饱和或下降。专门测<a href="datasets.html#s3-3">训练长度外推</a>时另用限制过历史上限的检查点，与本表分开。</p>
+</section>
+<section id="reason-sim"><span class="kicker">TABLE S4　/　DexJoCo 扩展</span><h2>局部特写和运动推理分别贡献多少？</h2>
+<p>从 Pinch Tongs 派生三个诊断条件。空间组用清晰可读的局部标签指定目标次数，给定当前进度。历史组固定目标、从开合记录读进度。联合组同时需要特写和历史。另用 Pick Bucket 的投放与提起阶段检查运动方向和动作完成率。扩展条件与标准十一任务分开计分。</p>
+<div class="d07scroll" tabindex="0" role="region" aria-label="表 S4 推理与局部特写全因子消融，结果待测"><table class="d07num" aria-label="表 S4 推理与局部特写全因子消融，结果待测"><thead><tr><th scope="col">Crop</th><th scope="col">任务推理</th><th scope="col">运动推理</th><th scope="col">空间 ↑</th><th scope="col">历史 ↑</th><th scope="col">联合 ↑</th><th scope="col">P95 (ms)</th></tr></thead><tbody><tr><td data-col="Crop">关</td><td data-col="任务推理">关</td><td data-col="运动推理">关</td><td data-col="空间 ↑">待测</td><td data-col="历史 ↑">待测</td><td data-col="联合 ↑">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="Crop">开</td><td data-col="任务推理">关</td><td data-col="运动推理">关</td><td data-col="空间 ↑">待测</td><td data-col="历史 ↑">待测</td><td data-col="联合 ↑">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="Crop">关</td><td data-col="任务推理">开</td><td data-col="运动推理">关</td><td data-col="空间 ↑">待测</td><td data-col="历史 ↑">待测</td><td data-col="联合 ↑">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="Crop">关</td><td data-col="任务推理">关</td><td data-col="运动推理">开</td><td data-col="空间 ↑">待测</td><td data-col="历史 ↑">待测</td><td data-col="联合 ↑">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="Crop">关</td><td data-col="任务推理">开</td><td data-col="运动推理">开</td><td data-col="空间 ↑">待测</td><td data-col="历史 ↑">待测</td><td data-col="联合 ↑">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="Crop">开</td><td data-col="任务推理">开</td><td data-col="运动推理">开</td><td data-col="空间 ↑">待测</td><td data-col="历史 ↑">待测</td><td data-col="联合 ↑">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="Crop">开</td><td data-col="任务推理">开</td><td data-col="运动推理">关</td><td data-col="空间 ↑">待测</td><td data-col="历史 ↑">待测</td><td data-col="联合 ↑">待测</td><td data-col="P95 (ms)">待测</td></tr>
+<tr><td data-col="Crop">开</td><td data-col="任务推理">关</td><td data-col="运动推理">开</td><td data-col="空间 ↑">待测</td><td data-col="历史 ↑">待测</td><td data-col="联合 ↑">待测</td><td data-col="P95 (ms)">待测</td></tr></tbody></table></div>
+<p>前六行先筛查，最后两行补齐 2 × 2 × 2 全部组合。固定同一份权重与历史长度。这里的 Crop 是输入开关，不自动请求 BBox。联合组再交叉短、长历史和直接、完整推理，报告两种历史下的增益差。不可见的数字标签对应信息不足条件，单独统计。</p>
+<p>任务字段由模型判断目标与进度，运动字段给出方向、接触位置或下一步操作。所有字段由模型自己生成。记录实际生成长度和端到端耗时，增加等长无信息字段作对照。若只改变输出形式，结论限定为模板差异。</p>
+</section>
+<section id="budget"><span class="kicker">TABLE S5　/　可选真机消融</span><h2>只在 T08 补测，首轮可以不加试次</h2>
+<p>主表保留八项真机对比。以下数字只计算 D07 额外增加的闭环试次。按相同的 <a href="experiments.html#joint">32 个 T08 初态</a>配对，下方预算按主表已经跑过 D 组计算。若主表用其他配置，先核对哪些组可以复用，再按每个缺失组 32 次计算。</p>
+<div class="budget07"><fieldset><legend>T08 额外真机预算</legend>
+<input type="radio" name="budget" id="budget0" checked><label for="budget0">+0 次</label>
+<input type="radio" name="budget" id="budget32"><label for="budget32">+32 次</label>
+<input type="radio" name="budget" id="budget96"><label for="budget96">+96 次</label>
+<div class="case b0"><strong>首轮 · D07 共 788 次正式评测</strong><p>做两组仿真消融，真机保留主表。可复用录像离线比较选卡、动作误差、推向和推理延迟。各模块的因果结论仅限仿真。</p></div>
+<div class="case b32"><strong>低成本复核 · D07 共 820 次正式评测</strong><p>复用 D，补 B。固定长历史，对比直接动作与先做任务和运动推理的完整效果。两类推理的独立作用仍由仿真检验。</p></div>
+<div class="case b96"><strong>完整交叉 · D07 共 884 次正式评测</strong><p>复用 D，补 A、B、C，各 32 次。比较两个历史档位下推理的增益。已做过 B 时只剩 64 次。</p></div>
+</fieldset></div>
+<div class="d07scroll" tabindex="0" role="region" aria-label="表 S5 T08 配置与预算"><table class="d07num" aria-label="表 S5 T08 配置与预算"><thead><tr><th scope="col">组别</th><th scope="col">历史</th><th scope="col">输出模板</th><th scope="col">+0 次</th><th scope="col">+32 次</th><th scope="col">+96 次</th></tr></thead><tbody><tr><td data-col="组别">A</td><td data-col="历史">短</td><td data-col="输出模板">直接动作</td><td data-col="+0 次">—</td><td data-col="+32 次">—</td><td data-col="+96 次">补 32</td></tr>
+<tr><td data-col="组别">B</td><td data-col="历史">长</td><td data-col="输出模板">直接动作</td><td data-col="+0 次">—</td><td data-col="+32 次">补 32</td><td data-col="+96 次">补 32</td></tr>
+<tr><td data-col="组别">C</td><td data-col="历史">短</td><td data-col="输出模板">任务 → 运动 → 动作</td><td data-col="+0 次">—</td><td data-col="+32 次">—</td><td data-col="+96 次">补 32</td></tr>
+<tr><td data-col="组别">D</td><td data-col="历史">长</td><td data-col="输出模板">任务 → 运动 → 动作</td><td data-col="+0 次">复用</td><td data-col="+32 次">复用</td><td data-col="+96 次">复用</td></tr></tbody></table></div>
+<p>首选短 4 帧、长 16 帧，历史候选流统一，固定分辨率、底层控制器和动作时域，所有组均关闭 Crop、力触觉文字及力觉 Sys0。C、D 采用 Full，B 与 D 只差两级推理。另记录历史模型文本是否保留了短窗外的线索。单测推理增益用 D − B，交互效应用 (D − B) − (C − A)，单位为成功率百分点。按物理布局成组重采样，报告 95% 区间。若短窗口中样卡消失，额外报告两档都能看见线索的对照。</p>
+<p class="fine">预算均为建议值。需事先锁定主表权重、模板、时间戳与物理复位条件。若不匹配，需重跑相应配置。离线回放只能测固定观测下的输出，不能推算新策略的闭环成功率。</p>
+</section>
+<section id="fair"><span class="kicker">公平性　/　输入与计算</span><h2>其他模型没有 Crop 接口，怎样比较？</h2>
+<p>主表给每种方法相同的原始观测权限。模型能否对历史和局部细节加以利用，也是待比较的能力。需要解释优势来自哪里时，再控制输入信息和计算量。</p>
+<table><thead><tr><th scope="col">比较层次</th><th scope="col">执行方式</th><th scope="col">允许的结论</th></tr></thead><tbody><tr><td data-col="比较层次">完整系统</td><td data-col="执行方式">同源高清画面、状态、相机与后训练示教。各方法按原生接口接入，公开延迟、模型规模与额外监督。</td><td data-col="允许的结论">整套策略完成任务的效果。</td></tr>
+<tr><td data-col="比较层次">等信息对照</td><td data-col="执行方式">基线可把全景和同一区域特写拼图，或把相同历史拼成定长网格。按对应输入训练或适配，明确标为增强版。</td><td data-col="允许的结论">同一批可见证据交给不同模型后，分别能利用多少。</td></tr>
+<tr><td data-col="比较层次">等预算对照</td><td data-col="执行方式">D07 全景与特写共享视觉预算，另对照仅全景和等面积无关特写。核算编码器实际 token、延迟和显存。</td><td data-col="允许的结论">相近资源下，分配局部细节的收益。</td></tr></tbody></table>
+<aside class="note teal"><b>T06 只裁整块编号区</b><p>取自同一帧原图，裁剪覆盖六个候选孔。若由模型预测框，计入定位与二次推理耗时。人工真值框只做上界，独占高清相机则另列。首轮可以用仿真和已有 T06 录像复核，无需增加真机试次。</p></aside>
+<p><b>GPT 选择模板。</b> 固定候选清单和可用观测，GPT 只返回配置编号。和开发集最优固定配置、随机选择、规则选择比较。报告选择耗时、实际输入与生成量、P95 和成功率。同一时延限制下核对收益。额外 GPT 闭环评测不计入首轮预算。</p>
+</section>
+<section id="s5-1"><span class="kicker">实验矩阵</span><h2>改变一项训练设计，保留其余条件</h2>
+<table><thead><tr><th scope="col">实验</th><th scope="col">相对哪组变动</th><th scope="col">解释边界</th></tr></thead><tbody><tr><td data-col="实验">A0 → A1</td><td data-col="相对哪组变动">固定当前多视角和连续动作损失，只加可见动作请求标记。</td><td data-col="解释边界">先校验标准能力，记录相对 A0 的差值。</td></tr><tr><td data-col="实验">L0 → L1</td><td data-col="相对哪组变动">固定 16 帧与 12、16、20 帧混合。自然回放固定步距。受控诊断共用 12 个锚点，固定时长，只增加停留帧。</td><td data-col="解释边界">检验长度变化能否改善插值与外推。</td></tr><tr><td data-col="实验">I0 → I1</td><td data-col="相对哪组变动">在 L1 上加入相同的训练可见输入组合。I0 每种组合用固定布局，I1 随机重排等价块。</td><td data-col="解释边界">检验输入排列的鲁棒性。两组均不能见到保留的联合格式。</td></tr><tr><td data-col="实验">I1 → I2</td><td data-col="相对哪组变动">I2 从同一批决策点抽取内容等价的不同证据组合，约束两条路径给出一致动作。</td><td data-col="解释边界">检验跨输入的一致性训练能否改善留出组合。</td></tr><tr><td data-col="实验">T0 → T1</td><td data-col="相对哪组变动">T0 沿用 I1 直接动作。T1 增加短字段与框监督，动作标记只看原始前缀。</td><td data-col="解释边界">两组测试均直接行动，测辅助监督的训练收益。</td></tr><tr><td data-col="实验">T1 → T2</td><td data-col="相对哪组变动">T2 让一部分动作样本读取自生成字段，保留直接动作。</td><td data-col="解释边界">在同一 T2 权重上比较直出、短推理和定位后的动作。</td></tr><tr><td data-col="实验">F1 → F2</td><td data-col="相对哪组变动">固定 T2 的输入与监督，F1 加入前瞻辅助目标并共享专家，F2 保留目标并拆分专家。</td><td data-col="解释边界">以 T2 为基线，报告后训练引入前瞻的收益。比较专家时控制参数量。</td></tr></tbody></table>
+<p>另做<a href="training.html#pairs">关键证据成对采样与跨批打散</a>，在相同监督总量下分别开关 I2。I2 是独立的方法对照，暂不并入 T0，防止两类贡献混在一起。再建一条 A2 风格基线，沿用同一 D0 初始化、同样的可用图像和示教，固定时序历史和 Memory、Scene、Subtask 字段顺序，允许自然短历史与字段缺省。它用于比较方法，原版 A2 的成绩仅作背景。<sup><a href="datasets.html#ref16" title="SageVLA-A2 · 论文">[16]</a><a href="datasets.html#ref18" title="A2 · 历史抽样">[18]</a><a href="datasets.html#ref23" title="A2 · 标注与预训练配方">[23]</a></sup></p>
+<p>同一比较使用相同轨迹、采样决策点、动作标签、更新次数和测试种子。报告去除填充后的视觉与文字 token 数、总训练耗时及峰值显存。均长一致仍可能造成不同的计算开销，主要结论再按相同计算预算复测。</p>
+<table><thead><tr><th scope="col">额外对照</th><th scope="col">保持一致</th><th scope="col">检验目标</th></tr></thead><tbody>
+<tr><td data-col="额外对照">A1b 与 R1</td><td data-col="保持一致">同一主干、训练样本、动作时域和可比解码预算。</td><td data-col="检验目标">动作解码器是否还需要直接读取完整前缀 K/V。</td></tr>
+<tr><td data-col="额外对照">单轮与多轮</td><td data-col="保持一致">同一决策点、相同历史跨度与有效动作监督量。</td><td data-col="检验目标">加上过去输出和执行记录是否改善当前动作。</td></tr>
+<tr><td data-col="额外对照">仅末轮与逐轮监督</td><td data-col="保持一致">调节窗口与采样次数，保持有效监督点总量一致。</td><td data-col="检验目标">历史轮次也参与损失时，误差是否随轮次累积。</td></tr>
+<tr><td data-col="额外对照">辅助推理与动作条件</td><td data-col="保持一致">一致的中间标签与任务配比。前者用隔离分支，后者允许动作读取模型预测。</td><td data-col="检验目标">分开估计学过中间任务的收益和使用预测结果的收益。</td></tr>
+</tbody></table>
+</section>
+<section id="s5-2"><span class="kicker">输入干预</span><h2>对同一个检查点替换、移除与打乱历史</h2>
+<table><thead><tr><th scope="col">输入干预</th><th scope="col">保持一致</th><th scope="col">期望现象</th></tr></thead><tbody><tr><td data-col="输入干预">有效历史互换</td><td data-col="保持一致">当前状态、历史长度、图像预算和指令。</td><td data-col="期望现象">两次与三次的分支切换后，动作也应切换。</td></tr><tr><td data-col="输入干预">等长无关历史</td><td data-col="保持一致">当前观测、视觉 token 数和位置分布。</td><td data-col="期望现象">无关信息不能稳定带来与正确历史相同的收益。</td></tr><tr><td data-col="输入干预">等价重排</td><td data-col="保持一致">块内容、视角 ID 和物理时间。</td><td data-col="期望现象">输入排列变化时，动作选择应稳定。</td></tr><tr><td data-col="输入干预">移除关键片段</td><td data-col="保持一致">用等长停留片段补足预算，明确记录可观测性。</td><td data-col="期望现象">若缺失后表现不变，检查是否存在状态捷径或标签泄漏。</td></tr></tbody></table>
+</section>
+<section id="noise"><span class="kicker">ROBUSTNESS</span><h2>过去的判断错了，还能恢复吗？</h2><p>在相同决策点分别放入真实历史、等长无关历史、错误的历史预测、打乱时间顺序的历史。错误预测只替换前轮“已完成”判断，执行回执与当前图像保持真实。另设正确改令与过期指令冲突，记录恢复到正确目标的轮数、首次纠正动作延迟和最终成功率。与等价块重排分开，后者保留时间和来源。人为构造的矛盾只解释模型敏感性，自然失败后的修正能力以闭环结果为准。</p></section>
+<section id="s5-3"><span class="kicker">未见输入组合</span><h2>留出什么才算没见过？</h2>
+<p>同一回合与所有派生样本只进入一个划分。输入组合实验训练两类完整条件，一类从历史读进度、文字读目标，另一类从特写读目标、文字读已确认进度。这里的文字进度是独立实验中专为训练准备的外部提示，不用于<a href="experiments.html#s4-2">纯历史诊断</a>，也不要求模型照抄该字段。测试删去全部文字数字提示，同时给历史与特写。目标检测、问答、视觉预测和动作样本一律遵守相同的留出规则。</p>
+<p><b>组合诊断示例。</b> 给夹钳加一张小标签，标签上的数字指定恰好夹合两次或三次。全景分辨率不足以辨认数字，历史画面只显示钳口开合。选用三种有效配对，目标与已完成次数分别为（2，2）、（3，2）、（3，3）。已完成两次时，更换标签应改变动作。目标始终为三次时，更换两次与三次的历史也应改变动作。分别遮住标签和历史，检验策略是否依赖两条证据。正式实验前先验证数字只在特写中可读。常停策略单条可得 2/3，故主报同场景三条全对率，再分报两种成对正确率。</p>
+<p>单独报告已见模板、未见排布、未见组合和超出训练长度范围的结果。若在同一任务上做过后训练，结论限定为输入组合或长度泛化。跨机器人和未见任务的零样本能力需独立验证。</p>
+</section>
+<section id="s5-4"><span class="kicker">未见输出组合</span><h2>输出模板能不能重新组合？</h2>
+<p>单独训练输出组合实验。让同一权重见过直接动作、进度后动作、定位后动作和短文字后动作。训练还包含其他有序字段组合，如状态后接定位、进度后接子目标，让模型有机会学会遵循清单。训练清单全面排除进度与框同时输出的记录。测试用训练中已见的字段名构造两份预登记的请求清单 <code>[progress, bbox, action]</code> 和 <code>[bbox, progress, action]</code>，在相同可见输入下执行。两种顺序都未见。这个实验使用已见输入格式，避免把输入和输出同时换掉。</p>
+<p>同时报告字段是否合法、进度与框是否都正确、动作是否成功。请求指定要定位的部位，例如钳口，不能给出坐标答案，进度由历史决定。另测只改一个字段的请求。模型在未见模板上做对动作却遗漏字段时，按模板失败计。最后再测未见输入与未见输出同时发生的困难组合。</p>
+</section>
+<section id="s5-5"><span class="kicker">短 CoT 的收益</span><h2>短 CoT 的收益来自哪里？</h2>
+<table><thead><tr><th scope="col">同一 T2 权重</th><th scope="col">要排除的解释</th><th scope="col">怎么测</th></tr></thead><tbody><tr><td data-col="同一 T2 权重">直接动作与自生成短字段</td><td data-col="要排除的解释">训练时学过推理就已经足够。</td><td data-col="怎么测">对同一批初始状态测直接动作、先报进度再动作、先报完整短字段再动作。</td></tr><tr><td data-col="同一 T2 权重">等长无信息字段</td><td data-col="要排除的解释">额外等待或多生成几个 token 就能改善。</td><td data-col="怎么测">使用相同观测、采样噪声与动作下发时刻，单独控制生成长度。</td></tr><tr><td data-col="同一 T2 权重">离线替换一个字段</td><td data-col="要排除的解释">文字正确却被动作专家忽略。</td><td data-col="怎么测">不变图像，分别同义改写和换错进度。另固定文字，只换历史。只报告敏感性。</td></tr><tr><td data-col="同一 T2 权重">真实部署与理想上界</td><td data-col="要排除的解释">文字生成延迟或错误抵消收益。</td><td data-col="怎么测">自生成闭环报告自然耗时与超时率。正确标注作为条件只跑离线上界。</td></tr></tbody></table>
+<p>短 CoT 是否启用先由请求确定。第二阶段再比较一直直出、一直生成和仅在改令、抓取失败或进度含糊时生成。触发条件只能读线上信号，开发集定好后冻结。即使文字完全正确，也要看动作是否改善。</p>
+</section>
+</div></details>
+
+<nav class="pages" aria-label="相邻章节"><a href="training.html">← 03　训练范式</a><a href="todo.html">05　TODO List →</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6</time></footer>
+</article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
 </body></html>

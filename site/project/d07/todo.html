@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="按依赖顺序列出实现和验收条件。P0 跑通策略并取得主结果，P1 分析泛化和机制，P2 评估独立扩展。每项按证据是否齐全验收。">
+<title>TODO List · SageVLA-D07 · Dhow</title>
+<link rel="icon" href="../../assets/dhow.svg">
+<link rel="stylesheet" href="../../assets/styles.css">
+<link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="d07.css?v=6">
+</head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>目录　/　05　TODO List</summary><nav aria-label="章节"><div class="group">D07　/　研究设计</div>
+<a href="index.html">00　研究总体设计</a>
+<a href="method.html">01　模型详细设计</a>
+<a href="datasets.html">02　数据组织</a>
+<a href="training.html">03　训练范式</a>
+<a href="experiments.html">04　实验设计与消融</a>
+<a href="todo.html" aria-current="page">05　TODO List</a>
+<a class="sub" href="#baseline">先让 Direct 跑通</a>
+<a class="sub" href="#core">先测 Sys1 自身的能力</a>
+<a class="sub" href="#general">检查结论在哪些条件下成立</a>
+<a class="sub" href="#extensions">单独评估视频和外部调度</a>
+</nav></details><article class="ch5">
+<span class="kicker">05　/　实现与验收</span>
+<h1>TODO List</h1>
+<p class="intro">按依赖顺序列出实现和验收条件。P0 跑通策略并取得主结果，P1 分析泛化和机制，P2 评估独立扩展。每项按证据是否齐全验收。</p>
+
+<div class="checkbar" hidden><div><output id="count" aria-live="polite"></output><label><input type="checkbox" id="pending"> 只看未完成</label></div><progress aria-label="完成进度" id="progress"></progress><small id="persist">勾选仅保存在当前浏览器，不代表团队状态。</small></div><section id="baseline"><span class="kicker">P0　/　工程闭环</span><h2>先让 Direct 跑通</h2>
+<ul class="checklist"><li><label><input type="checkbox" data-item="init"><span><b>核对初始化和本体适配</b><small>登记候选权重校验值、训练阶段、已见任务、动作单位与时钟，确认能复现 A0。</small></span></label><a href="training.html#s3-1">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="split"><span><b>锁定数据划分与统计</b><small>同源轨迹无交叠，逐项检查 T01、T05 和 T08 留出。归一化只使用训练集。</small></span></label><a href="datasets.html#split">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="contract"><span><b>用合成四轮样本跑接口检查</b><small>运行 check_contract.py，核对三组动作 Query、一组视频 Query 和三次历史回执。再用真实轨迹替换占位数组。</small></span></label><a href="datasets.html#kit">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="causal"><span><b>实现因果打包与预测回填</b><small>固定噪声替换教师答案及未来帧，当前输出不变。单条、混长批次、缓存回放误差在预登记容差内。</small></span></label><a href="method.html#checks">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="action"><span><b>完成 A0、A1、A1b 和 R1</b><small>新增参数有梯度，重载结果一致。R1 无完整前缀旁路，记录单批过拟合曲线及已见任务闭环录像。</small></span></label><a href="method.html#gather">查看依据 ↗</a></li></ul>
+</section>
+<section id="core"><span class="kicker">P0　/　核心检验</span><h2>先测 Sys1 自身的能力</h2>
+<ul class="checklist"><li><label><input type="checkbox" data-item="turn"><span><b>训练多轮与展平对照</b><small>同输入、同噪声与同端点时核对梯度。表 2 分开报告历史内容、交互结构和监督方式。</small></span></label><a href="experiments.html#h1">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="pair"><span><b>验证线索有效性</b><small>配对保留两侧录像、分支标签和失败原因。填表 3，并记录等价表达与关键线索改变两项结果。</small></span></label><a href="experiments.html#context">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="multi"><span><b>训练 T0、T1 和 T2</b><small>在同一 T2 权重上切换 Direct、定位、Task、Motion 和 Full。记录解析率与超时率。</small></span></label><a href="training.html#loss">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="freeze"><span><b>冻结候选与比较规则</b><small>登记开发和测试布局、允许的观测、P95 上限与非劣界。只在开发集选择全局和按任务映射。</small></span></label><a href="experiments.html#h2">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="config"><span><b>完成配置收益主检验</b><small>表 4 跑齐九种配置与两条冻结映射。交付按任务成功率、配对区间和原始延迟记录。</small></span></label><a href="experiments.html#h2">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="pilot"><span><b>完成先导与示教采集</b><small>逐条对齐 62 次先导和 472 条示教。先导排除 T08，失败或重采另留记录。</small></span></label><a href="experiments.html#s6-2">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="real"><span><b>冻结真机对比并汇总表 1</b><small>每策略每种子核验 788 行，分别汇总 416 条主项与 372 条对照。导出结果、录像索引和计分日志。</small></span></label><a href="datasets.html#trials">查看依据 ↗</a></li></ul>
+</section>
+<section id="general"><span class="kicker">P1　/　泛化与消融</span><h2>检查结论在哪些条件下成立</h2>
+<ul class="checklist"><li><label><input type="checkbox" data-item="gen"><span><b>核验五类组合留出</b><small>先报告单项能力，再填表 5。预训练覆盖不明时注明结论仅限于后训练划分。</small></span></label><a href="experiments.html#h3">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="benchmark"><span><b>按统一协议复测仿真基线</b><small>RMBench 与 DexJoCo 分开汇总。核对任务集、种子、输入权限和计分脚本版本。</small></span></label><a href="experiments.html#protocol">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="ablate"><span><b>拆开训练与推理收益</b><small>固定源轨迹、监督量与预算，复测长度、等价配对、局部特写和两级推理，保留无增益区间。</small></span></label><a href="experiments.html#s5-1">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="touch"><span><b>独立测试物理文本</b><small>记录坐标与时窗，完成无文本、仅力、仅触觉、双文本及缺测对照。关闭力觉 Sys0。</small></span></label><a href="experiments.html#contact">查看依据 ↗</a></li></ul>
+</section>
+<section id="extensions"><span class="kicker">P2　/　扩展</span><h2>单独评估视频和外部调度</h2>
+<ul class="checklist"><li><label><input type="checkbox" data-item="video"><span><b>完成 Video Head 与前瞻对照</b><small>检验未来帧无泄漏。表 6 区分辅助监督、预测条件与显式解码，报告显存及延迟。</small></span></label><a href="experiments.html#readout">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="selector"><span><b>分离选配置与提供线索</b><small>使用同一白名单比较规则、人类和 GPT。记录额外调用、违规与回退。补充线索另起协议。</small></span></label><a href="experiments.html#sys2">查看依据 ↗</a></li><li><label><input type="checkbox" data-item="report"><span><b>归档可复现实验包</b><small>交付模型、代码、清单及配置版本，复跑计分与区间脚本。按实际证据逐项写明支持、未支持或尚不确定。</small></span></label><a href="experiments.html#s5-6">查看依据 ↗</a></li></ul>
+</section>
+
+<nav class="pages" aria-label="相邻章节"><a href="experiments.html">← 04　实验设计与消融</a><a href="index.html">返回研究总体设计 ↑</a></nav>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6</time></footer>
+</article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
+</body></html>
