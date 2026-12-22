@@ -41,22 +41,24 @@ article code{font: .9em/1.65 var(--mono);overflow-wrap:anywhere}
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>目录　/　08　数据集汇总</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<details class="side" open><summary>目录　/　09　数据集汇总</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html">02　方法</a>
 <a href="training.html">03　数据与训练</a>
-<a href="libero.html">04　跨本体实验</a>
-<a href="papers.html">07　相关工作</a>
-<a href="datasets.html" aria-current="page">08　数据集汇总</a>
-<a class="sub" href="#catalog">8.1　数据集目录</a>
-<a class="sub" href="#grounding">8.2　动态上下文</a>
-<a class="sub" href="#recovery">8.3　失败与纠偏</a>
-<a class="sub" href="#experiments">8.4　S1 对照实验</a>
-<a class="sub" href="#download">8.5　批量下载</a></nav></details>
-<article><span class="kicker">08　/　DATASETS　·　研究方案</span>
+<a href="experiments.html">04　实验记录</a>
+<a class="sub" href="experiments.html#training-free">01　Training-free 摸底</a>
+<a href="libero.html">05　跨本体实验</a>
+<a href="papers.html">08　相关工作</a>
+<a href="datasets.html" aria-current="page">09　数据集汇总</a>
+<a class="sub" href="#catalog">9.1　数据集目录</a>
+<a class="sub" href="#grounding">9.2　动态上下文</a>
+<a class="sub" href="#recovery">9.3　失败与纠偏</a>
+<a class="sub" href="#experiments">9.4　S1 对照实验</a>
+<a class="sub" href="#download">9.5　批量下载</a></nav></details>
+<article><span class="kicker">09　/　DATASETS　·　研究方案</span>
 <h1>RUA 数据集汇总</h1>
 <p class="intro">14 份机器人智能体（Robot-Use Agent）公开数据，覆盖末端动作、工具调用和真机交互。训练 S1 时，先看每次决策能用哪些观测，再看能从执行记录中提取什么监督。</p>
 <div class="quick"><a href="#neso">单臂动作 · Neso</a><a href="#turborua">推理压缩 · TurboRUA</a><a href="#aap">动态上下文 · Astra</a><a href="#download">批量下载 ↓</a></div>
-<section id="catalog"><span class="kicker">8.1　/　CATALOG</span><h2>按训练目标选数据</h2>
+<section id="catalog"><span class="kicker">9.1　/　CATALOG</span><h2>按训练目标选数据</h2>
 <p class="fine">展开条目查看字段、使用建议和原始数据链接。P0 为首批建议下载，P1 用于补充实验。</p>
 <div id="tools" hidden><div class="find"><input type="search" id="search" aria-label="搜索数据集、机器人或任务" placeholder="搜索数据集、机器人或任务"><output id="count" aria-live="polite">14 / 14 份</output></div>
 <div class="controls"><button type="button" data-filter="全部">全部</button><button type="button" data-filter="原生动作">原生动作</button><button type="button" data-filter="工具与代码">工具与代码</button><button type="button" data-filter="真机与评测">真机与评测</button><button type="button" data-filter="P0">首批 P0</button><button type="button" id="toggle">展开 / 收起</button></div></div>
@@ -103,7 +105,7 @@ article code{font: .9em/1.65 var(--mono);overflow-wrap:anywhere}
 <summary><span><b>PyRUA-Lean · DAgger</b><small>MolmoSpaces · Franka 单臂</small></span><span class="size">370 条轨迹<small>305 成功 · 65 失败</small></span><span>专家接管与恢复<small>真机与评测</small></span></summary>
 <div class="desc"><p>四类任务中，PyRUA-Lean 与 Cosmos3-Edge 交替控制。剔除不足 33 帧的片段后保留 84,790 帧，含 52,622 帧专家动作。</p><p><strong>S1 建议　</strong>这是 LeRobot 动作数据。按 action.is_expert 区分专家和学生，学生帧可保留作历史。策略切换有随机性，不能直接作为“需要求助”的真值。</p><p><a href="https://huggingface.co/datasets/seungkukim/MolmoSpaces-PyRUA-Lean-Edge-DAgger-100ep" target="_blank" rel="noopener">Hugging Face · seungkukim/MolmoSpaces-PyRUA-Lean-Edge-DAgger-100ep ↗</a>　<a href="#pyrua">定位此条</a></p></div></details></div><div id="empty" hidden><p>没有匹配的数据集。</p><button type="button" id="reset">清除筛选</button></div></section>
 <section id="grounding">
-<span class="kicker">8.2　/　ENVIRONMENT GROUNDING</span>
+<span class="kicker">9.2　/　ENVIRONMENT GROUNDING</span>
 <h2>同一次抓取，补哪条信息才有用？</h2>
 <p>以 <a href="#aap">Agent as Policy · Sim</a> 为例。固定“把碗移到盘中”的决策时刻和动作标签，逐项改变模型能看到的条件。先测模型只看图像和当前状态时会怎么走，再给出相机标定、一次已知运动或两者。记录哪种条件能纠正运动方向和距离。</p>
 <h3>只取 GPT-6 Astra 的 collect 分区</h3>
@@ -123,7 +125,7 @@ article code{font: .9em/1.65 var(--mono);overflow-wrap:anywhere}
 <p class="note">如果同一画面可对应两个相反的机械臂运动方向，先检查输入是否足以消歧。可构造一对相机朝向不同的场景，验证补充标定后，模型能否在两个场景中都朝目标运动。</p>
 </section>
 <section id="recovery">
-<span class="kicker">8.3　/　RECOVERY</span>
+<span class="kicker">9.3　/　RECOVERY</span>
 <h2>区分失败、纠偏和请求帮助</h2>
 <p><a href="#tiny">TinyAstral</a> 的仿真分支记录了物体滑落、抓取落空、推动不足等扰动。可将扰动前后样本对齐，分别考察模型能否识别变化、调整动作和验证子目标。</p>
 <table><thead><tr><th>训练来源</th><th>正常决策</th><th>恢复决策</th></tr></thead><tbody>
@@ -140,7 +142,7 @@ article code{font: .9em/1.65 var(--mono);overflow-wrap:anywhere}
 <p>DeepSeek-V4.1-Flash-1017 有 2,811 条，Qwen3.8-27B 有 344 条，PEAR-27B 有 207 条，Qwen3.8-Flash-Next 有 77 条，Inkling-2-Small 有 49 条，Muse-Spark-Open 有 42 条，Nemotron-3.5-Super-VL 有 27 条。</p><p>先匹配任务、初态和动作接口，再比较模型在失败后是否重复动作、重新观测或更换策略。</p></details>
 </section>
 <section id="experiments">
-<span class="kicker">8.4　/　EXPERIMENTS</span>
+<span class="kicker">9.4　/　EXPERIMENTS</span>
 <h2>S1 第一轮对照实验</h2>
 <p>以下是待验证的实验设计。先按任务、初始布局和机器人分组划分数据，再从每组轨迹中生成决策样本。同一轨迹的不同推理版本和相邻轮次始终放在同一分区。</p>
 <table><thead><tr><th>研究问题</th><th>对照方式</th><th>主要指标</th></tr></thead><tbody>
@@ -152,7 +154,7 @@ article code{font: .9em/1.65 var(--mono);overflow-wrap:anywhere}
 <p><a href="training.html#sources">数据与训练 →</a>　 <a href="libero.html#controls">消融计划 →</a>　 <a href="libero.html#first-run">真机迁移 →</a></p>
 </section>
 <section id="download">
-<span class="kicker">8.5　/　DOWNLOAD</span>
+<span class="kicker">9.5　/　DOWNLOAD</span>
 <h2>批量下载首批六份数据</h2>
 <p>建议先下载目录中标记为 P0 的六份数据，合计约 <strong>89 GB</strong>，不含解压和训练缓存。P1 的 Agent as Policy 可按环境取用，ORA 更适合单独分析。优先级仅代表 Dhow S1 的实验顺序。</p>
 <p>在已安装 Hugging Face CLI 的 Bash 环境中运行。先检查各仓库访问权限、研究用途和上游许可。命令仅下载原始文件，图像分片需按各数据卡说明解包。</p>

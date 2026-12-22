@@ -1,0 +1,251 @@
+﻿tag,suite,task_id,init,task,native,v3,null,native_turns,v3_turns,null_turns,native_stop,v3_stop,null_stop,programs,context_error
+g00_0,libero_goal,0,0,open the middle drawer of the cabinet,0,0,0,35,35,35,turns,turns,turns,4,0
+g00_1,libero_goal,0,1,open the middle drawer of the cabinet,0,0,1,35,35,35,turns,turns,success,4,0
+g00_2,libero_goal,0,2,open the middle drawer of the cabinet,0,0,0,35,35,35,turns,turns,turns,4,0
+g00_3,libero_goal,0,3,open the middle drawer of the cabinet,0,0,0,35,35,35,turns,turns,turns,4,0
+g00_4,libero_goal,0,4,open the middle drawer of the cabinet,0,0,0,35,35,35,turns,turns,turns,4,0
+g01_0,libero_goal,1,0,put the bowl on the stove,1,1,0,16,14,35,success,success,turns,2,0
+g01_1,libero_goal,1,1,put the bowl on the stove,1,1,1,18,22,13,success,success,success,3,0
+g01_2,libero_goal,1,2,put the bowl on the stove,1,1,1,17,16,16,success,success,success,2,0
+g01_3,libero_goal,1,3,put the bowl on the stove,1,1,1,16,15,14,success,success,success,2,0
+g01_4,libero_goal,1,4,put the bowl on the stove,1,1,1,16,17,15,success,success,success,2,0
+g02_0,libero_goal,2,0,put the wine bottle on top of the cabinet,1,1,0,14,27,35,success,success,turns,3,0
+g02_1,libero_goal,2,1,put the wine bottle on top of the cabinet,1,1,1,14,16,15,success,success,success,2,0
+g02_2,libero_goal,2,2,put the wine bottle on top of the cabinet,1,0,0,13,35,35,success,turns,turns,4,0
+g02_3,libero_goal,2,3,put the wine bottle on top of the cabinet,1,0,1,13,35,13,success,turns,success,4,0
+g02_4,libero_goal,2,4,put the wine bottle on top of the cabinet,1,1,1,13,15,17,success,success,success,2,0
+g03_0,libero_goal,3,0,open the top drawer and put the bowl inside,0,0,0,35,30,35,turns,ticks,turns,3,0
+g03_1,libero_goal,3,1,open the top drawer and put the bowl inside,0,0,0,35,35,35,turns,turns,turns,4,0
+g03_2,libero_goal,3,2,open the top drawer and put the bowl inside,1,0,0,33,35,35,success,turns,turns,4,0
+g03_3,libero_goal,3,3,open the top drawer and put the bowl inside,0,0,0,35,35,35,turns,turns,turns,4,0
+g03_4,libero_goal,3,4,open the top drawer and put the bowl inside,0,0,0,35,35,35,turns,turns,turns,4,0
+g04_0,libero_goal,4,0,put the bowl on top of the cabinet,1,1,1,15,16,17,success,success,success,2,0
+g04_1,libero_goal,4,1,put the bowl on top of the cabinet,0,1,1,35,16,16,turns,success,success,2,0
+g04_2,libero_goal,4,2,put the bowl on top of the cabinet,1,0,1,17,35,16,success,turns,success,4,0
+g04_3,libero_goal,4,3,put the bowl on top of the cabinet,1,1,1,17,17,17,success,success,success,2,0
+g04_4,libero_goal,4,4,put the bowl on top of the cabinet,0,1,1,35,19,16,turns,success,success,2,0
+g05_0,libero_goal,5,0,push the plate to the front of the stove,1,0,1,14,35,14,success,turns,success,4,0
+g05_1,libero_goal,5,1,push the plate to the front of the stove,0,0,1,35,35,13,turns,turns,success,4,0
+g05_2,libero_goal,5,2,push the plate to the front of the stove,0,0,1,35,35,13,turns,turns,success,4,0
+g05_3,libero_goal,5,3,push the plate to the front of the stove,0,0,1,35,35,14,turns,turns,success,4,0
+g05_4,libero_goal,5,4,push the plate to the front of the stove,0,0,0,35,35,35,turns,turns,turns,4,0
+g06_0,libero_goal,6,0,put the cream cheese in the bowl,0,0,0,35,35,35,turns,turns,turns,4,0
+g06_1,libero_goal,6,1,put the cream cheese in the bowl,0,0,0,35,35,35,turns,turns,turns,4,0
+g06_2,libero_goal,6,2,put the cream cheese in the bowl,0,0,1,35,32,17,turns,ticks,success,4,0
+g06_3,libero_goal,6,3,put the cream cheese in the bowl,1,0,0,15,35,35,success,turns,turns,4,0
+g06_4,libero_goal,6,4,put the cream cheese in the bowl,0,0,0,35,35,35,turns,turns,turns,4,0
+g07_0,libero_goal,7,0,turn on the stove,1,0,0,30,35,35,success,turns,turns,4,0
+g07_1,libero_goal,7,1,turn on the stove,1,0,1,10,35,10,success,turns,success,4,0
+g07_2,libero_goal,7,2,turn on the stove,1,0,0,15,29,35,success,ticks,turns,3,0
+g07_3,libero_goal,7,3,turn on the stove,1,1,0,10,10,35,success,success,turns,1,0
+g07_4,libero_goal,7,4,turn on the stove,1,0,1,10,35,9,success,turns,success,4,0
+g08_0,libero_goal,8,0,put the bowl on the plate,1,1,1,16,16,17,success,success,success,2,0
+g08_1,libero_goal,8,1,put the bowl on the plate,1,1,1,15,16,18,success,success,success,2,0
+g08_2,libero_goal,8,2,put the bowl on the plate,0,1,1,35,29,13,turns,success,success,3,0
+g08_3,libero_goal,8,3,put the bowl on the plate,1,1,1,16,16,17,success,success,success,2,0
+g08_4,libero_goal,8,4,put the bowl on the plate,1,1,1,16,19,32,success,success,success,2,0
+g09_0,libero_goal,9,0,put the wine bottle on the rack,0,0,0,35,35,35,turns,turns,turns,4,0
+g09_1,libero_goal,9,1,put the wine bottle on the rack,1,0,0,19,35,35,success,turns,turns,4,0
+g09_2,libero_goal,9,2,put the wine bottle on the rack,1,1,1,19,23,23,success,success,success,3,0
+g09_3,libero_goal,9,3,put the wine bottle on the rack,0,0,1,35,35,20,turns,turns,success,4,0
+g09_4,libero_goal,9,4,put the wine bottle on the rack,0,0,1,35,35,18,turns,turns,success,4,0
+l00_0,libero_10,0,0,put both the alphabet soup and the tomato sauce in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l00_1,libero_10,0,1,put both the alphabet soup and the tomato sauce in the basket,1,1,0,33,34,35,success,success,turns,4,0
+l00_2,libero_10,0,2,put both the alphabet soup and the tomato sauce in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l00_3,libero_10,0,3,put both the alphabet soup and the tomato sauce in the basket,1,0,0,34,35,35,success,turns,turns,4,0
+l00_4,libero_10,0,4,put both the alphabet soup and the tomato sauce in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l01_0,libero_10,1,0,put both the cream cheese box and the butter in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l01_1,libero_10,1,1,put both the cream cheese box and the butter in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l01_2,libero_10,1,2,put both the cream cheese box and the butter in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l01_3,libero_10,1,3,put both the cream cheese box and the butter in the basket,0,1,0,35,35,35,turns,success,turns,4,0
+l01_4,libero_10,1,4,put both the cream cheese box and the butter in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l02_0,libero_10,2,0,turn on the stove and put the moka pot on it,0,0,0,35,35,35,turns,turns,turns,4,0
+l02_1,libero_10,2,1,turn on the stove and put the moka pot on it,0,0,0,35,35,35,turns,turns,turns,4,0
+l02_2,libero_10,2,2,turn on the stove and put the moka pot on it,0,0,0,35,35,35,turns,turns,turns,4,0
+l02_3,libero_10,2,3,turn on the stove and put the moka pot on it,0,0,0,35,35,35,turns,turns,turns,4,0
+l02_4,libero_10,2,4,turn on the stove and put the moka pot on it,0,0,0,35,35,35,turns,turns,turns,4,0
+l03_0,libero_10,3,0,put the black bowl in the bottom drawer of the cabinet and close it,0,1,0,35,34,35,turns,success,turns,4,10
+l03_1,libero_10,3,1,put the black bowl in the bottom drawer of the cabinet and close it,0,0,0,35,35,35,turns,turns,turns,4,0
+l03_2,libero_10,3,2,put the black bowl in the bottom drawer of the cabinet and close it,0,1,1,35,32,32,turns,success,success,4,0
+l03_3,libero_10,3,3,put the black bowl in the bottom drawer of the cabinet and close it,0,0,0,35,35,35,turns,turns,turns,4,0
+l03_4,libero_10,3,4,put the black bowl in the bottom drawer of the cabinet and close it,1,0,0,33,35,35,success,turns,turns,4,0
+l04_0,libero_10,4,0,put the white mug on the right plate and put the yellow and white mug on the left plate,0,0,0,35,35,35,turns,turns,turns,4,0
+l04_1,libero_10,4,1,put the white mug on the right plate and put the yellow and white mug on the left plate,0,0,0,35,35,35,turns,turns,turns,4,0
+l04_2,libero_10,4,2,put the white mug on the right plate and put the yellow and white mug on the left plate,0,0,0,35,35,35,turns,turns,turns,4,0
+l04_3,libero_10,4,3,put the white mug on the right plate and put the yellow and white mug on the left plate,0,0,0,35,35,35,turns,turns,turns,4,0
+l04_4,libero_10,4,4,put the white mug on the right plate and put the yellow and white mug on the left plate,0,0,0,35,35,35,turns,turns,turns,4,0
+l05_0,libero_10,5,0,pick up the book and place it in the back compartment of the caddy,1,0,1,19,35,18,success,turns,success,4,0
+l05_1,libero_10,5,1,pick up the book and place it in the back compartment of the caddy,1,1,1,17,18,17,success,success,success,2,0
+l05_2,libero_10,5,2,pick up the book and place it in the back compartment of the caddy,1,1,1,18,19,17,success,success,success,2,0
+l05_3,libero_10,5,3,pick up the book and place it in the back compartment of the caddy,1,0,1,19,35,18,success,turns,success,4,0
+l05_4,libero_10,5,4,pick up the book and place it in the back compartment of the caddy,1,1,1,20,19,18,success,success,success,2,0
+l06_0,libero_10,6,0,put the white mug on the plate and put the chocolate pudding to the left of the plate,0,0,0,35,35,35,turns,turns,turns,4,0
+l06_1,libero_10,6,1,put the white mug on the plate and put the chocolate pudding to the left of the plate,0,0,1,35,35,31,turns,turns,success,4,0
+l06_2,libero_10,6,2,put the white mug on the plate and put the chocolate pudding to the left of the plate,1,1,1,33,34,34,success,success,success,4,0
+l06_3,libero_10,6,3,put the white mug on the plate and put the chocolate pudding to the left of the plate,1,0,1,31,35,31,success,turns,success,4,0
+l06_4,libero_10,6,4,put the white mug on the plate and put the chocolate pudding to the left of the plate,1,0,0,35,35,35,success,turns,turns,4,0
+l07_0,libero_10,7,0,put both the alphabet soup and the cream cheese box in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l07_1,libero_10,7,1,put both the alphabet soup and the cream cheese box in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l07_2,libero_10,7,2,put both the alphabet soup and the cream cheese box in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l07_3,libero_10,7,3,put both the alphabet soup and the cream cheese box in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l07_4,libero_10,7,4,put both the alphabet soup and the cream cheese box in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+l08_0,libero_10,8,0,put both moka pots on the stove,0,0,0,35,35,35,turns,turns,turns,4,0
+l08_1,libero_10,8,1,put both moka pots on the stove,0,0,0,35,35,35,turns,turns,turns,4,0
+l08_2,libero_10,8,2,put both moka pots on the stove,0,0,0,35,35,35,turns,turns,turns,4,0
+l08_3,libero_10,8,3,put both moka pots on the stove,0,0,0,35,35,35,turns,turns,turns,4,0
+l08_4,libero_10,8,4,put both moka pots on the stove,0,0,0,35,35,35,turns,turns,turns,4,0
+l09_0,libero_10,9,0,put the yellow and white mug in the microwave and close it,0,0,0,35,35,35,turns,turns,turns,4,0
+l09_1,libero_10,9,1,put the yellow and white mug in the microwave and close it,0,0,0,35,35,35,turns,turns,turns,4,0
+l09_2,libero_10,9,2,put the yellow and white mug in the microwave and close it,0,0,0,35,35,35,turns,turns,turns,4,5
+l09_3,libero_10,9,3,put the yellow and white mug in the microwave and close it,0,0,0,35,35,35,turns,turns,turns,4,0
+l09_4,libero_10,9,4,put the yellow and white mug in the microwave and close it,0,0,0,35,35,35,turns,turns,turns,4,0
+m01_0,libero_90,1,0,close the top drawer of the cabinet and put the black bowl on top of it,0,0,1,35,35,27,turns,turns,success,4,0
+m01_1,libero_90,1,1,close the top drawer of the cabinet and put the black bowl on top of it,0,0,1,35,35,27,turns,turns,success,4,10
+m01_2,libero_90,1,2,close the top drawer of the cabinet and put the black bowl on top of it,0,1,1,35,28,29,turns,success,success,3,0
+m01_3,libero_90,1,3,close the top drawer of the cabinet and put the black bowl on top of it,1,0,1,30,35,31,success,turns,success,4,0
+m01_4,libero_90,1,4,close the top drawer of the cabinet and put the black bowl on top of it,1,0,0,30,35,35,success,turns,turns,4,0
+m06_0,libero_90,6,0,open the bottom drawer of the cabinet,1,0,0,14,35,35,success,turns,turns,4,0
+m06_1,libero_90,6,1,open the bottom drawer of the cabinet,0,0,0,35,35,35,turns,turns,turns,4,0
+m06_2,libero_90,6,2,open the bottom drawer of the cabinet,0,0,1,35,35,22,turns,turns,success,4,0
+m06_3,libero_90,6,3,open the bottom drawer of the cabinet,0,0,0,35,35,35,turns,turns,turns,4,0
+m06_4,libero_90,6,4,open the bottom drawer of the cabinet,1,0,1,16,35,15,success,turns,success,4,0
+m08_0,libero_90,8,0,open the top drawer of the cabinet and put the bowl in it,1,1,0,31,29,35,success,success,turns,3,0
+m08_1,libero_90,8,1,open the top drawer of the cabinet and put the bowl in it,0,0,1,35,35,31,turns,turns,success,4,0
+m08_2,libero_90,8,2,open the top drawer of the cabinet and put the bowl in it,0,0,0,35,35,35,turns,turns,turns,4,0
+m08_3,libero_90,8,3,open the top drawer of the cabinet and put the bowl in it,0,0,0,35,35,35,turns,turns,turns,4,0
+m08_4,libero_90,8,4,open the top drawer of the cabinet and put the bowl in it,0,0,0,35,35,35,turns,turns,turns,4,0
+m14_0,libero_90,14,0,put the middle black bowl on the plate,1,1,1,17,18,19,success,success,success,2,0
+m14_1,libero_90,14,1,put the middle black bowl on the plate,1,1,1,17,20,20,success,success,success,2,0
+m14_2,libero_90,14,2,put the middle black bowl on the plate,1,1,1,15,19,18,success,success,success,2,0
+m14_3,libero_90,14,3,put the middle black bowl on the plate,1,1,1,15,15,21,success,success,success,2,0
+m14_4,libero_90,14,4,put the middle black bowl on the plate,1,1,1,17,15,17,success,success,success,2,0
+m18_0,libero_90,18,0,put the frying pan on the stove,1,1,1,19,17,20,success,success,success,2,0
+m18_1,libero_90,18,1,put the frying pan on the stove,0,1,0,35,19,35,turns,success,turns,2,0
+m18_2,libero_90,18,2,put the frying pan on the stove,1,1,1,23,23,16,success,success,success,3,0
+m18_3,libero_90,18,3,put the frying pan on the stove,1,1,1,21,19,21,success,success,success,2,0
+m18_4,libero_90,18,4,put the frying pan on the stove,1,0,1,22,35,20,success,turns,success,4,0
+m19_0,libero_90,19,0,put the moka pot on the stove,1,1,0,17,19,35,success,success,turns,2,0
+m19_1,libero_90,19,1,put the moka pot on the stove,1,1,1,18,19,19,success,success,success,2,0
+m19_2,libero_90,19,2,put the moka pot on the stove,0,0,0,35,35,35,turns,turns,turns,4,0
+m19_3,libero_90,19,3,put the moka pot on the stove,0,1,1,35,19,15,turns,success,success,2,0
+m19_4,libero_90,19,4,put the moka pot on the stove,1,1,1,17,21,19,success,success,success,3,0
+m22_0,libero_90,22,0,close the bottom drawer of the cabinet,1,0,0,12,35,35,success,turns,turns,4,0
+m22_1,libero_90,22,1,close the bottom drawer of the cabinet,1,0,1,24,35,19,success,turns,success,4,0
+m22_2,libero_90,22,2,close the bottom drawer of the cabinet,1,0,0,22,35,35,success,turns,turns,4,0
+m22_3,libero_90,22,3,close the bottom drawer of the cabinet,0,0,0,35,35,35,turns,turns,turns,4,0
+m22_4,libero_90,22,4,close the bottom drawer of the cabinet,0,0,0,35,35,35,turns,turns,turns,4,0
+m24_0,libero_90,24,0,put the black bowl in the bottom drawer of the cabinet,1,1,1,14,16,14,success,success,success,2,0
+m24_1,libero_90,24,1,put the black bowl in the bottom drawer of the cabinet,1,0,1,13,35,17,success,turns,success,4,0
+m24_2,libero_90,24,2,put the black bowl in the bottom drawer of the cabinet,1,0,1,19,35,17,success,turns,success,4,0
+m24_3,libero_90,24,3,put the black bowl in the bottom drawer of the cabinet,1,1,1,15,18,13,success,success,success,2,0
+m24_4,libero_90,24,4,put the black bowl in the bottom drawer of the cabinet,1,1,1,13,19,17,success,success,success,2,0
+m33_0,libero_90,33,0,close the microwave,0,1,0,35,30,35,turns,success,turns,3,0
+m33_1,libero_90,33,1,close the microwave,0,0,0,35,35,35,turns,turns,turns,4,0
+m33_2,libero_90,33,2,close the microwave,0,0,1,35,35,35,turns,turns,success,4,0
+m33_3,libero_90,33,3,close the microwave,0,0,0,35,35,35,turns,turns,turns,4,0
+m33_4,libero_90,33,4,close the microwave,0,0,0,35,35,35,turns,turns,turns,4,0
+m47_0,libero_90,47,0,pick up the cream cheese box and put it in the basket,1,0,1,18,35,16,success,turns,success,4,0
+m47_1,libero_90,47,1,pick up the cream cheese box and put it in the basket,1,1,1,14,16,14,success,success,success,2,0
+m47_2,libero_90,47,2,pick up the cream cheese box and put it in the basket,1,0,1,14,35,14,success,turns,success,4,0
+m47_3,libero_90,47,3,pick up the cream cheese box and put it in the basket,1,1,1,16,16,16,success,success,success,2,0
+m47_4,libero_90,47,4,pick up the cream cheese box and put it in the basket,1,1,1,14,14,14,success,success,success,2,0
+m49_0,libero_90,49,0,pick up the tomato sauce and put it in the basket,1,1,1,18,18,18,success,success,success,2,0
+m49_1,libero_90,49,1,pick up the tomato sauce and put it in the basket,1,0,1,17,35,18,success,turns,success,4,0
+m49_2,libero_90,49,2,pick up the tomato sauce and put it in the basket,1,0,1,21,35,17,success,turns,success,4,0
+m49_3,libero_90,49,3,pick up the tomato sauce and put it in the basket,1,0,1,19,35,18,success,turns,success,4,0
+m49_4,libero_90,49,4,pick up the tomato sauce and put it in the basket,1,1,1,18,18,18,success,success,success,2,0
+m50_0,libero_90,50,0,pick up the alphabet soup and put it in the basket,1,0,0,17,35,35,success,turns,turns,4,0
+m50_1,libero_90,50,1,pick up the alphabet soup and put it in the basket,0,1,1,35,15,21,turns,success,success,2,0
+m50_2,libero_90,50,2,pick up the alphabet soup and put it in the basket,1,1,1,16,15,16,success,success,success,2,0
+m50_3,libero_90,50,3,pick up the alphabet soup and put it in the basket,0,0,1,35,35,22,turns,turns,success,4,0
+m50_4,libero_90,50,4,pick up the alphabet soup and put it in the basket,0,0,0,35,35,35,turns,turns,turns,4,0
+m61_0,libero_90,61,0,pick up the chocolate pudding and put it in the tray,1,1,1,18,18,19,success,success,success,2,0
+m61_1,libero_90,61,1,pick up the chocolate pudding and put it in the tray,1,1,1,19,26,19,success,success,success,3,0
+m61_2,libero_90,61,2,pick up the chocolate pudding and put it in the tray,1,0,1,19,35,19,success,turns,success,4,0
+m61_3,libero_90,61,3,pick up the chocolate pudding and put it in the tray,1,1,1,18,18,17,success,success,success,2,0
+m61_4,libero_90,61,4,pick up the chocolate pudding and put it in the tray,1,1,1,19,19,19,success,success,success,2,0
+m64_0,libero_90,64,0,stack the left bowl on the right bowl and place them in the tray,0,0,1,35,35,34,turns,turns,success,4,0
+m64_1,libero_90,64,1,stack the left bowl on the right bowl and place them in the tray,0,0,1,35,35,31,turns,turns,success,4,0
+m64_2,libero_90,64,2,stack the left bowl on the right bowl and place them in the tray,0,0,0,35,35,35,turns,turns,turns,4,0
+m64_3,libero_90,64,3,stack the left bowl on the right bowl and place them in the tray,0,0,0,35,35,35,turns,turns,turns,4,0
+m64_4,libero_90,64,4,stack the left bowl on the right bowl and place them in the tray,0,0,0,35,35,35,turns,turns,turns,4,0
+m65_0,libero_90,65,0,put the red mug on the right plate,1,1,0,17,20,35,success,success,turns,2,0
+m65_1,libero_90,65,1,put the red mug on the right plate,1,1,1,21,23,18,success,success,success,3,0
+m65_2,libero_90,65,2,put the red mug on the right plate,0,1,1,35,20,17,turns,success,success,2,0
+m65_3,libero_90,65,3,put the red mug on the right plate,1,1,1,16,28,21,success,success,success,3,0
+m65_4,libero_90,65,4,put the red mug on the right plate,1,0,1,15,35,19,success,turns,success,4,0
+m69_0,libero_90,69,0,put the chocolate pudding to the right of the plate,1,1,1,14,15,14,success,success,success,2,0
+m69_1,libero_90,69,1,put the chocolate pudding to the right of the plate,1,1,1,14,13,14,success,success,success,2,0
+m69_2,libero_90,69,2,put the chocolate pudding to the right of the plate,1,1,1,13,13,13,success,success,success,2,0
+m69_3,libero_90,69,3,put the chocolate pudding to the right of the plate,1,1,0,12,12,35,success,success,turns,2,0
+m69_4,libero_90,69,4,put the chocolate pudding to the right of the plate,1,1,1,14,16,14,success,success,success,2,0
+m74_0,libero_90,74,0,pick up the book and place it in the right compartment of the caddy,1,1,1,21,19,18,success,success,success,2,0
+m74_1,libero_90,74,1,pick up the book and place it in the right compartment of the caddy,1,1,1,18,19,19,success,success,success,2,0
+m74_2,libero_90,74,2,pick up the book and place it in the right compartment of the caddy,1,0,1,20,35,19,success,turns,success,4,0
+m74_3,libero_90,74,3,pick up the book and place it in the right compartment of the caddy,1,1,1,19,18,20,success,success,success,2,0
+m74_4,libero_90,74,4,pick up the book and place it in the right compartment of the caddy,1,1,1,19,19,18,success,success,success,2,0
+m75_0,libero_90,75,0,pick up the book and place it in the left compartment of the caddy,1,0,1,19,35,23,success,turns,success,4,0
+m75_1,libero_90,75,1,pick up the book and place it in the left compartment of the caddy,0,1,0,35,14,35,turns,success,turns,2,0
+m75_2,libero_90,75,2,pick up the book and place it in the left compartment of the caddy,1,0,0,18,35,35,success,turns,turns,4,0
+m75_3,libero_90,75,3,pick up the book and place it in the left compartment of the caddy,1,0,1,18,35,19,success,turns,success,4,0
+m75_4,libero_90,75,4,pick up the book and place it in the left compartment of the caddy,1,0,0,17,35,35,success,turns,turns,4,0
+m83_0,libero_90,83,0,pick up the book and place it in the left compartment of the caddy,1,0,0,22,35,35,success,turns,turns,4,0
+m83_1,libero_90,83,1,pick up the book and place it in the left compartment of the caddy,1,0,0,19,35,35,success,turns,turns,4,0
+m83_2,libero_90,83,2,pick up the book and place it in the left compartment of the caddy,1,0,0,14,35,35,success,turns,turns,4,0
+m83_3,libero_90,83,3,pick up the book and place it in the left compartment of the caddy,0,0,0,35,35,35,turns,turns,turns,4,0
+m83_4,libero_90,83,4,pick up the book and place it in the left compartment of the caddy,1,0,0,22,35,35,success,turns,turns,4,0
+m84_0,libero_90,84,0,pick up the red mug and place it to the left of the caddy,1,0,1,18,35,20,success,turns,success,4,0
+m84_1,libero_90,84,1,pick up the red mug and place it to the left of the caddy,1,0,1,21,35,21,success,turns,success,4,0
+m84_2,libero_90,84,2,pick up the red mug and place it to the left of the caddy,0,0,0,35,35,35,turns,turns,turns,4,0
+m84_3,libero_90,84,3,pick up the red mug and place it to the left of the caddy,1,1,1,20,22,20,success,success,success,3,0
+m84_4,libero_90,84,4,pick up the red mug and place it to the left of the caddy,1,0,1,20,35,19,success,turns,success,4,0
+o00_0,libero_object,0,0,pick up the alphabet soup and place it in the basket,1,1,1,18,18,22,success,success,success,2,0
+o00_1,libero_object,0,1,pick up the alphabet soup and place it in the basket,1,1,1,20,23,18,success,success,success,3,0
+o00_2,libero_object,0,2,pick up the alphabet soup and place it in the basket,1,0,1,19,35,18,success,turns,success,4,0
+o00_3,libero_object,0,3,pick up the alphabet soup and place it in the basket,1,1,1,19,30,19,success,success,success,3,0
+o00_4,libero_object,0,4,pick up the alphabet soup and place it in the basket,1,1,1,18,18,19,success,success,success,2,0
+o01_0,libero_object,1,0,pick up the cream cheese and place it in the basket,1,1,1,21,19,18,success,success,success,2,0
+o01_1,libero_object,1,1,pick up the cream cheese and place it in the basket,0,1,1,35,16,29,turns,success,success,2,0
+o01_2,libero_object,1,2,pick up the cream cheese and place it in the basket,1,1,1,18,18,17,success,success,success,2,0
+o01_3,libero_object,1,3,pick up the cream cheese and place it in the basket,1,0,1,20,35,18,success,turns,success,4,0
+o01_4,libero_object,1,4,pick up the cream cheese and place it in the basket,1,1,1,18,16,16,success,success,success,2,0
+o02_0,libero_object,2,0,pick up the salad dressing and place it in the basket,1,1,1,16,18,17,success,success,success,2,0
+o02_1,libero_object,2,1,pick up the salad dressing and place it in the basket,1,0,1,17,35,17,success,turns,success,4,0
+o02_2,libero_object,2,2,pick up the salad dressing and place it in the basket,1,0,0,18,35,32,success,turns,ticks,4,0
+o02_3,libero_object,2,3,pick up the salad dressing and place it in the basket,0,1,1,31,15,27,ticks,success,success,2,0
+o02_4,libero_object,2,4,pick up the salad dressing and place it in the basket,0,1,1,35,17,16,turns,success,success,2,0
+o03_0,libero_object,3,0,pick up the bbq sauce and place it in the basket,1,1,0,19,19,35,success,success,turns,2,10
+o03_1,libero_object,3,1,pick up the bbq sauce and place it in the basket,1,1,1,21,16,21,success,success,success,2,0
+o03_2,libero_object,3,2,pick up the bbq sauce and place it in the basket,1,1,1,17,20,16,success,success,success,2,0
+o03_3,libero_object,3,3,pick up the bbq sauce and place it in the basket,0,0,1,35,35,17,turns,turns,success,4,0
+o03_4,libero_object,3,4,pick up the bbq sauce and place it in the basket,1,1,1,20,17,18,success,success,success,2,0
+o04_0,libero_object,4,0,pick up the ketchup and place it in the basket,1,1,1,18,18,19,success,success,success,2,0
+o04_1,libero_object,4,1,pick up the ketchup and place it in the basket,1,0,1,17,35,17,success,turns,success,4,0
+o04_2,libero_object,4,2,pick up the ketchup and place it in the basket,1,1,1,22,20,21,success,success,success,2,0
+o04_3,libero_object,4,3,pick up the ketchup and place it in the basket,1,1,1,19,20,18,success,success,success,2,0
+o04_4,libero_object,4,4,pick up the ketchup and place it in the basket,1,1,1,19,18,18,success,success,success,2,0
+o05_0,libero_object,5,0,pick up the tomato sauce and place it in the basket,1,1,1,17,21,19,success,success,success,3,0
+o05_1,libero_object,5,1,pick up the tomato sauce and place it in the basket,1,1,1,17,17,16,success,success,success,2,0
+o05_2,libero_object,5,2,pick up the tomato sauce and place it in the basket,1,1,1,15,17,17,success,success,success,2,0
+o05_3,libero_object,5,3,pick up the tomato sauce and place it in the basket,1,1,0,20,18,35,success,success,turns,2,0
+o05_4,libero_object,5,4,pick up the tomato sauce and place it in the basket,1,0,1,17,30,17,success,ticks,success,3,0
+o06_0,libero_object,6,0,pick up the butter and place it in the basket,1,1,1,20,26,22,success,success,success,3,0
+o06_1,libero_object,6,1,pick up the butter and place it in the basket,1,1,1,20,24,22,success,success,success,3,0
+o06_2,libero_object,6,2,pick up the butter and place it in the basket,1,1,1,21,21,22,success,success,success,3,0
+o06_3,libero_object,6,3,pick up the butter and place it in the basket,1,1,1,21,24,22,success,success,success,3,0
+o06_4,libero_object,6,4,pick up the butter and place it in the basket,1,0,1,22,35,22,success,turns,success,4,0
+o07_0,libero_object,7,0,pick up the milk and place it in the basket,1,1,1,19,17,17,success,success,success,2,0
+o07_1,libero_object,7,1,pick up the milk and place it in the basket,1,1,1,19,17,17,success,success,success,2,0
+o07_2,libero_object,7,2,pick up the milk and place it in the basket,1,1,1,18,19,19,success,success,success,2,0
+o07_3,libero_object,7,3,pick up the milk and place it in the basket,1,0,1,19,31,19,success,ticks,success,4,0
+o07_4,libero_object,7,4,pick up the milk and place it in the basket,1,1,1,19,19,18,success,success,success,2,0
+o08_0,libero_object,8,0,pick up the chocolate pudding and place it in the basket,1,1,0,20,20,35,success,success,turns,2,0
+o08_1,libero_object,8,1,pick up the chocolate pudding and place it in the basket,1,0,1,21,31,20,success,ticks,success,4,0
+o08_2,libero_object,8,2,pick up the chocolate pudding and place it in the basket,1,1,1,20,21,20,success,success,success,3,0
+o08_3,libero_object,8,3,pick up the chocolate pudding and place it in the basket,1,0,1,23,30,22,success,ticks,success,3,0
+o08_4,libero_object,8,4,pick up the chocolate pudding and place it in the basket,1,0,1,20,30,20,success,ticks,success,3,0
+o09_0,libero_object,9,0,pick up the orange juice and place it in the basket,0,1,1,35,19,16,turns,success,success,2,0
+o09_1,libero_object,9,1,pick up the orange juice and place it in the basket,1,1,1,16,15,18,success,success,success,2,0
+o09_2,libero_object,9,2,pick up the orange juice and place it in the basket,1,1,0,16,18,30,success,success,ticks,2,0
+o09_3,libero_object,9,3,pick up the orange juice and place it in the basket,0,0,1,32,27,16,ticks,ticks,success,3,0
+o09_4,libero_object,9,4,pick up the orange juice and place it in the basket,1,0,1,16,32,16,success,ticks,success,4,0

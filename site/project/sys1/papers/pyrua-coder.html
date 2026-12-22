@@ -79,7 +79,7 @@ article th{white-space:normal}
 <a class="sub" href="#experiments">16　四组对照实验</a>
 <a class="sub" href="#sources">17　复现边界与资料</a>
 </nav></details><article>
-<span class="kicker">7.12　/　RELATED WORK　·　2026.12.10　/　v1</span>
+<span class="kicker">8.12　/　RELATED WORK　·　2026.12.10　/　v1</span>
 <h1>PyRUA-Coder 1.0 · Qwen 怎样利用相机标定？</h1>
 <p class="intro">同一张图里，目标在夹爪右边。换个机器人坐标系，正确动作就可能从向 +X 移动变成向 −Y 移动。把一张 4 × 4 的外参矩阵交给 27B 模型，它能分辨出这种变化吗？</p>
 <p>PyRUA-Coder 给出了一条实用路径。程序先把部分标定信息翻译成空间描述，再提供精确的几何计算接口。模型选择测哪里、怎样移动、何时复查。<strong>论文验证了这套系统能跨本体工作。模型单独读矩阵能做到哪一步，仍需专门测试。</strong></p>

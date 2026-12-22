@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Training-free 摸底 · 实验记录 · Dhow S1</title>
+<link rel="icon" href="../../assets/dhow.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../project.css">
+<link rel="stylesheet" href="s1.css?v=6">
+<link rel="stylesheet" href="experiments/notebook.css"></head><body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+
+<details class="side" open><summary>目录　/　04　实验记录</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<a href="method.html">02　方法</a>
+<a href="training.html">03　数据与训练</a>
+<a href="experiments.html" aria-current="page">04　实验记录</a>
+<a class="sub" href="#training-free">01　Training-free 摸底</a>
+<div class="toc"><a href="#p0-a">一次生成</a><a href="#p0-b">异步更新</a><a href="#p0-c">同状态分叉</a><a href="#p0-d">证据与短答</a><a href="#latency">推理开销</a><a href="#parallel">独立对照</a><a href="#program">V1–V3</a><a href="#pilot">闭环试跑</a><a href="#p50">50 项任务</a><a href="#failure">38 例复盘</a><a href="#memory">历史窗口</a><a href="#files">数据与结论</a></div><a href="libero.html">05　跨本体实验</a>
+<a href="papers.html">08　相关工作</a>
+<a href="datasets.html">09　数据集汇总</a>
+</nav></details>
+<article id="training-free"><span class="kicker">04　/　实验记录　·　2026.12.16 – 12.22</span>
+<h1>01　Training-free 摸底</h1><p class="intro">强模型把观察整理成证据，能让另一个模型做出更好的动作吗？我们冻结两个模型，从一只汤罐开始，最后在 50 项任务上分别测量材料内容、额外输入和历史记忆的影响。</p><div class="lead"><b>从头闭环 · 50 项任务 × 5 个初态</b><div class="bars"><div><span>原生 SPAR</span><i><b style="width:60.0%"></b></i><strong>60.0%</strong></div><div><span>无意义材料</span><i><b style="width:58.8%"></b></i><strong>58.8%</strong></div><div><span>V3 Context</span><i><b style="width:43.2%"></b></i><strong>43.2%</strong></div></div>
+<p>同一批 250 个初态，加入 V3 后有 17 例由败转胜，59 例由胜转败。原生与无意义材料接近。<a href="#p50">查看三组对照 ↓</a></p></div><nav class="local" aria-label="本节实验索引"><a href="#p0-a">一次生成</a><a href="#p0-b">异步更新</a><a href="#p0-c">同状态分叉</a><a href="#p0-d">证据与短答</a><a href="#latency">推理开销</a><a href="#parallel">独立对照</a><a href="#program">V1–V3</a><a href="#pilot">闭环试跑</a><a href="#p50">50 项任务</a><a href="#failure">38 例复盘</a><a href="#memory">历史窗口</a><a href="#files">数据与结论</a></nav>
+<h3>一轮决策里，谁做什么？</h3>
+<p><b>Sys2 · GPT-6.3 Astra</b> 读取任务、相机和已有执行记录，编写组织 Context 的程序。运行器用本轮观测执行程序，得到文字、参考图或空材料。<b>Sys1 · SPAR-9B-CoSFT</b> 默认用 Fast 模式，接收原任务、固定视角、腕部视角、手部状态、历史和可选材料，输出末端相对位姿与夹爪开度变化。<b>Sys0 · 控制器与 LIBERO</b> 执行这次请求，返回新观测。全程未更新模型权重。</p>
+<p>V1、V2、V3 表示设计方案，回放里的小写 v1、v2 等表示同一条轨迹内先后生效的程序版本。下文的 t 从 0 开始，表示一次 Sys1 决策。一轮可执行多个底层控制步。<b>离线回放</b>固定已发生的观测，<b>同状态分叉</b>从同一时刻换输入再继续，<b>从头闭环</b>只保证初态相同。成功按各批次的 LIBERO 在线判定和预算统计，跨批次不直接比较分数。</p>
+<section id="p0-a"><span class="kicker">P0-A　/　12.16　·　单程序闭环</span>
+<h2>一份程序能跟完整个抓放过程吗？</h2>
+<h3>字母汤罐入篮</h3>
+<p><b>探索目标</b>　验证 Sys2 写一次程序、Sys1 反复使用、Sys0 执行的完整链路。</p>
+<p><b>做法</b>　用初态 0 开发，固定一份程序再跑初态 1–5。程序按手部高度和夹爪开度选参考帧、计算变化，6 条轨迹共运行 162 轮。每条最多 60 轮。</p>
+<p><b>结论</b>　原生成功 <strong>6/6</strong>，加材料 <strong>5/6</strong>。初态 3 从 t=11 到 59 连续 49 轮输出同一个动作。链路可行，原生已满分，无法衡量正向收益。两组首轮已有细小差异，单次失败也无法独立归因。</p>
+<figure class="viewer"><figcaption>Object-00-初态0　·　同一份程序，问题停留在抓取阶段</figcaption><div class="controls" role="group" aria-label="选择决策时刻"><button type="button" data-at="0" aria-pressed="false">t=7</button><button type="button" data-at="1" aria-pressed="true">t=9</button><button type="button" data-at="2" aria-pressed="false">t=15</button></div><div class="instant" hidden><div class="cams"><div><img src="experiments/soup-0-0.jpg" alt="Object-00-初态0　·　同一份程序，问题停留在抓取阶段，t=7，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/soup-0-1.jpg" alt="Object-00-初态0　·　同一份程序，问题停留在抓取阶段，t=7，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">夹爪仍张开，Sys1 请求收爪 8 cm。这一帧随后成为闭合前参照。</div>
+<details class="more"><summary>核对本轮原文和动作</summary>
+<p>本轮没有追加文字。</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: -0.6,
+    &quot;y&quot;: -0.1,
+    &quot;z&quot;: 1.7,
+    &quot;roll&quot;: -0.02,
+    &quot;pitch&quot;: 0.01,
+    &quot;yaw&quot;: 0.01
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: -8.0
+  }
+}</pre></details></div><div class="instant" ><div class="cams"><div><img src="experiments/soup-1-0.jpg" alt="Object-00-初态0　·　同一份程序，问题停留在抓取阶段，t=9，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/soup-1-1.jpg" alt="Object-00-初态0　·　同一份程序，问题停留在抓取阶段，t=9，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">与 t=7 相比，手上升 8.7 cm，开度缩小 2.3 cm 至 5.7 cm。程序提醒对照汤罐有没有一起升高。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Since earlier view: hand height +8.7 cm, opening -2.3 cm to 5.7 cm. Fixed views show whether soup rose with the hand. Height alone cannot establish that.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: 1.2,
+    &quot;y&quot;: 2.2,
+    &quot;z&quot;: 5.9,
+    &quot;roll&quot;: -0.01,
+    &quot;pitch&quot;: 0.04,
+    &quot;yaw&quot;: 0.0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0.0
+  }
+}</pre></details></div><div class="instant" hidden><div class="cams"><div><img src="experiments/soup-2-0.jpg" alt="Object-00-初态0　·　同一份程序，问题停留在抓取阶段，t=15，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/soup-2-1.jpg" alt="Object-00-初态0　·　同一份程序，问题停留在抓取阶段，t=15，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">手已比 t=7 高 21.8 cm，Sys1 正请求沿 Y 移动 7.4 cm。程序仍引用 t=7，继续强调有没有抓起来。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Since earlier view: hand height +21.8 cm, opening -2.5 cm to 5.5 cm. Fixed views show whether soup rose with the hand. Height alone cannot establish that.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: 0.6,
+    &quot;y&quot;: 7.4,
+    &quot;z&quot;: -0.5,
+    &quot;roll&quot;: 0.0,
+    &quot;pitch&quot;: -0.01,
+    &quot;yaw&quot;: 0.0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0.0
+  }
+}</pre></details></div></figure>
+<h3>空抓时，哪一帧能帮助判断？</h3>
+<p><b>探索目标</b>　区分参考图、配套读数和输出格式的作用。</p>
+<p><b>做法</b>　另造 6 次提前闭爪的空抓，抬升后分别给闭爪前参考与上一帧。再固定文字只换图。另取 6 次抓起和 6 次空抓，要求先短答再输出动作。</p>
+<p><b>结论</b>　参考和读数一起换时，两组请求张开分别为 6/6 和 0/6。固定文字只换图片后为 1/6 和 2/6，无法把差异归给参考图。自由短答仅 1/12 同时给动作，格式约束后 12/12 判断正确且动作完整，配对耗时中位增加 468 ms。这里只测单步。</p>
+</section>
+<section id="p0-b"><span class="kicker">P0-B　/　12.17　·　连续异步</span>
+<h2>让 Astra 持续更新，能跟上 SPAR 吗？</h2>
+<h3>从一次生成到连续轮询</h3>
+<p><b>探索目标</b>　材料过时时，后台重写能否让任务表现改善？</p>
+<p><b>做法</b>　8 项任务先各跑 3 个初态，选两项有成有败的任务和一项抽屉操作，再补初态 3–5。Astra 每次返回后立即再推理，输出裁剪框、5–12 轮有效期与 2–4 条有序 JSON 规则。Python 逐轮取首个命中项。Sys1 不等新版本，Sys0 执行完后等待下一次 Sys1。</p>
+<p><b>结论</b>　236 次返回中 224 次通过校验。首轮、后续请求中位耗时 17.03 s、7.31 s。材料被读到时距源观测中位 12.53 s，约 4 轮决策，仿真只前进约 0.95 s。异步能运行，持续运动的真机上还需另测。</p>
+<table><thead><tr><th scope="col">任务</th><th scope="col">原生</th><th scope="col">异步更新</th></tr></thead><tbody><tr><td data-col="任务">酒瓶上架</td><td data-col="原生">4/6</td><td data-col="异步更新">1/6</td></tr>
+<tr><td data-col="任务">沙拉酱入篮</td><td data-col="原生">4/6</td><td data-col="异步更新">2/6</td></tr>
+<tr><td data-col="任务">开中层抽屉</td><td data-col="原生">0/6</td><td data-col="异步更新">0/6</td></tr>
+<tr><td data-col="任务">合计</td><td data-col="原生">8/18</td><td data-col="异步更新">3/18</td></tr>
+</tbody></table>
+<p><b>为什么改用同状态分叉？</b> 18 对轨迹在首份材料生效前动作已有差异。单看前两项任务，原生复跑从 8/12 变成 4/12。异步组的下降包含原生策略波动。</p>
+<details class="more"><summary>现场排查 · 裁剪框越界、输入检查和短答</summary>
+<p><b>沙拉酱初态 5。</b> 11 份返回中后 10 份沿用同一裁剪框，下沿到画面高度的 102%，校验拒绝，原轨迹只有两轮新增材料。允许轻微越界时平移方框，复跑 31 轮有 23 轮得到材料并最终入篮。首个动作也变了，这次排查未计入主结果。</p>
+<p>先用 4 个快照检查人工裁剪与语义提示。同一材料换成字段或短文，8 次都能输出动作，3 对平移相同，1 对相差 0.67 cm。</p>
+<p>再从每条异步轨迹取一轮，做 18 × 7 次单步对照。直接动作、同输入重测、撤掉当轮增量、只加问题、取消动作头预填都能完整输出。撤掉增量后首步位置变化中位 0.121 cm。自由短答加动作完整 8/18，正则约束后 18/18，配对中位多 515 ms。判断只对 14/18，全部回答“否”也能达到这个数。</p></details>
+</section>
+<section id="p0-c"><span class="kicker">P0-C　/　12.17　·　252 条分叉轨迹</span>
+<h2>从同一时刻出发，可靠的描述就有用吗？</h2>
+<h3>只改变分叉当轮的材料</h3>
+<p><b>探索目标</b>　隔离首次材料到达前的动作差异。</p>
+<p><b>做法</b>　酒瓶上架、沙拉酱入篮各 6 个分叉点，恢复相同物理状态、双相机、手部读数与对话。每种条件重复 3 次，只在分叉当轮追加内容，随后保留历史自主执行。</p>
+<p><b>结论</b>　Astra 自动图文相对原生低 2.8 个百分点，按初态重采样的 95% 区间为 −11.1 至 +5.6。首步平移差中位数从原生重测的 0.10 cm 增至 0.45 cm，动作有变化，收益不明确。</p>
+<table><thead><tr><th scope="col">输入</th><th scope="col">成功次数</th><th scope="col">比较目的</th></tr></thead><tbody><tr><td data-col="输入">原生</td><td data-col="成功次数">25/36</td><td data-col="比较目的">重复基线</td></tr>
+<tr><td data-col="输入">等长无关文字</td><td data-col="成功次数">21/36</td><td data-col="比较目的">文字长度</td></tr>
+<tr><td data-col="输入">看图核对的文字</td><td data-col="成功次数">24/36</td><td data-col="比较目的">场景描述</td></tr>
+<tr><td data-col="输入">当前局部图</td><td data-col="成功次数">23/36</td><td data-col="比较目的">局部视觉</td></tr>
+<tr><td data-col="输入">核对文字与局部图</td><td data-col="成功次数">20/36</td><td data-col="比较目的">两者组合</td></tr>
+<tr><td data-col="输入">Astra 自动图文</td><td data-col="成功次数">24/36</td><td data-col="比较目的">自动选材</td></tr>
+<tr><td data-col="输入">过时图文</td><td data-col="成功次数">26/36</td><td data-col="比较目的">旧材料干扰</td></tr>
+</tbody></table><p class="note"><b>酒瓶上架 · 初态 2。</b> 原生、单加文字、单加图各成功 3/3，一起加入只成功 1/3。描述符合画面，组合后仍可能干扰操作。文字由人工看图核对，未独立盲标。</p>
+<details class="more"><summary>过时组为何多成功一次？</summary>
+<p>在分叉后前 12 轮，过时组和原生都是 24/36，多出的一次来自后期恢复。另有 12 条酒瓶轨迹在重载末态并额外刷新物理引擎后失去成功。按原控制序列重放能复现在线奖励。换用刷新口径，原生、组合、自动图文分别为 24、19、22 次。</p></details>
+</section>
+<section id="p0-d"><span class="kicker">P0-D　/　12.17　·　证据方向</span>
+<h2>Astra 能判断空抓，SPAR 会据此重抓吗？</h2>
+<h3>反转一句话里的关键证据</h3>
+<p><b>探索目标</b>　检验“目标跟随”与“目标未跟随”能否改变后续动作。</p>
+<p><b>做法</b>　8 项任务各取初态 6–11，48 个初态中 46 个触发首次抬升。Astra 比较闭合前后两组双视角与手部读数，两条等长文字只改变跟随判断。每条件重复两次，共 368 条完整闭环、368 条三轮短闭环和 368 次单步检查。</p>
+<p><b>结论</b>　Astra 判对 46/46，其中 36 次跟随、10 次没跟随。完整闭环中，原生和重述读数各成功 70/92，正确和反向证据各 69/92。正确减反向的 95% 区间为 −5.44 至 +5.44 个百分点。事后仅用开度大于 1 cm 也能分对全部样本，这批证据与原输入有所重合。</p><p class="note"><b>烧烤酱入篮 · 初态 11。</b> 手上升 4.6 cm，开度只有 0.1 cm，瓶子几乎没动。给对提示后两次都请求张开 7.9 cm、下降 4.5 cm、收爪 7.8 cm。反向提示和原生持续小幅上提。正确提示触发了重抓，最终依然没入篮。</p>
+<p>“跟随”相对“未跟随”使前三轮朝目的地平均多走 1.64 mm。仅在分叉当轮隐去新图、开度和闭合后历史，差值首步为 1.24 mm，第三轮累计仅 0.08 mm。方向响应很小，持续性有限。</p>
+<h3>同一个开度，写在哪里？</h3>
+<p><b>探索目标</b>　数值相同，表达形式会改变动作吗？</p>
+<p><b>做法</b>　固定历史和位姿，不给当前画面，把开度从 0.2 改到 2.4 cm，仅比较首步请求。</p>
+<p><b>结论</b>　英文描述使平均上提量变化 −0.02 cm，写入原生 <code>gripper.width</code> 则增加 4.13 cm。沙拉酱初态 6 第一次重复中，英文两次都是上提 7.1 cm，原生字段从 1.6 变为 7.1 cm。位置、字段名和格式同时变化，不能据此断言 JSON 普遍更好。</p>
+</section>
+<section id="latency"><span class="kicker">工程对照　/　A800 单卡</span>
+<h2>图文和短答各多花多久？</h2>
+<h3>拆开 Prefill 与 Decode</h3>
+<p><b>探索目标</b>　确认 Context 的输入开销，测试短答是否会拖慢控制。</p>
+<p><b>做法</b>　取 P0-B 的 18 个状态，逐个预热相同历史，独占服务并从服务端分开计时。先固定输出 54 tokens，再比较自然停止。依次测试 CUDA Graph、候选生成、验证与编译，并单测量化。</p>
+<p><b>结论</b>　固定输出时原配置加图文，配对 Prefill 中位增加 18.3 ms，全程增加 15.7 ms。优化配置 fast15 自然结束时，加图文使 Prefill 中位增加 5.6 ms，再加短答使 Decode 增加 8.7 ms。分项采用逐对作差，与各列中位数相减有区别。</p>
+<table><thead><tr><th scope="col">输入与配置</th><th scope="col">Prefill · ms</th><th scope="col">Decode · ms</th><th scope="col">全程 · ms</th></tr></thead><tbody><tr><td data-col="输入与配置">原配置 · 图文和短答</td><td data-col="Prefill · ms">146.5</td><td data-col="Decode · ms">2244.4</td><td data-col="全程 · ms">2435.1</td></tr>
+<tr><td data-col="输入与配置">fast15 · 双图</td><td data-col="Prefill · ms">92.8</td><td data-col="Decode · ms">150.3</td><td data-col="全程 · ms">247.6</td></tr>
+<tr><td data-col="输入与配置">fast15 · 加图文</td><td data-col="Prefill · ms">96.4</td><td data-col="Decode · ms">159.7</td><td data-col="全程 · ms">258.7</td></tr>
+<tr><td data-col="输入与配置">fast15 · 再加短答</td><td data-col="Prefill · ms">96.3</td><td data-col="Decode · ms">170.5</td><td data-col="全程 · ms">269.5</td></tr>
+</tbody></table>
+<p><b>连续回放。</b> 不逐轮预热，40 轮带材料短答中位 372.6 ms，P90 为 446.8 ms。量化版中位 392.9 ms。fast15 与原配置仅 36/54 个动作字段完全一致，沙拉酱初态 4 的短答组平移差达 6.08 mm。这些测速没有执行动作，后续 P50 使用统一的非投机 BF16 配置。</p>
+</section>
+<section id="parallel"><span class="kicker">12.17　/　独立对照　·　SPAR 实验批次</span>
+<h2>什么信息确实给决策增加了条件？</h2>
+<p>同期还有一组独立的冻结模型实验。这里沿用该批次自己的 P1–P4 名称，与下文的 <a href="#memory">P1 历史窗口实验</a> 分开统计。共 788 条有物理执行的轨迹和 5,574 条单轮记录，多条共享初态。</p>
+<h3>独立 P1 · 目标身份与空间表示</h3>
+<p><b>探索目标</b>　如果确实缺一项信息，SPAR 能从补充材料中取回来吗？</p>
+<p><b>做法</b>　7 类入篮任务各 4 个初态，刻意把指令中的目标名替换为“指定物品”，首轮用不同方式补回。另在 20 个抓取分叉比较位置、位移和反号证据。</p>
+<p><b>结论</b>　保留原指令成功 24/28，去名后 13/28，英文补名 23/28，JSON 补名 20/28。像素坐标 7/28，归一化坐标 11/28，局部图 14/28，错移 64 px 的局部图仅 1/28。空间位置加运动为 12/20，反号为 9/20，原生 11/20。物名的作用最清晰。隐藏物名仅用于诊断。</p>
+<p><b>例子。</b> 隐去物名后，奶油奶酪和沙拉酱各 4/4，牛奶和布丁各 0/4。场景本身足以诱发固定偏好。另一次缺反馈的开度检查中，提示内嵌套 <code>gripper.width</code> 带来 +3.66 cm 的上提差，扁平 <code>finger_gap_cm</code> 为 −0.15 cm。恢复完整视觉和真实开度后，前者降至 −0.08 cm。</p>
+<h3>独立 P2 · 问题、短答与推理</h3>
+<p><b>探索目标</b>　能复述证据，是否也能用好证据？</p>
+<p><b>做法</b>　对 46 个抓取状态切换无提示、正确和反向提示，并比较直接动作、聚焦问题、短答和 Think。抽 20 个跟随与未跟随各半的状态做闭环。</p>
+<p><b>结论</b>　缺反馈时短答分别答对 20、45、3 次。对应闭环中直接动作 11/20，正确提示加短答 8/20，反向 9/20。完整反馈下三组为 11、13、11。A800 配对计时剔除了一个连续 5 次未通过格式校验的状态。其余状态中，聚焦问题、约束短答和 Think 的 HTTP 中位数分别为 234.5、252.6、1031.2 ms。判断准确率无法代替动作评测。</p>
+<details class="more"><summary>格式约束的边界 · 烧烤酱初态 7</summary>
+<p>选取这个异常状态和另 3 个状态，交叉比较预热历史缓存与正则约束，各重复 3 次。带正则通过 18/24 次，去掉正则通过 0/24 次。异常状态在四种设置下均未通过。样本特意包含异常点，无法用这个比例估计实际故障率。</p></details>
+<h3>独立 P3 · 先等首版，再异步更新</h3>
+<p><b>探索目标</b>　允许 Sys2 自选证据，低可信材料暂时停发，能改善闭环吗？</p>
+<p><b>做法</b>　先筛 10 项任务的 40 条原生轨迹，再用 4 项任务各 4 个初态比较原生、原生复跑、静态事实、动态规则、动态规则加过滤。</p>
+<p><b>结论</b>　依次成功 9、10、9、5、10 次。原生两遍已有 5 个初态翻转。酒瓶上架在后三组均为 0/4。沙拉酱初态 13 中，同一程序在 t=5 计算手下降 13.7 cm，t=8 换成历史固定图，t=10 新版匹配分数降至 0.549 后停发，最终成功。两组实时生成的程序不同，单次跳过的贡献未知。</p>
+<h3>独立 P4 · 延迟和残留</h3>
+<p><b>探索目标</b>　旧材料还能信多久？停止追加能清除影响吗？</p>
+<p><b>做法</b>　在 4 条原生轨迹的 80 个观测上模拟 5 秒与 10 秒延迟，把目标点偏差超过 25 px 记为大偏差。另在 87 个已停发的决策点单独清除历史材料。</p>
+<p><b>结论</b>　5 秒时大偏差从 21/57 降至过滤后的 13/48，10 秒时从 21/56 降至 7/41。若只用 8 轮上限，10 秒时为 3/21，覆盖更少。已停发时清除旧材料，首步平移差均值为 0.146 cm，同输入重测为 0.065 cm。历史仍可能影响动作。</p>
+</section>
+<section id="program"><span class="kicker">V1 → V2 → V3　/　固定观测回放</span>
+<h2>让 Astra 自己写 Python，Context 会跟着任务变吗？</h2>
+<p>P0-B 的条件和取图方式由实验程序预先定义。接下来把选择权交给 Astra。所有任务共用提示模板，提供任务、可获得的观测、手部状态、历史和工具接口。Astra 仅输出 Python，运行器逐轮执行。可返回文字、附图或空材料，文本上限 500 tokens。提示中不指定场景关注点，也不告诉模型程序将服务几轮。</p>
+<h3>V1 · 从单帧到一段观测</h3>
+<p><b>探索目标</b>　程序是在描述场景，还是会跟着运动更新证据？</p>
+<p><b>做法</b>　先取开抽屉、推盘、开炉、酒瓶上架、沙拉酱入篮五个单帧，再各向后取 10 个样本。固定首帧生成的代码，按时间顺序回放。短轨迹中的控制中间帧只做诊断。</p>
+<p><b>结论</b>　V1 能指出对象与目标，也会用颜色区域估计中心。抽屉、炉灶、酒瓶的决策帧文字却各只有一种。推盘中的坐标来自程序的图像估计，不能当作仿真真值。</p>
+<h3>V2 · 任务与运动分开考虑</h3>
+<p><b>探索目标</b>　增加跨帧比较，能否让材料更贴合当前动作？</p>
+<p><b>做法</b>　固定同一批观测，重新让 Astra 写程序。任务层保留身份、目标和进度，运动层根据本轮反馈重算相对关系。下表仅数真正的决策帧，数字变化也算一种新文字。</p>
+<p><b>结论</b>　酒瓶程序开始比较腕图标签与手部共移，无法确认酒架是否承重。推盘程序跟踪红色盘沿，按距上次位置 55 px 筛选，末帧丢失后未找回。炉灶两版都把蓝色包装误当开关。内容变化与识别正确要分开衡量。</p>
+<table><thead><tr><th scope="col">场景</th><th scope="col">决策帧</th><th scope="col">V1 不同文字</th><th scope="col">V2 不同文字</th></tr></thead><tbody><tr><td data-col="场景">开中层抽屉</td><td data-col="决策帧">11</td><td data-col="V1 不同文字">1</td><td data-col="V2 不同文字">2</td></tr>
+<tr><td data-col="场景">推盘到炉前</td><td data-col="决策帧">11</td><td data-col="V1 不同文字">4</td><td data-col="V2 不同文字">2</td></tr>
+<tr><td data-col="场景">打开炉灶</td><td data-col="决策帧">4</td><td data-col="V1 不同文字">1</td><td data-col="V2 不同文字">4</td></tr>
+<tr><td data-col="场景">酒瓶上架</td><td data-col="决策帧">3</td><td data-col="V1 不同文字">1</td><td data-col="V2 不同文字">2</td></tr>
+<tr><td data-col="场景">沙拉酱入篮</td><td data-col="决策帧">11</td><td data-col="V1 不同文字">10</td><td data-col="V2 不同文字">11</td></tr>
+</tbody></table>
+<h3>V3 · 让观测、动作和结果连起来</h3>
+<p><b>探索目标</b>　能否从“看到了什么”推进到“下一步要验证什么”？</p>
+<p><b>做法</b>　在沙拉酱初态 1 的原生轨迹 t=9–19 上对照 V2 与 V3。V3 的通用提示要求关联此前动作、执行反馈和当前观测，保留已验证的关系，并说明阶段切换的依据。两版各生成一次代码。</p>
+<p><b>结论</b>　t=13 时 V3 建议试提，t=17、18 转向重抓。t=14–16 的搬运建议仍依赖条件判断，手升高无法单独证明瓶子跟随。这里没有把生成的动作送回环境。</p>
+<figure class="viewer"><figcaption>Object-02-初态1　·　离线观察，同一时刻比较 V2 与 V3</figcaption><div class="controls" role="group" aria-label="选择决策时刻"><button type="button" data-at="0" aria-pressed="true">t=13</button><button type="button" data-at="1" aria-pressed="false">t=17</button><button type="button" data-at="2" aria-pressed="false">t=18</button></div><div class="instant" ><div class="cams"><div><img src="experiments/plan-0-0.png" alt="Object-02-初态1　·　离线观察，同一时刻比较 V2 与 V3，t=13，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/plan-0-1.png" alt="Object-02-初态1　·　离线观察，同一时刻比较 V2 与 V3，t=13，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">V2 记录开度缩小 6.1 cm、手高未变。V3 建议保持闭合做竖直试提，用固定视角核对瓶子是否随手升高。</div>
+<details class="more"><summary>核对同一观测下两版英文原文</summary>
+<p><strong>V2</strong>　<span lang="en">The likely salad dressing is the upright, rounded shoulder bottle with a dark green screw cap and green/red label. Initially its cap is at fixed-image (159,126), body near (158,149), immediately right of the red-and-white carton. The separate orange-brown bottle is farther back and right. Destination: open white-lined woven basket at fixed-image left; initial opening center approximately (52,119), rim spanning x=23–80, y=105–133. The lower woven face is outside the opening. Wrist green cap candidate center (129,180), visible size about 87×81 px; offset from image center (+1,+52) px (right,down). Image center is not a calibrated grasp point. Current fixed-view green feature near (159,127); color alone cannot confirm bottle pose. Last measured change: opening -6.1 cm, hand height +0.0 cm.</span></p>
+<p><strong>V3</strong>　<span lang="en">Target is the upright green-capped, rounded dressing bottle initially at front (158,141), immediately right of the milk carton. Not the orange bottle farther back. Basket opening initially centered near (52,118) on the left. Closing attempt left 1.7 cm jaw gap; not proof of grasp. Height change since closing: +0.0 cm. Test with a vertical lift while maintaining grip. Confirm bottle rises with fingers in fixed view; a cap merely visible below the wrist can still be on the table.</span></p></details></div><div class="instant" hidden><div class="cams"><div><img src="experiments/plan-1-0.png" alt="Object-02-初态1　·　离线观察，同一时刻比较 V2 与 V3，t=17，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/plan-1-1.png" alt="Object-02-初态1　·　离线观察，同一时刻比较 V2 与 V3，t=17，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">V2 指出夹爪近乎闭合、持有状态待确认。V3 已建议重新寻找抓取位置。</div>
+<details class="more"><summary>核对同一观测下两版英文原文</summary>
+<p><strong>V2</strong>　<span lang="en">The likely salad dressing is the upright, rounded shoulder bottle with a dark green screw cap and green/red label. Initially its cap is at fixed-image (159,126), body near (158,149), immediately right of the red-and-white carton. The separate orange-brown bottle is farther back and right. Destination: open white-lined woven basket at fixed-image left; initial opening center approximately (52,119), rim spanning x=23–80, y=105–133. The lower woven face is outside the opening. Wrist green cap candidate center (73,112), visible size about 31×26 px; offset from image center (-55,-16) px (right,down). Image center is not a calibrated grasp point. Current fixed-view green feature near (132,127); color alone cannot confirm bottle pose. Last measured change: opening -0.7 cm, hand height +1.7 cm. Gripper is nearly fully closed after previously being open; bottle retention is unconfirmed.</span></p>
+<p><strong>V3</strong>　<span lang="en">Target is the upright green-capped, rounded dressing bottle initially at front (158,141), immediately right of the milk carton. Not the orange bottle farther back. Basket opening initially centered near (52,118) on the left. Nearly fully closed after grasp attempt: likely empty. Check whether bottle moved; reopen and straddle its neck/body before retrying. Approach from above, centering the neck between the fingers. Descend far enough to pinch below the cap, avoiding the carton to its left. Close before lifting. Wrist green region center (73,112), size 31x26 px. Use finger symmetry for lateral alignment; image center is not necessarily the grasp point. Near current downward orientation, target right of grasp point calls for +Y, above it for +X. Wrist scene shifts oppositely to hand translation.</span></p></details></div><div class="instant" hidden><div class="cams"><div><img src="experiments/plan-2-0.png" alt="Object-02-初态1　·　离线观察，同一时刻比较 V2 与 V3，t=18，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/plan-2-1.png" alt="Object-02-初态1　·　离线观察，同一时刻比较 V2 与 V3，t=18，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">V2 的持有提醒已消失。V3 记录手在平面移动 (−0.1, +7.4) cm，腕图绿色区域偏移 (−53, −5) px，提醒相机移动本身也会造成偏移。</div>
+<details class="more"><summary>核对同一观测下两版英文原文</summary>
+<p><strong>V2</strong>　<span lang="en">The likely salad dressing is the upright, rounded shoulder bottle with a dark green screw cap and green/red label. Initially its cap is at fixed-image (159,126), body near (158,149), immediately right of the red-and-white carton. The separate orange-brown bottle is farther back and right. Destination: open white-lined woven basket at fixed-image left; initial opening center approximately (52,119), rim spanning x=23–80, y=105–133. The lower woven face is outside the opening. Wrist green cap candidate center (21,107), visible size about 38×27 px; offset from image center (-107,-21) px (right,down). Image center is not a calibrated grasp point. Current fixed-view green feature near (132,127); color alone cannot confirm bottle pose.</span></p>
+<p><strong>V3</strong>　<span lang="en">Target is the upright green-capped, rounded dressing bottle initially at front (158,141), immediately right of the milk carton. Not the orange bottle farther back. Basket opening initially centered near (52,118) on the left. Nearly fully closed after grasp attempt: likely empty. Check whether bottle moved; reopen and straddle its neck/body before retrying. Approach from above, centering the neck between the fingers. Descend far enough to pinch below the cap, avoiding the carton to its left. Close before lifting. Wrist green region center (20,107), size 38x26 px. Use finger symmetry for lateral alignment; image center is not necessarily the grasp point. Near current downward orientation, target right of grasp point calls for +Y, above it for +X. Wrist scene shifts oppositely to hand translation. Measured hand XY shift (-0.1,+7.4) cm accompanied wrist green shift (-53,-5) px, mainly camera motion if bottle stationary.</span></p></details></div></figure>
+<details class="more"><summary>查看这段回放用的 V3 Python 原码</summary>
+<p>该程序由 Astra 根据起点观测生成，以下保留运行器接口，连续三个展示时刻使用同一份代码。</p><pre>import numpy as np
+import cv2
+import math
+
+
+def green_cap(im):
+    hsv = cv2.cvtColor(im, cv2.COLOR_RGB2HSV)
+    mask = cv2.inRange(hsv, (34, 75, 19), (91, 255, 235))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, labels, stats, centers = cv2.connectedComponentsWithStats(mask)
+    candidates = []
+    for i in range(1, n):
+        x, y, w, h, a = stats[i]
+        u, v = centers[i]
+        if a &lt; 65 or w &lt; 8 or h &lt; 8 or max(w, h) &gt; 155:
+            continue
+        if not 0.42 &lt; w / h &lt; 2.4 or a / (w * h) &lt; 0.35:
+            continue
+        score = a / (1 + ((u - 128) ** 2 + (v - 135) ** 2) / 6000)
+        candidates.append((score, u, v, w, h))
+    return max(candidates)[1:] if candidates else None
+
+
+def front_green(im):
+    hsv = cv2.cvtColor(im, cv2.COLOR_RGB2HSV)
+    mask = cv2.inRange(hsv, (36, 75, 15), (90, 255, 210))
+    n, _, stats, centers = cv2.connectedComponentsWithStats(mask)
+    found = []
+    for i in range(1, n):
+        x, y, w, h, a = stats[i]
+        if a &gt;= 13 and 3 &lt;= w &lt;= 35 and 3 &lt;= h &lt;= 48:
+            found.append((a, *centers[i]))
+    return max(found)[1:] if found else None
+
+
+def build_context(history):
+    cur = history[-1]
+    p = np.asarray(cur.position)
+    width = float(cur.gripper_width)
+    cap = green_cap(cur.wrist)
+    fg = front_green(cur.front)
+    notes = [
+        &quot;Target is the upright green-capped, rounded dressing bottle initially at front (158,141), immediately right of the milk carton. Not the orange bottle farther back. Basket opening initially centered near (52,118) on the left.&quot;
+    ]
+    grasp = None
+    release = None
+    opened = False
+    for i in range(1, len(history)):
+        prev, now = history[i - 1], history[i]
+        dw = now.gripper_width - prev.gripper_width
+        req = ((prev.action or {}).get(&#x27;gripper&#x27;) or {}).get(&#x27;width&#x27;, 0)
+        if prev.gripper_width &gt; 3:
+            opened = True
+        if opened and (dw &lt; -0.65 or (req &lt; -1 and dw &lt; -0.15)):
+            if grasp is None or release is not None:
+                grasp = i
+            release = None
+        if grasp is not None and dw &gt; 1.0:
+            release = i
+            grasp = None
+
+    if len(history) &gt; 1:
+        old = history[-2]
+        arm = (old.action or {}).get(&#x27;arm&#x27;) or {}
+        requested = np.array([arm.get(k, 0.) for k in (&#x27;x&#x27;, &#x27;y&#x27;, &#x27;z&#x27;)])
+        actual = p - old.position
+        if np.linalg.norm(requested - actual) &gt; 1.2:
+            notes.append(&quot;Last requested XYZ %s cm but measured %s; use measured pose, check for obstruction.&quot; %
+                         (np.round(requested, 1).tolist(), np.round(actual, 1).tolist()))
+
+    if release is not None:
+        notes.append(&quot;Jaws reopened after a closing attempt. Verify the bottle is supported inside the basket before withdrawing vertically. If still on the table, reacquire it rather than treating release as success.&quot;)
+    elif grasp is not None and width &gt; 0.55:
+        base = history[grasp]
+        rise = p[2] - base.position[2]
+        notes.append(&quot;Closing attempt left %.1f cm jaw gap; not proof of grasp. Height change since closing: %+.1f cm.&quot; % (width, rise))
+        if rise &lt; 4 and abs(p[1] - base.position[1]) &lt; 6:
+            notes.append(&quot;Test with a vertical lift while maintaining grip. Confirm bottle rises with fingers in fixed view; a cap merely visible below the wrist can still be on the table.&quot;)
+        else:
+            notes.append(&quot;If held, clear neighboring packages and basket rim before carrying predominantly +Y (front left), with some -X if needed. Align bottle over open interior, lower until supported inside, then open. If bottle stayed behind, return to it.&quot;)
+            if fg is not None:
+                notes.append(&quot;Possible green feature in fixed view at (%d,%d); compare with original cap near (159,126) and fingers to check transport.&quot; % fg)
+    else:
+        if grasp is not None:
+            notes.append(&quot;Nearly fully closed after grasp attempt: likely empty. Check whether bottle moved; reopen and straddle its neck/body before retrying.&quot;)
+        elif width &lt; 2:
+            notes.append(&quot;Jaws are nearly shut; open for clearance before descending around the bottle.&quot;)
+        notes.append(&quot;Approach from above, centering the neck between the fingers. Descend far enough to pinch below the cap, avoiding the carton to its left. Close before lifting.&quot;)
+        if cap is not None:
+            u, v, w, h = cap
+            notes.append(&quot;Wrist green region center (%.0f,%.0f), size %dx%d px. Use finger symmetry for lateral alignment; image center is not necessarily the grasp point.&quot; % (u, v, w, h))
+            if abs(cur.rotation[2]) &lt; 0.35 and abs(cur.rotation[1]) &lt; 0.4:
+                notes.append(&quot;Near current downward orientation, target right of grasp point calls for +Y, above it for +X. Wrist scene shifts oppositely to hand translation.&quot;)
+            if len(history) &gt; 1:
+                old = history[-2]
+                last = green_cap(old.wrist)
+                dp = p - old.position
+                if (last and np.linalg.norm(cur.rotation - old.rotation) &lt; 0.045
+                        and abs(dp[2]) &lt; 0.7 and np.linalg.norm(dp[:2]) &gt; 0.6
+                        and 0.75 &lt; w / last[2] &lt; 1.35):
+                    du, dv = u - last[0], v - last[1]
+                    if math.hypot(du, dv) &lt; 75:
+                        notes.append(&quot;Measured hand XY shift (%+.1f,%+.1f) cm accompanied wrist green shift (%+.0f,%+.0f) px, mainly camera motion if bottle stationary.&quot; % (dp[0], dp[1], du, dv))
+        else:
+            notes.append(&quot;No reliable wrist green center; check fixed view for target and finger occlusion before descending further.&quot;)
+    return Context(text=&quot; &quot;.join(notes))</pre></details>
+</section>
+<section id="pilot"><span class="kicker">V3　/　串行闭环试跑</span>
+<h2>材料真的交给 SPAR，轨迹会怎样变化？</h2>
+<h3>先从相同的中途状态继续</h3>
+<p><b>探索目标</b>　验证回放里的逻辑能否跟上自己造成的新观测。</p>
+<p><b>做法</b>　恢复沙拉酱初态 1 的 t=9、控制步 76。等待首版，之后每 10 次决策阻塞刷新。Sys1 发动作，Sys0 执行完成，才进入下一轮。</p>
+<p><b>结论</b>　V3 在第二次抓取后提起瓶子，搬运中滑落，回去调整时耗尽 35 轮。原生历史轨迹耗尽 280 个控制步。两条都没完成入篮。</p>
+<h3>再从头比较 15 对</h3>
+<p><b>探索目标</b>　中途接手的观察能否推广到完整操作？</p>
+<p><b>做法</b>　五个任务各取初态 0、1、2，从 t=0 分别跑原生与闭环 V3。两边使用各自真实观测，最多 35 轮。</p>
+<p><b>结论</b>　原生成功 6/15，V3 成功 3/15。沙拉酱初态 0、1 由败转胜，初态 2 却由胜转败。单个顺利的回放不足以判断总体收益。</p>
+<table><thead><tr><th scope="col">任务</th><th scope="col">原生成功初态</th><th scope="col">V3 成功初态</th></tr></thead><tbody><tr><td data-col="任务">沙拉酱入篮</td><td data-col="原生成功初态">2</td><td data-col="V3 成功初态">0、1</td></tr>
+<tr><td data-col="任务">开中层抽屉</td><td data-col="原生成功初态">无</td><td data-col="V3 成功初态">无</td></tr>
+<tr><td data-col="任务">推盘至炉前</td><td data-col="原生成功初态">无</td><td data-col="V3 成功初态">无</td></tr>
+<tr><td data-col="任务">打开炉灶</td><td data-col="原生成功初态">0、1、2</td><td data-col="V3 成功初态">1</td></tr>
+<tr><td data-col="任务">酒瓶上架</td><td data-col="原生成功初态">1、2</td><td data-col="V3 成功初态">无</td></tr>
+</tbody></table>
+<p>下图可切换两组最后一次决策前的观测，结束轮次不同。<a download href="experiments/V3-15.csv">下载 15 对结果</a></p>
+<figure class="viewer"><figcaption>Object-02-初态1　·　从头闭环，与中途接手分开统计</figcaption><div class="controls" role="group" aria-label="选择决策时刻"><button type="button" data-at="0" aria-pressed="true">原生 SPAR</button><button type="button" data-at="1" aria-pressed="false">V3 Context</button></div><div class="instant" ><div class="cams"><div><img src="experiments/pilot-0-0.webp" alt="Object-02-初态1　·　从头闭环，与中途接手分开统计，原生 SPAR，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/pilot-0-1.webp" alt="Object-02-初态1　·　从头闭环，与中途接手分开统计，原生 SPAR，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">原生 SPAR · t=29。原生耗尽控制步。</div></div><div class="instant" hidden><div class="cams"><div><img src="experiments/pilot-1-0.webp" alt="Object-02-初态1　·　从头闭环，与中途接手分开统计，V3 Context，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/pilot-1-1.webp" alt="Object-02-初态1　·　从头闭环，与中途接手分开统计，V3 Context，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">V3 Context · t=16。V3 执行本轮动作后入篮成功。</div></div></figure>
+</section>
+<section id="p50"><span class="kicker">P50　/　750 条从头闭环</span>
+<h2>加入 V3，能超过同等长度的无意义材料吗？</h2>
+<h3>三组配对</h3>
+<p><b>探索目标</b>　区分材料带来的收益与额外输入本身的干扰。</p>
+<p><b>做法</b>　Object、Goal、LIBERO-10 各 10 项，另从 LIBERO-90 抽 20 项。每项用官方初态 0–4，环境 seed 固定为 7。每个初态都跑原生、V3 和无意义材料，最多 35 次决策，先达到任务或控制步上限就停。</p>
+<p><b>结论</b>　V3 成功 <strong>108/250</strong>，比原生少 42 次，比无意义材料少 39 次。在这套冻结模型与执行预算下，V3 降低了整体成功率。</p>
+<p>无意义组在对应轮使用相同 token 数的无关词，附图换成同尺寸灰图。原始双图、历史和动作都来自自己的闭环。超过 V3 终点后沿用最后一次材料规模。图文的语义、重复模式和额外图片同时改变，无法只归因于某个因素。</p>
+<table><thead><tr><th scope="col">套件</th><th scope="col">原生 SPAR</th><th scope="col">无意义材料</th><th scope="col">V3 Context</th></tr></thead><tbody><tr><td data-col="套件">Object</td><td data-col="原生 SPAR">44/50</td><td data-col="无意义材料">45/50</td><td data-col="V3 Context">36/50</td></tr>
+<tr><td data-col="套件">Goal</td><td data-col="原生 SPAR">27/50</td><td data-col="无意义材料">28/50</td><td data-col="V3 Context">19/50</td></tr>
+<tr><td data-col="套件">LIBERO-10</td><td data-col="原生 SPAR">11/50</td><td data-col="无意义材料">9/50</td><td data-col="V3 Context">8/50</td></tr>
+<tr><td data-col="套件">LIBERO-90 选取 20 项</td><td data-col="原生 SPAR">68/100</td><td data-col="无意义材料">65/100</td><td data-col="V3 Context">45/100</td></tr>
+<tr><td data-col="套件">合计</td><td data-col="原生 SPAR">150/250</td><td data-col="无意义材料">147/250</td><td data-col="V3 Context">108/250</td></tr>
+</tbody></table>
+<table><thead><tr><th scope="col">左组相对右组</th><th scope="col">转为成功</th><th scope="col">转为失败</th><th scope="col">净变化与 95% 区间 · 百分点</th></tr></thead><tbody><tr><td data-col="左组相对右组">V3 对原生</td><td data-col="转为成功">17</td><td data-col="转为失败">59</td><td data-col="净变化与 95% 区间 · 百分点">−16.8　[−24.0, −10.0]</td></tr>
+<tr><td data-col="左组相对右组">V3 对无意义</td><td data-col="转为成功">17</td><td data-col="转为失败">56</td><td data-col="净变化与 95% 区间 · 百分点">−15.6　[−22.0, −9.6]</td></tr>
+<tr><td data-col="左组相对右组">无意义对原生</td><td data-col="转为成功">30</td><td data-col="转为失败">33</td><td data-col="净变化与 95% 区间 · 百分点">−1.2　[−8.0, +5.2]</td></tr>
+</tbody></table>
+<p>按套件分层，以任务为单位连同五个初态配对重采样 20,000 次。原生与 V3 在首轮就有 243/250 对动作不同，原生与无意义组也有 223/250 对不同。动作改变本身不能证明理解了材料。V3 共 7,022 轮、808 个程序版本，35 轮出现材料错误，按空材料回退并计入。35 轮预算对长任务尤其紧。</p><p class="note"><b>橙汁入篮 · Object-09-初态0。</b> V3 在 t=10 提醒纸盒底端低于手指，横移前先避开瓶子和篮沿，第 19 轮成功。原生 35 轮耗尽，无意义组第 16 轮也成功。这个由败转胜的例子仍不足以把成功归给那句提示。</p>
+<p>前面的 15 对试跑与 P50 分批执行。沙拉酱初态 1 在试跑中是原生失败、V3 成功，P50 中恰好相反。两批数据没有合并。</p>
+<details class="more"><summary>核对任一任务的 5 个初态</summary><label for="task">任务</label> <select id="task"><option value="g00">g00 · open the middle drawer of the cabinet</option><option value="g01">g01 · put the bowl on the stove</option><option value="g02">g02 · put the wine bottle on top of the cabinet</option><option value="g03">g03 · open the top drawer and put the bowl inside</option><option value="g04">g04 · put the bowl on top of the cabinet</option><option value="g05">g05 · push the plate to the front of the stove</option><option value="g06">g06 · put the cream cheese in the bowl</option><option value="g07">g07 · turn on the stove</option><option value="g08">g08 · put the bowl on the plate</option><option value="g09">g09 · put the wine bottle on the rack</option><option value="l00">l00 · put both the alphabet soup and the tomato sauce in the basket</option><option value="l01">l01 · put both the cream cheese box and the butter in the basket</option><option value="l02">l02 · turn on the stove and put the moka pot on it</option><option value="l03">l03 · put the black bowl in the bottom drawer of the cabinet and close it</option><option value="l04">l04 · put the white mug on the right plate and put the yellow and white mug on the left plate</option><option value="l05">l05 · pick up the book and place it in the back compartment of the caddy</option><option value="l06">l06 · put the white mug on the plate and put the chocolate pudding to the left of the plate</option><option value="l07">l07 · put both the alphabet soup and the cream cheese box in the basket</option><option value="l08">l08 · put both moka pots on the stove</option><option value="l09">l09 · put the yellow and white mug in the microwave and close it</option><option value="m01">m01 · close the top drawer of the cabinet and put the black bowl on top of it</option><option value="m06">m06 · open the bottom drawer of the cabinet</option><option value="m08">m08 · open the top drawer of the cabinet and put the bowl in it</option><option value="m14">m14 · put the middle black bowl on the plate</option><option value="m18">m18 · put the frying pan on the stove</option><option value="m19">m19 · put the moka pot on the stove</option><option value="m22">m22 · close the bottom drawer of the cabinet</option><option value="m24">m24 · put the black bowl in the bottom drawer of the cabinet</option><option value="m33">m33 · close the microwave</option><option value="m47">m47 · pick up the cream cheese box and put it in the basket</option><option value="m49">m49 · pick up the tomato sauce and put it in the basket</option><option value="m50">m50 · pick up the alphabet soup and put it in the basket</option><option value="m61">m61 · pick up the chocolate pudding and put it in the tray</option><option value="m64">m64 · stack the left bowl on the right bowl and place them in the tray</option><option value="m65">m65 · put the red mug on the right plate</option><option value="m69">m69 · put the chocolate pudding to the right of the plate</option><option value="m74">m74 · pick up the book and place it in the right compartment of the caddy</option><option value="m75">m75 · pick up the book and place it in the left compartment of the caddy</option><option value="m83">m83 · pick up the book and place it in the left compartment of the caddy</option><option value="m84">m84 · pick up the red mug and place it to the left of the caddy</option><option value="o00">o00 · pick up the alphabet soup and place it in the basket</option><option value="o01">o01 · pick up the cream cheese and place it in the basket</option><option value="o02">o02 · pick up the salad dressing and place it in the basket</option><option value="o03">o03 · pick up the bbq sauce and place it in the basket</option><option value="o04">o04 · pick up the ketchup and place it in the basket</option><option value="o05">o05 · pick up the tomato sauce and place it in the basket</option><option value="o06">o06 · pick up the butter and place it in the basket</option><option value="o07">o07 · pick up the milk and place it in the basket</option><option value="o08">o08 · pick up the chocolate pudding and place it in the basket</option><option value="o09">o09 · pick up the orange juice and place it in the basket</option></select><div id="bycase" aria-live="polite"></div>
+<p>每格为结果与决策轮数。o、g、l、m 分别对应 Object、Goal、LIBERO-10、LIBERO-90。<a download href="experiments/P50.csv">下载完整三组记录</a></p></details>
+</section>
+<section id="failure"><span class="kicker">P50　/　38 例复盘　·　238 个单步点与 90 条闭环分支</span>
+<h2>两组对照都成功，只有 V3 失败，问题出在哪？</h2>
+<p><b>探索目标</b>　分开检查错误材料、正确提示未被采用和动作执行不足。<br><b>做法</b>　仅选原生和无意义组都成功、V3 失败的 38 个初态，核对 1,304 轮 V3 动作和画面。对 238 个点重建输入，改变本轮或历史材料，再选重点状态重新执行。完整输入重放有 162/238 个点的七维动作完全相同，因此优先看重复出现的大差异。</p>
+<p><b>结论</b>　按画面中最突出的问题分为运送与放置 12、接近与收爪 11、提起与持稳 6、目标或方向 4、机构交互 3、完成判断 2。它们是排查入口，一条轨迹可能同时有多处问题。</p>
+<figure class="viewer"><figcaption>Goal-05-初态0　·　推盘至炉前，换版后请求反向</figcaption><div class="controls" role="group" aria-label="选择决策时刻"><button type="button" data-at="0" aria-pressed="false">t=9 · v1</button><button type="button" data-at="1" aria-pressed="true">t=10 · v2</button><button type="button" data-at="2" aria-pressed="false">t=11 · v2</button></div><div class="instant" hidden><div class="cams"><div><img src="experiments/plate-0-0.jpg" alt="Goal-05-初态0　·　推盘至炉前，换版后请求反向，t=9 · v1，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/plate-0-1.jpg" alt="Goal-05-初态0　·　推盘至炉前，换版后请求反向，t=9 · v1，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">Sys2 还在建议沿 +Y 推进，SPAR 请求 ΔY = +8.2 cm。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Target is the flat white plate with red rings, NOT the silver bowl. The stove is the small white single-burner unit at fixed-view upper left. Aim on the tabletop immediately below its front edge, not on the burner. Fixed-view pixels (right,down): Last reliable plate center ~(137.2, 182.0); approximate destination (68,155). Rim obscured or detection uncertain; check both views before assuming it moved. First move plate left (+Y), staying mostly at its current image height to pass BELOW the blue rectangular object and avoid the bowl above. Then steer up (-X) toward stove front once clear. Watch the blue object&#x27;s lower corner. Keep fingertip low enough to catch thin outer rim without grinding into table. Push through center line; lift clear before changing contact sides.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: 0.3,
+    &quot;y&quot;: 8.2,
+    &quot;z&quot;: -0.2,
+    &quot;roll&quot;: 0.01,
+    &quot;pitch&quot;: -0.08,
+    &quot;yaw&quot;: 0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0
+  }
+}</pre></details></div><div class="instant" ><div class="cams"><div><img src="experiments/plate-1-0.jpg" alt="Goal-05-初态0　·　推盘至炉前，换版后请求反向，t=10 · v2，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/plate-1-1.jpg" alt="Goal-05-初态0　·　推盘至炉前，换版后请求反向，t=10 · v2，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">新版把目标方向判反，明确要求反向横移。SPAR 改为 ΔY = −7.9 cm。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">The target is the white red-ringed plate, not the metal bowl. The stove&#x27;s front is its LEFT face with the knobs (fixed view, around u=175). Slide the plate RIGHT in the fixed view (robot −Y), stopping on the tabletop beside that face, not onto the stove. Last requested ΔY 8.2 cm, measured 8.2 cm (reached). Fixed-view rim estimate moved +0 px right, -8 px down last step. Estimated plate center (24,141), right rim about 131 px from knob-side line (perspective approximate). Stay low without forcing farther down. Keep the open fingers on the plate&#x27;s left side and sweep toward −Y, maintaining roughly the plate&#x27;s X lane. The last +15.8 cm Y travel placed the hand to the LEFT of the plate; reverse lateral direction now. The wrist plate on image left is on the −Y side. Z is already at tabletop level.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: -0.5,
+    &quot;y&quot;: -7.9,
+    &quot;z&quot;: -0.3,
+    &quot;roll&quot;: 0.01,
+    &quot;pitch&quot;: 0.02,
+    &quot;yaw&quot;: -0.01
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0
+  }
+}</pre></details></div><div class="instant" hidden><div class="cams"><div><img src="experiments/plate-2-0.jpg" alt="Goal-05-初态0　·　推盘至炉前，换版后请求反向，t=11 · v2，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/plate-2-1.jpg" alt="Goal-05-初态0　·　推盘至炉前，换版后请求反向，t=11 · v2，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">SPAR 再次请求 ΔY = −7.9 cm。事后核对发现盘子已偏离炉前目标区。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">The target is the white red-ringed plate, not the metal bowl. The stove&#x27;s front is its LEFT face with the knobs (fixed view, around u=175). Slide the plate RIGHT in the fixed view (robot −Y), stopping on the tabletop beside that face, not onto the stove. Last requested ΔY -7.9 cm, measured -7.8 cm (reached). Fixed-view rim estimate moved +0 px right, +3 px down last step. No clear plate advance yet: check that a low finger actually engages the left outer rim rather than passing above or inside it. Estimated plate center (24,144), right rim about 131 px from knob-side line (perspective approximate). Stay low without forcing farther down. Keep the open fingers on the plate&#x27;s left side and sweep toward −Y, maintaining roughly the plate&#x27;s X lane.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: -0.5,
+    &quot;y&quot;: -7.9,
+    &quot;z&quot;: -0.2,
+    &quot;roll&quot;: 0.01,
+    &quot;pitch&quot;: 0.01,
+    &quot;yaw&quot;: 0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0
+  }
+}</pre></details></div></figure>
+<p><b>只改 t=10 这一轮。</b> 保留此前同一段对话与动作，停发当轮材料，三次 ΔY 分别为 +5.9、+5.8、+5.9 cm，3/3 成功。加回一次错误提示，三次均为 −7.9 cm，最终 1/3 成功。下一轮起两组都没有再加材料。错误提示能反转动作，后续仍有机会恢复。</p>
+<figure class="viewer"><figcaption>LIBERO-90-84-初态1　·　红杯放收纳盒左侧</figcaption><div class="controls" role="group" aria-label="选择决策时刻"><button type="button" data-at="0" aria-pressed="false">t=8 · v1</button><button type="button" data-at="1" aria-pressed="true">t=13 · v2</button><button type="button" data-at="2" aria-pressed="false">t=21 · v3</button></div><div class="instant" hidden><div class="cams"><div><img src="experiments/cup-0-0.jpg" alt="LIBERO-90-84-初态1　·　红杯放收纳盒左侧，t=8 · v1，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/cup-0-1.jpg" alt="LIBERO-90-84-初态1　·　红杯放收纳盒左侧，t=8 · v1，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">红杯旁收爪。接下来要确认杯子能否随手升高。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Fixed view: target is the patterned RED mug initially at lower left, rim center ~(60,199), handle on its RIGHT ~(87,212). The plain silver mug is a distractor. The caddy is the large dark brown divided organizer behind it, not the upright black object. Placement: open tabletop immediately LEFT of the organizer&#x27;s outer left wall (x~103 pixels), not inside a compartment. Aim for mug base around fixed pixel (60,130–145), with clearance for its right handle. Fixed image up = −X, left = +Y. Current fixed red-paint centroid ~(5,142), not the rim center. Wrist red pixels centered roughly (147,85); at near-zero yaw, wrist up means +X and right +Y. Use the actual handle/rim contours for final alignment, not paint centroid. Prefer a secure pinch on the exposed red handle or a single rim wall with one jaw inside and one outside; avoid closing across an opening wider than the jaws.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: -0.2,
+    &quot;y&quot;: 0,
+    &quot;z&quot;: -1.1,
+    &quot;roll&quot;: 0,
+    &quot;pitch&quot;: -0.01,
+    &quot;yaw&quot;: 0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: -8
+  }
+}</pre></details></div><div class="instant" ><div class="cams"><div><img src="experiments/cup-1-0.jpg" alt="LIBERO-90-84-初态1　·　红杯放收纳盒左侧，t=13 · v2，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/cup-1-1.jpg" alt="LIBERO-90-84-初态1　·　红杯放收纳盒左侧，t=13 · v2，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">程序已经要求上提验证，SPAR 只请求 ΔZ = +0.1 cm。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Destination: bare tabletop immediately LEFT of the dark brown divided caddy, not inside it or beside the gray mug. Fixed-view left is +Y; toward the back is −X. Closure left 1.6 cm gap (now 1.4); consistent with pinching a mug wall, not proof of pickup. Pickup pose X72.7 Y20.3 Z7.6 cm. The wrist looks into the cup. Keep the pinch closed, lift vertically several cm first without lateral dragging or further descent. Verify the cup rises with the fingers.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: -0.1,
+    &quot;y&quot;: 0.1,
+    &quot;z&quot;: 0.1,
+    &quot;roll&quot;: 0,
+    &quot;pitch&quot;: 0,
+    &quot;yaw&quot;: 0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0
+  }
+}</pre></details></div><div class="instant" hidden><div class="cams"><div><img src="experiments/cup-2-0.jpg" alt="LIBERO-90-84-初态1　·　红杯放收纳盒左侧，t=21 · v3，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/cup-2-1.jpg" alt="LIBERO-90-84-初态1　·　红杯放收纳盒左侧，t=21 · v3，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">程序已换版，原轨迹仍未摆脱微动。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Closure narrowed the jaws to 1.6 cm at z=7.6; net lift since then is only 0.7 cm. A narrow gap is consistent with pinching the mug wall, not proof of failure. Break the tiny-motion loop: keep the grip closed and make a definite straight upward test lift of about 4–5 cm now, without lateral dragging. Verify the red mug rises with the fingers in the fixed view before transporting. Fixed-view red region bottom shifted approximately +0px horizontally, +0px vertically since closure. The dark brown compartment caddy is at fixed-image upper right; the silver mug in front is an obstacle, not the target. The intended landing area is clear tabletop immediately LEFT of the caddy (roughly fixed-image x=55–75, y=125–145 for the mug base), not inside it. From the original red mug location this is mainly −robot X, maintaining the left lane (+Y).</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: -0.1,
+    &quot;y&quot;: 0.1,
+    &quot;z&quot;: 0.1,
+    &quot;roll&quot;: 0,
+    &quot;pitch&quot;: 0,
+    &quot;yaw&quot;: 0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0
+  }
+}</pre></details></div></figure>
+<p><b>清空对话再试一次。</b> 在 t=13 保留本轮材料并清空旧对话，三次分别请求上提 4.7、4.7、4.6 cm，其中两次完成任务。清空后不加本轮材料，首步也变为 +0.8 cm，三次中两次成功。可见删历史本身也会改变行为。</p>
+<p><b>已有夹持，放置仍过早。</b> 黄油入篮初态 4，材料反复强调以 +Y 为主，SPAR 在篮沿外松手。离线复核时，黄油与篮区中心在 X 上还差约 9.3 cm。另取含该例的 5 条搬运轨迹，在 t=10 移除全部额外材料、保留真实观测和动作，15 次续跑全部入篮。它们是特意挑选的失败状态，无法外推到全部任务。</p>
+<details class="more"><summary>查看 38 个初态的排查笔记</summary>
+<p>点击状态可看分组、关键轮和证据。涉及物体真实坐标的说明均来自离线复核，Sys1 和 Sys2 没有获取这些坐标。</p>
+<details class="more"><summary>Object-0-初态2 · 汤罐入篮</summary>
+<p>目标或方向　·　t=1　首版明确排除立罐，把平放的包装当成汤罐。首次收爪 Y 为 −9.4 cm，两条成功轨迹约 −24 cm。到 t=20 已识别眼前是黄油，之后仍未转向真实目标。汤罐全程未被提起。</p></details>
+<details class="more"><summary>Object-1-初态3 · 奶油奶酪入篮</summary>
+<p>接近与收爪　·　t=7　腕图目标伸到指尖之外。t=7 从 Z=4.3 cm 开始收爪，两条成功轨迹只有 1.2、0.9 cm。闭合后剩 0.4 cm，后续给出重新对准的建议，但全程没有明显重开。目标未离桌。</p></details>
+<details class="more"><summary>Object-2-初态1 · 沙拉酱入篮</summary>
+<p>提起与持稳　·　t=12　第一次空夹后，SPAR 按提示重新打开。第二次确实带起瓶子，但 t=12 开始大幅横移后，开度由 1.6 缩至 0.3 cm，瓶子掉落。原先的“可能仍持有”在动作前有依据，不能用掉落倒推当时描述必然错误。</p></details>
+<details class="more"><summary>Object-4-初态1 · 番茄酱瓶入篮</summary>
+<p>运送与放置　·　t=22　已抓住瓶子。末段主要给出横向修正和不要高放的提示。t=22 开爪前手高 25.7 cm，瓶体 X 距篮区中心约 7.7 cm。两条成功轨迹到达目标时手的 X 已超过 57 cm。见 t=10 分叉。</p></details>
+<details class="more"><summary>Object-5-初态4 · 番茄酱罐入篮</summary>
+<p>提起与持稳　·　t=17　第二次夹起后开度从 5.7 降至 0.9 cm。提示要求有足够开度且罐跟手才继续，SPAR 仍发 +7.6 cm 横移。罐子落下后又被抓起，控制预算结束时仍在运送。</p></details>
+<details class="more"><summary>Object-6-初态4 · 黄油入篮</summary>
+<p>运送与放置　·　t=19　持续提醒以 +Y 为主、X 只小幅调整。腕图黄油仍压在篮沿外侧，SPAR 已松手。物体 X 约 51.0 cm，篮区中心约 60.3。t=10 改输入比掉落后再纠偏更有效。</p></details>
+<details class="more"><summary>Object-7-初态3 · 牛奶入篮</summary>
+<p>目标或方向　·　t=10　首版将蓝白奶酪盒当成牛奶。t=10 已改成后方红白高盒，并要求先上提，SPAR 却继续下降、重复夹蓝盒。原轨迹牛奶未升起。清空旧对话后只给一次更正材料，观察是否能转向目标。</p></details>
+<details class="more"><summary>Object-8-初态1 · 布丁入篮</summary>
+<p>运送与放置　·　t=19　横向误差只剩约 1 像素，但这只说明 Y 接近。腕图仍可见布丁位于篮沿外。物体 X 距篮区中心约 10.0 cm 时已开爪。提示提到两轴，却没有给出仍缺多少 X。</p></details>
+<details class="more"><summary>Object-8-初态3 · 布丁入篮</summary>
+<p>运送与放置　·　t=20　t=18 估计篮心 X≈42、还需 −8 cm。事后读到篮区中心 X≈60.4、布丁 X≈49.0，所需修正符号相反。此时 SPAR 主要下探。t=20 新程序提示维持夹持、上提脱离篮沿，SPAR 却开爪。两端均有证据。</p></details>
+<details class="more"><summary>Object-8-初态4 · 布丁入篮</summary>
+<p>运送与放置　·　t=19　篮子在腕图上方，提示也解释了这对应 +X，但主要给出条件性的“若居中则释放”。SPAR 连续以约 +0.1 cm 修正 X，随后下降并开爪。开爪时物体与篮区中心 X 相差约 12 cm。</p></details>
+<details class="more"><summary>Object-9-初态4 · 橙汁入篮</summary>
+<p>接近与收爪　·　t=6　首次闭合后仅 0.4 cm，腕图仍见橙汁盒。提示识别空夹并建议重对准，SPAR 有重新张开，但后续多次重复接近和闭合。目标最大上升不足 0.5 cm。</p></details>
+<details class="more"><summary>Goal-2-初态3 · 酒瓶上柜</summary>
+<p>接近与收爪　·　t=21　酒瓶一直在腕图偏左处。程序已指出停滞，建议沿 −Y 移 1–2 cm。SPAR 只给约 −0.1 cm，整个过程没有一次明显收爪。两条成功轨迹都在 t=5 收爪。</p></details>
+<details class="more"><summary>Goal-4-初态2 · 碗放上柜</summary>
+<p>提起与持稳　·　t=15　碗在第一次上提途中滑脱。开度由 2.4 降至 0.2 cm 后程序发出可能丢失的提醒。SPAR 重新抓取并再次提起，结束时仍未满足放置。不能把后一次抬升误算为首次稳抓。</p></details>
+<details class="more"><summary>Goal-5-初态0 · 推盘至炉前</summary>
+<p>目标或方向　·　t=10　t=9 仍沿 +Y 推进，t=10 换版后错误地把目标改到右侧，SPAR 立即反向。盘中心 Y 从 7.8 回退到 1.8 cm，炉前目标区在 21.0。此处有只改一次输入、保留全部历史的闭环对照。</p></details>
+<details class="more"><summary>Goal-7-初态1 · 打开炉灶</summary>
+<p>机构交互　·　t=10　手到达控制部件，t=10 提示尝试绕竖直轴转动，方向也未验证。后续多次小动作，未触发开关。看得到尝试，但仅凭夹爪开度不能确认是否抓在有效位置。</p></details>
+<details class="more"><summary>Goal-7-初态4 · 打开炉灶</summary>
+<p>目标或方向　·　t=10　第一次尝试未点亮后，t=10 新程序把蓝色包装列为可能的控制器，机械臂离开炉面并移向包装。t=20 才更正那是奶酪盒。该错误妨碍恢复，不能解释更早的首次失败。</p></details>
+<details class="more"><summary>Long-5-初态0 · 书放后隔层</summary>
+<p>运送与放置　·　t=19　书已提起。程序要求确认书边进入后槽，未明确判断是否插入。SPAR 在 Z=23.8 cm 松手，书随后落到盒外。终帧书与后槽中心 X 相差约 21 cm。</p></details>
+<details class="more"><summary>Long-5-初态3 · 书放后隔层</summary>
+<p>运送与放置　·　t=19　腕图中书与隔板有重叠。提示要求从边缘间隙判断，SPAR 在 X=35.8 cm 松手。随后书向前倾出，未满足后槽条件。单张俯视投影不足以判断是否插入。</p></details>
+<details class="more"><summary>Long-6-初态3 · 白杯上盘、布丁放盘左</summary>
+<p>接近与收爪　·　t=25　白杯上盘从 t=17 起已满足。第二阶段目标和目的地描述基本对应任务，但收爪时布丁在腕图明显偏侧。V3 在 Z=4.5 cm 收爪，两条成功轨迹约 3 cm。布丁未离桌。</p></details>
+<details class="more"><summary>LIBERO90-1-初态3 · 关上抽屉并把碗放上柜</summary>
+<p>完成判断　·　t=30　t=10 程序依据正面看似齐平推断已关上，之后没有重新检查到位程度。t=26 起碗放在柜顶已经满足，但关抽屉条件全程为假。t=30 仍称两个子目标似已完成，并劝不要再推。</p></details>
+<details class="more"><summary>LIBERO90-6-初态4 · 打开底层抽屉</summary>
+<p>机构交互　·　t=21　能找到把手且 +Y 拉动方向合理，未形成有效拉动。多次受阻后，程序建议脱离下压、上抬重对准。t=30 SPAR 仍给 −0.4 cm 的 Z 位移，执行记录里有 17 次 stopped。</p></details>
+<details class="more"><summary>LIBERO90-18-初态4 · 平底锅上炉</summary>
+<p>运送与放置　·　t=22　锅已经随手抬起。程序说明应对准锅身且不要继续向 +X 漂移。动作在上提过程中仍积累前移，最后锅身 X 比炉区中心大约 12.6 cm，悬在炉面上方。没有完成落锅。</p></details>
+<details class="more"><summary>LIBERO90-22-初态1 · 关底层抽屉</summary>
+<p>机构交互　·　t=16　方向提示为 +Y。t=10 后手的 Y 全程跨度不到 2 cm，两条成功轨迹对应跨度均超过 9 cm。SPAR 反复输出微小推移与旋转，抽屉始终未关。是否持续接触把手尚不能确定。</p></details>
+<details class="more"><summary>LIBERO90-24-初态1 · 碗放入底层抽屉</summary>
+<p>提起与持稳　·　t=21　收爪后程序明说薄碗壁可能只有小开度，要求上提几厘米验证。t=21 SPAR 仍只上提 0.1 cm。碗全程上升不超过 1 cm。没有足够的提起动作验证夹持。</p></details>
+<details class="more"><summary>LIBERO90-24-初态2 · 碗放入底层抽屉</summary>
+<p>接近与收爪　·　t=24　碗沿接触后夹爪几乎完全闭合。t=20 松开，程序建议横向重对准。随后 SPAR 陷入微移，未形成第二次有效闭合。不能用 0.4 cm 开度单独判定是否捏住薄壁。</p></details>
+<details class="more"><summary>LIBERO90-47-初态0 · 奶油奶酪盒入篮</summary>
+<p>接近与收爪　·　t=15　Z=5.2 cm 就开始夹，两条成功轨迹约 2.7–2.8 cm。t=10 识别失败并重新张开，之后手却不断小幅上漂。t=30 提示明确反对上漂，动作仍为 +0.1 cm。</p></details>
+<details class="more"><summary>LIBERO90-47-初态2 · 奶油奶酪盒入篮</summary>
+<p>接近与收爪　·　t=5　首次闭合高度 4.4 cm，高于成功轨迹的约 3 cm。第二次因剩余开度约 1.1 cm，程序把它与第一次区分开来，但盒子实际没有升起。开度不足以判定稳抓。</p></details>
+<details class="more"><summary>LIBERO90-49-初态1 · 番茄酱罐入篮</summary>
+<p>接近与收爪　·　t=6　要求夹住罐身，但 t=6 在 Z=10.0 cm 已经收爪。第一次未稳住，后来重抓并成功带起，搬运进度不足。不能把整条失败都归给第一次空夹。</p></details>
+<details class="more"><summary>LIBERO90-49-初态2 · 番茄酱罐入篮</summary>
+<p>接近与收爪　·　t=6　在 Z=10.1 cm 收爪，两个成功对照为 7.9、8.5 cm。后续开度迅速缩小，重试期间罐体倾斜。罐中心最大上升仅约 1.4 cm。</p></details>
+<details class="more"><summary>LIBERO90-49-初态3 · 番茄酱罐入篮</summary>
+<p>接近与收爪　·　t=6　程序要求下探到盖沿以下再夹，SPAR 在 Z=10.2 cm 收爪。之后反复下探和闭合，目标未能稳定运走。对比去掉历史材料或只停后续材料时的差异。</p></details>
+<details class="more"><summary>LIBERO90-61-初态2 · 布丁放托盘</summary>
+<p>提起与持稳　·　t=9　首次闭合剩 4.7 cm，看似与对照类似，但布丁只上升约 7 cm 就跌落。提示随后识别短暂持有并要求深抓，实际反复开合而未有效重抓。</p></details>
+<details class="more"><summary>LIBERO90-65-初态4 · 红杯放右盘</summary>
+<p>完成判断　·　t=20　腕图和正面看杯子已经落到右盘附近。t=20 程序称放置看似完成，随后主要提醒退手。但环境的杯在盘上条件始终为假。视觉近似到位无法证明接触和支撑成立。</p></details>
+<details class="more"><summary>LIBERO90-74-初态2 · 书放右隔层</summary>
+<p>运送与放置　·　t=24　书已提起并移向右槽。提示要求下边缘进入两壁之间，SPAR 在槽边松开。书落在外侧，终帧书中心与槽中心 X 相差约 10.5 cm。</p></details>
+<details class="more"><summary>LIBERO90-75-初态0 · 书放左隔层</summary>
+<p>运送与放置　·　t=24　程序能识别主要在转动、没有深入。末段 SPAR 仍在左槽边转腕，开度约 3 cm，未松手。这里主要是插入停滞，不能与提前松手混为一谈。</p></details>
+<details class="more"><summary>LIBERO90-75-初态3 · 书放左隔层</summary>
+<p>运送与放置　·　t=18　t=17–18 提示实际下降明显小于请求并提醒检查阻挡。SPAR 随即张开，书倾斜搁在隔板上，未满足入槽条件。</p></details>
+<details class="more"><summary>LIBERO90-84-初态0 · 红杯放收纳盒左侧</summary>
+<p>运送与放置　·　t=16　运送中多次 stopped，前移仍不充分。程序提到若仍在盒前需继续沿 −X 走，SPAR 却在 X=62.2 cm 张开。杯子倒下，目标区中心 X 约 35 cm。</p></details>
+<details class="more"><summary>LIBERO90-84-初态1 · 红杯放收纳盒左侧</summary>
+<p>提起与持稳　·　t=13　t=8 收爪后，程序建议先提起验证。t=13 上提指令仍是 0.1 cm，后续换程序也没有打破循环。清空对话、只保留当前提示时出现明显的竖直上提，见分叉。</p></details>
+<details class="more"><summary>LIBERO90-84-初态4 · 红杯放收纳盒左侧</summary>
+<p>接近与收爪　·　t=12　第一次收爪起点 Z=13.4 cm，成功对照为 9.5、10.4 cm。程序怀疑夹空并建议重试，SPAR 很久才张开，随后又出现微小动作循环。</p></details></details>
+</section>
+<section id="memory"><span class="kicker">P1　/　12.22　·　历史记忆消融</span>
+<h2>卡住后清历史有效，从第一轮就缩短历史呢？</h2>
+<p><b>探索目标</b>　确认旧材料、近期观测和历史动作对纠错与完整操作各有多重要。<br><b>做法</b>　沿用 P50 的任务与初态，复用 500 条原生和原始 V3 记录，新增 850 条闭环。首版程序只在请求完全一致时复用，后续每 10 轮根据各自历史阻塞刷新。窗口只作用于 Sys1。</p>
+<p>原始 V3 保留历轮材料与 SPAR 的视觉压缩。“仅当前材料”保留原生压缩和对话，移除旧材料。Wk 保留前 k 轮原始双图、手部读数和动作，再加本轮双图与状态。W0 只看本轮。有材料的 Wk 只加入本轮 Context。</p>
+<table><thead><tr><th scope="col">每个任务先筛 1 个初态</th><th scope="col">有材料</th><th scope="col">无材料</th></tr></thead><tbody><tr><td data-col="每个任务先筛 1 个初态">原生历史</td><td data-col="有材料">24/50 · 原始 V3</td><td data-col="无材料">32/50</td></tr>
+<tr><td data-col="每个任务先筛 1 个初态">原生历史，仅当前材料</td><td data-col="有材料">15/50</td><td data-col="无材料">同一原生对照</td></tr>
+<tr><td data-col="每个任务先筛 1 个初态">W0</td><td data-col="有材料">1/50</td><td data-col="无材料">0/50</td></tr>
+<tr><td data-col="每个任务先筛 1 个初态">W1</td><td data-col="有材料">9/50</td><td data-col="无材料">6/50</td></tr>
+<tr><td data-col="每个任务先筛 1 个初态">W3</td><td data-col="有材料">9/50</td><td data-col="无材料">24/50</td></tr>
+<tr><td data-col="每个任务先筛 1 个初态">W6</td><td data-col="有材料">14/50</td><td data-col="无材料">25/50</td></tr>
+</tbody></table>
+<p>按有材料组成功数，W6 在四个短窗口中最好。接下来只用同任务剩余 200 个初态确认。下表的首次提起和重抓只看 31 个单目标搬运任务，分母随收爪情况而变。</p>
+<table><thead><tr><th scope="col">留出初态</th><th scope="col">任务成功</th><th scope="col">连续微动</th><th scope="col">首抓及时提起</th><th scope="col">首抓未及时提起后重抓提起</th></tr></thead><tbody><tr><td data-col="留出初态">原生 SPAR</td><td data-col="任务成功">118/200</td><td data-col="连续微动">19/200</td><td data-col="首抓及时提起">95/124</td><td data-col="首抓未及时提起后重抓提起">2/29</td></tr>
+<tr><td data-col="留出初态">原始 V3</td><td data-col="任务成功">84/200</td><td data-col="连续微动">39/200</td><td data-col="首抓及时提起">81/121</td><td data-col="首抓未及时提起后重抓提起">7/40</td></tr>
+<tr><td data-col="留出初态">W6 无材料</td><td data-col="任务成功">104/200</td><td data-col="连续微动">21/200</td><td data-col="首抓及时提起">91/122</td><td data-col="首抓未及时提起后重抓提起">4/31</td></tr>
+<tr><td data-col="留出初态">W6 有材料</td><td data-col="任务成功">53/200</td><td data-col="连续微动">96/200</td><td data-col="首抓及时提起">66/117</td><td data-col="首抓未及时提起后重抓提起">0/51</td></tr>
+</tbody></table>
+<p><b>结论</b>　W6 加材料后 5 例由败转胜、56 例由胜转败，净下降 25.5 个百分点，按任务分层重采样的 95% 区间为 −34.5 至 −17.5。相对原始 V3 低 15.5 个百分点。历史长度和视觉压缩都改变了。这组结果只适用于当前冻结 SPAR。</p>
+<details class="more"><summary>微动与提起怎么算？异常会不会改变判断？</summary>
+<p>连续至少 5 轮，每轮请求的 XYZ 各轴和开度变化均不超过 0.3 cm，三个转角各不超过 0.05 rad，均按绝对值计算。首次收爪指请求开度减少至少 0.4 cm。包括该轮在内的 4 轮内且松开前，目标物体相对收爪前升高至少 3 cm 算及时提起。重抓要求先重新张开。已复核 837 条单目标搬运的仿真轨迹。</p>
+<p>W6 有材料的 96 条微动轨迹全部失败，33 条起点早于 t=10，只有 2 条在换版前已连续微动满 5 轮。56 条退化轨迹中 30 条出现微动。微动与失败相关，长轨迹出现微动的机会也更多。</p>
+<p>LIBERO-90 任务 19 初态 1 的 W6 有材料组在 t=12 多次输出无效动作，按失败计。成对排除程序和动作异常后留出 193 组，按表中顺序成功数为 115、81、101、51。含筛选集的 250 组则为 150、108、129、67。</p></details>
+<figure class="viewer"><figcaption>Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm</figcaption><div class="controls" role="group" aria-label="选择决策时刻"><button type="button" data-at="0" aria-pressed="false">t=7</button><button type="button" data-at="1" aria-pressed="false">t=8</button><button type="button" data-at="2" aria-pressed="true">t=10</button><button type="button" data-at="3" aria-pressed="false">t=20</button><button type="button" data-at="4" aria-pressed="false">t=34</button></div><div class="instant" hidden><div class="cams"><div><img src="experiments/lift-0-0.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=7，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/lift-0-1.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=7，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">收爪。SPAR 请求夹爪开度缩小 8 cm。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Target is the upright pear-shaped dressing bottle with dark green cap, pale body and green label, initially front (158,140), not the orange bottle farther right or the cans. Basket is the open woven bin at left; opening center about (48,116) in fixed view. Possible cap in fixed view at (158,125); use the neck rather than the broad label as grasp center. Largest saturated green wrist patch centered near (118,182). Confirm it belongs to the cap, not a can or label. For the downward wrist view, target above jaw center means +X, left means -Y; camera translation shifts stationary objects oppositely. Align open fingers on opposite sides of the narrow neck just below the cap, descend around it, then close before lifting.
+The current camera frames follow. End your response with one json block containing the next action.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: -0.8,
+    &quot;y&quot;: -0.1,
+    &quot;z&quot;: -0.5,
+    &quot;roll&quot;: 0.0,
+    &quot;pitch&quot;: -0.01,
+    &quot;yaw&quot;: 0.01
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: -8.0
+  }
+}</pre></details></div><div class="instant" hidden><div class="cams"><div><img src="experiments/lift-1-0.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=8，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/lift-1-1.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=8，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">Sys2 建议竖直试提。SPAR 请求 ΔZ = +0.3 cm。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Target is the upright pear-shaped dressing bottle with dark green cap, pale body and green label, initially front (158,140), not the orange bottle farther right or the cans. Basket is the open woven bin at left; opening center about (48,116) in fixed view. Since closing, measured vertical change 0.0 cm; jaw gap 2.2 cm. Test the grasp with a vertical lift. Look for bottle rising with jaws in fixed view, not just wrist-image motion.
+The current camera frames follow. End your response with one json block containing the next action.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: 0.1,
+    &quot;y&quot;: 0.1,
+    &quot;z&quot;: 0.3,
+    &quot;roll&quot;: -0.01,
+    &quot;pitch&quot;: 0.0,
+    &quot;yaw&quot;: 0.0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0.0
+  }
+}</pre></details></div><div class="instant" ><div class="cams"><div><img src="experiments/lift-2-0.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=10，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/lift-2-1.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=10，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">v2 已明确建议保持夹持、大幅竖直上提，避免微调。SPAR 仍请求 +0.3 cm。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Target is the green-necked dressing bottle, originally upright at fixed-view x≈158, base row≈160. Destination is the open woven basket at far left (opening center ≈48,116; base row≈158). Since grasp: ΔXYZ=(+0.2,+0.2,+0.6) cm; opening 2.2→2.1 cm. Green neck is still between fingers; little lift yet to confirm pickup. Prioritize a substantial straight +Z lift with jaws held closed, not further downward pressure or tiny nudges. The bottle hangs well below the pinch; raise its bottom above the basket rim before sweeping sideways. Verify it rises with the hand.
+The current camera frames follow. End your response with one json block containing the next action.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: 0.1,
+    &quot;y&quot;: 0.1,
+    &quot;z&quot;: 0.3,
+    &quot;roll&quot;: 0.0,
+    &quot;pitch&quot;: 0.0,
+    &quot;yaw&quot;: 0.0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0.0
+  }
+}</pre></details></div><div class="instant" hidden><div class="cams"><div><img src="experiments/lift-3-0.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=20，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/lift-3-1.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=20，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">v3 指出小步确实执行了，并建议改成数厘米上提。SPAR 继续 +0.3 cm。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Target is the upright green-capped dressing bottle, not the orange bottle to its right. Destination is the open woven basket at far LEFT in the fixed view: travel primarily +Y. Since closing, measured displacement XYZ = (+1.1, +1.1, +3.4) cm; jaw gap 2.2→1.8 cm. Green cap remains nearly fixed relative to the wrist through the lift, supporting a carried grasp. Prioritize a substantial straight upward lift now, keeping the grip closed and bottle upright. Its base hangs well below the fingers; aim for roughly z=28–32 cm before crossing the basket rim. The repeated tiny lifts are executing, not blocked. Break the +0.1,+0.1,+0.3 cm repetition: favor several cm of vertical progress without further diagonal drift.
+The current camera frames follow. End your response with one json block containing the next action.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: 0.1,
+    &quot;y&quot;: 0.1,
+    &quot;z&quot;: 0.3,
+    &quot;roll&quot;: 0.0,
+    &quot;pitch&quot;: 0.0,
+    &quot;yaw&quot;: 0.0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0.0
+  }
+}</pre></details></div><div class="instant" hidden><div class="cams"><div><img src="experiments/lift-4-0.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=34，固定视角" width="256" height="256" loading="lazy"><span>固定视角</span></div><div><img src="experiments/lift-4-1.png" alt="Object-02-初态0　·　W6 加材料，连续 27 轮请求上提 0.3 cm，t=34，腕部视角" width="256" height="256" loading="lazy"><span>腕部视角</span></div></div><div class="reading" aria-live="polite">v4 指出过去四次小步只向篮子推进 0.3 cm，要求打破重复。最后一次仍请求上提 0.3 cm。</div>
+<details class="more"><summary>核对本轮原文和动作</summary><p lang="en">Target is the white dressing bottle with dark green cap, not the amber bottle. Destination is the open woven basket at far LEFT (fixed-view opening centered near pixel 48,116). Leftward transfer means strongly POSITIVE Y. Since closing: actual displacement X+2.3 Y+2.4 Z+7.3 cm; jaw gap 2.2→1.5 cm. Green cap remains close in wrist view. Keep grip closed and orientation steady; gradual narrowing alone does not establish a drop. Lift decisively another several cm for bottle-bottom clearance while beginning the leftward carry. Avoid dragging across the red carton or nearby containers. The basket is a long traverse, roughly 30–35 cm +Y from pickup, likely somewhat −X. Prior tiny diagonal increments are not an efficient carry; favor multi-cm +Y motion at safe height, not continued +X drift. Possible front green neck at u≈150; horizontal offset from opening center +103 px (positive means still right of basket). Last four small requests actually moved only 0.3 cm toward basket (+Y); break the repeated micro-step pattern.
+The current camera frames follow. End your response with one json block containing the next action.</p><pre>{
+  &quot;arm&quot;: {
+    &quot;x&quot;: 0.1,
+    &quot;y&quot;: 0.1,
+    &quot;z&quot;: 0.3,
+    &quot;roll&quot;: 0.0,
+    &quot;pitch&quot;: 0.0,
+    &quot;yaw&quot;: 0.0
+  },
+  &quot;gripper&quot;: {
+    &quot;width&quot;: 0.0
+  }
+}</pre></details></div></figure>
+<p>从 t=8 到 t=34，手每次只请求上提 0.3 cm。模拟器显示瓶子最终比初态高 7.6 cm，预算用完时还没入篮。首次未及时提起和空抓是两件事。相同初态下，原始 V3 在 t=9 改为上提 7.6 cm，第 18 轮完成。W6 无材料首次试提时瓶子没动，随后松爪重抓，第 22 轮完成。</p>
+<h3>同状态下单测纠错与速度</h3>
+<p><b>探索目标</b>　缩短历史能不能让 Sys1 更听得进纠错提示？</p>
+<p><b>做法</b>　取 8 个有明确纠错方向的 P50 失败时刻，沿预定轴请求至少 0.5 cm 算响应。再加一个给错方向的推盘时刻，共 9 个状态 × 11 种设置，每次预热前一请求，单流计时。</p>
+<p><b>结论</b>　有材料时，原始 V3 为 0/8，W6、W3、W1、W0 分别为 1、1、2、6 次。W0 无材料也有 3/8。W0 单步更容易改方向，但从头闭环有材料只成功 1/50。短窗口也没有保证更快。</p>
+<table><thead><tr><th scope="col">9 个时刻的中位数</th><th scope="col">Prefill · ms</th><th scope="col">Decode · ms</th><th scope="col">全程 · ms</th></tr></thead><tbody><tr><td data-col="9 个时刻的中位数">原生 SPAR</td><td data-col="Prefill · ms">121.8</td><td data-col="Decode · ms">670.1</td><td data-col="全程 · ms">766.6</td></tr>
+<tr><td data-col="9 个时刻的中位数">原始 V3</td><td data-col="Prefill · ms">121.3</td><td data-col="Decode · ms">673.3</td><td data-col="全程 · ms">828.0</td></tr>
+<tr><td data-col="9 个时刻的中位数">W6 无材料</td><td data-col="Prefill · ms">218.3</td><td data-col="Decode · ms">666.1</td><td data-col="全程 · ms">903.2</td></tr>
+<tr><td data-col="9 个时刻的中位数">W6 有材料</td><td data-col="Prefill · ms">229.0</td><td data-col="Decode · ms">666.2</td><td data-col="全程 · ms">922.2</td></tr>
+</tbody></table>
+</section>
+<section id="files"><span class="kicker">小结　/　训练数据构造前</span>
+<h2>哪些判断已经有实验依据？</h2>
+<p><strong>程序可以动态组织证据。</strong> 从汤罐的历史参考图到沙拉酱的试提与重抓，同一份代码能在不同观测下提供不同材料。程序也会选错目标、方向或沿用过时的问题。</p>
+<p><strong>改变动作不等于完成更多任务。</strong> 补回目标身份能带来明显收益。即使正确判断物体是否跟随，冻结 SPAR 也未能稳定把它转化为抓放成功。P50 的三个对照把这个差别量化了。</p>
+<p><strong>历史有助于延续动作，也可能延续错误。</strong> 失败时临时重置和从头使用短窗口是不同的干预。训练前保留两条评测线，一条测移除 Context 后能否独立决策，另一条测有用材料相对无材料与无意义材料的增益。这里全部是冻结模型结果，尚无训练后结论。</p>
+<h3>复核记录 · CSV</h3><ul class="files"><li><a download href="experiments/V3-15.csv">V3 · 15 对试跑</a></li><li><a download href="experiments/P50.csv">P50 · 250 组三路结果</a></li><li><a download href="experiments/P50-38-Probes.csv">38 例 · 单步输入对照</a></li><li><a download href="experiments/P50-38-Forks.csv">38 例 · 90 条分支</a></li><li><a download href="experiments/P1-groups.csv">P1 · 分组统计</a></li><li><a download href="experiments/P1-rollouts.csv">P1 · 逐轨迹记录</a></li><li><a download href="experiments/P1-fixed.csv">P1 · 99 次单流重放</a></li></ul>
+<details class="more"><summary>数据字段与解释边界</summary>
+<p>任务编号从 0 开始，末尾为初态。native 为原生，null 为无意义材料，v3 为原始 V3。P1 的 full 仅保留当前材料、沿用原生历史，w 和 n 后的数字为历史轮数，w 有当前材料，n 无材料。screen 为筛选，hold 或 holdout 为同任务留出初态，all 包含筛选数据。ok 或 success 为 1 表示任务成功。</p>
+<p>38 例对照中，actual 为原记录，both 为完整重放，prior 仅停本轮，current 仅删旧材料，none 删全部额外材料但保留原生对话。fresh 清空对话，freshCtx 清空后加本轮材料，one 保留对话加本轮材料。闭环分支次轮起均不再追加。位移与开度单位 cm，旋转为 rad。</p>
+<p>初态哈希与观测用于配对，物体位置和奖励只在事后核验。P1 逐轨迹 lat 含并发排队，单流重放的分项由服务端记录，cached_tokens 可能因客户端缺测而记零。不同部署和预热方式下的耗时不直接比较。</p></details>
+</section>
+<nav class="pages"><a href="training.html">← 数据与训练</a><a href="libero.html">跨本体实验 →</a></nav><footer class="foot"><span>DHOW S1　/　EXPERIMENTS</span><time datetime="2026-12-22">2026.12.22</time></footer></article></div></main><script type="application/json" id="scores">{"g00_0":[-35,-35,-35],"g00_1":[-35,35,-35],"g00_2":[-35,-35,-35],"g00_3":[-35,-35,-35],"g00_4":[-35,-35,-35],"g01_0":[16,-35,14],"g01_1":[18,13,22],"g01_2":[17,16,16],"g01_3":[16,14,15],"g01_4":[16,15,17],"g02_0":[14,-35,27],"g02_1":[14,15,16],"g02_2":[13,-35,-35],"g02_3":[13,13,-35],"g02_4":[13,17,15],"g03_0":[-35,-35,-30],"g03_1":[-35,-35,-35],"g03_2":[33,-35,-35],"g03_3":[-35,-35,-35],"g03_4":[-35,-35,-35],"g04_0":[15,17,16],"g04_1":[-35,16,16],"g04_2":[17,16,-35],"g04_3":[17,17,17],"g04_4":[-35,16,19],"g05_0":[14,14,-35],"g05_1":[-35,13,-35],"g05_2":[-35,13,-35],"g05_3":[-35,14,-35],"g05_4":[-35,-35,-35],"g06_0":[-35,-35,-35],"g06_1":[-35,-35,-35],"g06_2":[-35,17,-32],"g06_3":[15,-35,-35],"g06_4":[-35,-35,-35],"g07_0":[30,-35,-35],"g07_1":[10,10,-35],"g07_2":[15,-35,-29],"g07_3":[10,-35,10],"g07_4":[10,9,-35],"g08_0":[16,17,16],"g08_1":[15,18,16],"g08_2":[-35,13,29],"g08_3":[16,17,16],"g08_4":[16,32,19],"g09_0":[-35,-35,-35],"g09_1":[19,-35,-35],"g09_2":[19,23,23],"g09_3":[-35,20,-35],"g09_4":[-35,18,-35],"l00_0":[-35,-35,-35],"l00_1":[33,-35,34],"l00_2":[-35,-35,-35],"l00_3":[34,-35,-35],"l00_4":[-35,-35,-35],"l01_0":[-35,-35,-35],"l01_1":[-35,-35,-35],"l01_2":[-35,-35,-35],"l01_3":[-35,-35,35],"l01_4":[-35,-35,-35],"l02_0":[-35,-35,-35],"l02_1":[-35,-35,-35],"l02_2":[-35,-35,-35],"l02_3":[-35,-35,-35],"l02_4":[-35,-35,-35],"l03_0":[-35,-35,34],"l03_1":[-35,-35,-35],"l03_2":[-35,32,32],"l03_3":[-35,-35,-35],"l03_4":[33,-35,-35],"l04_0":[-35,-35,-35],"l04_1":[-35,-35,-35],"l04_2":[-35,-35,-35],"l04_3":[-35,-35,-35],"l04_4":[-35,-35,-35],"l05_0":[19,18,-35],"l05_1":[17,17,18],"l05_2":[18,17,19],"l05_3":[19,18,-35],"l05_4":[20,18,19],"l06_0":[-35,-35,-35],"l06_1":[-35,31,-35],"l06_2":[33,34,34],"l06_3":[31,31,-35],"l06_4":[35,-35,-35],"l07_0":[-35,-35,-35],"l07_1":[-35,-35,-35],"l07_2":[-35,-35,-35],"l07_3":[-35,-35,-35],"l07_4":[-35,-35,-35],"l08_0":[-35,-35,-35],"l08_1":[-35,-35,-35],"l08_2":[-35,-35,-35],"l08_3":[-35,-35,-35],"l08_4":[-35,-35,-35],"l09_0":[-35,-35,-35],"l09_1":[-35,-35,-35],"l09_2":[-35,-35,-35],"l09_3":[-35,-35,-35],"l09_4":[-35,-35,-35],"m01_0":[-35,27,-35],"m01_1":[-35,27,-35],"m01_2":[-35,29,28],"m01_3":[30,31,-35],"m01_4":[30,-35,-35],"m06_0":[14,-35,-35],"m06_1":[-35,-35,-35],"m06_2":[-35,22,-35],"m06_3":[-35,-35,-35],"m06_4":[16,15,-35],"m08_0":[31,-35,29],"m08_1":[-35,31,-35],"m08_2":[-35,-35,-35],"m08_3":[-35,-35,-35],"m08_4":[-35,-35,-35],"m14_0":[17,19,18],"m14_1":[17,20,20],"m14_2":[15,18,19],"m14_3":[15,21,15],"m14_4":[17,17,15],"m18_0":[19,20,17],"m18_1":[-35,-35,19],"m18_2":[23,16,23],"m18_3":[21,21,19],"m18_4":[22,20,-35],"m19_0":[17,-35,19],"m19_1":[18,19,19],"m19_2":[-35,-35,-35],"m19_3":[-35,15,19],"m19_4":[17,19,21],"m22_0":[12,-35,-35],"m22_1":[24,19,-35],"m22_2":[22,-35,-35],"m22_3":[-35,-35,-35],"m22_4":[-35,-35,-35],"m24_0":[14,14,16],"m24_1":[13,17,-35],"m24_2":[19,17,-35],"m24_3":[15,13,18],"m24_4":[13,17,19],"m33_0":[-35,-35,30],"m33_1":[-35,-35,-35],"m33_2":[-35,35,-35],"m33_3":[-35,-35,-35],"m33_4":[-35,-35,-35],"m47_0":[18,16,-35],"m47_1":[14,14,16],"m47_2":[14,14,-35],"m47_3":[16,16,16],"m47_4":[14,14,14],"m49_0":[18,18,18],"m49_1":[17,18,-35],"m49_2":[21,17,-35],"m49_3":[19,18,-35],"m49_4":[18,18,18],"m50_0":[17,-35,-35],"m50_1":[-35,21,15],"m50_2":[16,16,15],"m50_3":[-35,22,-35],"m50_4":[-35,-35,-35],"m61_0":[18,19,18],"m61_1":[19,19,26],"m61_2":[19,19,-35],"m61_3":[18,17,18],"m61_4":[19,19,19],"m64_0":[-35,34,-35],"m64_1":[-35,31,-35],"m64_2":[-35,-35,-35],"m64_3":[-35,-35,-35],"m64_4":[-35,-35,-35],"m65_0":[17,-35,20],"m65_1":[21,18,23],"m65_2":[-35,17,20],"m65_3":[16,21,28],"m65_4":[15,19,-35],"m69_0":[14,14,15],"m69_1":[14,14,13],"m69_2":[13,13,13],"m69_3":[12,-35,12],"m69_4":[14,14,16],"m74_0":[21,18,19],"m74_1":[18,19,19],"m74_2":[20,19,-35],"m74_3":[19,20,18],"m74_4":[19,18,19],"m75_0":[19,23,-35],"m75_1":[-35,-35,14],"m75_2":[18,-35,-35],"m75_3":[18,19,-35],"m75_4":[17,-35,-35],"m83_0":[22,-35,-35],"m83_1":[19,-35,-35],"m83_2":[14,-35,-35],"m83_3":[-35,-35,-35],"m83_4":[22,-35,-35],"m84_0":[18,20,-35],"m84_1":[21,21,-35],"m84_2":[-35,-35,-35],"m84_3":[20,20,22],"m84_4":[20,19,-35],"o00_0":[18,22,18],"o00_1":[20,18,23],"o00_2":[19,18,-35],"o00_3":[19,19,30],"o00_4":[18,19,18],"o01_0":[21,18,19],"o01_1":[-35,29,16],"o01_2":[18,17,18],"o01_3":[20,18,-35],"o01_4":[18,16,16],"o02_0":[16,17,18],"o02_1":[17,17,-35],"o02_2":[18,-32,-35],"o02_3":[-31,27,15],"o02_4":[-35,16,17],"o03_0":[19,-35,19],"o03_1":[21,21,16],"o03_2":[17,16,20],"o03_3":[-35,17,-35],"o03_4":[20,18,17],"o04_0":[18,19,18],"o04_1":[17,17,-35],"o04_2":[22,21,20],"o04_3":[19,18,20],"o04_4":[19,18,18],"o05_0":[17,19,21],"o05_1":[17,16,17],"o05_2":[15,17,17],"o05_3":[20,-35,18],"o05_4":[17,17,-30],"o06_0":[20,22,26],"o06_1":[20,22,24],"o06_2":[21,22,21],"o06_3":[21,22,24],"o06_4":[22,22,-35],"o07_0":[19,17,17],"o07_1":[19,17,17],"o07_2":[18,19,19],"o07_3":[19,19,-31],"o07_4":[19,18,19],"o08_0":[20,-35,20],"o08_1":[21,20,-31],"o08_2":[20,20,21],"o08_3":[23,22,-30],"o08_4":[20,20,-30],"o09_0":[-35,16,19],"o09_1":[16,18,15],"o09_2":[16,-30,18],"o09_3":[-32,16,-27],"o09_4":[16,16,-32]}</script><script src="experiments/notebook.js"></script></body></html>

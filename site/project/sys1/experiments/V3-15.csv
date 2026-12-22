@@ -1,0 +1,16 @@
+﻿case,task,native,v3,native_stop,v3_stop
+g0_0,open the middle drawer of the cabinet,0,0,turns,turns
+g0_1,open the middle drawer of the cabinet,0,0,turns,turns
+g0_2,open the middle drawer of the cabinet,0,0,turns,ticks
+g5_0,push the plate to the front of the stove,0,0,turns,turns
+g5_1,push the plate to the front of the stove,0,0,turns,turns
+g5_2,push the plate to the front of the stove,0,0,turns,turns
+g7_0,turn on the stove,1,0,success,turns
+g7_1,turn on the stove,1,1,success,success
+g7_2,turn on the stove,1,0,success,ticks
+g9_0,put the wine bottle on the rack,0,0,turns,turns
+g9_1,put the wine bottle on the rack,1,0,success,turns
+g9_2,put the wine bottle on the rack,1,0,success,turns
+o2_0,pick up the salad dressing and place it in the basket,0,1,ticks,success
+o2_1,pick up the salad dressing and place it in the basket,0,1,ticks,success
+o2_2,pick up the salad dressing and place it in the basket,1,0,success,ticks

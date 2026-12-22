@@ -20,13 +20,16 @@ button:disabled{opacity:.45}
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">Dhow S1</a></div></header>
 <main id="main" class="wrap"><div class="layout">
-<details class="side" open><summary>目录　/　04　P0 黑碗抓放</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
+<details class="side" open><summary>目录　/　05　P0 黑碗抓放</summary><nav aria-label="章节"><div class="group">DHOW S1　/　研究方案</div><a href="index.html">01　想法与动机</a>
 <a href="method.html">02　方法</a>
 <a href="training.html">03　数据与训练</a>
-<a href="libero.html">04　跨本体实验</a>
-<a href="p0.html" aria-current="page">P0　黑碗抓放实录</a><a href="#demo" class="sub">01　逐轮看示范</a><a href="#program" class="sub">02　上下文程序</a><a href="#live" class="sub">03　在线调用</a><a href="#run" class="sub">04　运行实验</a><a href="#sources" class="sub">05　数据来源</a><a href="papers.html">07　相关工作</a>
+<a href="experiments.html">04　实验记录</a>
+<a class="sub" href="experiments.html#training-free">01　Training-free 摸底</a>
+<a href="libero.html">05　跨本体实验</a>
+<a href="p0.html" aria-current="page">P0　黑碗抓放实录</a><a href="#demo" class="sub">01　逐轮看示范</a><a href="#program" class="sub">02　上下文程序</a><a href="#live" class="sub">03　在线调用</a><a href="#run" class="sub">04　运行实验</a><a href="#sources" class="sub">05　数据来源</a><a href="papers.html">08　相关工作</a>
+<a href="datasets.html">09　数据集汇总</a>
 </nav></details>
-<article><span class="kicker">04　/　P0　·　LIBERO SPATIAL</span>
+<article><span class="kicker">05　/　P0　·　LIBERO SPATIAL</span>
 <h1>谁决定下一步要看什么？</h1>
 <p class="intro">把桌子中央的黑碗放到盘子上。桌上有两只黑碗，看全景才能分清。等手指靠近碗沿，全景又看不清指间的缝隙。机器人何时该换视角，何时该比较前后两帧？</p>
 <p>每接到一个任务，<strong>Sys2 根据指令和可用传感器写一个 Python 函数</strong>。Harness 把实时观测和 Sys1 的短答传给它，函数决定这次给 Sys1 哪些证据、问什么。信息够了，Sys1 才给出下一个目标位姿。全程没有预设的动作阶段或转移顺序。</p>

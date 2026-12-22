@@ -62,7 +62,7 @@ article code{font-family:var(--mono);overflow-wrap:anywhere;font-size:.91em}arti
 <a class="sub" href="#conclusion">20　研究判断与原文</a>
 </nav></details>
 <article>
-<span class="kicker">7.8　/　RELATED WORK　·　论文解读</span>
+<span class="kicker">8.8　/　RELATED WORK　·　论文解读</span>
 <h1>CaP-X · 机器人抓取，哪一步是模型写的？</h1>
 <p class="intro">读到 <code>pick_object(obs, "blue cube")</code>，很容易以为工程师已经把抓取写好了。翻回这份 211 行程序的第 33 行，就能看到 Gemini 自己写的函数定义。再往里看，生成六自由度抓取候选的能力，却来自预先接好的 Contact-GraspNet。</p>
 <p><strong>同一段 Python 里有三种来源的能力。</strong> 环境预先实现感知和控制接口，模型从过去的成功代码中提炼九个辅助函数，当前任务的模型再写出抓取和放置逻辑。把这三层分开，才能判断机器人做对一步，模型究竟贡献了什么。</p>

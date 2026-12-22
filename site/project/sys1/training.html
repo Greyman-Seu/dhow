@@ -107,9 +107,11 @@ article .s1-extra[open]>summary:after{content:'−'}
 <a class="sub" href="#data">3.7　数据与标签</a>
 <a class="sub" href="#loss">3.8　训练范式</a>
 <a class="sub" href="#freeze">3.9　对照与 Scaling</a>
-<a href="libero.html">04　跨本体实验</a>
-<a href="papers.html">07　相关工作</a>
-<a href="datasets.html">08　数据集汇总</a>
+<a href="experiments.html">04　实验记录</a>
+<a class="sub" href="experiments.html#training-free">01　Training-free 摸底</a>
+<a href="libero.html">05　跨本体实验</a>
+<a href="papers.html">08　相关工作</a>
+<a href="datasets.html">09　数据集汇总</a>
 </nav></details>
 <article><span class="kicker">03　/　方案设计　·　DHOW S1</span>
 <h1>Dhow S1 · 从动态上下文到具身决策</h1>
@@ -188,7 +190,7 @@ article .s1-extra[open]>summary:after{content:'−'}
 <li><strong>解空间约束（Solution Space Reduction）</strong>　指定可行的接近方向、接触区域和保持条件，可减少冲突选择。约束失效时允许修订。</li>
 </ol>
 <details class="fold s1-extra" id="precedents"><summary>已有论文如何解决这些问题？</summary>
-<p>论文名链接到原文或第 07 章解读。右列为 Dhow S1 准备验证的做法。</p>
+<p>论文名链接到原文或第 08 章解读。右列为 Dhow S1 准备验证的做法。</p>
 <table><thead><tr><th scope="col">已有工作</th><th scope="col">具体做法</th><th scope="col">本方案的取舍</th></tr></thead><tbody>
 <tr><td data-col="已有工作"><a href="https://arxiv.org/abs/2606.26025">ICWM</a>（补充）<br><a href="https://arxiv.org/html/2609.29389v2">Robo-Harness K1</a> <a class="notes" href="papers.html#robo-harness-k1">解读</a></td><td data-col="具体做法">ICWM 用短时、无任务交互记录推断系统特性。K1 把区域定位、标定深度、三维关系和跨帧锚点封装成工具</td><td data-col="本方案的取舍">保留显式标定与隐式记录两条输入路径。先提供测量与置信信息，单独评估提供抓取候选的收益</td></tr>
 <tr><td data-col="已有工作"><a href="https://arxiv.org/html/2611.34778v2">X-Harness</a> <a class="notes" href="papers.html#x-harness">解读</a><br><a href="https://arxiv.org/html/2603.22435v1">CaP-X</a> <a class="notes" href="papers.html#cap-x">解读</a></td><td data-col="具体做法">前者生成闭环策略代码并用失败信号触发多轮恢复。后者把日志、视觉变化与工具结果交还编程模型，继续调试执行程序</td><td data-col="本方案的取舍">生成代码只选择证据、计算关系和提出问题。让 Sys1 负责动作，检验按需改写取数程序的独立价值</td></tr>
@@ -417,7 +419,7 @@ Depth Map           深度图</code></pre>
 <tr><td data-col="来源">真机记录</td><td data-col="可生成的监督">力觉变化、滑落、执行误差与人工纠正</td><td data-col="入库前检查">分开保存指令和回读状态。按设备与工具划分，目标机示范单列为适配数据</td></tr>
 <tr><td data-col="来源">Agent 交互日志</td><td data-col="可生成的监督">可验证的局部问题、短答、工具观测与执行结果</td><td data-col="入库前检查">按求解事件切片。过滤未来状态和策略代码，错误尝试可保留为历史，不直接模仿</td></tr>
 </tbody></table>
-<p>每条记录通过格式、时间、坐标系和证据来源四项校验。按任务与标签类型抽查，保存失败原因。强模型可生成候选问题和短答，动作由几何、回放或专家复核。具体数据入口见<a href="datasets.html#catalog">第 08 章数据集汇总</a>。</p>
+<p>每条记录通过格式、时间、坐标系和证据来源四项校验。按任务与标签类型抽查，保存失败原因。强模型可生成候选问题和短答，动作由几何、回放或专家复核。具体数据入口见<a href="datasets.html#catalog">第 09 章数据集汇总</a>。</p>
 </details>
 <h3 id="pairs" class="unit">3.7.2　从一段示范拆出 69 条监督记录</h3>
 <p><a href="p0.html#demo">黑碗抓放示范</a>共有 26 个观测时刻，拆成 42 条事实短答、1 条补测请求、25 条相对动作和 1 条完成判断。69 条记录来自同一轨迹，划分时始终放在一组。</p>
@@ -629,7 +631,7 @@ else:
     log_conflict(episode, t)         # 不用标签改写 D</code></pre>
 </details>
 <p>先比较总目标与细粒度任务，再固定任务描述，比较直接决策与先回答一条事实再决策。回放时分别使用标准答案与模型自己的历史。对齐更新步数和有效监督 token，记录各模块耗时。</p>
-<p><a href="libero.html#motion-cot">04 的意图问答与回读</a>作为对照。另报<a href="libero.html#cross-arm">留出机型</a>上的恢复率、动作质量与等待时间。</p>
+<p><a href="libero.html#motion-cot">05 的意图问答与回读</a>作为对照。另报<a href="libero.html#cross-arm">留出机型</a>上的恢复率、动作质量与等待时间。</p>
 <p><strong>首轮试训建议</strong>　先冻结 27B 基座跑基线，再试 LoRA。先用 16 条样本检查拟合能力，再用计划采集的 600 条记录验证模型能否利用条件。</p>
 <details class="fold s1-extra"><summary>首轮配置 · 参数更新、优化器、采样与验证</summary>
 <p>以下数值是便于复现实验的起点，尚未实测。600 条三元组样本先用于检验数据流程和条件利用能力，不足以证明跨本体泛化。</p>
@@ -646,11 +648,11 @@ else:
 <p>若数值偏差主导失败，再对照连续回归头。若生成耗时过高，先量化视觉编码、前缀缓存命中与解码耗时，再比较并行解码或 Jev。只有长程策略错误在修正取数和监督之后仍持续出现，才另做仿真强化学习实验。</p></details>
 </section>
 <section id="freeze"><span class="kicker">3.9</span><h2>对照实验与 Scaling 验证</h2>
-<p>固定 30 个开发初态，交叉比较冻结基座与 SFT 模型、固定输入与动态输入，共 120 回合。前 60 回合沿用 <a href="libero.html#pilot">04 的开发实验</a>。另加全证据组时单独统计。</p>
+<p>固定 30 个开发初态，交叉比较冻结基座与 SFT 模型、固定输入与动态输入，共 120 回合。前 60 回合沿用 <a href="libero.html#pilot">05 的开发实验</a>。另加全证据组时单独统计。</p>
 <details class="fold s1-extra"><summary>分离取数与训练收益 · 交互效应、对照组和指标</summary>
 <div class="formula">交互效应 = (SFT 动态 − SFT 固定) − (冻结动态 − 冻结固定)</div>
 <p>正值意味着微调后使用动态上下文带来的增益更大。还要检查输入长度、额外观测和工具调用，按任务及初态报告配对结果和区间。30 个初态主要用于诊断，无法单独支撑跨本体泛化结论。</p>
-<p>沿用 <a href="libero.html#pilot">04 章的 60 回合开发实验</a>。3 个开发任务各取 10 个固定初态，每个初态用冻结模型运行固定和动态上下文两组。每回合最多 90 秒，动态组最多两次程序改写。先验证输入构造，再用相同开发初态评估训练增益。</p>
+<p>沿用 <a href="libero.html#pilot">05 章的 60 回合开发实验</a>。3 个开发任务各取 10 个固定初态，每个初态用冻结模型运行固定和动态上下文两组。每回合最多 90 秒，动态组最多两次程序改写。先验证输入构造，再用相同开发初态评估训练增益。</p>
 <table><thead><tr><th scope="col">比较</th><th scope="col">保持一致的条件</th><th scope="col">重点指标</th></tr></thead><tbody>
 <tr><td data-col="比较">固定输入 vs 动态输入</td><td data-col="保持一致的条件">基座权重、初态、工具权限、观测和生成预算</td><td data-col="重点指标">配对任务成功率差、工具调用数、每轮新增图像与耗时</td></tr>
 <tr><td data-col="比较">动作监督 vs 混合监督</td><td data-col="保持一致的条件">同一批原始示范、相近监督 token 数和同一执行接口</td><td data-col="重点指标">去掉辅助问题后的动作成功率、定位误差、接触误判率</td></tr>
@@ -684,7 +686,7 @@ else:
 <p>针对测试失败改过提示、补过示范或手写脚本的结果单列为适配实验。公开基座的预训练重叠无法核实时标为未知。训练前后复测同一组通用视觉问答、空间关系与基础数学题，记录通用能力变化。详见<a href="libero.html#controls">消融对照</a>和<a href="libero.html#first-run">真机盲测</a>。</p>
 </details>
 <p><strong>工具边界</strong>　首版用工具返回三维测量、方向和可达性，由 Sys1 给出抓取位姿。将工具直接提供候选姿态作为单独对照。</p></section>
-<nav class="pages"><a href="method.html">← 方法</a><a href="libero.html">跨本体实验 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-20">2026.12.20　/　v12</time></footer></article></div></main>
+<nav class="pages"><a href="method.html">← 方法</a><a href="experiments.html">实验记录 →</a></nav><footer class="foot"><span>DHOW S1　/　RESEARCH</span><time datetime="2026-12-20">2026.12.20　/　v12</time></footer></article></div></main>
 <script src="../nav.js"></script>
 <script>
 (() => {
