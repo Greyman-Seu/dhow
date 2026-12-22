@@ -2,12 +2,13 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="第一步只验证动作路径。把 D0 的完整前缀 K/V 换成 D07 的并行 Action Query 后，同一批初态下，机器人还能否稳定完成原来的操作？先排除实现问题，再用闭环成功率检验性能。">
+<meta name="description" content="下一步验证多轮交互。固定已跑通的 Query 动作结构，先看增加历史后还能否保持原有操作能力，再测机器人能否根据过去发生的事改变下一步动作。">
 <title>TODO List · SageVLA-D07 · Dhow</title>
 <link rel="icon" href="../../assets/dhow.svg">
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="d07.css?v=6">
+<style>.ch5 table td,.ch5 code{overflow-wrap:anywhere}.ch5 .fold07+.fold07{margin-top:10px}</style>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="top wrap"><a href="../../" class="wordmark">Dhow<span class="wordmark-dot">.</span></a><div class="crumb"><a href="../">← 项目记录</a><i>/</i> <a href="./">D07</a></div></header>
@@ -19,27 +20,225 @@
 <a href="training.html">03　训练范式</a>
 <a href="experiments.html">04　实验设计与消融</a>
 <a href="todo.html" aria-current="page">05　TODO List</a>
-<a class="sub" href="#baseline">01　锁定 D0 基线</a>
-<a class="sub" href="#unit">02　接口与梯度</a>
-<a class="sub" href="#readout">03　对齐五组读出</a>
-<a class="sub" href="#dex1">04　DexJoCo 1</a>
-<a class="sub" href="#dex2">05　DexJoCo 2</a>
-<a class="sub" href="#decision">06　怎样算不掉点</a>
-<a class="sub" href="#sheets">07　评测 CSV</a>
-<a class="sub" href="#transfer">08　其他仿真</a>
-<a class="sub" href="#core">09　上下文与配置</a>
-<a class="sub" href="#real-world">10　真机主表</a>
-<a class="sub" href="#general">11　泛化与消融</a>
-<a class="sub" href="#extensions">12　独立扩展</a>
+<a class="sub" href="#multi-start">01　多轮先导</a>
+<a class="sub" href="#build">02　训练数据与掩码</a>
+<a class="sub" href="#multi-dx">03　DexJoCo · 操作保持</a>
+<a class="sub" href="#multi-rm">04　RMBench · 记忆收益</a>
+<a class="sub" href="#mt-runs">05　清单与验收</a>
+<a class="sub" href="#baseline">06　锁定 D0 基线</a>
+<a class="sub" href="#unit">07　接口与梯度</a>
+<a class="sub" href="#readout">08　对齐五组读出</a>
+<a class="sub" href="#dex1">09　DexJoCo 1</a>
+<a class="sub" href="#dex2">10　DexJoCo 2</a>
+<a class="sub" href="#decision">11　怎样算不掉点</a>
+<a class="sub" href="#sheets">12　结构复核 CSV</a>
+<a class="sub" href="#transfer">13　其他仿真</a>
+<a class="sub" href="#core">14　上下文与配置</a>
+<a class="sub" href="#real-world">15　真机主表</a>
+<a class="sub" href="#general">16　泛化与消融</a>
+<a class="sub" href="#extensions">17　独立扩展</a>
 </nav></details><article class="ch5">
 <span class="kicker">05　/　实现与验收</span><h1>TODO List</h1>
-<p class="intro">第一步只验证动作路径。把 D0 的完整前缀 K/V 换成 D07 的并行 Action Query 后，同一批初态下，机器人还能否稳定完成原来的操作？先排除实现问题，再用闭环成功率检验性能。</p>
-<div class="quick"><a href="#readout">结构对照</a><a href="#decision">验收判据</a><a href="#sheets">评测清单 ↓</a><a href="#core">结构通过后</a></div>
-<aside class="note teal"><b>首轮交付 · Direct 的 A0 与 R1 对照</b>
-<p>接口、梯度与单批过拟合通过后，先跑 DexJoCo 1 的夹钳、提桶、双臂汉诺塔，每项 10 个配对初态。两个策略共 60 次闭环，只排查实现。全量确认再看 11 项和 DexJoCo 2 的 18 项。所有 D07 结果待测，任务清单、非劣界和追加预算须在正式评测前锁定。</p></aside>
-<div class="checkbar" hidden><div><output id="count" aria-live="polite"></output><label><input type="checkbox" id="pending"> 只看未完成</label></div><progress aria-label="完成进度" id="progress"></progress><small id="persist">勾选仅保存在当前浏览器，不代表团队状态。</small></div><section id="baseline"><span class="kicker">P0 · 结构验证　/　01</span><h2>先确认旧策略在新环境中能复现什么</h2>
+<p class="intro">下一步验证多轮交互。固定已跑通的 Query 动作结构，先看增加历史后还能否保持原有操作能力，再测机器人能否根据过去发生的事改变下一步动作。</p>
+<div class="quick"><a href="#multi-start">五组先导</a><a href="#build">构造训练样本</a><a href="#multi-dx">DexJoCo</a><a href="#multi-rm">RMBench</a><a href="#mt-runs">运行清单 ↓</a></div>
+<aside class="note teal"><b>当前进展 · Query Token 在 DexJoCo 上初步观察到基本持平</b>
+<p>据项目组反馈，可开始多轮开发。具体读出实现、任务覆盖、配对分数和训练种子仍需归档。<a href="#baseline">结构复核</a>并行保留。正式非劣结论和本页多轮结果均待测。</p></aside>
+<div class="checkbar" hidden><div><output id="count" aria-live="polite"></output><label><input type="checkbox" id="pending"> 只看未完成</label></div><progress aria-label="完成进度" id="progress"></progress><small id="persist">勾选仅保存在当前浏览器，不代表团队状态。</small></div><section id="multi-start"><span class="kicker">当前优先 · H1　/　01</span><h2>第一轮只改历史和监督位置</h2>
 
-<p>两套环境分别适配。R0 仅对应 DexJoCo 1，首轮只运行 Sys1。保留任务指令、当前场景、可用腕视图和本体状态。统一用 Direct，关闭历史、额外文字推理、裁剪、力触觉输入、视频、自动选模板和力觉 Sys0。基础控制器、执行频率和时限保持一致。</p>
+<p>每个套件内，各组从同一检查点开始训练。保留当前指令、当前图像和当前状态。各组共用相机、动作规格、执行频率、每轮 Query 数、训练端点清单与优化配方。全部用 Direct，只计算动作损失。关闭 CoT、Crop、Video、力触觉文本、选模板和 Sys0。</p>
+<table><thead><tr><th scope="col">组别</th><th scope="col">输入和监督</th><th scope="col">比较时看什么</th></tr></thead><tbody>
+<tr><td data-col="组别">E0 · 当前帧</td><td data-col="输入和监督">本轮观测 → QA，末轮监督。</td><td data-col="比较时看什么">重跑同预算基线，另存已有 Query 检查点作参照。</td></tr>
+<tr><td data-col="组别">E1 · 视频历史</td><td data-col="输入和监督">把过去同一组图像排到当前帧之前，只在末端放 QA。</td><td data-col="比较时看什么">E1 − E0 衡量历史视觉信息的收益。</td></tr>
+<tr><td data-col="组别">E2 · 多轮末轮</td><td data-col="输入和监督">同一批帧按轮交错，每轮放 QA，只有末轮计损失。</td><td data-col="比较时看什么">E2 − E1 衡量分轮和插入历史 Query 的综合影响。</td></tr>
+<tr><td data-col="组别">E3 · 多轮逐轮</td><td data-col="输入和监督">与 E2 相同，所有有效轮计损失。</td><td data-col="比较时看什么">先复现等价梯度，再按相同算力测端点覆盖和成功率。</td></tr>
+<tr><td data-col="组别">E4-C · 加命令</td><td data-col="输入和监督">在 E3 各轮之间插入上轮已记录的命令片段。</td><td data-col="比较时看什么">E4-C − E3 只检验命令历史。命令不等于执行反馈。</td></tr></tbody></table>
+
+<p>建议先跑每套 3 项 × 10 个开发初态 × 5 组，共 <b>300 次闭环</b>。每组在每个套件内训练一个三任务策略。每套内共用开发初态与指令，分叉后各自读取新观测。先导只筛错和选配置，独立测试集另评。</p>
+<ul class="checklist">
+<li><label><input type="checkbox" data-item="mt-lock"><span><b>冻结当前 Query 配置，建立 E0</b><small>保存权重哈希、初始化来源、读出层、Query 数、K/V 旁路、动作归一化与已见任务。若旧权重已经适配，五组从同一权重继续等量训练，注明续训。</small></span></label><a href="#readout">读出定义 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-index"><span><b>每个先导任务先检查两条完整示教</b><small>导出首轮、阶段切换和末轮的 RGB、状态、命令、下一观测及来源。逐帧回放，明确哪一行能用作监督。</small></span></label><a href="#build">样本规范 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-smoke"><span><b>先跑同批过拟合和短闭环</b><small>仅用一项任务排查，建议先训练 2,000 次更新，每 200 步记录指标。E0 与已有配置明显不符时先检查适配器。先导各组使用同一开发预算。</small></span></label><a href="training.html#stages">训练设置 ↗</a></li>
+</ul>
+</section>
+<section id="build"><span class="kicker">数据开发　/　02</span><h2>把同一条示教切成五种训练视图</h2>
+
+<p>源轨迹只存一次。先按原始回合及派生关系划分，再切窗口。建议单项开发阶段 DexJoCo 用 90 条训练、10 条离线核验，RMBench 用 45 条训练、5 条核验。定稿后按标准协议重新训练，分别使用 100 和 50 条。不得把已并入训练的开发轨迹作为测试数据。</p>
+<details class="fold07"><summary>01　DexJoCo 1 · LeRobot 字段、左右臂顺序与回放</summary><p><b>DexJoCo 1</b>　优先复用已跑通的版本和本体适配器。若走 <a href="https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1">官方 LeRobot v1.1 ↗</a>，只选 <code>rand_obj/&lt;task&gt;/</code>，每项 100 条。按 episode_index 与 frame_index 取行，用时间戳对齐视频。保留 meta、data、videos 和 replay_initial_values.jsonl。随机化版本与原记录同源时绑定同一划分。</p>
+<p>读 <code>observation.images.ego</code> 和实际存在的腕视角，<code>observation.state</code> 为单臂 23 / 双臂 46 维实测状态。双臂先右后左。<code>action</code> 为 23 / 46 维四元数目标，顺序 wxyz。<code>action_rotvec</code> 为 22 / 44 维。训练、归一化和部署固定一种，原始回放优先用四元数。训练副本如已替换 action，须核对列定义。按同一行取目标，用恢复初态回放验证时序。</p>
+<p><a href="https://github.com/brave-eai/dexjoco/blob/64cfa412579f8df27b1a854cd54721b02660f2f0/dexjoco1/README.md">字段与回放命令 ↗</a>　<a href="https://github.com/brave-eai/dexjoco/blob/64cfa412579f8df27b1a854cd54721b02660f2f0/dexjoco1/docs/reproducibility.md">复现说明 ↗</a></p></details>
+<details class="fold07"><summary>02　RMBench · HDF5 读法、动作偏移与关节来源</summary><p><b>RMBench</b>　从 <a href="https://huggingface.co/datasets/TianxingChen/RMBench/tree/main/data">官方目录 ↗</a>按任务下载 demo_clean。先在仓库根目录执行下列命令，再检查每个 HDF5 的版本、键、长度、频率和指令。表 S1 使用指定九项，不能遍历目录直接取平均。</p><pre><code>bash scripts/_download_data.sh observe_and_pickup press_button battery_try
+# data/demo_clean/&lt;task&gt;/aloha_agilex/data/episode_0000000.hdf5</code></pre>
+<p>下表按官方当前 XPolicyLab 写出器定义。旧文件若只有 observation、joint_action 等键，单独写适配器，先核实帧偏移，未识别的格式停止入库。</p><table><thead><tr><th scope="col">HDF5 字段</th><th scope="col">读取规则</th></tr></thead><tbody>
+<tr><td data-col="HDF5 字段">vision/cam_head/colors</td><td data-col="读取规则">头部图像。左右腕用 cam_left_wrist 和 cam_right_wrist 下的 colors。按 decode_image_bit 解成 RGB，避免二次换色。</td></tr>
+<tr><td data-col="HDF5 字段">state/* 与 action/*</td><td data-col="读取规则">依次拼 left_arm_joint_states、left_ee_joint_states、right_arm_joint_states、right_ee_joint_states。状态取原序列 [:-1]，目标已取 [1:]。训练直接用同一行，禁止再移位。</td></tr>
+<tr><td data-col="HDF5 字段">instructions、additional_info/frequency</td><td data-col="读取规则">解析任务指令和记录频率，检查相机与动作长度。语言只用部署可得的任务指令。子任务标注、目标索引、奖励与环境计数不进入策略。</td></tr>
+<tr><td data-col="HDF5 字段">关节目标与实际状态</td><td data-col="读取规则">当前采集代码的关节向量读控制器目标。先标为命令。需要实测时另记录真实关节读数或验证末端位姿来源。不能把同一向量同时充当命令和反馈。</td></tr></tbody></table>
+<p><a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/data/_download.py">下载 ↗</a>　<a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/utils/pkl2hdf5.py">写出器 ↗</a>　<a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/data/decode_image_bit.py">解码 ↗</a>　<a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/_base_task.py">采集 ↗</a>　<a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/robot/robot.py">关节来源 ↗</a></p></details>
+
+<h3>一个窗口怎样参与训练？</h3>
+<p>先为每条轨迹生成按时间排序的决策点，分别保存观测索引、前一段命令、可选执行回执、监督索引与有效位。用同一份端点清单渲染 E0–E4-C。多轮组按“上轮记录 → 当前图像 → Direct 请求 → QA”排列，E1 在当前请求前集中放历史图。回合 ID、原始帧号和绝对进度只用于索引。</p>
+<p>以按键示教的四个决策点为例。沿用已验证的动作规格，示意取预测 H = 16、最多执行 K = 4。区间左闭右开，t 表示对齐后的控制索引。每轮的 QA 仅作读出，动作真值单独加载。当前状态只接入该轮动作头，E1–E3 不把历史状态额外写入主干。</p>
+<table><thead><tr><th scope="col">观察时刻</th><th scope="col">E4-C 此时新增的命令</th><th scope="col">监督目标</th><th scope="col">末轮 / 逐轮</th></tr></thead><tbody>
+<tr><td data-col="观察时刻">t = 0</td><td data-col="E4-C 此时新增的命令">无，清空上一回合缓存</td><td data-col="监督目标">a[0:16]</td><td data-col="末轮 / 逐轮">0 / 1</td></tr>
+<tr><td data-col="观察时刻">t = 4</td><td data-col="E4-C 此时新增的命令">u[0:4]</td><td data-col="监督目标">a[4:20]</td><td data-col="末轮 / 逐轮">0 / 1</td></tr>
+<tr><td data-col="观察时刻">t = 8</td><td data-col="E4-C 此时新增的命令">u[4:8]</td><td data-col="监督目标">a[8:24]</td><td data-col="末轮 / 逐轮">0 / 1</td></tr>
+<tr><td data-col="观察时刻">t = 12</td><td data-col="E4-C 此时新增的命令">u[8:12]</td><td data-col="监督目标">a[12:28]</td><td data-col="末轮 / 逐轮">1 / 1</td></tr></tbody></table>
+
+<p><b>u 指有记录的命令，a 指训练目标。</b> 即便两者取自同一数据列，也只允许读取 t 之前的 u。若在第 2 步中断，下轮从 t = 2 开始，只回填两步。拒绝把预测块剩余的 14 步写进历史。旧轨迹无法确认实际下发时标记为命令代理，单独统计。</p><p>首版按本体约定的维度顺序、单位和精度，将每步相对时间、数值与有效位写入数值文本。用 &lt;command&gt; 标记命令，只有控制器确认的步才进入 &lt;executed&gt;。若 RMBench 上一行的目标与当前状态相同，额外屏蔽这一重复步复测，检查收益是否仅来自复制当前状态。</p>
+<details class="fold07"><summary>03　查看决策点索引示例与采样伪代码</summary><p>以下是示意索引，用来生成训练视图。落盘时拆开输入和监督，按回合与决策时刻连接。此例假设记录了命令，没有执行回执。</p><pre><code>{
+  &quot;episode_id&quot;: &quot;rm_press_example&quot;,
+  &quot;split&quot;: &quot;train&quot;,
+  &quot;variant&quot;: &quot;E4-C&quot;,
+  &quot;H&quot;: 16,
+  &quot;K&quot;: 4,
+  &quot;turns&quot;: [
+    {
+      &quot;t&quot;: 0,
+      &quot;image_idx&quot;: 0,
+      &quot;state_idx&quot;: 0,
+      &quot;prev_command_range&quot;: null,
+      &quot;executed&quot;: null,
+      &quot;feedback&quot;: null,
+      &quot;target_range&quot;: [
+        0,
+        16
+      ],
+      &quot;loss_a&quot;: 1
+    },
+    {
+      &quot;t&quot;: 4,
+      &quot;image_idx&quot;: 4,
+      &quot;state_idx&quot;: 4,
+      &quot;prev_command_range&quot;: [
+        0,
+        4
+      ],
+      &quot;executed&quot;: null,
+      &quot;feedback&quot;: null,
+      &quot;target_range&quot;: [
+        4,
+        20
+      ],
+      &quot;loss_a&quot;: 1
+    },
+    {
+      &quot;t&quot;: 8,
+      &quot;image_idx&quot;: 8,
+      &quot;state_idx&quot;: 8,
+      &quot;prev_command_range&quot;: [
+        4,
+        8
+      ],
+      &quot;executed&quot;: null,
+      &quot;feedback&quot;: null,
+      &quot;target_range&quot;: [
+        8,
+        24
+      ],
+      &quot;loss_a&quot;: 1
+    },
+    {
+      &quot;t&quot;: 12,
+      &quot;image_idx&quot;: 12,
+      &quot;state_idx&quot;: 12,
+      &quot;prev_command_range&quot;: [
+        8,
+        12
+      ],
+      &quot;executed&quot;: null,
+      &quot;feedback&quot;: null,
+      &quot;target_range&quot;: [
+        12,
+        28
+      ],
+      &quot;loss_a&quot;: 1
+    }
+  ]
+}</code></pre><pre><code>task → episode → valid endpoint t
+p = past_decisions(t, max_history=16, stride=1)
+for i in p + [t]:
+    visible = observations_arrived_by(i)
+    if mode == &quot;E4-C&quot;:
+        append(previous_commands_ending_by(i))
+    append(visible.rgb)
+    if mode in {&quot;E2&quot;,&quot;E3&quot;,&quot;E4-C&quot;} or i == t:
+        insert_action_queries(i)
+    if i == t or mode in {&quot;E3&quot;,&quot;E4-C&quot;}:
+        labels[i] = masked_action_chunk(i, H)
+# 只给当前端点的动作头传 state[i]，labels 不进入主干
+# E0 取 p=[]，E1 的历史只保留图像</code></pre><p>连续轮之间按时间归组。稀疏采样时仅保留所选轮及对应动作段，标记跳过的时间，禁止把跨越空档的命令误作一轮回执。每个历史轮也须按自身截止时刻采样。</p></details>
+
+<h3>怎样让 E2 和 E3 可比？</h3>
+<p>先从连续 4 轮开始，随后在 0、4、8、16 个过去决策点中均匀抽取长度，当前帧另计。早期不足时只取已有历史，记录实际长度。首轮允许零历史。训练用连续采样起步，开发阶段再加入稀疏窗口。先均匀抽任务，再抽回合和合法端点。试用每次更新 32 个有效动作端点，按展开长度分桶。末尾不足 H 步时按时间与动作维屏蔽，跨回合样本直接拒绝。</p>
+<ul class="checklist">
+<li><label><input type="checkbox" data-item="mt-causal"><span><b>验证未来扰动与短执行</b><small>替换未来图像、真值、环境计数和未执行尾段，固定噪声后当前输出保持不变。跨样本不可见，重置后清空历史。</small></span></label><a href="method.html#mask">掩码 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-grad"><span><b>做一次等价梯度测试</b><small>把 E3 的同一窗口截成四条 E2 前缀，各自只监督末轮。固定每个端点的噪声、时间步、位置与有效权重，关闭随机失活，比较输出、总损失和梯度。若偏差超过预设数值容差，先查可见性与分母。</small></span></label><a href="training.html#loss">归一化 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-cost"><span><b>再按相同 GPU 时长对比训练效率</b><small>允许自然打包，报告唯一端点数、每秒有效端点、显存、P95 和闭环成功率。重复窗口内同一端点权重按出现次数分摊。等价前向下的吞吐提升与历史信息收益分报。</small></span></label><a href="datasets.html#storage">索引布局 ↗</a></li>
+</ul>
+</section>
+<section id="multi-dx"><span class="kicker">验证一 · DexJoCo 1　/　03</span><h2>加历史后还能稳定操作吗？</h2>
+
+<p><b>标准回归。</b> 先用三个任务检查，再按 <a href="experiments.html#dx">表 S2</a> 在 rand_obj 上用 11 项共 1,100 条示教适配。每组每种子 11 × 50 = 550 次，按原环境判分。比较 E0、E1、E3、E4-C，E2 用于监督诊断。各历史组另测关闭历史的同一检查点，区分新增输入的影响和训练后遗忘。</p>
+<table><thead><tr><th scope="col">任务与源码</th><th scope="col">从示教检查什么</th><th scope="col">另建受控评测</th></tr></thead><tbody>
+<tr><td data-col="任务与源码"><a href="https://github.com/brave-eai/dexjoco/blob/64cfa412579f8df27b1a854cd54721b02660f2f0/dexjoco1/src/dexjoco/envs/pinch_tongs.py">pinch_tongs ↗</a></td><td data-col="从示教检查什么">按张开、闭合、再张开的变化检查采样是否漏事件。标准任务只要求至少三次及举起保持。</td><td data-col="另建受控评测">保留已夹两次和三次的真实前缀，末端都张开。要求恰好三次，比较继续夹与停止。报告两支都正确的配对比例。</td></tr>
+<tr><td data-col="任务与源码"><a href="https://github.com/brave-eai/dexjoco/blob/64cfa412579f8df27b1a854cd54721b02660f2f0/dexjoco1/src/dexjoco/envs/pick_bucket.py">pick_bucket ↗</a></td><td data-col="从示教检查什么">检查接近、持盒、入桶、提桶的连续性。原环境要求盒在桶内并抬起桶。</td><td data-col="另建受控评测">同一持盒快照分成正常与提前松脱两支。物体须可达。分别报正常成功率、扰动后重新入桶并提起的比例与恢复耗时。</td></tr>
+<tr><td data-col="任务与源码"><a href="https://github.com/brave-eai/dexjoco/blob/64cfa412579f8df27b1a854cd54721b02660f2f0/dexjoco1/src/dexjoco/envs/bimanual_hanoi.py">bimanual_hanoi ↗</a></td><td data-col="从示教检查什么">核对双臂顺序及每次转移前后的帧，保留从初始布局到完成的整段。</td><td data-col="另建受控评测">按原环境从头运行，记录首次非法转移、合法步数、整单成功率。单独比较短窗与覆盖上次转移的历史。</td></tr></tbody></table>
+
+<p>先统计成功示教是否真的含有两种决策。普通夹钳示教可能多夹，提桶示教可能没有松脱。新条件需要独立采集或仿真回放接管，记录合法后续动作。不能给旧轨迹直接改指令或复制另一支动作。无训练覆盖时单列零样本诊断。</p>
+<ul class="checklist">
+<li><label><input type="checkbox" data-item="mt-dx-replay"><span><b>回放并确认三个标准任务</b><small>逐个任务核对重置、首帧、动作还原和终止条件。记录额外保持步数。隔离 info 中的 pinch_count、成功位、非法标志和恢复注入时刻。</small></span></label><a href="#build">读取字段 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-dx-pair"><span><b>锁定扩展条件与配对清单</b><small>按原始初态整组划分。计数分支尽量匹配当前状态、最近片段长度和耗时，检查只看时间或本体能否猜答案。扰动分支需记录实际下发与实测反馈。</small></span></label><a href="experiments.html#h1">表 2 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-dx-reg"><span><b>复查原有能力</b><small>按相同初态报告候选组减 E0 的逐任务差和 95% 配对区间。沿用建议的 3 个百分点非劣界，正式前锁定关键任务。受控扩展不并入十一项。</small></span></label><a href="#decision">统计方法 ↗</a></li>
+</ul>
+</section>
+<section id="multi-rm"><span class="kicker">验证二 · RMBench　/　04</span><h2>模型会用历史改变下一步动作吗？</h2>
+
+<p>先跑 <b>observe_and_pickup、press_button、battery_try</b>。三项分别要求记住一次性线索、累计重复事件、根据结果换策略。正式复测按 <a href="https://arxiv.org/pdf/2603.01229#page=6">论文表 I ↗</a> 的九项口径，每项 50 条示教、100 次闭环。建议 D07 各组分别联合训练九项，另列与单任务训练的区别。</p>
+<table><thead><tr><th scope="col">任务与源码</th><th scope="col">历史中要保留什么</th><th scope="col">失败时额外记录</th></tr></thead><tbody>
+<tr><td data-col="任务与源码">M(1) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/observe_and_pickup.py">observe_and_pickup ↗</a></td><td data-col="历史中要保留什么">记住挡板出现前的样物</td><td data-col="失败时额外记录">遮挡前样物是否入窗。遮挡后是否首抓正确，另记提前移动。</td></tr>
+<tr><td data-col="任务与源码">M(1) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/rearrange_blocks.py">rearrange_blocks ↗</a></td><td data-col="历史中要保留什么">初始色块与空垫的对应</td><td data-col="失败时额外记录">第一步遮住线索后，是否仍能把后续色块放对。</td></tr>
+<tr><td data-col="任务与源码">M(1) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/put_back_block.py">put_back_block ↗</a></td><td data-col="历史中要保留什么">移至中央前的原位置</td><td data-col="失败时额外记录">回放初始帧与返回动作，记录落点偏差。</td></tr>
+<tr><td data-col="任务与源码">M(1) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/swap_blocks.py">swap_blocks ↗</a></td><td data-col="历史中要保留什么">初始两个方块所在托盘</td><td data-col="失败时额外记录">经过空托盘中转，检查最终是否互换。</td></tr>
+<tr><td data-col="任务与源码">M(1) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/swap_T.py">swap_T ↗</a></td><td data-col="历史中要保留什么">两块 T 形物体的初始位姿</td><td data-col="失败时额外记录">记录互换后的位置和方向误差。</td></tr>
+<tr><td data-col="任务与源码">M(n) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/press_button.py">press_button ↗</a></td><td data-col="历史中要保留什么">两张数字卡与左、中按钮的有效按压历史</td><td data-col="失败时额外记录">统计各自少按、多按及确认时机。只计物理按下事件，不按帧累计。</td></tr>
+<tr><td data-col="任务与源码">M(n) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/battery_try.py">battery_try ↗</a></td><td data-col="历史中要保留什么">已试过的电池朝向组合与面板反应</td><td data-col="失败时额外记录">首次失败后是否更换组合，记录重复尝试率和最终点亮。</td></tr>
+<tr><td data-col="任务与源码">M(n) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/blocks_ranking_try.py">blocks_ranking_try ↗</a></td><td data-col="历史中要保留什么">已试排列与按键检查结果</td><td data-col="失败时额外记录">统计重复排列、有效换序与终局。不得把内部排序答案写入输入。</td></tr>
+<tr><td data-col="任务与源码">M(n) · <a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/envs/cover_blocks.py">cover_blocks ↗</a></td><td data-col="历史中要保留什么">盖住前的颜色位置和已揭盖顺序</td><td data-col="失败时额外记录">检查依次盖住后能否按颜色顺序揭盖，记录首个顺序错误。</td></tr></tbody></table>
+
+<h3>如何从原始回合抽训练窗口？</h3>
+<p>首版统一按时间切窗。另存三类检查片段，用于开发诊断或单独的重采样对照。需要重采样时五组共用端点清单，记录额外标注量。事件名与正确下一步都不写入输入。</p><table><thead><tr><th scope="col">检查片段</th><th scope="col">选哪个决策点</th><th scope="col">确认窗口能看到什么</th></tr></thead><tbody>
+<tr><td data-col="检查片段">目标被挡住</td><td data-col="选哪个决策点">首次遮挡后的抓取决策，配一段遮挡前的等待。</td><td data-col="确认窗口能看到什么">首帧保留目标，末帧只见候选。核对首帧缺失组是否真的失去目标信息。</td></tr>
+<tr><td data-col="检查片段">按键后抬手</td><td data-col="选哪个决策点">同一按钮两次回到上方的时刻，另取切换按钮前一轮。</td><td data-col="确认窗口能看到什么">保留数字卡和每次下压、释放。找外观相似但下一步不同的片段，避免只取最后一帧。</td></tr>
+<tr><td data-col="检查片段">电池尝试失败</td><td data-col="选哪个决策点">面板未亮后的下一次调整，配成功后停止的片段。</td><td data-col="确认窗口能看到什么">保留上次朝向、插入和可见的面板结果。若结束时没有示教动作，只记终局，不补零动作。</td></tr></tbody></table>
+<h3>用同一检查点区分线索丢失和模型没用线索</h3>
+<p>历史组主对照统一用最多 16 个历史时刻，等步距。随后在开发集固定时间跨度和图像预算，比较等距、首帧加最近 15 帧、在线关键帧。关键帧只由当时可见的图像变化、指令更新或关节变化选取。训练时按同样规则构造，测试前冻结。另按<a href="experiments.html#history-sim">表 S3</a>扫 0、4、8、16、32 帧，单列超训练长度结果。</p>
+<ul class="checklist">
+<li><label><input type="checkbox" data-item="mt-rm-probe"><span><b>对三个先导任务做证据检查</b><small>导出遮挡前后、按键下压与释放、换电池方向前后的帧和命令。按事件统计可见率与完整计数覆盖率。人工或环境事件只作离线核验。</small></span></label><a href="#build">数据入口 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-rm-swap"><span><b>用正确、移除、无关历史复测</b><small>同一检查点、同一当前观测，先离线换掉早期线索，检查首个关键动作。再同初态闭环，分别运行真实历史与等长度无关历史。替换段来自独立同任务回合，保持模态和预算，单列分布偏移风险。</small></span></label><a href="experiments.html#noise">干扰对照 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-rm-eval"><span><b>冻结九项正式复测清单</b><small>按官方脚本预检可解性，固定通过预检的种子、指令、视角和时限。各组每回合重置缓存，记录原始成功位与失败录像。M(1) 五项和 M(n) 四项分别等权，整体按九项等权。</small></span></label><a href="https://github.com/RoboTwin-Platform/RMBench/blob/25b56cfeddc1880ed1b69448afef62a34a78d083/scripts/eval_policy.py">评测脚本 ↗</a></li>
+</ul>
+
+<p>如果首帧保留就能解决遮挡任务，先报告取帧收益。若正确与错配历史在计数任务上表现接近，检查近期画面、时间戳和指令能否直接推断进度。若重复试错不降，先验证反馈确实到达且模型能看见面板。</p></section>
+<section id="mt-runs"><span class="kicker">交付 · H1　/　05</span><h2>运行清单、验收与下一步</h2>
+
+<div class="kit" id="mtfiles"></div>
+<noscript>开启 JavaScript 后可生成 CSV 和示例索引。</noscript>
+<p>按训练种子各复制一份。先导覆盖两套各三项、五组。正式计划先确认 E0、E1、E3、E4-C 四组，DexJoCo 2,200 次，RMBench 3,600 次，另需监督归因时补 E2。初态编号是配对槽位，运行前填写真实种子、初态校验值和权重。DexJoCo 采用论文任务名，运行前映射到环境 ID。数字均按一个训练种子计算，标准表不含关闭历史复测、扩展、历史干扰和追加确认。</p>
+<table><thead><tr><th scope="col">要回答的问题</th><th scope="col">对照和判定</th><th scope="col">状态</th></tr></thead><tbody>
+<tr><td data-col="要回答的问题">既有操作是否保持</td><td data-col="对照和判定">DexJoCo 逐组对 E0 做配对非劣检验。检查旧检查点和 E0 是否可比。</td><td data-col="状态">待测</td></tr>
+<tr><td data-col="要回答的问题">视觉历史是否有用</td><td data-col="对照和判定">RMBench 比 E1 − E0。先报九项等权成功率差，再拆两类任务。</td><td data-col="状态">待测</td></tr>
+<tr><td data-col="要回答的问题">加入交互记录是否有用</td><td data-col="对照和判定">预先指定 RMBench 主对照 E4-C − E1。配对 95% 区间下界高于 0 才支持该方案有增益。另看 E4-C − E3 与 E2 − E1 分解来源。</td><td data-col="状态">待测</td></tr>
+<tr><td data-col="要回答的问题">是否真正使用反馈</td><td data-col="对照和判定">须有实际执行与可区分的后续反馈，再跑 E4、E4-F 和 Full 对照。只有命令历史时限制结论。</td><td data-col="状态">待测</td></tr></tbody></table>
+
+<p>按任务内配对、任务间等权的<a href="#decision">区间算法</a>汇总。优效界为 0，结构非劣界另定。其余对照作为诊断，种子或区间不足时写明不确定。基准之间不合并均值。</p>
+<ul class="checklist">
+<li><label><input type="checkbox" data-item="mt-rollin"><span><b>E4 与 E4-F · 分开执行记录和反馈</b><small>有真实回执的同一子集上重跑 E3、E4-C。E4 用确认执行段替代命令代理，E4-F 再加入以往执行后的实测状态变化。各组当前状态一致。缺回执就重采或在仿真受控分支中记录，不补造。</small></span></label><a href="datasets.html#rollin">部署回填 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-reason"><span><b>E5 · 最后加入历史推理</b><small>基于相同证据做因果回放，冻结快照生成任务判断与运动文本，标明模型版本。当前仍用 Direct 时，只作外部历史文本诊断并计入额外调用。在线用相同生成路径，不读教师答案。</small></span></label><a href="method.html#reasoning">推理监督 ↗</a></li>
+<li><label><input type="checkbox" data-item="mt-h1"><span><b>正式 H1 回到表 2 的 Full 对照</b><small>Direct 先导不能替代表 2。按新条件补齐合法示教，所有组统一 Task → Motion → Action。用 G 对 B 检验整体，F 对 X 比较等信息组织，G 对 F 检验监督效率。</small></span></label><a href="experiments.html#h1">完整设计 ↗</a></li>
+</ul>
+</section>
+<section id="baseline"><span class="kicker">并行复核 · 结构　/　06</span><h2>先确认旧策略在新环境中能复现什么</h2>
+<p>以下八节保留原始结构对照，已有同版本记录可以复用。多轮实验以本套件 E0 为参照。两套环境分别适配。R0 仅对应 DexJoCo 1，首轮只运行 Sys1。保留任务指令、当前场景、可用腕视图和本体状态。统一用 Direct，关闭历史、额外文字推理、裁剪、力触觉输入、视频、自动选模板和力觉 Sys0。基础控制器、执行频率和时限保持一致。</p>
 <table><thead><tr><th scope="col">参照</th><th scope="col">怎么得到</th><th scope="col">能回答的问题</th></tr></thead><tbody>
 <tr><td data-col="参照">R0 · 公开参照</td><td data-col="怎么得到">按 D0 的原始配方复现，或载入对应适配权重独立复评。明确区分两者。</td><td data-col="能回答的问题">旧策略、环境、动作接口与判分是否对得上？</td></tr>
 <tr><td data-col="参照">A0 · 同条件基线</td><td data-col="怎么得到">取尚未适配目标套件的共同起点，用完整前缀 K/V，仅训练动作目标。</td><td data-col="能回答的问题">在 D07 的训练条件下，旧读出能做到多少？</td></tr>
@@ -49,9 +248,8 @@
 <li><label><input type="checkbox" data-item="split"><span><b>锁定源数据与留出清单</b><small>同源片段不跨集合。统计量只拟合训练集。隔离三任务调试初态和正式初态，预先排除 T01、T05、T08 留出条件。</small></span></label><a href="datasets.html#split">划分规则 ↗</a></li>
 <li><label><input type="checkbox" data-item="r0-replay"><span><b>让 R0 跑通原版判分器</b><small>先重放成功与失败轨迹，再测闭环。对照版本、相机、状态、坐标、动作缩放、物体随机化与成功保持时间。异常时先修复复现链路。</small></span></label><a href="experiments.html#s4-1">原始协议 ↗</a></li>
 <li><label><input type="checkbox" data-item="p0-freeze"><span><b>预登记 A0 的最低可用水平与配对方案</b><small>按独立开发复现确定各套件最低可用水平及关键任务容许退化，留存依据。初态、训练种子、末次检查点或选模规则、非劣界及样本量一起锁定。</small></span></label><a href="#decision">判据 ↗</a></li>
-</ul>
-</section>
-<section id="unit"><span class="kicker">P0 · 实现检查　/　02</span><h2>从一条真实轨迹查到一次闭环执行</h2>
+</ul></section>
+<section id="unit"><span class="kicker">P0 · 实现检查　/　07</span><h2>从一条真实轨迹查到一次闭环执行</h2>
 <p>先在同一任务的固定小批上拟合 A0 与 R1。固定噪声和时间步，检查动作损失能否下降、解码轨迹能否贴合示教。随后按<a href="training.html#stages">训练章的建议</a>试跑 2,000 步，每 200 步保存开发指标。若 A0 都学不动，先检查数据链路。试跑步数不作为正式适配预算。</p>
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="contract"><span><b>先跑两套符号样例</b><small>在解压后的工具包运行 check_contract.py，核对四轮、三组动作 Query、一组视频 Query 与三次回执。另跑 d07_protocol.py 检查八模板、回填和路由。符号通过只确认协议。</small></span></label><a href="method.html#checks">脚本与命令 ↗</a></li>
@@ -59,10 +257,8 @@
 <li><label><input type="checkbox" data-item="p0-shape"><span><b>验证 Query 索引与动作张量</b><small>按轮收集最后层有效位置。两个样本共三个有效动作轮时，特征应为 [3,16,D]，解码结果为 [3,H,A]。改变填充长度不能改变有效输出，空分支不得产生 NaN。</small></span></label><a href="method.html#gather">读出接口 ↗</a></li>
 <li><label><input type="checkbox" data-item="causal"><span><b>进行因果与数值等价检查</b><small>固定输入、噪声和求解步。替换未来帧、真值动作与教师文字，当前特征和动作不变。单条、混长批次、缓存回放满足预登记容差。回填只用已确认动作。</small></span></label><a href="method.html#mask">可见性 ↗</a></li>
 <li><label><input type="checkbox" data-item="p0-grad"><span><b>单批过拟合、禁用旁路、保存重载</b><small>检查 Query、投影和动作头的梯度与权重更新。R1 禁止 Decoder 读取完整前缀 K/V。固定状态打乱读出特征，排查动作头只依赖状态的捷径。重载后复验。</small></span></label><a href="training.html#stages">排障顺序 ↗</a></li>
-</ul>
-</section>
-<section id="readout"><span class="kicker">P0 · 归因　/　03</span><h2>先隔离读出变化，再改动作规格</h2>
-
+</ul></section>
+<section id="readout"><span class="kicker">P0 · 归因　/　08</span><h2>先隔离读出变化，再改动作规格</h2>
 <p>沿用 D0 原生配置排查 R0。进入五组公平对照时，先统一本体映射、动作维度、预测时域 H、每次执行步数和流求解步数。若切换到 D07 建议的本体原生动作维度 A、预测 16 步，则 A0 也用这套规格重训。Query 数与 H 分开设，禁止把时域缩短的收益归到 Query。</p>
 <table><thead><tr><th scope="col">组别</th><th scope="col">动作头实际可读信息</th><th scope="col">重点检查</th></tr></thead><tbody>
 <tr><td data-col="组别">A0</td><td data-col="动作头实际可读信息">完整前缀 K/V ＋ 状态</td><td data-col="重点检查">动作损失单独训练的参照。</td></tr>
@@ -73,10 +269,8 @@
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="action"><span><b>实现 A0、A1、A1b 和 R1</b><small>分别记录读出位置、参数更新、过拟合曲线、重载误差和已见任务闭环录像。四组均从约定的共同起点建立对照。</small></span></label><a href="method.html#gather">模型接口 ↗</a></li>
 <li><label><input type="checkbox" data-item="p0-five"><span><b>补齐单 Query，冻结五组训练条件</b><small>固定数据、训练步数、有效监督量、主干解冻范围与优化器配方。记录参数量、训练 GPU·h、峰值显存及从观测到首条可执行命令的 P50/P95。</small></span></label><a href="experiments.html#readout">表 6 ↗</a></li>
-</ul>
-</section>
-<section id="dex1"><span class="kicker">P0 · MuJoCo　/　04</span><h2>DexJoCo 1　从三个任务到十一项确认</h2>
-
+</ul></section>
+<section id="dex1"><span class="kicker">P0 · MuJoCo　/　09</span><h2>DexJoCo 1　从三个任务到十一项确认</h2>
 <p>原版 <code>rand-obj</code>。D0 表 5 与附录 C.1 使用一个多任务策略、每任务 100 条示教，最后检查点每任务评测 50 次。下表只列论文参照，不能替代本地 A0。原配方为 200K 次更新，动作、视频前瞻与 FAST 的损失权重为 1∶1∶1。</p>
 <table><thead><tr><th scope="col">先导任务</th><th scope="col">D0 公开值</th><th scope="col">异常时先看什么</th></tr></thead><tbody>
 <tr><td data-col="先导任务">Pinch Tongs</td><td data-col="D0 公开值">70%</td><td data-col="异常时先看什么">是否举起、至少夹合三次并保持。恰好三次属于后续诊断。</td></tr>
@@ -88,8 +282,7 @@
 <li><label><input type="checkbox" data-item="dx1-bridge"><span><b>同时核对读出差距和整体差距</b><small>主检验 R1 − A0。若两者都明显低于本地 R0，优先补相同训练配方、动作布局和时域的桥接对照，暂不声称保留 D0 整体能力。</small></span></label><a href="#decision">判定流程 ↗</a></li>
 </ul>
 <p class="fine"><a href="https://arxiv.org/html/2612.02556v2">D0 v2 · 表 5、表 10、附录 C.1 ↗</a>　历史参照为单臂 78.67%、双臂 51.20%、整体 66.18%。</p></section>
-<section id="dex2"><span class="kicker">P0 · Isaac Sim　/　05</span><h2>DexJoCo 2　换仿真器后复核动作路径</h2>
-
+<section id="dex2"><span class="kicker">P0 · Isaac Sim　/　10</span><h2>DexJoCo 2　换仿真器后复核动作路径</h2>
 <p>采用 <a href="https://dexjoco.github.io/">DexJoCo 2 的 18 任务发布版</a>，每任务 100 条示教。先用标准 RGB、语言与本体状态，按同一协议分别适配 A0 和 R1。两者都关闭触觉图、指尖力、力触觉文本和 Sys0。这是 D07 自定的视觉对照，第一代的 66.18% 不适用于本套件。</p>
 <table><thead><tr><th scope="col">建议先导</th><th scope="col">能力</th><th scope="col">回看失败轨迹</th></tr></thead><tbody>
 <tr><td data-col="建议先导">insert_usb</td><td data-col="能力">精细对准</td><td data-col="回看失败轨迹">记录首次接触时的方向误差、插入和终局。</td></tr>
@@ -102,12 +295,11 @@
 <li><label><input type="checkbox" data-item="dx2-touch"><span><b>保留触觉依赖项，检查双低分</b><small>cabinet_retrieval 需触觉辨物，保留在全套结果并单列。若该任务上两个策略都接近零，只能说明该条件缺乏区分力。后续打开触觉时对两组给予相同权限，另报物理输入收益。</small></span></label><a href="datasets.html#signals">文本生成 ↗</a></li>
 </ul>
 <p class="fine">DexJoCo 2 的每项 50 次为本项目建议预算。单独设置评测套件和模型目录，不并入旧版 S2 的 11 项均值。两套环境分别适配后，结论限定为结构可复用。</p></section>
-<section id="decision"><span class="kicker">P0 · 放行判据　/　06</span><h2>怎样判断成功率没有明显下降？</h2>
-
+<section id="decision"><span class="kicker">P0 · 放行判据　/　11</span><h2>怎样判断成功率没有明显下降？</h2>
 <p>首要对照是同一套件内的 R1 与 A0。建议把可接受下降上限暂定为 <b>3 个百分点</b>，在看正式数据前依据任务风险定稿。这是架构回归的工程容忍度，独立于表 4 的推理效率判据。先确认基线有效、配对完整、区间可估计。任一前提不满足，暂停判定。若关键任务超出预登记退化上限，即使均值过关也暂缓放行。</p>
 <div class="formula"><code>Δ = SR(R1) − SR(A0)</code><span>单位为百分点，先按初态配对，再按任务等权平均。</span></div>
 <table><thead><tr><th scope="col">判定</th><th scope="col">配对差的 95% 区间</th><th scope="col">下一步</th></tr></thead><tbody>
-<tr><td data-col="判定">支持非劣</td><td data-col="配对差的 95% 区间">下界严格高于 −3，且基线可用、关键任务符合预登记要求。</td><td data-col="下一步">两套各自通过后进入多轮训练。只能声称在该界值内未见实质退化。</td></tr>
+<tr><td data-col="判定">支持非劣</td><td data-col="配对差的 95% 区间">下界严格高于 −3，且基线可用、关键任务符合预登记要求。</td><td data-col="下一步">两套各自通过后归档结构复核。只能声称在该界值内未见实质退化。</td></tr>
 <tr><td data-col="判定">证据不足</td><td data-col="配对差的 95% 区间">区间跨过或触及 −3，或区间退化。</td><td data-col="下一步">先查环境与分歧率。按事先约定的独立确认计划补证，不能反复加测到通过。</td></tr>
 <tr><td data-col="判定">明确退化</td><td data-col="配对差的 95% 区间">上界低于 −3。</td><td data-col="下一步">冻结现场，按下方对照排查。修正后用新确认集复测。</td></tr></tbody></table>
 
@@ -124,7 +316,7 @@
 <h3>不通过时先改哪一处？</h3>
 <p><b>R0 异常</b>先检查回放、判分和时序。<b>A0 低于 R0</b>复核时域、辅助监督与训练预算。<b>A1 低于 A0</b>排查请求标记、位置和掩码。<b>A1b 稳定但 R1 退化</b>看单 Query 对照、信息压缩和投影梯度，单独改变 Query 数或读出层。<b>仅第二代退化</b>先查非活动臂、相机权限与接触依赖。</p>
 <p>排障可以暂用 A0 或 A1b 推进数据开发。保留完整前缀的结果单独标注，不计作纯 Query 通过。</p></section>
-<section id="sheets"><span class="kicker">P0 · 执行清单　/　07</span><h2>下载 A0 与 R1 配对评测表</h2>
+<section id="sheets"><span class="kicker">P0 · 执行清单　/　12</span><h2>下载 A0 与 R1 配对评测表</h2>
 <p>每行代表同一个初态上的一对闭环，分别填 A0 和 R1。每个训练种子对使用一份清单。先导和确认文件分开，行号仅供配对。第一代使用论文任务名，运行前需映射到实际环境 ID。第二代使用发布版任务标识。下载的是空白计划，未预填成绩。</p>
 <div class="kit" id="plans"></div><noscript>请开启 JavaScript 生成四份空白 CSV。</noscript>
 <p>执行前填写训练种子、评测种子、独立初态标识与快照校验值，绑定版本、配置和两侧权重。完成后记录成功位、首动作耗时、失败原因、视频路径和重跑状态。不要将这些元数据喂给策略。</p>
@@ -132,17 +324,14 @@
 <tr><td data-col="正式套件">DexJoCo 1 · 550 对</td><td data-col="A0 / R1">待测</td><td data-col="Δ 与 95% 区间">待测</td><td data-col="结论">待验收</td></tr>
 <tr><td data-col="正式套件">DexJoCo 2 · 900 对</td><td data-col="A0 / R1">待测</td><td data-col="Δ 与 95% 区间">待测</td><td data-col="结论">待验收</td></tr></tbody></table>
 <p class="fine">每训练种子两套主对照共 1,450 对，合计 2,900 次运行。加上第一代 A1、A1b、单 Query 三组后共 4,550 次。先导、R0 复评、追加确认与训练后回归另计。</p></section>
-<section id="transfer"><span class="kicker">P1 · 跨任务复核　/　08</span><h2>其他仿真分别检查什么？</h2>
-
-<p>先完成两代 DexJoCo。若要验证跨本体的基础控制，优先复用已有 DexVerse 管线。RMBench 在历史输入接通后进行，Bench2Dex 留给多本体与扰动验证。各自对照本套件 A0，不混算总分。</p>
+<section id="transfer"><span class="kicker">P1 · 跨任务复核　/　13</span><h2>其他仿真分别检查什么？</h2>
+<p>结构复核与多轮开发并行。若要验证跨本体的基础控制，优先复用已有 DexVerse 管线。此处的 RMBench 是 A0 与 R1 读出对照，多轮收益另看<a href="#multi-rm">前文</a>。Bench2Dex 留给多本体与扰动验证。各自对照本套件 A0，不混算总分。</p>
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="dexverse"><span><b>DexVerse · 19 项，优先复核</b><small>按 D0 附录 C.2 的浮动 Shadow Hand 设置，每项 50 条示教、50 次评测，训练 60K 步。单列抓取、关节物体、工具和精细操作。D0 公开 53.79% 只作参考。</small></span></label><a href="https://arxiv.org/html/2612.02556v2">附录 C.2 ↗</a></li>
 <li><label><input type="checkbox" data-item="rm-history"><span><b>RMBench · 九项记忆任务</b><small>各 50 条示教、100 次闭环。先给 A0 与 R1 相同的历史视图及 Direct 输出，再另测多轮增益。分别报告 M(1)、M(n) 和九项等权均值。当前帧缺信息导致的失败不能单独归因于读出。</small></span></label><a href="experiments.html#rm">表 S1 ↗</a></li>
 <li><label><input type="checkbox" data-item="bench2dex"><span><b>Bench2Dex · 可选压力测试</b><small>按 D0 附录 C.3 单列 26 个任务与本体设置、四种扰动条件，各 50 次。稳定成功率与阶段完成率分报。D0 的 33.6% 对应稳定成功率。</small></span></label><a href="https://arxiv.org/html/2612.02556v2">附录 C.3 ↗</a></li>
-</ul>
-</section>
-<section id="core"><span class="kicker">P0 · 主实验　/　09</span><h2>结构通过后，逐项接入历史和推理</h2>
-
+</ul></section>
+<section id="core"><span class="kicker">P0 · 主实验　/　14</span><h2>从 H1 正式对照到按任务选配置</h2>
 <p>保留动作单训的 R1 检查点。先用夹钳计数与滑脱恢复检查历史回填，再测同一权重按任务选配置的收益。新增分支都要能关闭，便于区分原有动作能力退化和新配置失效。</p>
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="turn"><span><b>训练多轮与展平对照</b><small>同输入、同噪声与同端点时核对梯度。表 2 分开报告历史内容、交互结构和监督方式。</small></span></label><a href="experiments.html#h1">查看依据 ↗</a></li>
@@ -151,32 +340,65 @@
 <li><label><input type="checkbox" data-item="freeze"><span><b>冻结候选与比较规则</b><small>登记开发和测试布局、允许的观测、P95 上限与非劣界。只在开发集选择全局和按任务映射。</small></span></label><a href="experiments.html#h2">查看依据 ↗</a></li>
 <li><label><input type="checkbox" data-item="config"><span><b>完成配置收益主检验</b><small>表 4 跑齐九种配置与两条冻结映射。交付按任务成功率、配对区间和原始延迟记录。</small></span></label><a href="experiments.html#h2">查看依据 ↗</a></li>
 <li><label><input type="checkbox" data-item="reg-final"><span><b>训练完成后再回归一次 Direct</b><small>在相同输入权限下，分别测多轮、T2、可选视频训练后的 Direct 相对初始 R1 及 A0 的表现。最终发布检查点另用未参与选择的确认初态。</small></span></label><a href="#decision">回归判据 ↗</a></li>
-</ul>
-</section>
-<section id="real-world"><span class="kicker">P0 · 真机　/　10</span><h2>冻结策略后再做八任务主对比</h2>
-
+</ul></section>
+<section id="real-world"><span class="kicker">P0 · 真机　/　15</span><h2>冻结策略后再做八任务主对比</h2>
 <p>沿用原有 T01–T08 划分和真机预算。仿真筛选不占用真机先导名额，表 1 统一关闭额外力触觉文本。<a href="experiments.html#budget">额外消融 0、32 或 96 次</a>单列。</p>
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="pilot"><span><b>完成先导与示教采集</b><small>逐条对齐 62 次先导和 472 条示教。先导排除 T08，失败或重采另留记录。</small></span></label><a href="experiments.html#s6-2">查看依据 ↗</a></li>
 <li><label><input type="checkbox" data-item="real"><span><b>冻结真机对比并汇总表 1</b><small>每策略每种子核验 788 行，分别汇总 416 条主项与 372 条对照。导出结果、录像索引和计分日志。</small></span></label><a href="datasets.html#trials">查看依据 ↗</a></li>
-</ul>
-</section>
-<section id="general"><span class="kicker">P1 · 泛化与消融　/　11</span><h2>区分新组合、额外观测与推理收益</h2>
+</ul></section>
+<section id="general"><span class="kicker">P1 · 泛化与消融　/　16</span><h2>区分新组合、额外观测与推理收益</h2>
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="gen"><span><b>核验五类组合留出</b><small>先报告单项能力，再填表 5。预训练覆盖不明时注明结论仅限于后训练划分。</small></span></label><a href="experiments.html#h3">查看依据 ↗</a></li>
 <li><label><input type="checkbox" data-item="benchmark"><span><b>按统一协议复测仿真基线</b><small>RMBench 与 DexJoCo 分开汇总。核对任务集、种子、输入权限和计分脚本版本。</small></span></label><a href="experiments.html#protocol">查看依据 ↗</a></li>
 <li><label><input type="checkbox" data-item="ablate"><span><b>拆开训练与推理收益</b><small>固定源轨迹、监督量与预算，复测长度、等价配对、局部特写和两级推理，保留无增益区间。</small></span></label><a href="experiments.html#s5-1">查看依据 ↗</a></li>
 <li><label><input type="checkbox" data-item="touch"><span><b>独立测试物理文本</b><small>记录坐标与时窗，完成无文本、仅力、仅触觉、双文本及缺测对照。关闭力觉 Sys0。</small></span></label><a href="experiments.html#contact">查看依据 ↗</a></li>
-</ul>
-</section>
-<section id="extensions"><span class="kicker">P2 · 独立扩展　/　12</span><h2>逐项验证可选分支并归档</h2>
+</ul></section>
+<section id="extensions"><span class="kicker">P2 · 独立扩展　/　17</span><h2>逐项验证可选分支并归档</h2>
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="p2-zoom"><span><b>对照普通定位与预测框裁剪</b><small>固定原图和像素预算，记录预测框越界、裁剪失败与回退。真值框只用于诊断。</small></span></label><a href="datasets.html#zoom">裁剪规则 ↗</a></li>
 <li><label><input type="checkbox" data-item="video"><span><b>完成 Video Head 与前瞻对照</b><small>检验未来帧无泄漏。表 6 区分辅助监督、预测条件与显式解码，报告显存及延迟。</small></span></label><a href="experiments.html#readout">查看依据 ↗</a></li>
 <li><label><input type="checkbox" data-item="selector"><span><b>分离选配置与提供线索</b><small>使用同一白名单比较规则、人类和 GPT。记录额外调用、违规与回退。补充线索另起协议。</small></span></label><a href="experiments.html#sys2">查看依据 ↗</a></li>
 <li><label><input type="checkbox" data-item="report"><span><b>归档可复现实验包</b><small>交付模型、代码、清单及配置版本，复跑计分与区间脚本。按实际证据逐项写明支持、未支持或尚不确定。</small></span></label><a href="experiments.html#s5-6">查看依据 ↗</a></li>
-</ul>
-</section>
+</ul></section>
+<script>
+(() => {
+  const target = document.getElementById('mtfiles')
+  function add(name, label, text, type) {
+    const a = document.createElement('a')
+    a.className = 'download'
+    a.download = 'D07-H1-' + name
+    a.href = URL.createObjectURL(new Blob([text], {type: type + ';charset=utf-8'}))
+    a.textContent = label + ' ↓'
+    target.appendChild(a)
+  }
+  const cols = ('suite,phase,task,scenario_key,variant,train_seed,eval_seed,reset_hash,instruction_hash,' +
+    'data_revision,env_revision,checkpoint,history_rule,history_length,history_stride,history_source,' +
+    'evidence_visible,success,first_error,latency_ms,video_path,status').split(',')
+  function sheet(name, label, specs, variants) {
+    const rows = [cols.join(',')]
+    for (const [suite, phase, tasks, count] of specs) {
+      for (const task of tasks) {
+        for (let i = 1; i <= count; i++) {
+          const pair = [suite, phase, task, String(i).padStart(3,'0')].join('-')
+          for (const variant of variants) {
+            const fixed = [suite, phase, task, pair, variant]
+            rows.push(fixed.concat(Array(cols.length - fixed.length).fill('')).join(','))
+          }
+        }
+      }
+    }
+    add(name + '.csv',label + ' · ' + (rows.length - 1) + ' 次','\uFEFF' + rows.join('\r\n') + '\r\n','text/csv')
+  }
+  const formal = ['E0','E1','E3','E4-C']
+  sheet('pilot','双基准先导', [
+    ['DexJoCo1','pilot',["Pinch Tongs", "Pick Bucket", "Bimanual Hanoi"],10],
+    ['RMBench','pilot',["observe_and_pickup", "press_button", "battery_try"],10]], ['E0','E1','E2','E3','E4-C'])
+  sheet('dex','DexJoCo 1 正式',[['DexJoCo1','test',["Pinch Tongs", "Click Mouse", "Fold Glasses", "Hammer Nail", "Pick Bucket", "Water Plant", "Unlock iPad", "Bimanual Hanoi", "Assembly", "Microwave", "Photograph"],50]],formal)
+  sheet('rm','RMBench 正式',[['RMBench','test',["observe_and_pickup", "rearrange_blocks", "put_back_block", "swap_blocks", "swap_T", "press_button", "battery_try", "blocks_ranking_try", "cover_blocks"],100]],formal)
+  add('sample.jsonl','四轮索引示例',JSON.stringify({"episode_id": "rm_press_example", "split": "train", "variant": "E4-C", "H": 16, "K": 4, "turns": [{"t": 0, "image_idx": 0, "state_idx": 0, "prev_command_range": null, "executed": null, "feedback": null, "target_range": [0, 16], "loss_a": 1}, {"t": 4, "image_idx": 4, "state_idx": 4, "prev_command_range": [0, 4], "executed": null, "feedback": null, "target_range": [4, 20], "loss_a": 1}, {"t": 8, "image_idx": 8, "state_idx": 8, "prev_command_range": [4, 8], "executed": null, "feedback": null, "target_range": [8, 24], "loss_a": 1}, {"t": 12, "image_idx": 12, "state_idx": 12, "prev_command_range": [8, 12], "executed": null, "feedback": null, "target_range": [12, 28], "loss_a": 1}]}) + '\n','application/x-ndjson')
+})()
+</script>
 <script>
 (() => {
   const plans = [["DexJoCo1", "pilot", "DexJoCo1 先导", [["Pinch Tongs", "single"], ["Pick Bucket", "single"], ["Bimanual Hanoi", "bimanual"]], 10], ["DexJoCo1", "full", "DexJoCo1 正式", [["Pinch Tongs", "single"], ["Click Mouse", "single"], ["Fold Glasses", "single"], ["Hammer Nail", "single"], ["Pick Bucket", "single"], ["Water Plant", "single"], ["Unlock iPad", "bimanual"], ["Bimanual Hanoi", "bimanual"], ["Assembly", "bimanual"], ["Microwave", "bimanual"], ["Photograph", "bimanual"]], 50], ["DexJoCo2", "pilot", "DexJoCo2 先导", [["childproof_bottle", "bimanual"], ["insert_usb", "single_right"], ["pipette_transfer", "single_right"]], 10], ["DexJoCo2", "full", "DexJoCo2 正式", [["childproof_bottle", "bimanual"], ["insert_usb", "single_right"], ["safe_unlocking", "single_right"], ["cabinet_retrieval", "bimanual"], ["card_swiping", "single_right"], ["pipette_transfer", "single_right"], ["power_screwdriving", "single_right"], ["assembly", "bimanual"], ["click_mouse", "single_right"], ["fold_glasses", "single_right"], ["hammer_nail", "single_right"], ["hanoi", "bimanual"], ["microwave_cook", "bimanual"], ["photograph", "bimanual"], ["pick_bucket", "single_right"], ["weigh_boxes", "single_right"], ["unlock_phone", "bimanual"], ["water_plant", "single_right"]], 50]]
@@ -203,6 +425,6 @@
 })()
 </script>
 <nav class="pages" aria-label="相邻章节"><a href="experiments.html">← 04　实验设计与消融</a><a href="index.html">返回研究总体设计 ↑</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6.3</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6.4</time></footer>
 </article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
 </body></html>
