@@ -54,6 +54,7 @@
 </section>
 <section id="h1"><span class="kicker">TABLE 2　/　H1 · 多轮建模</span>
 <h2>增益来自历史内容、交互组织还是逐轮监督？</h2>
+<p>下表锁定输出路径。自主 Think 单列为<a href="#mem-eval">记忆与触发时机实验</a>，不混入历史输入对照。</p>
 <p>在 DexJoCo 受控扩展中，比较完整多轮 G 与视频历史 B。两者使用相同的取帧规则，闭环分叉后各自读取真实画面。再分开看多读信息、逐轮组织和监督方式各自带来的变化。所有组都能读取当前有效指令、图像和状态，一律采用 Full 输出路径，生成当前判断和运动策略后解码动作。</p>
 <div class="d07scroll" tabindex="0" role="region" aria-label="多轮交互的输入和监督对照"><table class="d07num" aria-label="多轮交互的输入和监督对照"><thead><tr><th scope="col">组别</th><th scope="col">可用历史</th><th scope="col">监督轮</th><th scope="col">记忆 ↑</th><th scope="col">恢复 ↑</th><th scope="col">长程 ↑</th></tr></thead>
 <tbody><tr><td data-col="组别">A · 当前帧</td><td data-col="可用历史">无</td><td data-col="监督轮">末轮</td><td data-col="记忆 ↑">待测</td><td data-col="恢复 ↑">待测</td><td data-col="长程 ↑">待测</td></tr>
@@ -76,6 +77,14 @@
 <p>建议从同一初始化分组训练，固定原始轨迹、有效决策点、训练更新与测试种子。B−A 测视觉历史，C−B 测历史预测，E−D 和 F−E 分别增加实际执行与反馈。D−C 在相同历史预测字段下对比多轮与展平。F 与展平组 X 提供相同字段、时间与来源，X 把各字段按类型汇成一个带时间戳的请求，F 按轮交错。补充在同一回放上固定预测内容的对照，检查序列组织本身的影响。</p>
 <p><b>G−F 比监督。</b>G 在一个因果窗口监督所有有效轮，F 把同一批端点逐一截成末轮。匹配有效监督总权重、前缀、预测缓存与噪声。若可见计算完全相同，关闭随机失活后梯度应近似一致，先检查掩码。再按相同算力比较自然采样的末轮和逐轮训练，记录覆盖端点数、吞吐、显存和闭环表现。不能把多看了标签直接解释为多轮推理更强。</p>
 </div></details>
+<h3 id="mem-eval">记忆实验 · 关键时刻更新，还是定期更新？</h3>
+<p>先用 <a href="todo.html#memory-ablation">M0–M4</a> 比较整套记忆策略，再在同一支持各路径的检查点和配对初态上测试触发时机。所有策略以 T1 初始化，使用同一动作头、决策时钟和物理时限。结果待测。</p><table><thead><tr><th scope="col">配置</th><th scope="col">何时更新</th><th scope="col">验证问题</th></tr></thead><tbody>
+<tr><td data-col="配置">fixed8 / fixed16</td><td data-col="何时更新">每隔 8 或 16 轮刷新，关闭自主选择。统一显示 k/16。</td><td data-col="验证问题">更新频率对记忆质量、重算成本的影响。</td></tr>
+<tr><td data-col="配置">auto_only · 诊断</td><td data-col="何时更新">仅采用原始选择。在 16/16 仍未触发时记录超限并停测，计失败。</td><td data-col="验证问题">检查模型能否自己学会守住上限，不输入训练范围外的 k。</td></tr>
+<tr><td data-col="配置">M4 · 主方案</td><td data-col="何时更新">关键帧自主触发，16/16 强制兜底，预算不足允许提前。</td><td data-col="验证问题">保留原始首选和实际执行路径。与 fixed16 比较相同时限下的成功率和成本。</td></tr>
+<tr><td data-col="配置">M4_no_summary</td><td data-col="何时更新">执行相同更新和重建流程，后续前缀隐藏记忆文本。</td><td data-col="验证问题">闭环分叉后独立演进。固定同一条离线轨迹和更新时间，再测文字遮蔽的直接影响。</td></tr></tbody></table>
+
+<p>所有组都记录预算提前保护，单列受影响的轨迹。按自主、初始化、到期和预算分别统计。到期自主命中率 = 到达 16/16 且首选 Think 的次数 ÷ 到达 16/16 的次数。分母为零记作不适用。另报关键帧首次确认处的精确率与召回率、平均和最大更新间隔、兜底改写次数、记忆错记与漏记、成功率、Token 数和更新轮 P95。RMBench 看按钮计数和试错恢复，DexJoCo 复查动作保持。<a href="todo.html#memory-files">评测模板与样例 ↓</a></p>
 </section>
 <section id="context"><span class="kicker">TABLE 3　/　H1 · 上下文利用</span><h2>当前观测相同时，关键证据能否改变动作？</h2>
 <p>先在固定决策点回放，再从匹配的初态跑完整闭环。冻结权重和输出模板。以夹合计数、目标回指、改令和失败恢复为诊断。只对能保持当前画面和本体状态一致的分支做严格配对，记录实际差异。不可匹配的恢复任务单列。</p><div class="d07scroll" tabindex="0" role="region" aria-label="输入干预对照表"><table class="d07num"><thead><tr><th scope="col">输入干预</th><th scope="col">判据</th><th scope="col">任务成功率 ↑</th><th scope="col">成对正确率 ↑</th><th scope="col">P95 ↓</th></tr></thead><tbody>
@@ -412,6 +421,6 @@
 </div></details>
 
 <nav class="pages" aria-label="相邻章节"><a href="training.html">← 03　训练范式</a><a href="todo.html">05　TODO List →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-23">2026.12.23　/　v0.6.1</time></footer>
 </article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
 </body></html>

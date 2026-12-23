@@ -15,7 +15,7 @@
 #memory .mem-window input:checked+label{background:#d1ece5;color:#11594d;font-weight:650}
 #memory .mem-window input:focus-visible+label{outline:2px solid #29608b}
 #memory .mem-example{display:none}
-#mem16:checked~.m16,#mem17:checked~.m17,#mem25:checked~.m25{display:block}
+#mem1:checked~.m1,#mem6:checked~.m6,#mem7:checked~.m7,#mem16:checked~.m16,#mem17:checked~.m17,#mem22:checked~.m22,#mem23:checked~.m23,#mem25:checked~.m25{display:block}
 #memory .mem-example pre{background:white;margin-bottom:0}
 #memory .mem-example p{margin:9px 0 6px}
 #memory .mem-key{color:#125c51}
@@ -35,7 +35,7 @@
 <a class="sub" href="#build">02　训练数据与掩码</a>
 <a class="sub" href="#multi-dx">03　DexJoCo · 操作保持</a>
 <a class="sub" href="#multi-rm">04　RMBench · 记忆收益</a>
-<a class="sub" href="#memory">05　按需更新记忆</a>
+<a class="sub" href="#memory">05　Think 与记忆更新</a>
 <a class="sub" href="#mt-runs">06　清单与验收</a>
 <a class="sub" href="#baseline">07　锁定 D0 基线</a>
 <a class="sub" href="#unit">08　接口与梯度</a>
@@ -52,10 +52,11 @@
 </nav></details><article class="ch5">
 <span class="kicker">05　/　实现与验收</span><h1>TODO List</h1>
 <p class="intro">下一步验证多轮交互。固定已跑通的 Query 动作结构，先看增加历史后还能否保持原有操作能力，再测机器人能否根据过去发生的事改变下一步动作。</p>
-<div class="quick"><a href="#multi-start">五组先导</a><a href="#build">构造训练样本</a><a href="#multi-dx">DexJoCo</a><a href="#multi-rm">RMBench</a><a href="#memory">16 轮记忆</a><a href="#mt-runs">运行清单 ↓</a></div>
+<div class="quick"><a href="#multi-start">五组先导</a><a href="#build">构造训练样本</a><a href="#multi-dx">DexJoCo</a><a href="#multi-rm">RMBench</a><a href="#memory">Think 与记忆</a><a href="#mt-runs">运行清单 ↓</a></div>
 <aside class="note teal"><b>当前进展 · Query Token 在 DexJoCo 上初步观察到基本持平</b>
 <p>据项目组反馈，可开始多轮开发。具体读出实现、任务覆盖、配对分数和训练种子仍需归档。<a href="#baseline">结构复核</a>并行保留。正式非劣结论和本页多轮结果均待测。</p></aside>
-<div class="checkbar" hidden><div><output id="count" aria-live="polite"></output><label><input type="checkbox" id="pending"> 只看未完成</label></div><progress aria-label="完成进度" id="progress"></progress><small id="persist">勾选仅保存在当前浏览器，不代表团队状态。</small></div><section id="multi-start"><span class="kicker">当前优先 · H1　/　01</span><h2>第一轮只改历史和监督位置</h2>
+<p><b>长程记忆开发</b>　<a href="#memory">逐轮演示</a>　<a href="datasets.html#mem-data">样本生成</a>　<a href="training.html#mem-train">联合训练</a>　<a href="method.html#mem-run">推理与重建</a>　<a href="#memory-files">下载训练索引</a></p>
+<div class="checkbar" hidden><div><output id="count" aria-live="polite"></output><label><input type="checkbox" id="pending"> 只看未完成</label></div><progress aria-label="完成进度" id="progress"></progress><small id="persist">勾选仅保存在当前浏览器，不代表团队状态。</small></div><section id="multi-start"><span class="kicker">多轮先导 · H1　/　01</span><h2>第一轮只改历史和监督位置</h2>
 
 <p>每个套件内，各组从同一检查点开始训练。保留当前指令、当前图像和当前状态。各组共用相机、动作规格、执行频率、每轮 Query 数、训练端点清单与优化配方。全部用 Direct，只计算动作损失。关闭 CoT、Crop、Video、力触觉文本、选模板和 Sys0。</p>
 <table><thead><tr><th scope="col">组别</th><th scope="col">输入和监督</th><th scope="col">比较时看什么</th></tr></thead><tbody>
@@ -223,7 +224,7 @@ for i in p + [t]:
 <tr><td data-col="检查片段">按键后抬手</td><td data-col="选哪个决策点">同一按钮两次回到上方的时刻，另取切换按钮前一轮。</td><td data-col="确认窗口能看到什么">保留数字卡和每次下压、释放。找外观相似但下一步不同的片段，避免只取最后一帧。</td></tr>
 <tr><td data-col="检查片段">电池尝试失败</td><td data-col="选哪个决策点">面板未亮后的下一次调整，配成功后停止的片段。</td><td data-col="确认窗口能看到什么">保留上次朝向、插入和可见的面板结果。若结束时没有示教动作，只记终局，不补零动作。</td></tr></tbody></table>
 <h3>用同一检查点区分线索丢失和模型没用线索</h3>
-<p>多轮先导组等步距取最多 15 个历史时刻，当前轮占第 16 个位置。另做<a href="#memory">记忆管理实验</a>，固定预算比较连续、均匀、混合取帧与按需总结。关键帧只由当时可见的图像变化、指令更新或关节变化选取。训练时按同样规则构造，测试前冻结。另按<a href="experiments.html#history-sim">表 S3</a>扫描 0、4、8、16、32 张历史图像。S3 按历史图像数计，当前帧另计，不能将一张图等同于一个完整交互轮。超训练长度的测试单列。</p>
+<p>多轮先导组等步距取最多 15 个历史时刻，当前轮占第 16 个位置。另做<a href="#memory">Think 与记忆实验</a>。M4 每轮读 <code>&lt;turn&gt;k/16&lt;/turn&gt;</code>，关键时刻由模型主动更新，最迟在 16/16 刷新。保留哪些参考帧仅依据当时可见的图像、指令与关节变化。训练时按同样规则构造，测试前冻结。另按<a href="experiments.html#history-sim">表 S3</a>扫描 0、4、8、16、32 张历史图像。S3 按历史图像数计，当前帧另计，不能将一张图等同于一个完整交互轮。超训练长度的测试单列。</p>
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="mt-rm-probe"><span><b>对三个先导任务做证据检查</b><small>导出遮挡前后、按键下压与释放、换电池方向前后的帧和命令。按事件统计可见率与完整计数覆盖率。人工或环境事件只作离线核验。</small></span></label><a href="#build">数据入口 ↗</a></li>
 <li><label><input type="checkbox" data-item="mt-rm-swap"><span><b>用正确、移除、无关历史复测</b><small>同一检查点、同一当前观测，先离线换掉早期线索，检查首个关键动作。再同初态闭环，分别运行真实历史与等长度无关历史。替换段来自独立同任务回合，保持模态和预算，单列分布偏移风险。</small></span></label><a href="experiments.html#noise">干扰对照 ↗</a></li>
@@ -232,72 +233,70 @@ for i in p + [t]:
 
 <p>如果首帧保留就能解决遮挡任务，先报告取帧收益。若正确与错配历史在计数任务上表现接近，检查近期画面、时间戳和指令能否直接推断进度。若重复试错不降，先验证反馈确实到达且模型能看见面板。</p></section>
 <section id="memory"><span class="kicker">H1 · 有限上下文　/　05</span>
-<h2>16 轮装满后，哪些信息值得留下？</h2>
-<p class="intro">先保留最近的完整交互。下一轮放不下时，用原有 VLM 把即将移出的交互总结成短文本，保留参考图和关键帧，随后继续用 Direct 输出动作。</p>
-<aside class="note teal"><b>建议起点 · 最多 16 轮，满窗时压缩最早 8 轮</b>
-<p>16 轮含当前轮，实际容量由展开后的 Token 数决定。第 16 轮结束后，若第 17 轮将溢出，先合并第 1–8 轮，保留第 9–16 轮，再加入当前观测。若输入长度稳定，第 25 轮前再更新一次。未满窗时不强制生成总结。</p></aside>
-<p>借鉴 <a href="https://arxiv.org/html/2612.06090v1#S2.SS2">A2 的 Memory 文本字段</a>。D07 试验将摘要跨窗口读回、增量更新。运行器决定何时请求总结，语言输出层生成 <code>&lt;memory&gt;</code>。总结调用不发动作，不新增 Head，也不要求每轮生成 Think。</p>
-<fieldset class="mem-window"><legend>Press Button · 切换决策轮次</legend><input type="radio" id="mem16" name="mem-turn" ><label for="mem16">第 16 轮</label><input type="radio" id="mem17" name="mem-turn" checked><label for="mem17">第 17 轮</label><input type="radio" id="mem25" name="mem-turn" ><label for="mem25">第 25 轮</label><div class="mem-example m16"><p><b>暂不总结。</b> 第 1–15 轮与当前轮一起放入窗口。此时已能从原记录看到左侧完成三次，中间完成一次。</p><pre><code>&lt;instruction&gt;根据数字卡片按下按钮&lt;/instruction&gt;
-&lt;turns&gt;第 1–15 轮原始记录&lt;/turns&gt;
-&lt;turn&gt;第 16 轮 · 观察按钮是否复位&lt;/turn&gt;
-&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m17"><p><b>第一次压缩。</b> 第 1–8 轮只确认了左侧三次。中间的一次按压发生在第 12 轮，仍在保留区，不能提前写进摘要。</p><pre><code>&lt;instruction&gt;根据数字卡片按下按钮&lt;/instruction&gt;
-&lt;memory&gt;截至第 8 轮，左侧已确认 3/3 次，中间 0/2 次。&lt;/memory&gt;
-&lt;image&gt;初始数字卡参考图&lt;/image&gt;
-&lt;image&gt;历史关键帧&lt;/image&gt;
-&lt;turns&gt;第 9–16 轮原始记录&lt;/turns&gt;
-&lt;turn&gt;第 17 轮 · 观察中间按钮&lt;/turn&gt;
-&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m25"><p><b>第二次压缩。</b> 读取旧摘要和第 9–16 轮，把第 12 轮的有效按压计入一次。第 17–24 轮仍以原记录提供。</p><pre><code>&lt;instruction&gt;根据数字卡片按下按钮&lt;/instruction&gt;
-&lt;memory&gt;截至第 16 轮，左侧已确认 3/3 次，中间 1/2 次。&lt;/memory&gt;
-&lt;image&gt;初始数字卡参考图&lt;/image&gt;
-&lt;image&gt;历史关键帧&lt;/image&gt;
-&lt;turns&gt;第 17–24 轮原始记录&lt;/turns&gt;
-&lt;turn&gt;第 25 轮 · 根据近期执行结果继续决策&lt;/turn&gt;
+<h2>何时 Think？关键帧主动触发，最迟 16/16 刷新</h2>
+<p class="intro">每轮输入 <code>&lt;turn&gt;k/16&lt;/turn&gt;</code>。常规轮直接解码动作。模型一旦选择 Think，就更新 Memory，重组上下文，再用同一份当前观测生成动作。方案待验证。</p>
+<aside class="note teal"><b>从上一次成功更新开始计数</b><p>首次决策显示 1/16，强制 Think 初始化。此后 k = 当前决策轮号 − 上次提交记忆的轮号。T6 更新后，T7 是 1/16，T21 是 15/16，T22 是 16/16。最多连续 15 轮直接行动。一次决策内的多相机帧、裁图、重试和动作步都不单独计轮。</p></aside>
+<div class="quick"><a href="datasets.html#mem-data">轨迹切片 →</a><a href="training.html#mem-train">训练与掩码 →</a><a href="method.html#mem-run">在线推理 →</a><a href="experiments.html#mem-eval">触发对照 →</a></div><fieldset class="mem-window"><legend>按键计数 · 选择同一条轨迹中的决策轮次</legend><input type="radio" id="mem1" name="mem-turn"><label for="mem1">T1</label><input type="radio" id="mem6" name="mem-turn" checked><label for="mem6">T6</label><input type="radio" id="mem7" name="mem-turn"><label for="mem7">T7</label><input type="radio" id="mem16" name="mem-turn"><label for="mem16">T16</label><input type="radio" id="mem17" name="mem-turn"><label for="mem17">T17</label><input type="radio" id="mem22" name="mem-turn"><label for="mem22">T22</label><input type="radio" id="mem23" name="mem-turn"><label for="mem23">T23</label><input type="radio" id="mem25" name="mem-turn"><label for="mem25">T25</label><div class="mem-example m1"><p><b>T1 · 1/16</b>　初始化。数字卡只需读一次。</p><pre><code>&lt;turn&gt;1/16&lt;/turn&gt;
+&lt;image&gt;数字卡为左 3、中 2、右 1。&lt;/image&gt;
+&lt;think&gt;目标已读出，先操作左键。&lt;/think&gt;
+&lt;memory&gt;目标 3/2/1，已确认 0/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m6"><p><b>T6 · 5/16</b>　模型自主选择 Think。只把已确认的第一次按压写入记忆。</p><pre><code>&lt;turn&gt;5/16&lt;/turn&gt;
+&lt;memory&gt;目标 3/2/1，已确认 0/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;image&gt;左键下压后已释放，图像确认第一次完整按压。&lt;/image&gt;
+&lt;think&gt;左键确认一次，尚需两次。&lt;/think&gt;
+&lt;memory&gt;目标 3/2/1，已确认 1/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m7"><p><b>T7 · 1/16</b>　计数重启。T5、T6 可作运动参考，第一次按压不再累计。</p><pre><code>&lt;turn&gt;1/16&lt;/turn&gt;
+&lt;memory&gt;目标 3/2/1，已确认 1/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;image&gt;观察左键与夹爪相对位置。&lt;/image&gt;
+&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m16"><p><b>T16 · 10/16</b>　绝对轮号达到 16，距上次更新只过了 10 轮。</p><pre><code>&lt;turn&gt;10/16&lt;/turn&gt;
+&lt;memory&gt;目标 3/2/1，已确认 1/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;image&gt;观察左键与夹爪相对位置。&lt;/image&gt;
+&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m17"><p><b>T17 · 11/16</b>　读取 M6 和后续历史，无需按绝对轮次压缩。</p><pre><code>&lt;turn&gt;11/16&lt;/turn&gt;
+&lt;memory&gt;目标 3/2/1，已确认 1/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;image&gt;观察左键与夹爪相对位置。&lt;/image&gt;
+&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m22"><p><b>T22 · 16/16</b>　示例中模型首选 Action。系统在同一轮改走 Think，刷新 M22，按压次数保持。</p><pre><code>&lt;turn&gt;16/16&lt;/turn&gt;
+&lt;memory&gt;目标 3/2/1，已确认 1/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;image&gt;夹爪靠近左键，尚未看到新的完整按压。&lt;/image&gt;
+&lt;think&gt;进度保持，等待下一次按压证据。&lt;/think&gt;
+&lt;memory&gt;目标 3/2/1，已确认 1/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m23"><p><b>T23 · 1/16</b>　读入 M22，从 1/16 开始。若下一次出现关键证据，可以马上再 Think。</p><pre><code>&lt;turn&gt;1/16&lt;/turn&gt;
+&lt;memory&gt;目标 3/2/1，已确认 1/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;image&gt;观察左键与夹爪相对位置。&lt;/image&gt;
+&lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div><div class="mem-example m25"><p><b>T25 · 3/16</b>　第二次按压已有证据，提前更新，不必等到 16/16。</p><pre><code>&lt;turn&gt;3/16&lt;/turn&gt;
+&lt;memory&gt;目标 3/2/1，已确认 1/0/0，当前对象为左键。&lt;/memory&gt;
+&lt;image&gt;观察到左键第二次下压并复位。&lt;/image&gt;
+&lt;think&gt;左键确认两次，尚需一次。&lt;/think&gt;
+&lt;memory&gt;目标 3/2/1，已确认 2/0/0，当前对象为左键。&lt;/memory&gt;
 &lt;action&gt;[QA1]…[QA16]&lt;/action&gt;</code></pre></div></fieldset>
-<p class="fine">以上是示意数据。摘要仅覆盖已移出的前缀，界标由运行器记录。关键帧与原始轮次按源帧去重，同一事件只计一次。仍需从保留区和当前观测判断最新进度。</p>
-<details class="fold07"><summary>实现规则 · 如何触发、更新和回退？</summary>
+<p class="fine">合成示例，省略重复指令、回执和历史图像。第一段 Memory 是上次生成的输入，Think 后的 Memory 是本轮输出。两者之间的观测用于判断进度。动作标记对应并行 Query，真实执行结果最早在下一轮回填。</p>
+<h3>每次 Think 都做三件事</h3>
 <ol>
-<li><b>先算预算。</b> 保留当前有效指令、当前观测、动作 Query 和输出余量。对完整序列做视觉展开，连同摘要、关键帧、历史命令与轮次标记一起计费。任一上限将超出就提前整理。初始参考图与最近证据优先，先去掉重复图和低价值特写。</li>
-<li><b>只总结移出的内容。</b> 将旧摘要与随后连续、证据已到达的最早 8 轮交给同一 VLM。优先保留目标与修订、已确认进度、失败尝试、尚不确定的状态。建议先试 64–128 个输出 Token，禁止写入下一步策略或未来标签。短窗口只合并可确认的旧段，优先留最近 8 轮，必要时再缩短。</li>
-<li><b>按证据更新。</b> 控制回执能确认动作已执行，按钮是否按下还需视觉或可用传感器证据。跨边界的在途事件保留为待确认，之后按事件 ID 合并。隐藏计数器、判分器和标准答案只能用于离线检查。新指令覆盖旧目标，引用已失效的计数时重新核验。</li>
-<li><b>校验后再替换。</b> 记录回合、指令版本、覆盖区间和摘要版本。检查范围不重叠、不跳段。解析失败或证据冲突时保留旧版本，从原记录重建，无法确认则标为未知。若预算仍不足，暂停并请求新观测。改写前缀后从首个变化位置重算缓存，换回合时全部清空。</li>
+<li><b>判断发生了什么。</b> 语言层看当前证据和轮次，选择 <code>&lt;think&gt;</code> 或 <code>&lt;action&gt;</code>。失败、目标变更、完成子任务是训练时的候选关键时刻。部署不喂事件真值。16/16 先记模型原始选择，再确保执行 Think。预算将溢出时可提前兜底。</li>
+<li><b>把事实写回。</b> 对照旧 Memory、上次截止点之后的执行回执和新观测，合并已确认进度、失败、未决状态及指令修订。没有新事实也要生成新版本，保留数值。动作已经下发不能证明物理目标已达成。</li>
+<li><b>带着新记忆行动。</b> 以生效指令、新 Memory、参考图、去重关键帧、最近运动片段和当前观测重建前缀。先清空旧 KV 与递归状态，再 Prefill 并读取动作 Query。下一轮恢复 1/16。<a href="method.html#mem-run">查看缓存与异常处理</a>。</li>
 </ol>
-<pre><code># 伪代码。raw 只含已结束的轮次，当前轮单独保留
-while len(raw) + 1 &gt; 16 or expanded_tokens() &gt; budget:
-    segment = oldest_compressible_prefix(raw, limit=8)
-    if not segment:
-        return rebuild_or_reobserve()
-    draft = vlm_memory(instruction, old_summary, segment)
-    if not valid(draft, segment):
-        return rebuild_or_reobserve()
-    old_summary = commit(draft, covered_through=segment[-1].id)
-    raw = raw[len(segment):]
-    refresh_anchors_and_budget()
-return direct(instruction, old_summary, anchors, raw, current)</code></pre></details>
-<details class="fold07"><summary>训练样本 · 如何教模型总结，再让动作使用总结？</summary><table><thead><tr><th scope="col">阶段</th><th scope="col">输入与监督</th></tr></thead><tbody>
-<tr><td data-col="阶段">1 · 总结监督</td><td data-col="输入与监督">按部署规则回放训练轨迹。输入指令、旧摘要、待移出段，目标为截至该段末尾的短摘要。只对新文本计算 CE。标注必须能从当时可见证据推出。</td></tr>
-<tr><td data-col="阶段">2 · 预测回填</td><td data-col="输入与监督">先用冻结快照逐段预测，再逐步混入当前模型的历史预测。保存来源和版本。覆盖第 17、25 轮等连续两次以上更新，以及未触发总结的短轨迹。</td></tr>
-<tr><td data-col="阶段">3 · 联合训练</td><td data-col="输入与监督">动作分支只读预测摘要、同源关键帧、保留轮次及当前观测。教师摘要与其 K/V 隔离。对有效 QA 做动作监督。随机改变窗口边界，加入缺测、失败和指令修订。</td></tr>
-<tr><td data-col="阶段">4 · 闭环检查</td><td data-col="输入与监督">比较第一次与多次压缩后的计数、遗漏、虚报和重复尝试。跟踪每次总结开销、缓存重建时间和首动作 P95，单列触发轮的延迟。</td></tr></tbody></table>
-<p><a href="datasets.html#rollin">预测回填</a>　<a href="method.html#mask">语言与动作隔离</a>　<a href="method.html#rollout">推理与缓存</a></p></details>
-
+<p>参考 <a href="https://arxiv.org/html/2612.06090v1#S2.SS2">A2 的 Memory 文本字段</a>，D07 用原语言层生成跨轮记忆。这个协议称为 M4，独立于 E 系列 Direct 先导和固定模板主表。更新间隔只约束新增决策，所有保留帧、文本和 Query 仍要计入 Token 预算。</p>
+<h3>从一条轨迹开始实现</h3>
+<p>先对照<a href="#memory-files">下方 25 轮 JSONL</a> 跑通 T1、T6、T22、T25 四次更新，再从真实示教构造同样的索引。分别验收选择标签、Memory 的证据来源和重组后的动作输入。<a href="datasets.html#mem-data">样本字段与分段</a>　<a href="training.html#mem-train">损失与预测回填</a></p>
 <h3 id="memory-ablation">五组记忆实验</h3>
-<p>固定已支持多种上下文的同一检查点、Direct 动作模板、可用相机、历史字段与初态。各组共享相同的 Token 上限，禁止使用未来帧选取证据。先在开发集冻结规则。以下 M0–M4 是窗口管理配置，与前面的 E 系列训练组、RMBench 的 M(1) / M(n) 难度分类分开。</p>
+<p>固定支持全部配置的同一检查点、动作解码器、可用相机、历史字段与初态。M0–M3 用 Direct，M4 开启 Think 与记忆更新。各组共享相同的 Token 上限，禁止使用未来帧选取证据。先在开发集冻结规则。以下 M0–M4 是窗口管理配置，与前面的 E 系列训练组、RMBench 的 M(1) / M(n) 难度分类分开。</p>
 <table><thead><tr><th scope="col">配置</th><th scope="col">当前轮之前保留什么</th><th scope="col">检验目标</th></tr></thead><tbody>
 <tr><td data-col="配置">M0 · 当前轮</td><td data-col="当前轮之前保留什么">不保留历史。</td><td data-col="检验目标">无历史基线。</td></tr>
 <tr><td data-col="配置">M1 · 连续</td><td data-col="当前轮之前保留什么">最近 15 轮。</td><td data-col="检验目标">M1 − M0 测近期交互价值。</td></tr>
 <tr><td data-col="配置">M2 · 均匀</td><td data-col="当前轮之前保留什么">从回合开始到上一轮，等距选最多 15 个历史时刻。</td><td data-col="检验目标">M2 − M1 测扩大时间跨度的收益。</td></tr>
 <tr><td data-col="配置">M3 · 混合</td><td data-col="当前轮之前保留什么">初始参考 1、关键 3、中期等距 4、最近连续 7。重叠时去重并从近到远补齐。</td><td data-col="检验目标">M3 − M2 测保留关键证据是否值得。</td></tr>
-<tr><td data-col="配置">M4 · 按需总结</td><td data-col="当前轮之前保留什么">旧段摘要、参考图、关键帧和最近完整交互。先按 16 轮上限、每次移出 8 轮运行。</td><td data-col="检验目标">M4 − M3 比较两套方案。另固定 M4 的帧与保留区，仅屏蔽摘要，检验文字本身。</td></tr></tbody></table>
+<tr><td data-col="配置">M4 · Think 更新</td><td data-col="当前轮之前保留什么">最新 Memory、参考图、关键帧、运动片段与新增交互。每次 Think 重建，间隔 ≤16。</td><td data-col="检验目标">M4 − M3 比较整套策略。M4_no_summary 保持重建规则，隐藏记忆文本。另在同一记录上固定触发点与帧做离线文字遮蔽。</td></tr></tbody></table>
 
 <p><b>先看哪些轨迹会溢出。</b> 用冻结的示教或参考回放统计决策轮数、关键证据到决策的间隔、首次溢出位置和线索覆盖率。按 ≤16、17–32、33–64、≥65 轮分层。分层依据在比较模型前固定，避免按各策略自身失败早晚分组。每层报样本量，短任务也计入全量成绩。</p>
 <p><b>如何判断值得保留。</b> RMBench 主看 M4 与 M3 的九任务等权成功率差和配对区间，长任务另报。遮挡抓取检查参考图，按键检查累计次数，电池试错检查失败组合，揭盖检查颜色位置。DexJoCo 复查操作保持与夹钳计数。同步比较实际 Token 用量、总结次数和端到端延迟。若只在超长轨迹上受益，按任务预算启用，短任务保留简单窗口。结果待测。</p>
 <ul class="checklist">
 <li><label><input type="checkbox" data-item="mem-profile"><span><b>先统计长度与证据距离</b><small>按套件统计多少回合真正触发压缩，抽查是否把关键图像或执行结果移出。</small></span></label><a href="#multi-rm">任务诊断 ↗</a></li>
-<li><label><input type="checkbox" data-item="mem-boundary"><span><b>验证窗口边界和重复计数</b><small>回放第 16、17、24、25 轮。检查更新区间、缺失证据、回合清空、指令修订和缓存重算。</small></span></label><a href="method.html#rollout">执行接口 ↗</a></li>
+<li><label><input type="checkbox" data-item="mem-boundary"><span><b>验证窗口边界和重复计数</b><small>回放 T6、T7、T21、T22、T23。验证 5→1、15→16→1，改令和延迟回执不重复记账，换回合清空缓存。</small></span></label><a href="method.html#rollout">执行接口 ↗</a></li>
+<li><label><input type="checkbox" data-item="mem-route"><span><b>检查关键帧选择与强制兜底</b><small>记录首选与最终路径。16/16 首选 Action 时仍要更新，首选 Think 时只更新一次。校验失败不能派发动作或重置计数。</small></span></label><a href="experiments.html#mem-eval">触发对照 ↗</a></li>
 <li><label><input type="checkbox" data-item="mem-compare"><span><b>冻结检查点后配对复测五组</b><small>同初态比较 M0–M4，另做 M4 去摘要。保存逐次预测与错误，比较成功率及额外开销。独立记账，不并入前面 E 系列运行数量。</small></span></label><a href="#memory-ablation">对照表 ↗</a></li>
 </ul>
 <div class="kit" id="memory-files"></div>
-<p class="fine">下载的是单个配对初态的空白记录模板，涵盖五组及去摘要对照。按套件、任务、训练种子和初态复制。每次更新的覆盖区间、摘要及证据来源写入单独的轨迹日志。</p>
+<p class="fine">CSV 是单个配对初态的空白模板，含五组、去摘要、定期触发与仅自主触发对照。JSONL 是 25 轮合成索引，不含机器人图像和真实动作。按套件、任务、训练种子和初态复制。每次更新的覆盖区间、摘要及证据来源写入单独的轨迹日志。</p>
 </section>
 <section id="mt-runs"><span class="kicker">交付 · H1　/　06</span><h2>运行清单、验收与下一步</h2>
 
@@ -470,10 +469,11 @@ return direct(instruction, old_summary, anchors, raw, current)</code></pre></det
     }
     add(name + '.csv',label + ' · ' + (rows.length - 1) + ' 次','\uFEFF' + rows.join('\r\n') + '\r\n','text/csv')
   }
-  const memoryCols = 'suite,task,train_seed,scenario_key,eval_seed,checkpoint,reference_turns,turn_bin,token_cap,variant,success,peak_tokens,summary_calls,first_overflow_turn,summary_time_ms,cache_rebuild_ms,action_p95_ms,update_turn_p95_ms,omissions,false_claims,double_counts,trace_path'.split(',')
-  const memoryRows = ['M0','M1','M2','M3','M4','M4_no_summary'].map(variant =>
+  const memoryCols = 'suite,task,train_seed,scenario_key,eval_seed,checkpoint,reference_turns,turn_bin,token_cap,variant,success,peak_tokens,summary_calls,first_overflow_turn,summary_time_ms,cache_rebuild_ms,action_p95_ms,update_turn_p95_ms,omissions,false_claims,double_counts,trace_path,raw_think_at_limit,limit_visits,forced_overrides,keyframe_thinks,budget_thinks,max_gap,rebuilds,failed_updates'.split(',')
+  const memoryRows = ['M0','M1','M2','M3','M4','M4_no_summary','fixed8','fixed16','auto_only'].map(variant =>
     memoryCols.map(key => key === 'variant' ? variant : '').join(','))
   add('memory.csv','记忆实验记录表','\uFEFF' + [memoryCols.join(','),...memoryRows].join('\r\n') + '\r\n','text/csv',document.getElementById('memory-files'))
+  add('think.jsonl','Think 训练索引 · 25 轮',"{\"episode\":\"press_demo\",\"t\":1,\"context\":{\"turn\":\"\u003cturn>1/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":null,\"tail\":[],\"new_history\":[],\"prev_exec_ref\":null,\"obs_ref\":\"obs_1\",\"obs_note\":\"数字卡为左 3、中 2、右 1。\"},\"target\":{\"route\":\"\u003cthink>\",\"think\":\"目标已读出，先操作左键。\",\"memory\":\"目标 3/2/1，已确认 0/0/0，当前对象为左键。\",\"action_ref\":\"demo_1\"},\"audit\":{\"trigger\":\"init\",\"evidence\":[\"obs_1\"],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":2,\"context\":{\"turn\":\"\u003cturn>1/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":1,\"tail\":[1],\"new_history\":[],\"prev_exec_ref\":\"ack_1\",\"obs_ref\":\"obs_2\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_2\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":3,\"context\":{\"turn\":\"\u003cturn>2/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":1,\"tail\":[1],\"new_history\":[2],\"prev_exec_ref\":\"ack_2\",\"obs_ref\":\"obs_3\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_3\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":4,\"context\":{\"turn\":\"\u003cturn>3/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":1,\"tail\":[1],\"new_history\":[2,3],\"prev_exec_ref\":\"ack_3\",\"obs_ref\":\"obs_4\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_4\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":5,\"context\":{\"turn\":\"\u003cturn>4/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":1,\"tail\":[1],\"new_history\":[2,3,4],\"prev_exec_ref\":\"ack_4\",\"obs_ref\":\"obs_5\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_5\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":6,\"context\":{\"turn\":\"\u003cturn>5/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":1,\"tail\":[1],\"new_history\":[2,3,4,5],\"prev_exec_ref\":\"ack_5\",\"obs_ref\":\"obs_6\",\"obs_note\":\"左键下压后已释放，图像确认第一次完整按压。\"},\"target\":{\"route\":\"\u003cthink>\",\"think\":\"左键确认一次，尚需两次。\",\"memory\":\"目标 3/2/1，已确认 1/0/0，当前对象为左键。\",\"action_ref\":\"demo_6\"},\"audit\":{\"trigger\":\"key\",\"evidence\":[\"obs_6\"],\"confirmed_event\":\"L1\"}}\n{\"episode\":\"press_demo\",\"t\":7,\"context\":{\"turn\":\"\u003cturn>1/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[],\"prev_exec_ref\":\"ack_6\",\"obs_ref\":\"obs_7\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_7\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":8,\"context\":{\"turn\":\"\u003cturn>2/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7],\"prev_exec_ref\":\"ack_7\",\"obs_ref\":\"obs_8\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_8\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":9,\"context\":{\"turn\":\"\u003cturn>3/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8],\"prev_exec_ref\":\"ack_8\",\"obs_ref\":\"obs_9\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_9\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":10,\"context\":{\"turn\":\"\u003cturn>4/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9],\"prev_exec_ref\":\"ack_9\",\"obs_ref\":\"obs_10\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_10\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":11,\"context\":{\"turn\":\"\u003cturn>5/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10],\"prev_exec_ref\":\"ack_10\",\"obs_ref\":\"obs_11\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_11\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":12,\"context\":{\"turn\":\"\u003cturn>6/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11],\"prev_exec_ref\":\"ack_11\",\"obs_ref\":\"obs_12\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_12\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":13,\"context\":{\"turn\":\"\u003cturn>7/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12],\"prev_exec_ref\":\"ack_12\",\"obs_ref\":\"obs_13\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_13\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":14,\"context\":{\"turn\":\"\u003cturn>8/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13],\"prev_exec_ref\":\"ack_13\",\"obs_ref\":\"obs_14\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_14\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":15,\"context\":{\"turn\":\"\u003cturn>9/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13,14],\"prev_exec_ref\":\"ack_14\",\"obs_ref\":\"obs_15\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_15\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":16,\"context\":{\"turn\":\"\u003cturn>10/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13,14,15],\"prev_exec_ref\":\"ack_15\",\"obs_ref\":\"obs_16\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_16\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":17,\"context\":{\"turn\":\"\u003cturn>11/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13,14,15,16],\"prev_exec_ref\":\"ack_16\",\"obs_ref\":\"obs_17\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_17\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":18,\"context\":{\"turn\":\"\u003cturn>12/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13,14,15,16,17],\"prev_exec_ref\":\"ack_17\",\"obs_ref\":\"obs_18\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_18\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":19,\"context\":{\"turn\":\"\u003cturn>13/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13,14,15,16,17,18],\"prev_exec_ref\":\"ack_18\",\"obs_ref\":\"obs_19\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_19\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":20,\"context\":{\"turn\":\"\u003cturn>14/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13,14,15,16,17,18,19],\"prev_exec_ref\":\"ack_19\",\"obs_ref\":\"obs_20\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_20\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":21,\"context\":{\"turn\":\"\u003cturn>15/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13,14,15,16,17,18,19,20],\"prev_exec_ref\":\"ack_20\",\"obs_ref\":\"obs_21\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_21\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":22,\"context\":{\"turn\":\"\u003cturn>16/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":6,\"tail\":[5,6],\"new_history\":[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],\"prev_exec_ref\":\"ack_21\",\"obs_ref\":\"obs_22\",\"obs_note\":\"夹爪靠近左键，尚未看到新的完整按压。\"},\"target\":{\"route\":\"\u003cthink>\",\"think\":\"进度保持，等待下一次按压证据。\",\"memory\":\"目标 3/2/1，已确认 1/0/0，当前对象为左键。\",\"action_ref\":\"demo_22\"},\"audit\":{\"trigger\":\"limit\",\"evidence\":[\"obs_22\"],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":23,\"context\":{\"turn\":\"\u003cturn>1/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":22,\"tail\":[21,22],\"new_history\":[],\"prev_exec_ref\":\"ack_22\",\"obs_ref\":\"obs_23\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_23\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":24,\"context\":{\"turn\":\"\u003cturn>2/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":22,\"tail\":[21,22],\"new_history\":[23],\"prev_exec_ref\":\"ack_23\",\"obs_ref\":\"obs_24\",\"obs_note\":\"观察左键与夹爪相对位置。\"},\"target\":{\"route\":\"\u003caction>\",\"think\":null,\"memory\":null,\"action_ref\":\"demo_24\"},\"audit\":{\"trigger\":\"direct\",\"evidence\":[],\"confirmed_event\":null}}\n{\"episode\":\"press_demo\",\"t\":25,\"context\":{\"turn\":\"\u003cturn>3/16\u003c/turn>\",\"instruction\":\"按数字卡要求依次按压按钮\",\"memory_ref\":22,\"tail\":[21,22],\"new_history\":[23,24],\"prev_exec_ref\":\"ack_24\",\"obs_ref\":\"obs_25\",\"obs_note\":\"观察到左键第二次下压并复位。\"},\"target\":{\"route\":\"\u003cthink>\",\"think\":\"左键确认两次，尚需一次。\",\"memory\":\"目标 3/2/1，已确认 2/0/0，当前对象为左键。\",\"action_ref\":\"demo_25\"},\"audit\":{\"trigger\":\"key\",\"evidence\":[\"obs_25\"],\"confirmed_event\":\"L2\"}}\n",'application/x-ndjson',document.getElementById('memory-files'))
   const formal = ['E0','E1','E3','E4-C']
   sheet('pilot','双基准先导', [
     ['DexJoCo1','pilot',["Pinch Tongs", "Pick Bucket", "Bimanual Hanoi"],10],
@@ -509,6 +509,6 @@ return direct(instruction, old_summary, anchors, raw, current)</code></pre></det
 })()
 </script>
 <nav class="pages" aria-label="相邻章节"><a href="experiments.html">← 04　实验设计与消融</a><a href="index.html">返回研究总体设计 ↑</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-23">2026.12.23　/　v0.6.5</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-23">2026.12.23　/　v0.6.6</time></footer>
 </article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
 </body></html>

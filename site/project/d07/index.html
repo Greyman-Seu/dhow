@@ -115,6 +115,7 @@
 
 <section id="overview"><h2><span class="part">00</span>研究总览</h2>
 <div class="summary"><h3>一句话总结</h3><p>让机器人操作模型能够持续理解和利用多样化的上下文信息，在固定模型权重下，通过不同的输入配置和推理方式，适应多样化的操作任务。</p></div>
+<p><a href="todo.html#memory">当前实验 · 查看按键任务如何自主 Think、更新记忆和重新计数 →</a></p>
 <h3 id="questions">核心科学问题</h3>
 <p>如何构建一个统一的机器人操作策略，使其能够有效利用不同长度、不同组成和不同来源的上下文信息，并将其转化为正确的物理操作决策？</p>
 <h3>核心科学假设</h3>
@@ -288,6 +289,7 @@
 <div class="links"><a href="method.html#architecture">模型详细设计 →</a> <a href="method.html#gather">Query 读出代码 →</a></div>
 </section>
 <section id="turns"><h2><span class="part">05</span>多轮交互与工作模板</h2>
+<aside class="note teal"><b>长程记忆 · 关键帧自主 Think，最迟 16/16 更新</b><p>开启记忆时，每轮读 <code>&lt;turn&gt;k/16&lt;/turn&gt;</code>。首轮初始化，模型在进度变化、失败或改令时可主动 Think。距上次更新达到 16 轮时，系统确保刷新。每次 Think 都写入有证据的 Memory，重组上下文后再生成动作，下一轮从 1/16 开始。效果待测。</p><div class="quick"><a href="todo.html#memory">按键示例 →</a><a href="datasets.html#mem-data">轨迹切片 →</a><a href="training.html#mem-train">训练与掩码 →</a><a href="method.html#mem-run">在线推理 →</a><a href="experiments.html#mem-eval">触发对照 →</a></div></aside>
 <h3>5.1 多轮交互序列</h3>
 <p>每一轮可以具有不同的输入组成和输出请求。</p>
 <pre><code>&lt;instruction&gt;取出指定零件并放入盒子&lt;/instruction&gt;
@@ -645,6 +647,6 @@
 </section>
 <nav class="jump" id="chapters" aria-label="详细章节"><a href="method.html"><span class="indexno">01</span><b>模型详细设计</b><span class="arrow">→</span></a><a href="datasets.html"><span class="indexno">02</span><b>数据组织</b><span class="arrow">→</span></a><a href="training.html"><span class="indexno">03</span><b>训练范式</b><span class="arrow">→</span></a><a href="experiments.html"><span class="indexno">04</span><b>实验设计与消融</b><span class="arrow">→</span></a><a href="todo.html"><span class="indexno">05</span><b>TODO List</b><span class="arrow">→</span></a></nav>
 <nav class="pages" aria-label="相邻章节"><a href="../">← 项目记录</a><a href="method.html">01　模型详细设计 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-23">2026.12.23　/　v0.6.1</time></footer>
 </article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
 </body></html>

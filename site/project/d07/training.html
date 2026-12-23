@@ -32,6 +32,7 @@
 </nav></details><article class="ch3">
 <span class="kicker">03　训练范式　/　TRAINING</span>
 <h1>训练范式</h1>
+<div class="quick"><a href="#mem-train">Think 与 Memory 联合训练 ↓</a></div>
 <p class="intro">同一条示教按决策点采样，分别监督语言、连续动作和可选视觉前瞻。主实验保持训练预算可比，配对训练和视频分支各自做独立对照。</p>
 
 <section id="recipe"><span class="kicker">03.1　/　训练路线</span><h2>先固定训练集，再逐项改变策略</h2>
@@ -56,6 +57,7 @@
 <p class="fine">以下均为 D07 建议配方，效果待测。记录实际加载、重置、冻结和更新的参数清单。若语言头缺失，先核查与原基座的兼容性，完成文本自检后再接多任务监督。</p>
 </section>
 <section id="step"><span class="kicker">03.3　/　一次更新</span><h2>先生成动作条件，再分别计算监督</h2>
+<p>以下是基础模板的更新循环。长程记忆分支另见<a href="#mem-train">逐轮路由与 Memory 监督</a>。</p>
 <pre># 伪代码。训练清单与评测清单已隔离
 points = sample_legal_points(train, task_weights, seed)
 inputs, targets = build_causal_views(points, registry)
@@ -73,6 +75,33 @@ clip_grad_norm_(trainable_params, 1.0)
 optimizer.step()
 scheduler.step()
 optimizer.zero_grad(set_to_none=True)</pre><p>离散预测不传梯度。策略前向保留主干与解码器的梯度，语言路径用单独缓存。只在有效目标存在时计算对应项，累积梯度时统一用整个更新批的分母。T1 的策略前缀不含中间字段，T2 用自身预测。<a href="method.html#mask">查看两条路径的注意力掩码</a>。</p>
+<h3 id="mem-train">让模型学会何时 Think、写什么、如何利用记忆</h3>
+<p>记忆分支在原语言层做二选一。每轮输入 <code>&lt;turn&gt;k/16&lt;/turn&gt;</code>，第一枚输出标记在 <code>&lt;action&gt;</code> 和 <code>&lt;think&gt;</code> 中选择。确认两个起始标记各自是单独的词元。这个选择独立于八种工作模板的配置选择，首版只启用直接动作和 Think 后动作两条路径。</p><div class="quick"><a href="todo.html#memory">按键示例 →</a><a href="datasets.html#mem-data">轨迹切片 →</a><a href="method.html#mem-run">在线推理 →</a><a href="experiments.html#mem-eval">触发对照 →</a></div><table><thead><tr><th scope="col">决策点</th><th scope="col">首标记 CE</th><th scope="col">文本与动作监督</th></tr></thead><tbody>
+<tr><td data-col="决策点">稳定移动 · T2–T5</td><td data-col="首标记 CE">&lt;action&gt;</td><td data-col="文本与动作监督">无正文文本。追加 16 个并行 QA，有效动作计算流匹配损失。</td></tr>
+<tr><td data-col="决策点">关键帧 · T6</td><td data-col="首标记 CE">&lt;think&gt;</td><td data-col="文本与动作监督">监督判断和新 Memory。用自身生成的记忆重建动作输入。</td></tr>
+<tr><td data-col="决策点">上限 · T22</td><td data-col="首标记 CE">&lt;think&gt;</td><td data-col="文本与动作监督">保留两个候选计算 CE。即使无新进度也要输出记忆，不能把强制标记提前塞进输入。</td></tr>
+<tr><td data-col="决策点">初始化或预算提前保护</td><td data-col="首标记 CE">初始化监督 Think。仅由运行器私有预算触发时屏蔽选择 CE。</td><td data-col="文本与动作监督">监督可证实的字段。与关键事件或 16/16 重合时，保留其可判定的 Think 标签。</td></tr>
+<tr><td data-col="决策点">证据不足或动作无效</td><td data-col="首标记 CE">可选路由有歧义时屏蔽</td><td data-col="文本与动作监督">各项独立设掩码。终局无动作、明确错误示教或条件缺失时关闭相应动作监督。</td></tr></tbody></table>
+
+<p><b>三个损失各计一次。</b> 首版取 L = Lroute + Ltext + Laction，分别按有效决策点归一。首标记只计选择 CE，正文移位 CE 包含 Think 和 Memory 的生成内容与结束界标。输入、旧记忆、回放片段、轮次、程序追加的动作标记、QA 与 padding 均无正文 CE。Action Head 只读取策略分支的 QA 和状态。固定模板下由程序插入的标记沿用原掩码。</p>
+<h4>建议训练顺序</h4>
+<ol>
+<li><b>先学选择和更新。</b> 在语言分支对连续教师段做移位监督，加入事件正例、相似非事件帧、连续稳定段和到期无变化样本。保留自然频率的开发集，按 k 分桶检查模型是否总等到 16。教师分支可使用旧标注记忆做热身，独立保存缓存。</li>
+<li><b>生成可部署的动作条件。</b> 用冻结快照在训练集按时间回放，禁止读取教师字段。保存预测、模型版本、触发位置和重建前缀索引。随后混入当前模型的自主预测。错误判断也保留，目标按当前可见证据纠正。动作改变物理轨迹时另采分支，不能借用原未来观测。</li>
+<li><b>联合更新。</b> 按训练任务、回合抽连续片段，按视觉展开后的 Token 分桶。分别打包选择、文本和动作视图。每次重建形成新因果块，显式复制可见记忆与最近参考，阻断对淘汰内容的注意力，重置递归与卷积状态。不同样本隔离，重叠副本每个原始端点的权重合计为 1。</li>
+</ol><pre><code># 每个决策点先从相同的可见前缀构造两条路径
+obs, prefix = causal_prefix(predicted_history, turn)
+label = annotate_visible(prefix, turn.k)     # 仅用于监督
+route_loss = ce_two_choices(prefix, label.route, label.valid)
+text_loss = shifted_ce(prefix, label.body, label.text_mask)
+with no_grad():
+    pred = rollout_one_turn(prefix, obs)    # 同部署规则，含兜底
+    action_view = pred.committed_action_prefix
+if action_view is not None and valid_demo(obs, pred):
+    z = gather_action(backbone(action_view), action_view.qa_idx)
+    action_loss = masked_flow(z, obs.state, demo_target, valid_dims)
+advance_with_predictions_and_logged_feedback(pred)</code></pre>
+<p><b>上线前的最小检查。</b> 先用 25 轮索引核对路由，再取带真实图像和动作的小批过拟合。将教师 Think、Memory、未来帧或隐藏计数替换后，固定噪声的当前策略输出应不变。比较逐轮运行和离线重放的 k、前缀 Token、覆盖边界与 QA 索引。另跑两次以上连续更新，分报人工记忆诊断和自主记忆闭环，检查错记是否累积。</p>
 </section>
 <section id="loss">
 <span class="kicker">03.4　/　采样与目标函数</span><h2>每批训练哪些决策点，如何归一化损失</h2>
@@ -143,6 +172,6 @@ optimizer.zero_grad(set_to_none=True)</pre><p>离散预测不传梯度。策略�
 </div></details>
 
 <nav class="pages" aria-label="相邻章节"><a href="datasets.html">← 02　数据组织</a><a href="experiments.html">04　实验设计与消融 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-23">2026.12.23　/　v0.6.1</time></footer>
 </article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
 </body></html>

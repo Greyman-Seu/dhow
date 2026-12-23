@@ -60,7 +60,7 @@
 <span class="kicker">01　模型详细设计　/　MODEL</span>
 <h1>模型详细设计</h1>
 <p class="intro">同一套 Sys1 权重按请求读取历史、图像和物理反馈。语言层生成判断与坐标，两个专用解码器分别生成连续动作和未来视觉特征。</p>
-<div class="quick"><a href="#architecture">架构图</a><a href="#s2-4">四轮示例</a><a href="#routing">模板选择</a><a href="#zoom">轮内裁剪</a><a href="#rollout">推理循环</a><a href="#start">代码下载</a></div>
+<div class="quick"><a href="#architecture">架构图</a><a href="#s2-4">四轮示例</a><a href="#routing">模板选择</a><a href="#zoom">轮内裁剪</a><a href="#rollout">推理循环</a><a href="#mem-run">Think 与重建</a><a href="#start">代码下载</a></div>
 <section id="architecture"><span class="kicker">01.1　/　总体架构</span><h2>共享 VLM，动作与视频分别解码</h2>
 <figure class="d07arch"><a href="d07-method.svg" target="_blank" rel="noopener" aria-label="放大 D07 模型架构图"><img src="d07-method.svg" width="1200" height="1050" alt="已执行动作和反馈与本轮证据组成上下文。Fixed 指定模板，Auto 通过语言层预测。文字与同源裁图追加到本轮，视频与动作各用独立 Query 和解码器。控制回执进入下一轮。"></a>
 <figcaption>橙色回路在本轮追加预测和局部图，蓝色外环把执行结果带到下一轮。绿色虚线表示可选视觉前瞻。<a href="d07-method.svg" target="_blank" rel="noopener">放大查看 ↗</a>　<a href="d07-method.svg" download>下载 SVG ↓</a></figcaption></figure>
@@ -142,6 +142,7 @@ MB         → ["progress", "bbox", "action"]
 BM         → ["bbox", "progress", "action"]</pre><p>独立训练时先分别学习 progress 和 bbox，排除同时包含两项的全部标签及同义表达。冻结后才传入两个新顺序。输出请求给字段名和待定位部位，不能给进度或坐标答案。强制顺序的实验只评价内容与动作，另做自由生成对照检验模型能否自行遵循顺序。运行时拒绝未经登记的字段组合。</p></div></details><p class="fine">首页 T0–T7 是模板表的行号。代码使用 Direct、Precision 等名称，避免和训练章的 T0–T2 训练组混淆。</p>
 </section>
 <section id="routing"><span class="kicker">01.5　/　模板选择</span><h2>谁决定本轮的工作方式？</h2>
+<p><b>先区分两个选择。</b> 以下控制工作模板。记忆协议单独控制何时更新进度，启用时每轮带 <code>&lt;turn&gt;k/16&lt;/turn&gt;</code>，由共享语言层决定是否 Think。<a href="#mem-run">查看 16 轮兜底与重建过程 ↓</a></p>
 <p><strong>主实验使用 Fixed。</strong> 任务到配置的映射在开发集选定后冻结。每轮按外部指定的模板执行也属于 Fixed，单独记录是谁指定、何时切换。Auto 与受限自主选择用于扩展实验。</p><table><thead><tr><th scope="col">模式</th><th scope="col">模型先读到什么</th><th scope="col">模板选择与监督</th></tr></thead><tbody>
 <tr><td data-col="模式">Fixed</td><td data-col="模型先读到什么">指定模板展开后的字段顺序。</td><td data-col="模板选择与监督">跳过选择，<code>mask.route=false</code>。只计算有效字段损失。</td></tr>
 <tr><td data-col="模式">Auto</td><td data-col="模型先读到什么">当前证据及设备能执行的合法集合，隐藏正确模板。</td><td data-col="模板选择与监督">原有语言层从候选模板 Token 中生成首个 Token，查表展开，再执行字段。</td></tr>
@@ -291,6 +292,59 @@ if (target != -100).any():
 <p>H3 联合留出测试使用新布局，同时提供历史和标签特写，撤掉两条文字提示。模型仍经相同的 Action Query 输出连续动作。评测器依据实际开合记录判分，模型看不到计数器。<a href="datasets.html#evidence">查看三个测试分支 →</a></p><div class="quick"><a href="training.html#pairs">成对训练</a><a href="training.html#loss">损失与采样</a><a href="datasets.html#split">划分与泄漏检查</a></div>
 </section>
 <section id="rollout"><span class="kicker">01.11　/　在线执行</span><h2>从一次决策到下一次控制回执</h2>
+<h3 id="mem-run">每轮先读 k，再决定是否刷新记忆</h3>
+<p>启用长程记忆时，在观察与动作之间执行以下流程。使用共享 VLM、原语言层和现有 Action Head。运行器只负责计数、预算、验证和兜底。模型从可见证据自主识别关键时刻，无需在线关键帧真值或新增分类头。</p><div class="quick"><a href="todo.html#memory">按键示例 →</a><a href="datasets.html#mem-data">轨迹切片 →</a><a href="training.html#mem-train">训练与掩码 →</a><a href="experiments.html#mem-eval">触发对照 →</a></div>
+<h4>第一步　固定当前快照，选择本轮路径</h4>
+<p>以一次有效策略决策为一轮。t 从 1 开始，last 为上次成功写入 Memory 的决策号，初始为 0。把 <code>&lt;turn&gt;k/16&lt;/turn&gt;</code> 放在本轮观测块前，k = t − last。计数沿真实决策时钟前进，追加相机、同帧裁图、解码子步骤、等待回执和失败重试都不增加 k。最新指令和回执先按截止时间对齐。</p>
+<pre><code># 伪代码。每个 episode 独立保存 last、mem、证据和缓存
+t, last, mem = 1, 0, None
+log, tail, anchors = empty_episode()  # 日志按决策号索引
+while active():
+    obs = freeze_after_ack()                 # 只回填已确认执行的部分
+    k = t - last
+    assert 1 &lt;= k &lt;= 16
+    marker = f"&lt;turn&gt;{k}/16&lt;/turn&gt;"
+    x = pack(mem, tail, log[last+1:t], marker, obs)
+    x, pressure = fit_with_reserve(x)         # 为更新文字、QA 和下一轮留量
+    if not fits(x):
+        pause_without_dispatch()
+        break
+    raw = peek_first(x, allowed=["&lt;think&gt;", "&lt;action&gt;"])
+    force = (t == 1 or k == 16 or pressure)
+    refresh = force or raw == "&lt;think&gt;"
+    log_route(t, k, raw, force, refresh)
+    if refresh:
+        thought, draft = generate_update(x, start="&lt;think&gt;")
+        if not validate(draft, mem, obs.cutoff):
+            retry_same_turn_or_stop()        # 不改 last，不发动作
+            continue
+        nxt = compact(draft, anchors, recent=2, current=obs,
+                      marker=marker, exclude_current_from_tail=True)
+        if not fits_action(nxt) or not fresh(obs):
+            retry_same_turn_or_stop()
+            continue
+        clear_kv_conv_recurrent_and_positions()
+        ctx = prefill(nxt)
+        mem, last = commit(draft, t, obs.cutoff)
+    else:
+        ctx = continue_with_selected_action(x)
+    plan = decode_once(ctx, qa=16, state=obs.state)
+    submit_once_if_valid(plan[:4], obs, key=(episode_id, t))
+    log, tail, anchors = record(log, last, t, obs, plan, ctx)
+    t += 1</code></pre>
+<p class="fine">每回合从空历史、空缓存和空锚点开始。首选只读 logits，先确定路径再提交标记。兜底改写时不能把被拒绝的 Action 标记留在 KV 或递归状态里。上例省略设备异常分支。tail 固定取截至 last 的最近两轮，新增段为 last+1 到 t−1，二者不重复。重试沿用同一决策号和截止快照，超时或快照失效就停止派发，重新观测后开启有效决策。发出结果未知时先按请求 ID 查回执，禁止重复下发。</p>
+<h4>第二步　用证据更新 Memory</h4>
+<p>令上次截止为 c，当前截止为 d。读入旧状态及 (c, d] 内新到达的信息，包括上轮执行回执、环境变化和新指令。早先发生但尚未确认的事件以 pending 保留，收到可靠证据后转为 confirmed。同一事件只处理一次，指令修订更新目标版本，冲突时根据可见证据更正或标记未知。新判断和下一步计划写入 Think，记忆只写可核对的状态。</p>
+<p>校验格式、长度、回合与指令版本、覆盖截止、事件引用及计数增量。成功后即使内容不变也写新版本。解析失败保留旧版，限次重试，仍失败则暂停。事件 ID 和截止由运行器管理，环境判分、未来动作、未执行尾段不能填进记忆。16/16 同时遇到关键帧只更新一次。</p>
+<h4>第三步　先重组，再读动作</h4>
+<pre><code>T6 选择输入   指令 · M1 · 参考图 · 运动参考 · T2…T5 · &lt;turn&gt;5/16&lt;/turn&gt; · O6
+T6 模型生成   &lt;think&gt;确认首次按压&lt;/think&gt; &lt;memory&gt;已完成 1/0/0&lt;/memory&gt;
+T6 动作输入   指令 · M6 · 参考图 · 去重关键帧 · T4/T5 · &lt;turn&gt;5/16&lt;/turn&gt; · O6 · QA
+T7 选择输入   指令 · M6 · 参考图 · 去重关键帧 · T5/T6 · &lt;turn&gt;1/16&lt;/turn&gt; · 回执6 · O7</code></pre>
+<p>首版动作条件只带新 Memory，不重复拼回旧 Think 全文。先前的运动片段只供连续控制，不能作为新进度。当前观测只出现一次，直接路径复用已选动作起始标记，重建路径由程序补一次，均只插一组 QA。T6 的动作在提交 M6 后才生成，回执只能进入 T7 或更晚。</p>
+<p>建议保留最初参考和最多两张历史关键帧，优先最近两轮运动片段，按源图与时间去重。先计算视觉展开、分隔符、正文上限和动作 Query 的预算。去除重复帧和非必要特写后仍无法安全容纳下一轮时，提前触发更新。若连本轮必要证据都放不下，暂停，不能静默截掉关键事件。</p>
+<p><b>缓存策略。</b> 直接路径只增量追加完全一致的前缀。每次 Think 改写前缀后，训练回放与部署均清空完整注意力 KV、Gated DeltaNet 递归状态、因果卷积状态和位置游标，按重组后的顺序重新 Prefill。不要把新前缀重复写入旧递归状态。跨重建持续保留 GDN 仅作单独消融。</p>
+<h3>基础模板的执行循环</h3>
 <p>建议先做同步闭环。运行器从确认回执和最新观测构造本轮快照，先确定合法请求，再调用模型。下列为部署伪代码，省略设备驱动和异常日志实现。</p><pre class="wide07" tabindex="0">log, cache, pending = reset_episode()
 while not done():
     obs, ack, pending = poll_until_cutoff(pending)
@@ -372,6 +426,6 @@ PASS | symbolic only | turns=4 CE=3 QA=3x16 QV=1x8 | earlier ACK=3</pre>
 </div></details>
 
 <nav class="pages" aria-label="相邻章节"><a href="index.html">← 00　研究总体设计</a><a href="datasets.html">02　数据组织 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.7</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-23">2026.12.23　/　v0.7.1</time></footer>
 </article></div></main><script src="../nav.js"></script><script src="d07.js?v=6"></script>
 </body></html>

@@ -101,7 +101,7 @@
 <a class="sub" href="#pair-data">配对记录与组批</a>
 <div class="group">交互与推理</div>
 <a class="sub" href="#turns">多轮交互示例</a>
-<a class="sub" href="#s3-4">事件与推理标注</a>
+<a class="sub" href="#s3-4">关键帧与记忆样本</a>
 <a class="sub" href="#s3-3">历史采样</a>
 <a class="sub" href="#signals">力触觉触发</a>
 <a class="sub" href="#zoom">主动裁剪 · 扩展</a>
@@ -122,7 +122,7 @@
 <span class="kicker">02　数据组织　/　DATA</span>
 <h1>数据组织</h1>
 <p class="intro">同一信息换一种表达，模型应当保持正确决策。决定任务结果的线索改变时，模型又要能及时改变动作。D07 以完整轨迹划分数据，按决策点构造可比较的上下文，再把多个决策点串成因果序列。</p>
-<div class="quick"><a href="#evidence">夹钳计数示例</a><a href="#views">一条示教多种输入</a><a href="#bread-tongs">面包夹真机案例</a><a href="#pair-data">配对数据与代码</a><a href="#data">四轮 JSONL</a><a href="#kit">工具与下载</a></div>
+<div class="quick"><a href="#mem-data">Think 与记忆样本</a><a href="#evidence">夹钳计数示例</a><a href="#views">一条示教多种输入</a><a href="#bread-tongs">面包夹真机案例</a><a href="#pair-data">配对数据与代码</a><a href="#data">四轮 JSONL</a><a href="#kit">工具与下载</a></div>
 <section id="evidence"><span class="kicker">02.1　/　上下文利用</span><h2>夹钳现在张开，下一步还要夹吗？</h2>
 
 <p>要求夹钳恰好闭合指定次数。三个分支的当前画面和关节状态一致，历史视频记录此前的开合过程，标签特写给出目标次数。切换下方条件，观察哪条证据改变了正确决策。</p>
@@ -1875,6 +1875,7 @@ check(views, pairs)</pre></details>
 </section>
 <section id="s3-4">
 <span class="kicker">02.12　/　标注</span><h2>哪些轮次值得推理？</h2>
+<p><a href="#mem-data">直接查看每轮计数、关键帧标签与 25 轮索引 ↓</a></p>
 <p>先从夹爪开合、关节变化和物体位移提出候选分段，再用多视角核验。A2 图 7a 的 12–48 帧用于离线分段。D07 给每个事件记录“首次可确认时刻”。例如夹爪已合上但物体还没随手移动，进度只能写“抓取未确认”。未来片段可辅助制作监督标签，不能提前更新历史事实。<sup><a href="datasets.html#ref16">[16]</a><a href="datasets.html#ref23">[23]</a></sup></p>
 <table><thead><tr><th scope="col">事件线索</th><th scope="col">候选输出</th><th scope="col">标注依据</th></tr></thead><tbody>
 <tr><td data-col="事件线索">新指令、改令或子任务切换</td><td data-col="候选输出">Task 或 Precision</td><td data-col="标注依据">先核对生效指令和已完成步骤。还需定位时增加 BBox。</td></tr>
@@ -1885,6 +1886,87 @@ check(views, pairs)</pre></details>
 <tr><td data-col="事件线索">持续接近、稳定搬运</td><td data-col="候选输出">Direct</td><td data-col="标注依据">保留无额外推理的常规轮次，包括收到正常接触读数的样本。</td></tr>
 </tbody></table>
 <p>事件仅用于提出候选。标注者或教师模型复核本轮可见前缀，保存证据来源、首次确认时间和有效掩码。即使任务相同，不同轮也可以选不同模板。无法区分多个等价选择时保留指定模板训练，跳过唯一模板标签。</p>
+<h3 id="mem-data">从连续示教构造 Think 与 Memory 训练样本</h3>
+<p>同一条按键轨迹先后回答三个问题。<b>此刻值得停下来判断吗？哪些进度有证据？重读更新后的上下文，该执行什么动作？</b> 下列协议用于 D07 的记忆分支 M4。普通模板数据继续按原清单生成。</p><div class="quick"><a href="todo.html#memory">按键示例 →</a><a href="training.html#mem-train">训练与掩码 →</a><a href="method.html#mem-run">在线推理 →</a><a href="experiments.html#mem-eval">触发对照 →</a></div>
+<ol>
+<li><b>先切分，再对时。</b> 按源回合及关联组划分训练、开发和测试。按真实决策时钟整理图像、指令版本、状态、上轮已执行段和反馈。每条记录保存采集时间、到达时间和本轮截止时间。只接受两种时间都不晚于截止的证据。无回执的离线命令写作 command，缺失执行填 unknown。</li>
+<li><b>找出首次可判断的帧。</b> 用夹爪开合、目标随动、按钮下压再释放、错抓后物体仍在原位和指令修订提出候选。标注者仅看候选帧及之前的可见信息，复核物体、状态变化和证据帧号。连续重复画面合为同一事件。夹爪闭合但物体未随动，先标“未确认”。</li>
+<li><b>生成选择标签。</b> 首轮初始化。其余每轮先按上次更新计算 <code>&lt;turn&gt;k/16&lt;/turn&gt;</code>，再标注当前选择。任务切换、失败、进度首次确认等明确事件标 Think。保留大量稳定搬运、接近、重复观测作为 Action 负例。证据模糊时屏蔽可选路由损失。即使没有事件，16/16 也标 Think，同轮多种原因合并为一次。</li>
+<li><b>生成双文本目标。</b> Think 描述本轮判断和下一目标。Memory 生成一份可独立读回的最新状态，建议 64–128 Token。教师读取上次记忆与新增证据，写目标版本、已确认进度、物体状态、失败与待确认事项。避免复制过时判断。若无变化，保持事实并推进覆盖截止。由程序保存版本、证据引用和事件 ID。</li>
+<li><b>按更新点打包。</b> 在 Think 轮结束本段，同轮只产生一个动作端点。下段从下一轮开始，输入上次预测 Memory 和去重的运动片段。每段至多 16 个新增决策，段末为终局时允许没有 Think 或动作。短回合正常结束，不为凑长度补造标签。</li>
+</ol>
+<h4>按键轨迹 · 25 轮如何切成四段</h4>
+<table><thead><tr><th scope="col">新增决策</th><th scope="col">进入本段的记忆</th><th scope="col">段末目标</th></tr></thead><tbody>
+<tr><td data-col="新增决策">T1 · 1/16</td><td data-col="进入本段的记忆">空，给数字卡</td><td data-col="段末目标">初始化 M1，目标 3/2/1，已确认 0/0/0。</td></tr>
+<tr><td data-col="新增决策">T2–T6 · 1→5</td><td data-col="进入本段的记忆">M1</td><td data-col="段末目标">T6 首次看到左键完整下压并释放。事件 L1 只加一次，得到 M6 = 1/0/0。</td></tr>
+<tr><td data-col="新增决策">T7–T22 · 1→16</td><td data-col="进入本段的记忆">M6，另保留 T5、T6 作运动参考</td><td data-col="段末目标">没有新增确认。T22 监督 Think，M22 仍为 1/0/0。</td></tr>
+<tr><td data-col="新增决策">T23–T25 · 1→3</td><td data-col="进入本段的记忆">M22，另保留 T21、T22</td><td data-col="段末目标">T25 出现独立事件 L2，M25 = 2/0/0。</td></tr></tbody></table>
+
+<h4>训练索引 · T6 与 T7 的交界</h4><details class="fold07"><summary>展开两条相邻记录，核对输入、目标和审计字段</summary><pre><code>{
+  "episode": "press_demo",
+  "t": 6,
+  "context": {
+    "turn": "&lt;turn&gt;5/16&lt;/turn&gt;",
+    "instruction": "按数字卡要求依次按压按钮",
+    "memory_ref": 1,
+    "tail": [
+      1
+    ],
+    "new_history": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "prev_exec_ref": "ack_5",
+    "obs_ref": "obs_6",
+    "obs_note": "左键下压后已释放，图像确认第一次完整按压。"
+  },
+  "target": {
+    "route": "&lt;think&gt;",
+    "think": "左键确认一次，尚需两次。",
+    "memory": "目标 3/2/1，已确认 1/0/0，当前对象为左键。",
+    "action_ref": "demo_6"
+  },
+  "audit": {
+    "trigger": "key",
+    "evidence": [
+      "obs_6"
+    ],
+    "confirmed_event": "L1"
+  }
+}
+{
+  "episode": "press_demo",
+  "t": 7,
+  "context": {
+    "turn": "&lt;turn&gt;1/16&lt;/turn&gt;",
+    "instruction": "按数字卡要求依次按压按钮",
+    "memory_ref": 6,
+    "tail": [
+      5,
+      6
+    ],
+    "new_history": [],
+    "prev_exec_ref": "ack_6",
+    "obs_ref": "obs_7",
+    "obs_note": "观察左键与夹爪相对位置。"
+  },
+  "target": {
+    "route": "&lt;action&gt;",
+    "think": null,
+    "memory": null,
+    "action_ref": "demo_7"
+  },
+  "audit": {
+    "trigger": "direct",
+    "evidence": [],
+    "confirmed_event": null
+  }
+}</code></pre></details>
+<p><a href="todo.html#memory-files">下载完整 JSONL</a>。每行一个决策点，页面只将其中两行展开。<code>context</code> 是取数索引，<code>memory_ref</code> 指向同回合模型生成的快照。<code>tail</code> 与 <code>new_history</code> 分别指向已总结的运动参考和未总结的新增交互。T7 的 <code>ack_6</code> 属于新证据。<code>obs_note</code> 是示例图像的人工说明，禁止送给策略。丢弃索引元数据，仅序列化授权内容。</p>
+<p><code>target</code> 存离散选择、两段文本和连续动作目标引用。<code>audit</code> 只用于抽查时间与去重，不能作为策略输入。示例中的 <code>obs_*</code>、<code>ack_*</code>、<code>demo_*</code> 是占位引用。接入真实数据时解析为观测、已执行片段和独立的未来动作监督数组。全局轮号、触发原因、隐藏计数、未来帧和目标引用均不进提示词。</p>
+<p><b>切片回放有两条时间线。</b> 标签清单按教师确认点建立。自主回填时从回合起点或同版本下的真实预测快照恢复，按实际提交点重算 k、记忆和分段。若 T6 模型漏判，就不能在 T7 填入教师 M6 或直接写 1/16。依据实际前缀重新标注未处理事件，超预算或证据缺失的字段关掉对应监督。</p>
 <h3>文字与坐标监督</h3><ul>
 <li><b>Task Reasoning。</b>标注当前生效目标、已确认进度和下一子目标。夹钳示例可写“已完成两次，目标三次，还差一次”。交互历史中的进度来自模型此前的实际预测，计数器只作判分或监督。</li>
 <li><b>Motion Reasoning。</b>以近期示教的接触位置、方向、抓取方式为监督，记录坐标系和停止条件。T07 可标“沿台面向右推到露边，再捏住卡边”。检测失败时标出下一次修正意图。多解情形记录允许的等价描述。<sup><a href="datasets.html#ref32">[32]</a></sup></li>
@@ -2064,7 +2146,7 @@ eval/{run_id}/                 # 部署预测、逐次评分、失败原因及�
 </div></details>
 
 <nav class="pages" aria-label="相邻章节"><a href="method.html">← 01　模型详细设计</a><a href="training.html">03　训练范式 →</a></nav>
-<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-22">2026.12.22　/　v0.6.2</time></footer>
+<footer class="foot"><span>SAGEVLA-D07　/　RESEARCH</span><time datetime="2026-12-23">2026.12.23　/　v0.6.3</time></footer>
 </article></div></main><script>
 (() => {
   const box = document.getElementById('bread-tongs')
