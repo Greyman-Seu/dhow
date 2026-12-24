@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="d05.css?v=1">
-<link rel="stylesheet" href="papers/reading.css">
+<link rel="stylesheet" href="papers/reading.css?v=2">
 <script defer src="../nav.js"></script>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -68,14 +68,25 @@
 <p>按<a href="https://github.com/ora-omni/ora-omni.github.io/blob/32419e445e60086803f755628fd5ab033fa4a270/gallery/index.json">官方演示标签</a>，<code>bread-tongs</code> 的任务、物体与组合均已见。<code>math-tongs</code> 是已见物体上的未见任务和组合。<code>conveyor-sort</code> 三项均未见。成功片段能说明个例，无法估计通用零样本成功率。</p>
 <p>把面包夹测试分成未见夹具、未见物块、未见指令与目标盘组合，分别统计选对目标与夹持成功。再比较固定长度受力历史和按需保留首次接触、滑移、换指记录的变长上下文。统一推理预算，观察是否改善换指后的恢复。</p>
 <h2 id="hand-prior">手部动作先验</h2>
-<p>换指时，中指接稳了，食指就可以松开。如果中指打滑，同一段起手动作可能需要延长支撑。给定相似的动作历史，触觉还能让 Hand System 0 多做出哪些正确判断？</p>
-<p>这 10 篇论文均在 2025 年 6 月后首次提交 arXiv，按研究问题分组。先读 <a href="#p261014372">DexFLEX</a> 和 <a href="#p260918174">TacBPM</a>，看上层指令如何引导已有动作先验。再用 <a href="#p260706323">LAMP</a> 和 <a href="#p261230207">PWAM</a> 设计无触觉对照，最后对照 <a href="#p260701067">TTP</a> 与 <a href="#p261028814">T-WLA</a>，分开检验实时触觉输入和未来触觉监督。工具操作与触点布局可对照 <a href="#p250923075">CATFA</a> 和 <a href="#p250814441">FBI</a>。</p>
-<p class="note"><strong>与 D05 的关系。</strong> DexFLEX 已经将动作先验、接触后果预测和上层指令结合起来。D05 要进一步验证的是，能否只用仿真专家和真机遥操中的手部片段，学到跨技能的动作先验，并在接入不同上层策略后减少下游示教量。下列数值仅在各篇论文内部比较。</p>
-<nav class="reading-index" aria-label="手部动作先验论文速查">
-<div><strong>动作先验</strong><span><a href="#p261014372">DexFLEX</a><a href="#p260918174">TacBPM</a><a href="#p260706323">LAMP</a></span></div>
-<div><strong>数据与监督</strong><span><a href="#p260611767">Blind Dexterous Grasping</a><a href="#p260701067">TTP</a><a href="#p260920649">DexTouch-WM</a></span></div>
-<div><strong>接入与验证</strong><span><a href="#p261028814">T-WLA</a><a href="#p261230207">PWAM</a><a href="#p250923075">CATFA</a><a href="#p250814441">FBI</a></span></div>
-</nav>
+<table class="reading-index">
+<caption>10 篇论文 · 2025 年 6 月后首次提交 arXiv</caption>
+<thead><tr><th scope="col">研究问题</th><th scope="col">论文与核心思路</th><th scope="col">D05 验证方案</th></tr></thead><tbody>
+<tr><td data-col="研究问题">上层如何引导动作？</td>
+<td data-col="论文与核心思路"><a href="#p261014372">DexFLEX</a>　预测接触后果，筛选候选动作<br><a href="#p260918174">TacBPM</a>　在动作先验上学习潜空间残差</td>
+<td data-col="D05 验证方案">固定手部先验，更换上层策略，比较新任务达到相同成功率所需的示教量。</td></tr>
+<tr><td data-col="研究问题">触觉补充了什么？</td>
+<td data-col="论文与核心思路"><a href="#p260706323">LAMP</a>　从历史指令学习运动规律<br><a href="#p261230207">PWAM</a>　用关节反馈推断接触</td>
+<td data-col="D05 验证方案">让中指接稳或打滑，保持此前指令相同。看加入触觉后，食指能否在打滑时推迟卸力。</td></tr>
+<tr><td data-col="研究问题">仿真与真机如何对齐？</td>
+<td data-col="论文与核心思路"><a href="#p260611767">Blind Dexterous Grasping</a>　校准仿真触觉<br><a href="#p260920649">DexTouch-WM</a>　对齐不同手的动作与触觉</td>
+<td data-col="D05 验证方案">混合仿真专家和真机遥操的手部片段，留出一种技能，检验换指经验能否迁移。</td></tr>
+<tr><td data-col="研究问题">预测和实测各有何用？</td>
+<td data-col="论文与核心思路"><a href="#p260701067">TTP</a>　用未来触觉监督动作学习<br><a href="#p261028814">T-WLA</a>　用实时触觉修正剩余动作</td>
+<td data-col="D05 验证方案">分别开关未来触觉损失和实时触觉输入，比较离线动作误差与闭环扰动恢复率。</td></tr>
+<tr><td data-col="研究问题">工具操作要测什么？</td>
+<td data-col="论文与核心思路"><a href="#p250923075">CATFA</a>　结合触觉和电机力矩控制开合<br><a href="#p250814441">FBI</a>　比较触点覆盖与力值精度</td>
+<td data-col="D05 验证方案">固定触点布局，比较接触标志、力幅值和三轴力。记录夹柄滑移和最大开口。</td></tr>
+</tbody></table>
 <section class="paper brief" id="p261014372">
 <div class="ref"><span class="indexno">13　/　从候选动作到上层指令　·　2026.10.09</span><a href="https://arxiv.org/abs/2610.14372" title="DexFLEX: Contact-Aware Foundation Controller for Command-Guided Dexterity">arXiv 2610.14372 ↗</a></div>
 <h3><a href="papers/dexflex.html">DexFLEX</a></h3>
