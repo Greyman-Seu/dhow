@@ -21,7 +21,7 @@
 <a class="sub" href="#data">3.1　数据接口</a>
 <a class="sub" href="#simulation">3.2　仿真与采样</a>
 <a class="sub" href="#training">3.3　参考与监督</a>
-<a class="sub" href="#pretrain">3.4　预训练消融</a>
+<a class="sub" href="#pretrain">3.4　手部动作先验</a>
 <a href="experiments.html">04　下游任务与消融</a>
 <div class="group">文献与实现</div><a href="papers.html">05　相关工作</a>
 <a href="code.html">06　参考代码</a>
@@ -56,17 +56,42 @@ f_tip = tactile.unflatten(-1, (2, 5, 6))[..., :3]</code></pre>
 x_tau  = (1 - tau) * y + tau * noise
 target = noise - y</code></pre>
 <p class="fine">参考必须在决策时已知。禁止从未来示教命令低通滤波得到输入参考。若需要利用近期指令，须与实际部署的指令缓存和时间戳一致。<a href="code.html#contact">查看数据切片与参考构造代码 →</a></p>
-<h2 id="pretrain">预训练消融</h2>
-<table><thead><tr><th scope="col">组别</th><th scope="col">初始化</th><th scope="col">回答的问题</th></tr></thead><tbody><tr><td data-col="组别">P0</td><td data-col="初始化">保留相同 D0 初始化，新增手部分支随机初始化。</td><td data-col="回答的问题">仅靠下游示教的起点。</td></tr><tr><td data-col="组别">P1</td><td data-col="初始化">只用 SharpaDex 的动作和指尖力。</td><td data-col="回答的问题">真实接触经验带来多少收益？</td></tr><tr><td data-col="组别">P2</td><td data-col="初始化">只用仿真轨迹。</td><td data-col="回答的问题">随机外载和换指经验能否迁移？</td></tr><tr><td data-col="组别">P3</td><td data-col="初始化">每批按有效接触窗口 1:1 混合两域，作为起始配比。</td><td data-col="回答的问题">相同预训练步数下，仿真能否补充真实数据？</td></tr><tr><td data-col="组别">P4</td><td data-col="初始化">复用 P3 数据、时间窗和动作，预训练时屏蔽指尖力。下游恢复指尖力。</td><td data-col="回答的问题">增益来自更多动作，还是预训练阶段已学到力与动作的关系？</td></tr><tr><td data-col="组别">P5</td><td data-col="初始化">只从 P3 迁移手部输出 MLP，其余新增手部模块按 P0 初始化。</td><td data-col="回答的问题">只预训练最后一层输出模块够不够？</td></tr></tbody></table>
-<p>P1 至 P4 固定预训练更新次数、批量、轨迹窗和优化器。P0 不做这段预训练，另记总训练成本。P5 复用 P3 权重。比较预训练来源时，下游统一使用腕力和指尖力（FT）。比较反馈互补性时，固定同一份 P3 初始化，再按 <a href="experiments.html#matrix">Baseline、F、T、FT 四组</a>分别微调，避免把初始化的差异计入力触融合收益。</p>
-<p><strong>防止任务重合。</strong> 再做一版剔除相近任务的预训练。杯子类检查 <code>nest_cups</code> 和 <code>reorient_cup_upright</code>，旋拧类检查 <code>rotate_bottle_cap</code>、<code>tighten_bottle_cap</code> 和 <code>unscrew_bottle_cap</code>，擦拭类检查 <code>clean_plate_with_eraser</code>。相同技能、不同道具和跨技能迁移分开报告。</p>
-<p><strong>检验仿真中的力是否有用。</strong> 在 P3 的仿真子批次中，将相同技能、相近接触阶段与姿态的不同轨迹交换整段指尖力历史，保留真实数据、命令、掩码和训练步数。对比正确配对与错配，另以仿真指力置空为对照，避免把错误信号带来的干扰当成预训练增益。</p>
-<p>先在一项手内操作和一项工具操作上比较 P0、P1、P2、P3。每任务先采 20 条示教，5 条子集用于观察低数据表现。确认趋势后扩展至 50 条，加入 P4、P5，报告相同测试条件下的成功率曲线和达到既定成功率所需示教量。</p>
-<details class="more"><summary>示例时间轴　·　同一次修正能看见什么？</summary>
-<p>假设上层在 0 ms 观测，85 ms 返回参考。下层在 110 ms 决策，要执行 140 ms 的目标。此时参考年龄是 110 ms，目标相对当前还差 30 ms。下一轮计划若在 125 ms 才返回，本次不能使用。</p>
-<p>下层用 110 ms 前已到达的最新指力、腕力及历史，查询旧参考在 140 ms 的关节角。训练标签取该时刻示教命令与旧参考之差。参考过期或传感器失效时，记录失效并交给既有保护逻辑处理。</p></details>
+<h2 id="pretrain">从下一步动作预测学习手部先验</h2>
+<p>转动方块时，拇指还在推，食指开始卸力，中指刚接住方块。仅凭这段历史，能否预判下一次换指？我们希望 Hand System 0 从这样的片段中学到可复用的“肌肉记忆”。</p>
+<p><strong>两次缩小动作解空间。</strong> 预训练时，历史动作给出运动趋势和多指协同的线索，历史触觉反映接触和载荷如何变化。我们希望模型将概率集中到几种合理的后续动作上，保留继续转动、减速握稳等不同选择。后训练时，System 1 再根据视觉和语言提供任务意图，进一步缩小选择范围。整个过程保留完整的关节动作维度。</p>
+
+<h3>预训练样本与预测目标</h3>
+<p>仿真中分别训练转笔、手内转方块等专家策略，采集连续交互轨迹。真机遥操数据只抽取手部片段。按时间戳对齐已下发的关节指令和实测指尖力，切成相同物理时长的窗口，用配对样本做监督式预训练。第一阶段无需图像、语言、任务标签或 System 1 预测。</p>
+<p>记历史为 <var>H</var>，包含决策前已下发的动作和截至当前可见的触觉。<var>A</var>⁺ 是下一段关节指令，<var>T</var>⁺ 是执行这段指令后各指的力序列。实测关节角单独记录，用于本体反馈对照。</p>
+<p class="note"><strong>下一步动作预测（Next-Action Prediction）</strong><br>
+<code>p(A⁺, T⁺ | H) = p(A⁺ | H) · p(T⁺ | H, A⁺)</code></p>
+<ul>
+<li><strong>手部动作先验。</strong> 动作分支只看历史，预测未来的动作片段。按上一节的参考形式训练时，可相对当前手型预测关节变化，再还原为完整指令。</li>
+<li><strong>接触动力学。</strong> 触觉分支根据历史和候选动作预测各指受力的变化。训练时可将示教指令提供给这个分支，动作分支不能读到未来指令或触觉。</li>
+</ul>
+
+<h3>同一次换指，两种工作方式</h3>
+<p><strong>System 0 独立运行。</strong> 中指受力上升、食指受力下降时，模型可以预测中指接力、食指抬起换位的动作，以及食指重新接触时的受力变化。它也可以给逐渐握稳的动作分配概率。单看手部历史，无法知道用户希望哪一面朝上。</p>
+<p><strong>接入 System 1。</strong> 保持这段手部历史不变。相机看到红面朝上、蓝面朝侧面。收到“把蓝面转到上面”时，上层给出继续旋转的参考。收到“保持红面朝上”时，上层引导手指减速握稳。两种情况下，System 0 都要根据最新指尖力调整食指卸力的时机。</p>
+
+<h3>模型真的用到了触觉吗？</h3>
+<p class="note"><strong>风险在于只靠动作历史走捷径。</strong> 连续遥操指令通常很平滑。复制上一帧，或沿最近的速度外推，就可能在大量平稳片段上取得很低的动作误差。如果操作员没有获得触觉回传，指尖力虽与动作同步记录，示教里也可能缺少针对细微滑动的快速纠正。即使模型能预测未来触觉，动作分支仍可能忽略触觉输入。</p>
+<p>最有区分度的样本是<strong>起手动作相近，接触结果不同</strong>。例如同样准备抬起食指，一次中指已经接稳，另一次方块在中指下滑。此时要看模型能否根据触觉推迟卸力、转移支撑，并在接稳后恢复换指。</p>
+<table>
+<thead><tr><th scope="col">消融</th><th scope="col">怎么比较</th><th scope="col">重点观察</th></tr></thead>
+<tbody>
+<tr><td data-col="消融">动作外推</td><td data-col="怎么比较">加入复制末帧、恒速外推和仅用动作历史训练的模型，与动作加触觉模型比较。</td><td data-col="重点观察">接触突变后，预测是否及时偏离原有运动趋势？</td></tr>
+<tr><td data-col="消融">历史长度与模态</td><td data-col="怎么比较">分别用单帧、100 ms、500 ms、1 s、2 s 历史。每档对比本体、本体加动作、本体加触觉、三者齐全，并保留动作与动作加触觉两组。</td><td data-col="重点观察">固定其他输入，加触觉的收益是否随历史长度变化？</td></tr>
+<tr><td data-col="消融">触觉时序与配对</td><td data-col="怎么比较">对同一模型分别输入同步触觉、延迟触觉、缺失标记和错配触觉。错配时在同技能、相近手型与阶段的不同回合间交换整段力历史。</td><td data-col="重点观察">比较正确配对与无触觉重训组。仅错配后退化，也可能源于异常输入。</td></tr>
+<tr><td data-col="消融">历史遮挡与预测跨度</td><td data-col="怎么比较">训练时分别随机遮挡近期动作或实测关节历史，再单独改变未来动作片段长度。</td><td data-col="重点观察">在输入完整的测试集上，削弱短时外推后能否改善换指和纠偏？</td></tr>
+<tr><td data-col="消融">未来触觉监督</td><td data-col="怎么比较">保留相同触觉输入，分别开启和关闭未来指尖力预测损失。</td><td data-col="重点观察">辅助监督能否改善动作预测、闭环恢复和少样本迁移？</td></tr>
+<tr><td data-col="消融">接触事件采样</td><td data-col="怎么比较">均匀采样对比提高初触、滑动、换指和释放片段占比。仿真从同一状态分支，分别施加扰动或保持原状。</td><td data-col="重点观察">意外滑动时能否恢复抓握，主动释放时会不会错误收紧？</td></tr>
+</tbody></table>
+<p><strong>怎样判断先验有用？</strong> 固定数据划分、训练预算和下游微调条件。离线分别报告全程与接触事件窗口的动作误差、卸力时机偏差和指尖力预测误差。闭环比较扰动恢复率、主动释放成功率，以及未见物体上达到相同成功率所需的示教量。优先看正确触觉能否在动作历史相近时改善决策，再看收益能否迁移到下游。</p>
+<details class="more"><summary>后续探索　·　Hand Action Completion</summary>
+<p>第一阶段暂不训练动作补全。后续可给定部分手指的未来动作或稀疏关键帧，让模型结合历史触觉补全其余手指的协同动作，检验更少的上层提示能否引导完整操作。</p></details>
 
 <nav class="pages" aria-label="相邻章节"><a href="heads.html">← 动作头设计</a><a href="experiments.html">下游任务与消融 →</a></nav>
 </article></div>
-<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-19">2026.12.19</time></footer>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
 </main></body></html>

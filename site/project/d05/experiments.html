@@ -32,7 +32,7 @@
 <h2 id="matrix">四组反馈消融</h2>
 <p>F 表示每只手腕实测的三轴力与三轴力矩。T 表示 Sharpa 每只手五个指尖各自的三轴力。所有组保留视觉、指令、关节状态、上层参考和相同的臂手修正模块。</p>
 <table class="feedback-grid"><thead><tr><th scope="col">组别</th><th scope="col">腕力 F</th><th scope="col">指尖力 T</th><th scope="col">要回答的问题</th></tr></thead><tbody><tr><td data-col="组别"><b>Baseline</b></td><td data-col="腕力 F">关闭</td><td data-col="指尖力 T">关闭</td><td data-col="要回答的问题">只用视觉和本体状态，哪些环节容易失败？</td></tr><tr><td data-col="组别"><b>F</b>　仅腕力</td><td data-col="腕力 F">开启</td><td data-col="指尖力 T">关闭</td><td data-col="要回答的问题">感知整体负载后，断触和过压是否减少？</td></tr><tr><td data-col="组别"><b>T</b>　仅指尖力</td><td data-col="腕力 F">关闭</td><td data-col="指尖力 T">开启</td><td data-col="要回答的问题">感知各指受力后，夹持和换指是否更稳？</td></tr><tr><td data-col="组别"><b>FT</b>　腕力＋指尖力</td><td data-col="腕力 F">开启</td><td data-col="指尖力 T">开启</td><td data-col="要回答的问题">两路反馈能否同时改善施力与抓持，提高整项任务的成功率？</td></tr></tbody></table>
-<p class="fine">实验设计，尚无真机结果。四组共用同一份 <a href="training.html#pretrain">P3 预训练权重</a>和同批示教，分别微调。仅改变策略可见的在线反馈，固定训练步数、解冻范围、更新频率与底层保护。</p>
+<p class="fine">实验设计，尚无真机结果。四组共用同一份 <a href="training.html#pretrain">混合预训练权重（P3）</a>和同批示教，分别微调。仅改变策略可见的在线反馈，固定训练步数、解冻范围、更新频率与底层保护。</p>
 <h2 id="evidence">怎样判断两路反馈互补？</h2>
 <div class="grips">
 <section><b>FT − T　腕力的额外贡献</b><p>已知指尖受力，再加入腕力。看擦板断触是否缩短、灯泡到位后继续施力的时间是否减少。</p></section>
@@ -60,8 +60,8 @@
 <h2 id="budget">先导试验预算</h2>
 <table><thead><tr><th scope="col">阶段</th><th scope="col">建议规模</th><th scope="col">观察重点</th></tr></thead><tbody><tr><td data-col="阶段">采集</td><td data-col="建议规模">4 个主任务各 20 条成功示教，共 80 条。同步记录腕力和指尖力。</td><td data-col="观察重点">所有组使用同一批示教。检查时间对齐与有效位，独立标定判定阈值。</td></tr><tr><td data-col="阶段">预训练筛选</td><td data-col="建议规模">搓纸杯与面包夹，P0–P3 均使用 FT。每组每任务 10 次，共 80 次。</td><td data-col="观察重点">固定两路反馈，比较不同预训练来源。</td></tr><tr><td data-col="阶段">四组反馈消融</td><td data-col="建议规模">固定 P3。三个原有任务各 10 个配对编号，擦白板 16 个。46 个编号各跑四组，共 184 次。</td><td data-col="观察重点">其中 20 次 P3 + FT 已在预训练筛选中执行。两轮合计 244 次，按配对编号统计两路反馈的额外贡献。</td></tr><tr><td data-col="阶段">正式验证</td><td data-col="建议规模">保留四组，在新物体和未见握法上复测。扩展至 3 个种子与每任务 5、20、50 条示教。</td><td data-col="观察重点">根据先导试验的配对差异和最小有意义增益估计试次，留出独立确认集。</td></tr></tbody></table>
 <p>若先只做擦板，8 种条件各做 1 轮四组对照，共 32 次。每种条件再重复一轮即为清单中的 64 次。分别记录断触时长、法向力、握柄滑移和擦除率。</p>
-<div class="actions"><a href="pilot.csv?v=2" download>下载 244 次试验清单 ↓</a><a href="training.html#pretrain">查看 P0–P5</a></div>
-<p class="fine">清单中筛选“预训练组 = P3”即可得到四组配对试验。结果列留空，事件未发生填 0，指标不适用时留空。实际采集前锁定独立评测物体、初始状态、阈值和条件，按配对块随机化策略顺序。复用的 20 次要求模型权重、种子、测试条件及判据一致。</p>
+<div class="actions"><a href="pilot.csv?v=2" download>下载 244 次试验清单 ↓</a><a href="training.html#pretrain">查看手部先验与触觉消融</a></div>
+<p class="fine">清单沿用四个初始化编号，P0 从头训练手部分支，P1 只用真机，P2 只用仿真，P3 混合真机与仿真。筛选“预训练组 = P3”即可得到四组配对试验。结果列留空，事件未发生填 0，指标不适用时留空。实际采集前锁定独立评测物体、初始状态、阈值和条件，按配对块随机化策略顺序。复用的 20 次要求模型权重、种子、测试条件及判据一致。</p>
 <details class="more"><summary>动作头与训练频率的次级消融</summary><p>共用预训练编码器，三种读出头全部重新初始化并等量训练，或各自做等预算预训练。固定 FT 输入和解冻范围，比较<a href="heads.html">三种动作头</a>，分别开关显式跨路交互。先统一宽度，再把共享头宽度从 128 提高到 256，使三组输出头参数均接近 7.5 万。增加“相同下层更新频率但无触觉”和“有触觉但仅上层频率更新”对照。</p><p>选拧灯泡与双手扶板擦拭，交换左右职责。若要检验同步动作，补充双手共同搬杆。同步、异步分开报告，记录物体漂移、换手成功率和从采样到下发的 P50、P95 延迟。</p></details>
 <p><a href="papers.html#ora">面包夹与 Ora 的未见组合测试 →</a></p>
 <p><a href="papers.html#tasks">查看道具任务与传感器选型依据 →</a></p>
