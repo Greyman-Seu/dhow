@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Blind Dexterous Grasping · 没有相机，怎样从稀疏触点学会抓取？ · D05 · Dhow</title>
+<meta name="description" content="先校准接触发生的时间和位置，再用仿真几何标签预训练触觉编码器，最后蒸馏多物体专家轨迹。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#p260611767">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a href="tacbpm.html">14　TacBPM</a>
+<a href="lamp.html">15　LAMP</a>
+<a aria-current="page" href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a href="ttp.html">17　TTP</a>
+<a href="dextouch-wm.html">18　DexTouch-WM</a>
+<a href="t-wla.html">19　T-WLA</a>
+<a href="pwam.html">20　PWAM</a>
+<a href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　论文解析　·　16　/　2026.06.10</div>
+<h1>Blind Dexterous Grasping</h1>
+<p class="original" lang="en">Blind Dexterous Grasping via Real2Sim2Real Tactile Policy Learning</p>
+<nav class="sources" aria-label="论文来源"><a href="https://arxiv.org/abs/2606.11767">arXiv 2606.11767 ↗</a><a href="https://arxiv.org/pdf/2606.11767">原文 · §3.2–3.3 · 表 1–3 ↗</a></nav>
+<h2>没有相机，怎样从稀疏触点学会抓取？</h2>
+<p class="intro">两个传感器都被按下，可能是两指对捏，也可能是物体偏到了手掌一侧。作者为每个触觉通道加入空间位置，先让模型学会从触点推断物体与手的相对关系。</p>
+<figure class="route"><ol aria-label="方法流程"><li>接触标定</li><li>触点空间坐标</li><li>几何监督预训练</li><li>扩散策略抓取</li></ol>
+<figcaption>方法示意　·　先校准接触发生的时间和位置，再用仿真几何标签预训练触觉编码器，最后蒸馏多物体专家轨迹。</figcaption></figure>
+<h2 id="data">数据从哪里来？</h2>
+<p>真机受控接触用于标定，1 万条 MuJoCo 仿真专家轨迹用于策略学习。LEAP Hand 在 10 个见过和 10 个未见物体上测试。</p><p>真实机器人执行受控按压以获得传感器响应，训练抓取策略的示范由仿真专家提供。真机评测每件物体 5 次，合计 100 次。标定轨迹和成功抓取示范在训练中承担不同角色。</p>
+<h2 id="method">模型如何工作？</h2>
+<p>用正向运动学将每个触点变换到手部公共坐标系，再把位置与二值激活组成短序列。时间 Transformer 读取这些序列，预测仿真中可取得的物体姿态、几何和接触标签。</p><p>预训练后移除几何预测解码器。策略将触觉特征与本体状态拼接，预测手臂和手指的增量动作段。按照表 15，策略读入 5 步观测，预测 8 步动作，执行前 3 步后重新读取触觉。这样可以为同一稀疏接触状态保留多种抓取方案。</p>
+<h2 id="results">关键实验</h2>
+<table class="results"><caption>校准前后对照。起始偏差越小越好，接触事件 F1 越高越好。</caption><thead><tr><th scope="col">仿真设置</th><th scope="col">起始时刻偏差</th><th scope="col">接触 F1</th></tr></thead><tbody>
+<tr><td data-col="仿真设置">标定前</td><td data-col="起始时刻偏差">426 ms</td><td data-col="接触 F1">64.2%</td></tr>
+<tr><td data-col="仿真设置">标定后</td><td data-col="起始时刻偏差">96 ms</td><td data-col="接触 F1">70.5%</td></tr>
+</tbody></table>
+<p>触觉编码器预训练让仿真总体成功率从 28.1% 提升至 51.8%。真机在见过的物体上成功 16/50，未见物体 11/50，总体为 27%。</p>
+<p class="note"><strong>解读边界。</strong> 表 3 的编码器对照在仿真中完成。表 1 的真机成功率还受接触误差、物体位置与手臂接近策略影响，无法直接归因于手指控制。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>先量出仿真和真机的时间差</h2>
+<p>先在真实手和仿真手上复现逐指按压与换指，测量初触、卸载和再接触时刻的偏差。按偏差大小分层评估同一策略，再决定是否引入延迟随机化。</p>
+<p class="fine">关联阅读　<a href="dextouch-wm.html">DexTouch-WM</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
+<p><a href="../papers.html#p260611767">返回 Blind Dexterous Grasping 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="lamp.html">← LAMP</a><a href="ttp.html">TTP →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+</main></body></html>

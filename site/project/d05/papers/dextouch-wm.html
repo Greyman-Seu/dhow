@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>DexTouch-WM · 手指这样动，接触会怎样变？ · D05 · Dhow</title>
+<meta name="description" content="对齐人手和机器人的动作、传感器布局，按手指与手掌分区编码，联合预测未来视频和双手触觉。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#p260920649">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a href="tacbpm.html">14　TacBPM</a>
+<a href="lamp.html">15　LAMP</a>
+<a href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a href="ttp.html">17　TTP</a>
+<a aria-current="page" href="dextouch-wm.html">18　DexTouch-WM</a>
+<a href="t-wla.html">19　T-WLA</a>
+<a href="pwam.html">20　PWAM</a>
+<a href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　论文解析　·　18　/　2026.09.17</div>
+<h1>DexTouch-WM</h1>
+<p class="original" lang="en">DexTouch-WM: Learning Action-Conditioned Tactile World Models from Human Touch for Dexterous Robot Manipulation</p>
+<nav class="sources" aria-label="论文来源"><a href="https://arxiv.org/abs/2609.20649">arXiv 2609.20649 ↗</a><a href="https://arxiv.org/pdf/2609.20649">原文 · 图 4 · 表 I · 第 6 页 ↗</a></nav>
+<h2>手指这样动，接触会怎样变？</h2>
+<p class="intro">从同一握姿出发，松开食指与继续捏紧会带来不同的接触变化。DexTouch-WM 把动作作为已知条件，用下一段视觉和触觉来检验模型理解了多少物理后果。</p>
+<figure class="route"><ol aria-label="方法流程"><li>人手动作重定向</li><li>手掌与指尖分区</li><li>注入候选动作</li><li>预测视觉与接触</li></ol>
+<figcaption>方法示意　·　对齐人手和机器人的动作、传感器布局，按手指与手掌分区编码，联合预测未来视频和双手触觉。</figcaption></figure>
+<h2 id="data">数据从哪里来？</h2>
+<p>约 100 小时、50 项人类双手任务，加上天机机械臂与 20 自由度 Wuji 手的 5 小时真机数据。另留四项机器人任务做下游验证。</p><p>人手和机器人手使用相同布局的压阻手套。人手运动先映射到机器人的动作空间，再与 RGB 和全手读数同步。十项机器人任务中六项用于预训练，其余四项用于适配与评估。</p>
+<h2 id="method">模型如何工作？</h2>
+<p>全手传感器铺成一张矩形图时，相邻格子可能来自不同手指。作者按指尖、手掌分开处理，保留区域身份和局部位置，再通过共享编码器提取局部信号。</p><p>视频专家与触觉专家一起预测未来。作者比较跨注意力和自适应层归一化两种动作注入方式，选定后者，再锁定模型与真机数据量，检验增加人手数据的影响。</p>
+<h2 id="results">关键实验</h2>
+<table class="results"><caption>固定 5 小时真机数据，改变额外人手数据量。IoU 与 F1 衡量接触预测。</caption><thead><tr><th scope="col">加入人手数据</th><th scope="col">接触 IoU ↑</th><th scope="col">接触 F1 ↑</th><th scope="col">动作轨迹准确率 ↑</th></tr></thead><tbody>
+<tr><td data-col="加入人手数据">0 小时</td><td data-col="接触 IoU ↑">0.415</td><td data-col="接触 F1 ↑">0.551</td><td data-col="动作轨迹准确率 ↑">0.891</td></tr>
+<tr><td data-col="加入人手数据">10 小时</td><td data-col="接触 IoU ↑">0.417</td><td data-col="接触 F1 ↑">0.554</td><td data-col="动作轨迹准确率 ↑">0.900</td></tr>
+<tr><td data-col="加入人手数据">50 小时</td><td data-col="接触 IoU ↑">0.534</td><td data-col="接触 F1 ↑">0.659</td><td data-col="动作轨迹准确率 ↑">0.962</td></tr>
+<tr><td data-col="加入人手数据">100 小时</td><td data-col="接触 IoU ↑">0.588</td><td data-col="接触 F1 ↑">0.706</td><td data-col="动作轨迹准确率 ↑">0.962</td></tr>
+</tbody></table>
+<p>从 50 增至 100 小时，轨迹准确率保持在 0.962，接触 F1 却继续提高。只报告运动预测可能遗漏触觉动力学上的收益。</p>
+<p class="note"><strong>解读边界。</strong> 共享传感器布局降低了迁移难度。换成每指三轴力后，传感器空间与监督粒度都会改变。接触预测得更准，是否有助于策略选择动作，还需要闭环验证。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>从同一状态回放不同动作</h2>
+<p>在同一仿真快照上分别执行示教动作、延迟卸力和提前卸力，把预测接触与各自回放结果匹配。再打乱候选动作，检查逐指初触、脱离时刻和接触 F1 是否明显恶化。</p>
+<p class="fine">关联阅读　<a href="dexflex.html">DexFLEX</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
+<p><a href="../papers.html#p260920649">返回 DexTouch-WM 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="ttp.html">← TTP</a><a href="t-wla.html">T-WLA →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+</main></body></html>

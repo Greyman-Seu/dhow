@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>CATFA · 握稳工具的同时，怎样让它顺利开合？ · D05 · Dhow</title>
+<meta name="description" content="冻结仿真中学到的基础策略，以动作意图为查询，结合全手触觉和电机力矩做局部修正。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#p250923075">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a href="tacbpm.html">14　TacBPM</a>
+<a href="lamp.html">15　LAMP</a>
+<a href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a href="ttp.html">17　TTP</a>
+<a href="dextouch-wm.html">18　DexTouch-WM</a>
+<a href="t-wla.html">19　T-WLA</a>
+<a href="pwam.html">20　PWAM</a>
+<a aria-current="page" href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　论文解析　·　21　/　2025.09.27</div>
+<h1>CATFA</h1>
+<p class="original" lang="en">In-Hand Manipulation of Articulated Tools with Dexterous Robot Hands with Sim-to-Real Transfer</p>
+<nav class="sources" aria-label="论文来源"><a href="https://arxiv.org/abs/2509.23075">arXiv 2509.23075 ↗</a><a href="https://arxiv.org/pdf/2509.23075">原文 · §III–IV · 表 II、III ↗</a></nav>
+<h2>握稳工具的同时，怎样让它顺利开合？</h2>
+<p class="intro">手掌需要稳定工具，手指还要允许工具内部的铰链运动。CATFA 把仿真学到的开合动作保留下来，让真机反馈调整其中受摩擦和间隙影响的部分。</p>
+<figure class="route"><ol aria-label="方法流程"><li>仿真专家</li><li>蒸馏基础策略</li><li>意图查询力触特征</li><li>修正开合动作</li></ol>
+<figcaption>方法示意　·　冻结仿真中学到的基础策略，以动作意图为查询，结合全手触觉和电机力矩做局部修正。</figcaption></figure>
+<h2 id="data">数据从哪里来？</h2>
+<p>Isaac Lab 训练五种铰接工具的策略。Inspire 手在随机扰动下执行，作者用人工筛选的不到 50 条成功真机轨迹训练适配模块。</p><p>五种工具包括手术钳、夹子、钳子、腹腔镜工具和订书机。用动作捕捉手套采集初始握姿，随后在硬件上让策略反复执行开合。每段适配轨迹有 2,000 个时间步，开合目标随机切换。手有 6 个主动自由度，指令为 30 Hz，触觉采样为 75 Hz。</p>
+<h2 id="method">模型如何工作？</h2>
+<p>仿真专家能读取工具的真实状态，并在随机扰动下练习开合。学生策略只保留本体信息与目标开合命令。真实部署时，基础网络最后一层提供 64 维的意图表征。</p><p>触觉卷积编码器处理 36 × 44 的电阻阵列，另一支编码电机力矩。适配器用基础策略的意图查询两路特征，通过交叉注意力提取需要的修正信息。训练适配器时冻结基础策略。</p>
+<h2 id="results">关键实验</h2>
+<table class="results"><caption>表 II 节选真机工具开合。前两列为成功率，最后一列是夹子张开时的最大端点间距均值。</caption><thead><tr><th scope="col">控制器</th><th scope="col">手术钳</th><th scope="col">钳子</th><th scope="col">夹子开口 ↑</th></tr></thead><tbody>
+<tr><td data-col="控制器">仿真学生直接迁移</td><td data-col="手术钳">20%</td><td data-col="钳子">30%</td><td data-col="夹子开口 ↑">51.23 mm</td></tr>
+<tr><td data-col="控制器">本体行为克隆</td><td data-col="手术钳">90%</td><td data-col="钳子">70%</td><td data-col="夹子开口 ↑">51.55 mm</td></tr>
+<tr><td data-col="控制器">CATFA</td><td data-col="手术钳">100%</td><td data-col="钳子">100%</td><td data-col="夹子开口 ↑">64.23 mm</td></tr>
+</tbody></table>
+<p>夹子任务三组成功率均为 100%，最大开口仍有约 13 mm 差异。用达到角度阈值来判定成功，会掩盖有效开合范围的变化。表 III 又用机械臂随机加速度考察工具姿态漂移。</p>
+<p class="note"><strong>解读边界。</strong> 每种工具的实机评估约 10 次，初始握姿受控。这里的力信号来自电机，不能直接替代 D05 的腕部六维力传感器。结果也不能直接代表从桌上抓起工具再完成操作的整段任务。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>夹持稳定时还能张开多大？</h2>
+<p>沿用面包夹任务，固定手型参考与初始握姿，改变弹簧刚度和腕部加速度。对比只用本体、加触觉、加腕力、两者都加四组。分别统计工具柄滑移、最大开口、闭合间隙和物块破损率。</p>
+<p class="fine">关联阅读　<a href="t-wla.html">T-WLA</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
+<p><a href="../papers.html#p250923075">返回 CATFA 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="pwam.html">← PWAM</a><a href="fbi.html">FBI →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+</main></body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>PWAM · 不用触觉传感器，能从关节运动推断接触吗？ · D05 · Dhow</title>
+<meta name="description" content="联合预测物体转动和手指关节变化，再用关节预测误差等历史信号估计训练时才能直接读取的物体属性与接触状态。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#p261230207">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a href="tacbpm.html">14　TacBPM</a>
+<a href="lamp.html">15　LAMP</a>
+<a href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a href="ttp.html">17　TTP</a>
+<a href="dextouch-wm.html">18　DexTouch-WM</a>
+<a href="t-wla.html">19　T-WLA</a>
+<a aria-current="page" href="pwam.html">20　PWAM</a>
+<a href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　论文解析　·　20　/　2026.12.18</div>
+<h1>PWAM</h1>
+<p class="original" lang="en">Dexterous In-Hand Reorientation via Proprioceptive World Action Model</p>
+<nav class="sources" aria-label="论文来源"><a href="https://arxiv.org/abs/2612.30207">arXiv 2612.30207 ↗</a><a href="https://arxiv.org/pdf/2612.30207">原文 · §III-D · 表 III · §IV-D ↗</a></nav>
+<h2>不用触觉传感器，能从关节运动推断接触吗？</h2>
+<p class="intro">手指被挡住时，实际运动会偏离预测。PWAM 利用这种偏差推断接触，给 D05 提出了一个更严格的问题。模型已经读到关节反馈时，显式触觉还能增加多少信息？</p>
+<figure class="route"><ol aria-label="方法流程"><li>动作与关节历史</li><li>预测关节和物体运动</li><li>估计接触隐变量</li><li>更新旋转动作</li></ol>
+<figcaption>方法示意　·　联合预测物体转动和手指关节变化，再用关节预测误差等历史信号估计训练时才能直接读取的物体属性与接触状态。</figcaption></figure>
+<h2 id="data">数据从哪里来？</h2>
+<p>Isaac Gym 中用 22 自由度 Sharpa 手与多种几何体训练。作者还在真实 Sharpa 手上测试六个物体的旋转。</p><p>仿真频率 120 Hz，控制策略 20 Hz。从稳定抓握状态开始，训练物体包括球体、胶囊体、长方体、圆角方块与圆柱。部署时使用预设初始朝向，物体旋转目标仍由外部给定。</p>
+<h2 id="method">模型如何工作？</h2>
+<p>第一阶段可读取仿真物体属性和真实接触状态，同时训练动作、价值、旋转预测与关节运动预测。预测的旋转增量用于更新物体朝向，和给定目标构成姿态误差。</p><p>第二阶段冻结第一阶段的模型，训练适配模块。最近 30 步历史包括指令、关节状态、预测的物体旋转增量、关节运动预测和实测误差。适配模块据此估计部署时看不到的接触和物体属性。</p>
+<h2 id="results">关键实验</h2>
+<table class="results"><caption>仿真中的指令轴旋转成功率。两组均有旋转预测，唯一区别是是否加入关节运动预测。</caption><thead><tr><th scope="col">预测目标</th><th scope="col">X 轴</th><th scope="col">Y 轴</th><th scope="col">Z 轴</th></tr></thead><tbody>
+<tr><td data-col="预测目标">只预测旋转</td><td data-col="X 轴">76.20%</td><td data-col="Y 轴">82.48%</td><td data-col="Z 轴">78.80%</td></tr>
+<tr><td data-col="预测目标">同时预测关节运动</td><td data-col="X 轴">77.83%</td><td data-col="Y 轴">84.84%</td><td data-col="Z 轴">83.52%</td></tr>
+</tbody></table>
+<p>Z 轴提升 4.72 个百分点。表 III 还报告了关节加速度、力矩和机械功。评估额外监督时可以同时检查动作是否更平稳。</p>
+<p class="note"><strong>解读边界。</strong> 训练阶段用了仿真特权信息，部署时还有目标和初始姿态假设。这个实验说明本体反馈具有较强解释力，尚未回答同一架构加入真实触觉能提高多少。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>触觉能比跟踪误差更早发现滑动吗？</h2>
+<p>在同样的历史窗口下分别训练指令、指令加实测关节角、再加触觉三组。额外设置只改变接触摩擦的试验，测量触觉变化和跟踪误差分别提前多少时间预警滑动。</p>
+<p class="fine">关联阅读　<a href="lamp.html">LAMP</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
+<p><a href="../papers.html#p261230207">返回 PWAM 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="t-wla.html">← T-WLA</a><a href="catfa.html">CATFA →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+</main></body></html>

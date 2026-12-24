@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>LAMP · 只看过去八步，能预测多少手部动作？ · D05 · Dhow</title>
+<meta name="description" content="用近期目标关节指令学习二维潜空间，模仿学习与在线强化学习共用同一套手部解码器。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#p260706323">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a href="tacbpm.html">14　TacBPM</a>
+<a aria-current="page" href="lamp.html">15　LAMP</a>
+<a href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a href="ttp.html">17　TTP</a>
+<a href="dextouch-wm.html">18　DexTouch-WM</a>
+<a href="t-wla.html">19　T-WLA</a>
+<a href="pwam.html">20　PWAM</a>
+<a href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　论文解析　·　15　/　2026.07.07</div>
+<h1>LAMP</h1>
+<p class="original" lang="en">LAMP: Latent Motion Prior-Guided Real-World Learning for Dexterous Hand Manipulation</p>
+<nav class="sources" aria-label="论文来源"><a href="https://arxiv.org/abs/2607.06323">arXiv 2607.06323 ↗</a><a href="https://arxiv.org/html/2607.06323v1">原文 · 图 2 · 表 1 · 附录 B.1 ↗</a></nav>
+<h2>只看过去八步，能预测多少手部动作？</h2>
+<p class="intro">如果连续八步都在收紧手指，第九步往往不难预测。LAMP 让这种连续性成为可用的控制接口，也提供了检验触觉增益时需要超越的动作历史基线。</p>
+<figure class="route"><ol aria-label="方法流程"><li>8 步手部目标</li><li>二维运动先验</li><li>视觉策略偏移</li><li>六维手部指令</li></ol>
+<figcaption>方法示意　·　用近期目标关节指令学习二维潜空间，模仿学习与在线强化学习共用同一套手部解码器。</figcaption></figure>
+<h2 id="data">数据从哪里来？</h2>
+<p>Franka Research 3 与 Ruiyan 灵巧手的四项真机遥操。Synglove 控手，SpaceMouse 控腕，先验按任务训练。</p><p>两台相机提供正面与腕部视角。实验覆盖抓放、开抽屉、抽纸与装盒。先验训练只用手部指令序列，完整的下游控制器仍会利用视觉和机械臂状态。</p>
+<h2 id="method">模型如何工作？</h2>
+<p>从遥操轨迹取出手部控制目标，编码器根据最近八步输出高斯分布的均值和方差。解码器重建下一步六维手部目标。重建损失保留运动规律，KL 正则限制潜空间分布。</p><p>冻结先验后，双视角视觉策略分别预测机械臂指令和手部潜变量偏移。手部损失在解码后的指令空间计算。在线强化学习继续调整同一潜空间中的偏移，便于比较不同动作接口。</p>
+<h2 id="results">关键实验</h2>
+<table class="results"><caption>节选真机模仿学习阶段的成功率，尚未进行在线残差强化学习。</caption><thead><tr><th scope="col">动作接口</th><th scope="col">开抽屉</th><th scope="col">抽纸</th><th scope="col">装盒</th></tr></thead><tbody>
+<tr><td data-col="动作接口">直接预测动作</td><td data-col="开抽屉">20%</td><td data-col="抽纸">0%</td><td data-col="装盒">0%</td></tr>
+<tr><td data-col="动作接口">移除低维瓶颈</td><td data-col="开抽屉">65%</td><td data-col="抽纸">15%</td><td data-col="装盒">5%</td></tr>
+<tr><td data-col="动作接口">移除历史条件编码器</td><td data-col="开抽屉">35%</td><td data-col="抽纸">40%</td><td data-col="装盒">15%</td></tr>
+<tr><td data-col="动作接口">完整方法</td><td data-col="开抽屉">50%</td><td data-col="抽纸">45%</td><td data-col="装盒">55%</td></tr>
+</tbody></table>
+<p>装盒尤其依赖历史和低维表示，开抽屉在这一训练阶段却由取消瓶颈的版本领先。动作维数应当作为可验证的设计选择，不能只凭单个任务决定。</p>
+<p class="note"><strong>解读边界。</strong> 每项任务都使用自己的离线手部数据训练先验。表中的差距不能直接外推为跨任务迁移效果，也没有测出触觉的边际价值。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>触觉何时能胜过动作外推？</h2>
+<p>先固定同一个动作头，对比复制末帧、恒速外推、只读历史动作、动作加触觉四组。把平稳段和载荷突变段分开，观察加入触觉后卸力时机是否改善。最后再改变潜空间维数。</p>
+<p class="fine">关联阅读　<a href="pwam.html">PWAM</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
+<p><a href="../papers.html#p260706323">返回 LAMP 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="tacbpm.html">← TacBPM</a><a href="blind-grasping.html">Blind Dexterous Grasping →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+</main></body></html>

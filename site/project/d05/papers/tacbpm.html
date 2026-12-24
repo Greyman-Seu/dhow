@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>TacBPM · 转球学到的换指动作，能迁移到方块吗？ · D05 · Dhow</title>
+<meta name="description" content="把八个专家蒸馏为触觉与本体条件下的动作先验。下游只需在潜空间里给出目标相关的偏移。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#p260918174">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a aria-current="page" href="tacbpm.html">14　TacBPM</a>
+<a href="lamp.html">15　LAMP</a>
+<a href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a href="ttp.html">17　TTP</a>
+<a href="dextouch-wm.html">18　DexTouch-WM</a>
+<a href="t-wla.html">19　T-WLA</a>
+<a href="pwam.html">20　PWAM</a>
+<a href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　论文解析　·　14　/　2026.09.16</div>
+<h1>TacBPM</h1>
+<p class="original" lang="en">TacBPM: A Tactile-conditioned Behavior Prior Model for Dexterous Reorientation</p>
+<nav class="sources" aria-label="论文来源"><a href="https://arxiv.org/abs/2609.18174">arXiv 2609.18174 ↗</a><a href="https://arxiv.org/pdf/2609.18174">原文 · 图 1 · §III-D/E · 表 II ↗</a></nav>
+<h2>转球学到的换指动作，能迁移到方块吗？</h2>
+<p class="intro">转球时反复出现的换指、卸力和支撑动作，可能也是转动异形物体需要的基本动作。TacBPM 让先验学习这些共性，把旋转方向留给下游策略。</p>
+<figure class="route"><ol aria-label="方法流程"><li>三帧交互历史</li><li>16 维潜变量先验</li><li>目标相关偏移</li><li>22 维关节目标</li></ol>
+<figcaption>方法示意　·　把八个专家蒸馏为触觉与本体条件下的动作先验。下游只需在潜空间里给出目标相关的偏移。</figcaption></figure>
+<h2 id="data">数据从哪里来？</h2>
+<p>Isaac Sim / Isaac Lab 中八种球体尺度的 PPO 专家。另在复杂物体和真机指令旋转上测试。</p><p>球体标称直径为 8 cm，尺度系数从 0.3 到 1.0，每隔 0.1 训练一个专家。蒸馏时学生在线执行，再由对应专家在学生访问到的状态上提供动作标签。这个过程能覆盖学生自己造成的偏差。</p>
+<h2 id="method">模型如何工作？</h2>
+<p>三帧输入包含关节状态、历史目标、接触强度和接触位置。蒸馏时，知道目标的后验选择潜变量，只读手部历史的先验拟合其分布。损失约束专家动作重建、两个分布的距离和相邻时刻的平滑性。</p><p>下游冻结先验，用目标姿态等任务信息预测潜变量偏移。解码器可以保持冻结，也可以适配新几何。这样能分别检查行为分布和关节解码方式是否可复用。</p>
+<h2 id="results">关键实验</h2>
+<table class="results"><caption>复杂物体重定向，节选各组平均成功率。Multi 是多物体联合设置。</caption><thead><tr><th scope="col">下游训练方式</th><th scope="col">方块 03</th><th scope="col">瓶子 01</th><th scope="col">Multi</th></tr></thead><tbody>
+<tr><td data-col="下游训练方式">从头强化学习</td><td data-col="方块 03">1.4%</td><td data-col="瓶子 01">1.7%</td><td data-col="Multi">1.0%</td></tr>
+<tr><td data-col="下游训练方式">单尺度先验</td><td data-col="方块 03">73.7%</td><td data-col="瓶子 01">58.0%</td><td data-col="Multi">65.8%</td></tr>
+<tr><td data-col="下游训练方式">冻结解码器</td><td data-col="方块 03">72.8%</td><td data-col="瓶子 01">67.4%</td><td data-col="Multi">73.3%</td></tr>
+<tr><td data-col="下游训练方式">微调解码器</td><td data-col="方块 03">78.6%</td><td data-col="瓶子 01">70.1%</td><td data-col="Multi">70.0%</td></tr>
+</tbody></table>
+<p>微调对表中两种单物体都有帮助，多物体设置反而由冻结版本取得更高的均值。判断先验复用程度时，要把专门适配一个物体和共用策略分开报告。</p>
+<p class="note"><strong>解读边界。</strong> 臂手联合实验另行训练了工具操作先验。它验证了同一方法可以扩展到臂手协同，尚不能说明球体先验可以直接控制整条手臂。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>哪些层可以冻结复用？</h2>
+<p>以转球、转笔和转方块分别训练仿真专家。固定总轨迹数，比较单技能与多技能预训练，再在未参加预训练的旋盖任务上分别冻结整支、只训练解码器和完整微调。</p>
+<p class="fine">关联阅读　<a href="dexflex.html">DexFLEX</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
+<p><a href="../papers.html#p260918174">返回 TacBPM 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="dexflex.html">← DexFLEX</a><a href="lamp.html">LAMP →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+</main></body></html>

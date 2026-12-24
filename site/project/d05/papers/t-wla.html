@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>T-WLA · 下一帧图像到来前，怎样用触觉改动作？ · D05 · Dhow</title>
+<meta name="description" content="把视觉记忆和原始动作段缓存起来，轻量触觉分支只改尚未执行的轨迹。未来图像和压力作为训练监督。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#p261028814">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a href="tacbpm.html">14　TacBPM</a>
+<a href="lamp.html">15　LAMP</a>
+<a href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a href="ttp.html">17　TTP</a>
+<a href="dextouch-wm.html">18　DexTouch-WM</a>
+<a aria-current="page" href="t-wla.html">19　T-WLA</a>
+<a href="pwam.html">20　PWAM</a>
+<a href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　论文解析　·　19　/　2026.10.20</div>
+<h1>T-WLA</h1>
+<p class="original" lang="en">T-WLA: Bridging Slow Vision and Fast Touch with a World-Language-Action Model</p>
+<nav class="sources" aria-label="论文来源"><a href="https://arxiv.org/abs/2610.28814">arXiv 2610.28814 ↗</a><a href="https://arxiv.org/html/2610.28814v1">原文 · v1 §4.3–4.4 · 表 2、3 ↗</a></nav>
+<h2>下一帧图像到来前，怎样用触觉改动作？</h2>
+<p class="intro">一次视觉规划会覆盖多次触觉更新。T-WLA 每次都回到同一段原始计划计算修正，避免上一轮的偏移在后续周期中反复累积。</p>
+<figure class="route"><ol aria-label="方法流程"><li>视觉与语言记忆</li><li>缓存基础轨迹</li><li>读取最新触觉</li><li>修正未执行段</li></ol>
+<figcaption>方法示意　·　把视觉记忆和原始动作段缓存起来，轻量触觉分支只改尚未执行的轨迹。未来图像和压力作为训练监督。</figcaption></figure>
+<h2 id="data">数据从哪里来？</h2>
+<p>先用人手数据训练，触觉动作预测在 EgoTouch、Tachin 上评测。四项真机任务各用 30 条遥操作示范适配。</p><p>EgoTouch 覆盖家庭、工作台、办公室、零售和户外五种环境，Tachin 使用留出的测试集。真机闭环覆盖移蛋、单张纸拾取、套纸杯和纸袋操作。以下数字均按链接中的 v1 版本。</p>
+<h2 id="method">模型如何工作？</h2>
+<p>低频分支整合当前图像、指令与过去的视觉记忆，同时生成基础动作段。高频分支读取缓存和压力信号，不需要在每次触觉到达时重新运行视觉网络。</p><p>触觉分支在原始动作段上预测残差，已经执行的部分保持不变。未来图像和压力预测只在训练时提供监督。作者分别消融实时输入、历史记忆与预测损失。</p>
+<h2 id="results">关键实验</h2>
+<table class="results"><caption>手指关节位置预测误差，单位 cm，越低越好。</caption><thead><tr><th scope="col">变体</th><th scope="col">EgoTouch</th><th scope="col">Tachin</th></tr></thead><tbody>
+<tr><td data-col="变体">移除触觉输入</td><td data-col="EgoTouch">0.430</td><td data-col="Tachin">0.500</td></tr>
+<tr><td data-col="变体">移除循环记忆</td><td data-col="EgoTouch">0.370</td><td data-col="Tachin">0.490</td></tr>
+<tr><td data-col="变体">移除未来触觉预测监督</td><td data-col="EgoTouch">0.352</td><td data-col="Tachin">0.462</td></tr>
+<tr><td data-col="变体">完整模型</td><td data-col="EgoTouch">0.350</td><td data-col="Tachin">0.460</td></tr>
+</tbody></table>
+<p>EgoTouch 上去掉触觉输入比去掉压力预测损失多产生 0.078 cm 误差。真机四任务中，有无实时触觉的平均成功率分别为 50.0% 与 47.25%，其中套纸杯均为 17%。</p>
+<p class="note"><strong>解读边界。</strong> 离线手指位置误差和真机成功率衡量的能力不同。后者还受上层定位、抓取规划与执行失败影响。不能把完整模型相对另一种 VLA 的全部增益归给触觉。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>上层参考是否会逐次漂移？</h2>
+<p>保持相同的 System 1 轨迹和推理延迟，交叉比较有无实时触觉、有无未来触觉损失四种配置。对比每次相对原始计划重算残差与累积残差时的漂移，分别报告突变后的恢复时间和完成率。</p>
+<p class="fine">关联阅读　<a href="ttp.html">TTP</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
+<p><a href="../papers.html#p261028814">返回 T-WLA 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="dextouch-wm.html">← DexTouch-WM</a><a href="pwam.html">PWAM →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+</main></body></html>

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="d05.css?v=1">
+<link rel="stylesheet" href="papers/reading.css">
 <script defer src="../nav.js"></script>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -68,77 +69,112 @@
 <p>把面包夹测试分成未见夹具、未见物块、未见指令与目标盘组合，分别统计选对目标与夹持成功。再比较固定长度受力历史和按需保留首次接触、滑移、换指记录的变长上下文。统一推理预算，观察是否改善换指后的恢复。</p>
 <h2 id="hand-prior">手部动作先验</h2>
 <p>换指时，中指接稳了，食指就可以松开。如果中指打滑，同一段起手动作可能需要延长支撑。给定相似的动作历史，触觉还能让 Hand System 0 多做出哪些正确判断？</p>
-<p>以下 10 篇工作均于 2026 年首次提交 arXiv。先读 <a href="#p261014372">DexFLEX</a> 和 <a href="#p260918174">TacBPM</a>，看上层指令如何引导已有动作先验。再用 <a href="#p260706323">LAMP</a> 和 <a href="#p261230207">PWAM</a> 设计无触觉对照，最后对照 <a href="#p260701067">TTP</a> 与 <a href="#p261028814">T-WLA</a>，分开检验实时触觉输入和未来触觉监督。</p>
+<p>这 10 篇论文均在 2025 年 6 月后首次提交 arXiv，按研究问题分组。先读 <a href="#p261014372">DexFLEX</a> 和 <a href="#p260918174">TacBPM</a>，看上层指令如何引导已有动作先验。再用 <a href="#p260706323">LAMP</a> 和 <a href="#p261230207">PWAM</a> 设计无触觉对照，最后对照 <a href="#p260701067">TTP</a> 与 <a href="#p261028814">T-WLA</a>，分开检验实时触觉输入和未来触觉监督。工具操作与触点布局可对照 <a href="#p250923075">CATFA</a> 和 <a href="#p250814441">FBI</a>。</p>
 <p class="note"><strong>与 D05 的关系。</strong> DexFLEX 已经将动作先验、接触后果预测和上层指令结合起来。D05 要进一步验证的是，能否只用仿真专家和真机遥操中的手部片段，学到跨技能的动作先验，并在接入不同上层策略后减少下游示教量。下列数值仅在各篇论文内部比较。</p>
-<section class="paper" id="p261014372">
+<nav class="reading-index" aria-label="手部动作先验论文速查">
+<div><strong>动作先验</strong><span><a href="#p261014372">DexFLEX</a><a href="#p260918174">TacBPM</a><a href="#p260706323">LAMP</a></span></div>
+<div><strong>数据与监督</strong><span><a href="#p260611767">Blind Dexterous Grasping</a><a href="#p260701067">TTP</a><a href="#p260920649">DexTouch-WM</a></span></div>
+<div><strong>接入与验证</strong><span><a href="#p261028814">T-WLA</a><a href="#p261230207">PWAM</a><a href="#p250923075">CATFA</a><a href="#p250814441">FBI</a></span></div>
+</nav>
+<section class="paper brief" id="p261014372">
 <div class="ref"><span class="indexno">13　/　从候选动作到上层指令　·　2026.10.09</span><a href="https://arxiv.org/abs/2610.14372" title="DexFLEX: Contact-Aware Foundation Controller for Command-Guided Dexterity">arXiv 2610.14372 ↗</a></div>
-<h3>DexFLEX</h3>
-<p>从本体与指尖触觉历史中提取状态，用流匹配生成短时指尖动作。模型预测各候选动作执行后的接触与本体隐状态，再结合上层指尖运动指令给候选打分。仿真数据包括专家动作、先验采样和局部扰动后的动作。表 1 汇总了四种上层指令退化条件下的归一化任务进度。完整模型为 0.78，去掉触觉与接触信息后为 0.55，去掉后果预测后为 0.57。</p>
+<h3><a href="papers/dexflex.html">DexFLEX</a></h3>
+<p class="topic">上层只给一段粗略的指尖轨迹，底层要判断照做会不会失去支撑。</p>
+<dl><dt>核心贡献</dt><dd>用流匹配生成多种短时动作，预测它们对接触的影响，再按上层意图和支撑稳定性选择动作。</dd>
+<dt>数据来源</dt><dd>Isaac Gym 中的位姿到达专家生成轨迹，使用 LEAP 和 SHARPA 手。另在六项真机工具遥操作任务上评估。</dd>
+<dt>关键结果</dt><dd>仿真指令退化时，完整模型的归一化进度为 0.78。用离指令最近的动作代替学习排序，进度降到 0.46。</dd></dl>
 <p class="take"><b>D05</b>　在相同的控制时限下，比较两条路径的任务进度和纠偏延迟。一条对候选动作打分，另一条直接预测未来关节指令和逐时刻的指尖力。</p>
-<p class="fine"><a href="https://arxiv.org/html/2610.14372v1">精读 §3.1–3.2、表 1、§4.4 ↗</a></p>
+<p class="entry"><a href="papers/dexflex.html" aria-label="阅读 DexFLEX 解析">阅读解析 →</a><a href="https://arxiv.org/html/2610.14372v1">精读 §3.1–3.2、表 1、§4.4 ↗</a></p>
 </section>
-<section class="paper" id="p260918174">
+<section class="paper brief" id="p260918174">
 <div class="ref"><span class="indexno">14　/　多专家蒸馏与先验复用　·　2026.09.16</span><a href="https://arxiv.org/abs/2609.18174" title="TacBPM: A Tactile-conditioned Behavior Prior Model for Dexterous Reorientation">arXiv 2609.18174 ↗</a></div>
-<h3>TacBPM</h3>
-<p>将针对不同尺寸球体训练的旋转专家蒸馏到同一个潜变量模型中。训练时后验可见目标，先验只读触觉和本体历史。下游策略在潜空间中学习残差。表 II 的多物体联合设置中，冻结解码器取得 73.3%，微调解码器取得 70.0%。若干单物体设置则由微调版本领先。</p>
+<h3><a href="papers/tacbpm.html">TacBPM</a></h3>
+<p class="topic">把不同大小球体上的旋转经验迁移到瓶子、方块等新形状，减少下游从关节空间重新探索的成本。</p>
+<dl><dt>核心贡献</dt><dd>把八个专家蒸馏为触觉与本体条件下的动作先验。下游只需在潜空间里给出目标相关的偏移。</dd>
+<dt>数据来源</dt><dd>Isaac Sim / Isaac Lab 中八种球体尺度的 PPO 专家。另在复杂物体和真机指令旋转上测试。</dd>
+<dt>关键结果</dt><dd>多物体联合评测中，冻结解码器的成功率为 73.3%，微调为 70.0%。部分单物体任务则由微调领先。</dd></dl>
 <p class="take"><b>D05</b>　比较冻结先验、只调解码器和完整微调。该文臂手实验重新训练了先验，跨平台直接复用仍需单独验证。</p>
-<p class="fine"><a href="https://arxiv.org/pdf/2609.18174">精读 图 1、§III-D/E、表 II ↗</a></p>
+<p class="entry"><a href="papers/tacbpm.html" aria-label="阅读 TacBPM 解析">阅读解析 →</a><a href="https://arxiv.org/pdf/2609.18174">精读 图 1、§III-D/E、表 II ↗</a></p>
 </section>
-<section class="paper" id="p260706323">
+<section class="paper brief" id="p260706323">
 <div class="ref"><span class="indexno">15　/　动作历史与低维控制　·　2026.07.07</span><a href="https://arxiv.org/abs/2607.06323" title="LAMP: Latent Motion Prior-Guided Real-World Learning for Dexterous Hand Manipulation">arXiv 2607.06323 ↗</a></div>
-<h3>LAMP</h3>
-<p>从近期手部指令学习低维动作先验，下游视觉策略给出手臂动作与手部潜变量偏移，再在同一空间做残差强化学习。在 Assemble Box 上，完整方法的模仿学习成功率为 55%，移除历史条件编码器后为 15%。论文中的先验按任务训练。</p>
+<h3><a href="papers/lamp.html">LAMP</a></h3>
+<p class="topic">历史手指指令已经包含动作阶段信息。如何利用这种规律，让视觉策略更容易控制手部？</p>
+<dl><dt>核心贡献</dt><dd>用近期目标关节指令学习二维潜空间，模仿学习与在线强化学习共用同一套手部解码器。</dd>
+<dt>数据来源</dt><dd>Franka Research 3 与 Ruiyan 灵巧手的四项真机遥操。Synglove 控手，SpaceMouse 控腕，先验按任务训练。</dd>
+<dt>关键结果</dt><dd>装盒任务中，完整模型的模仿学习成功率为 55%，移除历史条件编码器后为 15%。</dd></dl>
 <p class="take"><b>D05</b>　用相同动作头训练只读历史指令的基线，再加入触觉。另测显式低维瓶颈，分离动作历史、降维和触觉的贡献。</p>
-<p class="fine"><a href="https://arxiv.org/html/2607.06323v1">精读 图 1、表 1、局限性 ↗</a></p>
+<p class="entry"><a href="papers/lamp.html" aria-label="阅读 LAMP 解析">阅读解析 →</a><a href="https://arxiv.org/html/2607.06323v1">精读 图 1、表 1、局限性 ↗</a></p>
 </section>
-<section class="paper" id="p260611767">
+<section class="paper brief" id="p260611767">
 <div class="ref"><span class="indexno">16　/　仿真专家与触觉标定　·　2026.06.10</span><a href="https://arxiv.org/abs/2606.11767" title="Blind Dexterous Grasping via Real2Sim2Real Tactile Policy Learning">arXiv 2606.11767 ↗</a></div>
-<h3>Blind Dexterous Grasping</h3>
-<p>校准仿真与真机的触觉响应，汇总不同物体的强化学习专家成功轨迹，用触觉历史和本体状态训练扩散策略。动作覆盖手臂与手。接触起始时刻偏差从 426 ms 降至 96 ms。实机 20 个物体总体抓取成功率为 27%，表 3 的 51.8% 属于仿真结果。</p>
+<h3><a href="papers/blind-grasping.html">Blind Dexterous Grasping</a></h3>
+<p class="topic">将仿真的抓取专家迁移到真实的多指手，让机器人只用本体和稀疏接触记录完成闭环抓取。</p>
+<dl><dt>核心贡献</dt><dd>先校准接触发生的时间和位置，再用仿真几何标签预训练触觉编码器，最后蒸馏多物体专家轨迹。</dd>
+<dt>数据来源</dt><dd>真机受控接触用于标定，1 万条 MuJoCo 仿真专家轨迹用于策略学习。LEAP Hand 在 10 个见过和 10 个未见物体上测试。</dd>
+<dt>关键结果</dt><dd>接触起始时刻偏差从 426 ms 缩至 96 ms。20 个物体共 100 次真机抓取，成功 27 次。</dd></dl>
 <p class="take"><b>D05</b>　混合仿真与真机数据前，先测指令与初次接触之间的时差。触觉与指令错位时，模型可能更依赖平滑的历史动作。</p>
-<p class="fine"><a href="https://arxiv.org/pdf/2606.11767">精读 §3.3、表 1–3 ↗</a></p>
+<p class="entry"><a href="papers/blind-grasping.html" aria-label="阅读 Blind Dexterous Grasping 解析">阅读解析 →</a><a href="https://arxiv.org/pdf/2606.11767">精读 §3.3、表 1–3 ↗</a></p>
 </section>
-<section class="paper" id="p260701067">
+<section class="paper brief" id="p260701067">
 <div class="ref"><span class="indexno">17　/　预测未来触觉的收益　·　2026.07.01</span><a href="https://arxiv.org/abs/2607.01067" title="Human-Centric Transferable Tactile Pre-Training for Dexterous Robotic Manipulation">arXiv 2607.01067 ↗</a></div>
-<h3>TTP</h3>
-<p>TTP 把人手与机器人的动作、触觉映射到统一空间，用图像、语言、本体和触觉做条件，监督动作与未来触觉。表 7 中，保留其他组件、去掉未来触觉预测时，验证集动作 MPJPE 为 24.5518，完整模型为 23.5711。该表评估离线动作误差。</p>
+<h3><a href="papers/ttp.html">TTP</a></h3>
+<p class="topic">把异构人手与机器人触觉转成可以共同训练的信号，测试预测未来触觉是否能改善运动预测。</p>
+<dl><dt>核心贡献</dt><dd>对齐动作与触觉空间，用独立专家学习未来触觉，分别消融动作与触觉之间的门控和预测监督。</dd>
+<dt>数据来源</dt><dd>H-Tac 覆盖 300 多项任务。约 106 小时由公开数据推断接触，37.2 小时来自桌面手套采集，17.8 小时来自仿真。</dd>
+<dt>关键结果</dt><dd>保留相同门控时，加入未来触觉监督将验证集动作 MPJPE 从 24.5518 降至 23.5711。</dd></dl>
 <p class="take"><b>D05</b>　固定输入，开关未来触觉损失。另训练无触觉输入组，检验动作预测是否依赖实时触觉。</p>
-<p class="fine"><a href="https://arxiv.org/pdf/2607.01067">精读 §4.3、§5.4.1、表 7 ↗</a></p>
+<p class="entry"><a href="papers/ttp.html" aria-label="阅读 TTP 解析">阅读解析 →</a><a href="https://arxiv.org/pdf/2607.01067">精读 §4.3、§5.4.1、表 7 ↗</a></p>
 </section>
-<section class="paper" id="p260920649">
+<section class="paper brief" id="p260920649">
 <div class="ref"><span class="indexno">18　/　动作如何改变接触　·　2026.09.17</span><a href="https://arxiv.org/abs/2609.20649" title="DexTouch-WM: Learning Action-Conditioned Tactile World Models from Human Touch for Dexterous Robot Manipulation">arXiv 2609.20649 ↗</a></div>
-<h3>DexTouch-WM</h3>
-<p>将人手动作重定向到机器人动作空间，在动作条件下联合预测视觉和双手触觉。手套与机器人采用对齐的传感器布局。固定 5 小时机器人数据，额外人类数据由 0 增至 100 小时，留出机器人回合上的 Contact-F1 从 0.55 升至 0.71。</p>
+<h3><a href="papers/dextouch-wm.html">DexTouch-WM</a></h3>
+<p class="topic">给定候选动作，预测接下来哪些手指会碰到物体、哪些接触会消失。</p>
+<dl><dt>核心贡献</dt><dd>对齐人手和机器人的动作、传感器布局，按手指与手掌分区编码，联合预测未来视频和双手触觉。</dd>
+<dt>数据来源</dt><dd>约 100 小时、50 项人类双手任务，加上天机机械臂与 20 自由度 Wuji 手的 5 小时真机数据。另留四项机器人任务做下游验证。</dd>
+<dt>关键结果</dt><dd>固定机器人数据量，加入 100 小时人手数据后，留出机器人轨迹上的接触 F1 从 0.551 提升到 0.706。</dd></dl>
 <p class="take"><b>D05</b>　保留一批仿真快照，从同一状态执行不同动作，比较逐指接触建立与脱离的时机。这样可以检验模型是否真的响应候选动作。</p>
-<p class="fine"><a href="https://arxiv.org/pdf/2609.20649">精读 第 6 页、接触预测与数据规模实验 ↗</a></p>
+<p class="entry"><a href="papers/dextouch-wm.html" aria-label="阅读 DexTouch-WM 解析">阅读解析 →</a><a href="https://arxiv.org/pdf/2609.20649">精读 第 6 页、接触预测与数据规模实验 ↗</a></p>
 </section>
-<section class="paper" id="p261028814">
+<section class="paper brief" id="p261028814">
 <div class="ref"><span class="indexno">19　/　上层指导与高频修正　·　2026.10.20</span><a href="https://arxiv.org/abs/2610.28814" title="T-WLA: Bridging Slow Vision and Fast Touch with a World-Language-Action Model">arXiv 2610.28814 ↗</a></div>
-<h3>T-WLA</h3>
-<p>慢速视觉分支生成基础动作并缓存记忆。快速触觉分支结合缓存、在执行的动作片段和最新触觉，只修正未执行的部分。训练时预测未来压力和图像。在 EgoTouch 上，完整模型的关节误差为 0.350 cm。移除触觉输入后为 0.430 cm，仅移除触觉预测监督后为 0.352 cm（v1 表 3）。</p>
+<h3><a href="papers/t-wla.html">T-WLA</a></h3>
+<p class="topic">视觉规划还没更新时，手指已开始滑动。如何利用新触觉修正剩余动作，同时保持上层计划？</p>
+<dl><dt>核心贡献</dt><dd>把视觉记忆和原始动作段缓存起来，轻量触觉分支只改尚未执行的轨迹。未来图像和压力作为训练监督。</dd>
+<dt>数据来源</dt><dd>先用人手数据训练，触觉动作预测在 EgoTouch、Tachin 上评测。四项真机任务各用 30 条遥操作示范适配。</dd>
+<dt>关键结果</dt><dd>v1 的 EgoTouch 关节误差为 0.350 cm，去掉实时触觉后为 0.430 cm，仅去掉触觉预测监督后为 0.352 cm。</dd></dl>
 <p class="take"><b>D05</b>　把触觉输入和辅助预测分开测。接入 System 1 后，分别比较只给手部轨迹、只给视觉语言上下文与两者同时提供。</p>
-<p class="fine"><a href="https://arxiv.org/html/2610.28814v1">精读 §4.3–4.4、表 3 ↗</a></p>
+<p class="entry"><a href="papers/t-wla.html" aria-label="阅读 T-WLA 解析">阅读解析 →</a><a href="https://arxiv.org/html/2610.28814v1">精读 §4.3–4.4、表 3 ↗</a></p>
 </section>
-<section class="paper" id="p261230207">
+<section class="paper brief" id="p261230207">
 <div class="ref"><span class="indexno">20　/　本体反馈能解释多少　·　2026.12.18</span><a href="https://arxiv.org/abs/2612.30207" title="Dexterous In-Hand Reorientation via Proprioceptive World Action Model">arXiv 2612.30207 ↗</a></div>
-<h3>PWAM</h3>
-<p>仿真训练时使用物体属性与接触状态，随后训练适配模块从本体和动作历史中估计相关隐变量。给定旋转目标，部署时无需视觉或触觉传感器。联合预测物体旋转与关节运动，在论文的三个旋转轴上均改善重定向表现。</p>
+<h3><a href="papers/pwam.html">PWAM</a></h3>
+<p class="topic">在物体被手掌遮挡时，仅靠关节与指令历史完成指定轴的手内旋转。</p>
+<dl><dt>核心贡献</dt><dd>联合预测物体转动和手指关节变化，再用关节预测误差等历史信号估计训练时才能直接读取的物体属性与接触状态。</dd>
+<dt>数据来源</dt><dd>Isaac Gym 中用 22 自由度 Sharpa 手与多种几何体训练。作者还在真实 Sharpa 手上测试六个物体的旋转。</dd>
+<dt>关键结果</dt><dd>加入关节运动预测后，仿真 Z 轴旋转成功率从 78.80% 升至 83.52%。部署时无需视觉与触觉传感器。</dd></dl>
 <p class="take"><b>D05</b>　只看历史指令的基线还不够。增加“历史指令＋实测关节角”组，判断当前触觉能否提供关节跟踪误差之外的新信息。</p>
-<p class="fine"><a href="https://arxiv.org/pdf/2612.30207">精读 §III-D、表 III、真机实验 ↗</a></p>
+<p class="entry"><a href="papers/pwam.html" aria-label="阅读 PWAM 解析">阅读解析 →</a><a href="https://arxiv.org/pdf/2612.30207">精读 §III-D、表 III、真机实验 ↗</a></p>
 </section>
-<section class="paper" id="p260703387">
-<div class="ref"><span class="indexno">21　/　意外接触与触觉残差　·　2026.07.03</span><a href="https://arxiv.org/abs/2607.03387" title="Feeling the Unexpected: ResTacVLA for Contact-Rich Manipulation via Residual Tactile Representation">arXiv 2607.03387 ↗</a></div>
-<h3>ResTacVLA</h3>
-<p>ResTacVLA 预测视觉可解释的触觉部分，提取预测与实测的残差，结合量化和不确定性门控，让接触异常更显著。原文研究视觉信息如何压制触觉。动作历史能否造成类似影响，仍需实验验证。</p>
-<p class="take"><b>D05</b>　可试一个诊断实验。只用截至上一时刻的动作与本体预测当前触觉，按预测残差分层，比较各层中加入真实触觉后的闭环收益。先排除传感器故障和时钟偏差。</p>
-<p class="fine"><a href="https://arxiv.org/pdf/2607.03387">精读 方法、表 II、扰动实验 ↗</a></p>
+<section class="paper brief" id="p250923075">
+<div class="ref"><span class="indexno">21　/　工具开合与力触适配　·　2025.09.27</span><a href="https://arxiv.org/abs/2509.23075" title="In-Hand Manipulation of Articulated Tools with Dexterous Robot Hands with Sim-to-Real Transfer">arXiv 2509.23075 ↗</a></div>
+<h3><a href="papers/catfa.html">CATFA</a></h3>
+<p class="topic">让多指手稳住工具柄，同时控制钳口反复开合，补偿真实铰链的摩擦、卡滞和间隙。</p>
+<dl><dt>核心贡献</dt><dd>冻结仿真中学到的基础策略，以动作意图为查询，结合全手触觉和电机力矩做局部修正。</dd>
+<dt>数据来源</dt><dd>Isaac Lab 训练五种铰接工具的策略。Inspire 手在随机扰动下执行，作者用人工筛选的不到 50 条成功真机轨迹训练适配模块。</dd>
+<dt>关键结果</dt><dd>真机夹子任务三组成功率都是 100%，但基础策略和 CATFA 的最大开口均值分别为 51.23 mm、64.23 mm。</dd></dl>
+<p class="take"><b>D05</b>　分别记录夹柄滑移和夹口开度。任务成功率相同时，仍能比较不同反馈对开合范围的影响。</p>
+<p class="entry"><a href="papers/catfa.html" aria-label="阅读 CATFA 解析">阅读解析 →</a><a href="https://arxiv.org/pdf/2509.23075">精读 §III–IV、表 II–III ↗</a></p>
 </section>
-<section class="paper" id="p261200926">
-<div class="ref"><span class="indexno">22　/　触觉历史与编码方式　·　2026.12.01</span><a href="https://arxiv.org/abs/2612.00926" title="TickTac: Long-Context Tactile Diffusion Policy">arXiv 2612.00926 ↗</a></div>
-<h3>TickTac</h3>
-<p>在平行夹爪上比较压力反馈、压力历史编码与直接拼接，区分压力控制和利用接触模式识别物体两种能力。无视觉分拣中，三类已知物体的分类准确率为无压力 36.7%、直接拼接近期压力 63.3%、长历史编码 83.3%。每组 30 次，直接拼接与编码器的有效历史长度不同。</p>
-<p class="take"><b>D05</b>　先用相同时长和采样率对比编码方法，再单独改变历史长度。将初触、稳定夹持、换指与释放分别统计。</p>
-<p class="fine"><a href="https://arxiv.org/html/2612.00926v1">精读 表 2、图 5、讨论 ↗</a></p>
+<section class="paper brief" id="p250814441">
+<div class="ref"><span class="indexno">22　/　触点覆盖与力值精度　·　2025.08.20</span><a href="https://arxiv.org/abs/2508.14441" title="FBI: Learning Dexterous In-hand Manipulation with Dynamic Visuotactile Shortcut Policy">arXiv 2508.14441 ↗</a></div>
+<h3><a href="papers/fbi.html">FBI</a></h3>
+<p class="topic">当真实触觉稀缺时，能否从物体运动推断接触？哪些接触信息对手内操作最有用？</p>
+<dl><dt>核心贡献</dt><dd>Flow2Tactile 从相邻点云估计物体运动，再推断稠密接触。策略可接入预测触觉或真实触觉，论文分别比较接触覆盖和数值精度。</dd>
+<dt>数据来源</dt><dd>Isaac Sim 中两种手内任务用 PPO 专家按物体采集成功轨迹，ZeMa 回放生成接触标签。另有 MuJoCo 的 Adroit 任务与 Shadow Hand 真机测试。</dd>
+<dt>关键结果</dt><dd>仿真手内旋转成功率从稀疏接触的 38.2% 提升至稠密二值接触的 55.6%，稠密连续接触为 56.7%。</dd></dl>
+<p class="take"><b>D05</b>　固定触点布局，比较二值接触、力幅值和三轴力。再固定表示，单独改变触点覆盖。</p>
+<p class="entry"><a href="papers/fbi.html" aria-label="阅读 FBI 解析">阅读解析 →</a><a href="https://arxiv.org/pdf/2508.14441">精读 §IV、表 II、IV、V ↗</a></p>
 </section>
 <details class="more" id="hand-prior-test"><summary>换指实验　·　怎样排除只靠动作历史预测的捷径？</summary>
 <p>从换指前的同一仿真状态出发，执行相同指令。一次让中指正常接住物体，另一次在接力时改变外载或摩擦。记录关节运动与指尖力何时出现差异，检查食指能否在接力失败时推迟卸力。另测主动释放，避免把一味收紧误判成纠偏。</p>

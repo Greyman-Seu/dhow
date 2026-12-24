@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>TTP · 预测下一次触碰，能让动作更准吗？ · D05 · Dhow</title>
+<meta name="description" content="对齐动作与触觉空间，用独立专家学习未来触觉，分别消融动作与触觉之间的门控和预测监督。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#p260701067">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a href="tacbpm.html">14　TacBPM</a>
+<a href="lamp.html">15　LAMP</a>
+<a href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a aria-current="page" href="ttp.html">17　TTP</a>
+<a href="dextouch-wm.html">18　DexTouch-WM</a>
+<a href="t-wla.html">19　T-WLA</a>
+<a href="pwam.html">20　PWAM</a>
+<a href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　论文解析　·　17　/　2026.07.01</div>
+<h1>TTP</h1>
+<p class="original" lang="en">Human-Centric Transferable Tactile Pre-Training for Dexterous Robotic Manipulation</p>
+<nav class="sources" aria-label="论文来源"><a href="https://arxiv.org/abs/2607.01067">arXiv 2607.01067 ↗</a><a href="https://arxiv.org/pdf/2607.01067">原文 · §3、§4.3–4.4 · §5.4.1 表 7 ↗</a></nav>
+<h2>预测下一次触碰，能让动作更准吗？</h2>
+<p class="intro">一条轨迹可能只有手与物体的几何距离，另一条却有真实压力。TTP 把两类记录放进统一的空间，并用未来触觉预测检查模型能否学到动作与接触的关联。</p>
+<figure class="route"><ol aria-label="方法流程"><li>多源手部记录</li><li>统一触觉与动作表示</li><li>动作与触觉专家</li><li>下游适配</li></ol>
+<figcaption>方法示意　·　对齐动作与触觉空间，用独立专家学习未来触觉，分别消融动作与触觉之间的门控和预测监督。</figcaption></figure>
+<h2 id="data">数据从哪里来？</h2>
+<p>H-Tac 约 160 小时、13.5 万段、300 多项任务。数据包括几何推断接触、桌面手套实测与仿真接触记录。</p><p>其中公开数据生成的几何接触约 106 小时，桌面采集部分约 37.2 小时，仿真增强部分约 17.8 小时。几何标签能够监督哪里接触，无法提供等价的连续压力标注。对不同来源应保留各自的有效通道。</p>
+<h2 id="method">模型如何工作？</h2>
+<p>HOI-Tac 用手与物体表面的距离生成二值接触标签。DeskTask-Tac 将手套读数与多视角手部姿态对齐。InternData-Tac 则记录仿真接触位置、法向和力，再将其投影到共同的手部表面。</p><p>预训练输入含图像、语言、本体和当前触觉。动作与未来触觉分别有预测目标，通过门控模块协调。表 7 将门控和未来触觉损失分开开关，因此可以在其他设置相同时单独观察辅助监督。</p>
+<h2 id="results">关键实验</h2>
+<table class="results"><caption>预训练验证集运动预测。MPJPE 与 MPJAE 均为误差，越低越好。</caption><thead><tr><th scope="col">训练配置</th><th scope="col">MPJPE ↓</th><th scope="col">MPJAE ↓</th></tr></thead><tbody>
+<tr><td data-col="训练配置">移除门控与触觉预测</td><td data-col="MPJPE ↓">25.5850</td><td data-col="MPJAE ↓">0.0277</td></tr>
+<tr><td data-col="训练配置">移除门控</td><td data-col="MPJPE ↓">24.7597</td><td data-col="MPJAE ↓">0.0267</td></tr>
+<tr><td data-col="训练配置">移除触觉预测</td><td data-col="MPJPE ↓">24.5518</td><td data-col="MPJAE ↓">0.0263</td></tr>
+<tr><td data-col="训练配置">完整模型</td><td data-col="MPJPE ↓">23.5711</td><td data-col="MPJAE ↓">0.0257</td></tr>
+</tbody></table>
+<p>保留门控时，加入未来触觉损失使 MPJPE 降低 0.9807。去掉门控也能观察到同方向的变化，说明可以将两项贡献分开测量。</p>
+<p class="note"><strong>解读边界。</strong> 这组消融报告离线动作误差。共享表征可能因额外监督改善，即使动作分支在控制时很少读取触觉，也可能得到更好的离线分数。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>分开测输入和辅助监督</h2>
+<p>在相同动作和触觉输入下开关未来指尖力预测损失。再单独训练无触觉输入组。比较突发滑动后的恢复率、正常释放率和少样本适配曲线，区分训练监督与部署反馈。</p>
+<p class="fine">关联阅读　<a href="t-wla.html">T-WLA</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
+<p><a href="../papers.html#p260701067">返回 TTP 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="blind-grasping.html">← Blind Dexterous Grasping</a><a href="dextouch-wm.html">DexTouch-WM →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+</main></body></html>
