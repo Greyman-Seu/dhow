@@ -59,3 +59,31 @@ article td,article th{font-variant-numeric:tabular-nums}
  .local{gap:8px 15px}
  .cams span{font-size:.67rem}
 }
+/* Both studies share the notebook links and in-page anchors. */
+.yifan-jump{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
+.yifan-jump a{font-size:.98rem;font-weight:600;border:1px solid #ccdae3;background:#f3f7fa;border-radius:8px;padding:9px 15px;text-decoration:none;color:#244968}
+.yifan-jump a:hover,.yifan-jump a:focus-visible{color:#9e411f;background:#fbf1e9;border-color:#d89877}
+.side .toc a:has(b){padding-top:7px;padding-bottom:7px;color:#244968;font-size:.86rem}
+.side .toc a:has(b).active{color:#9e411f}
+.yifan-section>h2:first-child{font-size:clamp(1.4rem,3.1vw,1.8rem);margin-bottom:14px}
+#data-construction{border-top:2px solid #244968}
+#data-construction h3[id],.yifan-section{scroll-margin-top:12px}
+.annotation-steps{padding-left:1.45rem}
+.annotation-steps li{margin:10px 0;line-height:1.8}
+.annotation-steps li::marker{color:#9e411f;font-weight:600}
+#data-construction table:first-of-type tbody tr:last-child{background:#f0f5f9;font-weight:600}
+#data-construction .viewer p{margin:10px 0}
+#data-construction .viewer p[lang=en]{padding:10px 14px;background:#f3f7fa;border-left:3px solid #497c86}
+#data-construction .viewer .controls{display:flex;gap:7px;flex-wrap:wrap}
+#data-construction .viewer button{font:inherit;font-size:.93rem;cursor:pointer;padding:5px 11px;border-radius:6px;border:1px solid #b5c6d4}
+#data-construction .viewer button[aria-pressed=false]{background:white;color:#244968}
+@media(min-width:761px){
+ #data-construction table:last-of-type th:nth-child(1){width:17%}
+ #data-construction table:last-of-type th:nth-child(2){width:15%}
+ #data-construction table:last-of-type th:nth-child(3){width:17%}
+}
+@media(max-width:760px){
+ .yifan-jump{gap:6px}
+ .yifan-jump a{font-size:.86rem;padding:7px 9px}
+ #data-construction .viewer button{font-size:.87rem;padding:4px 8px}
+}
