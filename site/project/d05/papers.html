@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="d05.css?v=1">
-<link rel="stylesheet" href="papers/reading.css?v=2">
+<link rel="stylesheet" href="papers/reading.css?v=3">
 <script defer src="../nav.js"></script>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -27,12 +27,13 @@
 <a class="sub" href="#tasks">5.4　任务与传感器</a>
 <a class="sub" href="#ora">5.5　Ora 与面包夹</a>
 <a class="sub" href="#hand-prior">5.6　手部动作先验</a>
+<a class="sub" href="#policy-io">　　 上层指令对照</a>
 <a href="code.html">06　参考代码</a>
 </nav></details>
 <article><div class="kicker">05　/　LITERATURE　·　D05</div>
-<h1>相关工作</h1><p class="intro">围绕双臂协调、力触融合、手内操作和手部动作先验，整理 22 篇论文和 6 项实验参考。每篇分别列出原文方法或结论，以及 D05 可以验证的假设。</p>
+<h1>相关工作</h1><p class="intro">围绕双臂协调、力触融合、手内操作和手部动作先验，整理 23 项工作和 6 项实验参考。每篇分别列出原文方法或结论，以及 D05 可以验证的假设。</p>
 
-<nav aria-label="文献分类" class="pills"><a href="#coordination">双侧协调　04</a><a href="#feedback">力触融合　05</a><a href="#rotation">手内操作　03</a><a href="#hand-prior">手部动作先验　10</a></nav>
+<nav aria-label="文献分类" class="pills"><a href="#coordination">双侧协调　04</a><a href="#feedback">力触融合　05</a><a href="#rotation">手内操作　03</a><a href="#hand-prior">手部动作先验　11</a></nav>
 <p class="note">先读 <a href="#p250313916">IACE</a> 判断输出如何拆分，读 <a href="#p260308122">MoDE-VLA</a> 和 <a href="#p260617055">T-Rex</a> 确认已有工作的边界，再读 <a href="#p261225982">DextraVerse</a> 选择指尖力表示。</p>
 <h2 id="coordination">双侧协调与分工</h2><section class="paper" id="p250313916">
 <div class="ref"><span class="indexno">01　/　单解码器与分侧解码器</span><a href="https://arxiv.org/abs/2503.13916">arXiv 2503.13916 ↗</a></div>
@@ -68,9 +69,13 @@
 <p>按<a href="https://github.com/ora-omni/ora-omni.github.io/blob/32419e445e60086803f755628fd5ab033fa4a270/gallery/index.json">官方演示标签</a>，<code>bread-tongs</code> 的任务、物体与组合均已见。<code>math-tongs</code> 是已见物体上的未见任务和组合。<code>conveyor-sort</code> 三项均未见。成功片段能说明个例，无法估计通用零样本成功率。</p>
 <p>把面包夹测试分成未见夹具、未见物块、未见指令与目标盘组合，分别统计选对目标与夹持成功。再比较固定长度受力历史和按需保留首次接触、滑移、换指记录的变长上下文。统一推理预算，观察是否改善换指后的恢复。</p>
 <h2 id="hand-prior">手部动作先验</h2>
+<nav class="pills" aria-label="手部先验速查"><a href="#policy-io">上层指令与策略输出 ↓</a><a href="#dexfly">DexFly · 稀疏提示 ↓</a></nav>
 <table class="reading-index">
-<caption>10 篇论文 · 2025 年 6 月后首次提交 arXiv</caption>
+<caption>11 项工作 · 10 篇 arXiv 论文与 1 份技术报告</caption>
 <thead><tr><th scope="col">研究问题</th><th scope="col">论文与核心思路</th><th scope="col">D05 验证方案</th></tr></thead><tbody>
+<tr><td data-col="研究问题">能否只给一次抓型？</td>
+<td data-col="论文与核心思路"><a href="#dexfly">DexFly</a>　上层引导手腕，策略根据接触完成抓握。</td>
+<td data-col="D05 验证方案">固定腕部轨迹，比较抓型 ID、终态手型和逐步指尖轨迹三种条件。</td></tr>
 <tr><td data-col="研究问题">上层如何引导动作？</td>
 <td data-col="论文与核心思路"><a href="#p261014372">DexFLEX</a>　预测接触后果，筛选候选动作<br><a href="#p260918174">TacBPM</a>　在动作先验上学习潜空间残差</td>
 <td data-col="D05 验证方案">固定手部先验，更换上层策略，比较新任务达到相同成功率所需的示教量。</td></tr>
@@ -87,6 +92,52 @@
 <td data-col="论文与核心思路"><a href="#p250923075">CATFA</a>　结合触觉和电机力矩控制开合<br><a href="#p250814441">FBI</a>　比较触点覆盖与力值精度</td>
 <td data-col="D05 验证方案">固定触点布局，比较接触标志、力幅值和三轴力。记录夹柄滑移和最大开口。</td></tr>
 </tbody></table>
+<section class="policy-comparison" aria-labelledby="policy-io">
+<h3 id="policy-io">上层发什么指令，手部策略决定什么？</h3>
+<p class="fine"><strong>看上层是否已经给出了动作过程。</strong> 重定向把人的运动映射到机器人，DexFLEX 还能在此基础上修正指尖轨迹。PWAM 只需接收目标转角和旋转轴，换指顺序由策略决定。</p>
+<table class="policy-table">
+<caption>11 项工作 · 稀疏与稠密按上层更新目标的频率区分，传感器刷新不计入。点击工作名查看依据。</caption>
+<thead><tr><th scope="col">工作与角色</th><th scope="col">谁给目标，如何表示</th><th scope="col">策略还看什么</th><th scope="col">模型输出</th><th scope="col">典型用法</th></tr></thead>
+<tbody>
+<tr><td data-col="工作与角色"><a href="papers/dexfly.html#interface">DexFly</a><small>稀疏抓握</small></td>
+<td data-col="上层目标"><strong>一次选抓型＋触发</strong>人、抓取规划器或 Agent 选抓型。工具把 ID 映射为 22 维终态关节角，腕轨迹由上层另控。</td><td data-col="观测">8 帧局部历史，含关节角、速度、上一指令、掌部运动和指尖力。</td>
+<td data-col="模型输出">以 30 Hz 生成 22 维手指关节目标。</td><td data-col="典型用法">握住白板笔，写字路径由上层给出。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/catfa.html#interface">CATFA</a><small>工具开合</small></td>
+<td data-col="上层目标"><strong>二类状态切换</strong>上层选择开或合，用两维独热向量表示。保持到下一次切换。</td><td data-col="观测">关节状态、全手触觉、电机力矩。</td>
+<td data-col="模型输出">输出 6 个主动关节的绝对角度目标。</td><td data-col="典型用法">握住夹柄，按命令张开夹口。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/pwam.html#interface">PWAM</a><small>目标姿态控制</small></td>
+<td data-col="上层目标"><strong>一次指定轴角</strong>指定旋转轴 k 和角度 θ。按初始姿态求目标四元数，策略每步读取轴和剩余旋转误差。</td><td data-col="观测">关节与指令历史，模型估计的物体转动。部署不用视觉或触觉。</td>
+<td data-col="模型输出">多指控制动作，同时预测物体旋转和关节运动。</td><td data-col="典型用法">让手中方块绕指定轴转到目标角度并停稳。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/fbi.html#interface">FBI</a><small>几何目标控制</small></td>
+<td data-col="上层目标"><strong>给定目标点云</strong>在手内旋转与推动任务中，将物体点云变换到期望位姿，拼入当前场景点云。</td><td data-col="观测">两帧关节状态与点云，实测或根据运动推断的接触。</td>
+<td data-col="模型输出">生成多步动作序列，真机执行关节目标。</td><td data-col="典型用法">把手中的方块转到目标点云所示朝向。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/tacbpm.html#interface">TacBPM</a><small>目标引导先验</small></td>
+<td data-col="上层目标"><strong>方向稀疏，偏移逐步更新</strong>任务层给相对目标朝向，或在定轴任务里选 ±X、±Y、±Z。下游策略逐步生成 16 维潜变量偏移。</td><td data-col="观测">三帧关节、历史目标、接触强度与位置。</td>
+<td data-col="模型输出">先验加偏移，经解码得到 22 维关节目标。</td><td data-col="典型用法">选 +Z 后持续转动物体，策略自行换指。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/lamp.html#interface">LAMP</a><small>动作解码</small></td>
+<td data-col="上层目标"><strong>稠密 · 每步二维偏移</strong>视觉策略按步给出二维连续偏移 Δz，围绕历史动作确定的先验中心调整。</td><td data-col="观测">先验读取此前 8 步手指目标。视觉与臂状态由上层读取。</td>
+<td data-col="模型输出">解码下一步 6 维手部目标，手臂另控。</td><td data-col="典型用法">抽纸时随手臂抬升调整捏合。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/dexflex.html#interface">DexFLEX</a><small>轨迹修正</small></td>
+<td data-col="上层目标"><strong>稠密 · 滚动短轨迹</strong>手套、重定向模块或视觉策略提供未来 H 步各指尖位移 Δx 的序列。</td><td data-col="观测">近期关节与指尖触觉，较长历史估计操作阶段。</td>
+<td data-col="模型输出">筛选短轨迹并解码关节目标，只执行前段。</td><td data-col="典型用法">倒水时修正指尖运动，避免提前松开杯柄。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/t-wla.html#interface">T-WLA</a><small>局部动作修正</small></td>
+<td data-col="上层目标"><strong>语言稀疏，参考轨迹稠密</strong>人给任务指令。视觉分支向触觉编辑器传入缓存记忆和当前基础动作段。</td><td data-col="观测">编辑器读取近期压力和动作段执行进度。</td>
+<td data-col="模型输出">给尚未执行的动作加残差。</td><td data-col="典型用法">搬鸡蛋时根据新压力微调夹持。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/ttp.html#interface">TTP</a><small>整机任务策略</small></td>
+<td data-col="上层目标"><strong>任务级自然语言</strong>人给语言任务，模型结合场景生成动作。论文没有单独定义给手部 System 0 的目标接口。</td><td data-col="观测">多视角图像、本体状态、间隔采样的触觉历史。</td>
+<td data-col="模型输出">预测未来 K 步动作与触觉，按本体取有效动作维度。</td><td data-col="典型用法">根据指令拿起一片薯片。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/blind-grasping.html#interface">Blind Dexterous Grasping</a><small>固定抓取技能</small></td>
+<td data-col="上层目标"><strong>无显式可变目标</strong>抓取并提起已写入专家示范和任务设置。执行策略没有独立目标槽位。</td><td data-col="观测">5 步触觉窗口和本体状态，无外部视觉。</td>
+<td data-col="模型输出">预测 8 步臂手关节增量，每步 22 维，执行 3 步后重算。</td><td data-col="典型用法">从接触中调整手型并提起物体。</td></tr>
+<tr><td data-col="工作与角色"><a href="papers/dextouch-wm.html#interface">DexTouch-WM</a><small>后果预测</small></td>
+<td data-col="上层目标"><strong>稠密 · 完整候选轨迹</strong>提供语言和未来每帧姿态。腕与相机运动相对首帧，双手关节角为绝对值。</td><td data-col="观测">起始 RGB 与双手触觉图。</td>
+<td data-col="模型输出">生成未来视频与触觉序列，不输出控制指令。</td><td data-col="典型用法">给定放手机的轨迹，预测何时脱离接触。</td></tr>
+</tbody></table>
+<aside class="io-decision"><strong>D05 应该把什么交给 System 0？</strong>
+<p><b>先用任务结果做目标。</b> 抓取给终态手型和触发信号，开合给工具状态，转动给物体的相对旋转轴与角度。System 1 负责把语言和场景转换成这些量。腕部路径单独给出，报告时与手指目标分开计数。</p>
+<p><b>用同一段操作检验自主性。</b> 让方块转 90°，固定起点和腕部路径。对照逐步指尖参考、只给一次相对转角两组，途中改变摩擦。记录上层补发指令次数、掉落率、终态角误差和停稳时间。能自行重排换指时序并达到目标，才有证据支持稀疏目标下的局部规划。</p>
+<p class="fine"><a href="training.html#pretrain">3.4 预训练</a> 可先学习无任务标签的动作先验。接入目标后的成功率和上层干预次数，另在后训练阶段验证。</p></aside>
+</section>
 <section class="paper brief" id="p261014372">
 <div class="ref"><span class="indexno">13　/　从候选动作到上层指令　·　2026.10.09</span><a href="https://arxiv.org/abs/2610.14372" title="DexFLEX: Contact-Aware Foundation Controller for Command-Guided Dexterity">arXiv 2610.14372 ↗</a></div>
 <h3><a href="papers/dexflex.html">DexFLEX</a></h3>
@@ -186,6 +237,16 @@
 <dt>关键结果</dt><dd>仿真手内旋转成功率从稀疏接触的 38.2% 提升至稠密二值接触的 55.6%，稠密连续接触为 56.7%。</dd></dl>
 <p class="take"><b>D05</b>　固定触点布局，比较二值接触、力幅值和三轴力。再固定表示，单独改变触点覆盖。</p>
 <p class="entry"><a href="papers/fbi.html" aria-label="阅读 FBI 解析">阅读解析 →</a><a href="https://arxiv.org/pdf/2508.14441">精读 §IV、表 II、IV、V ↗</a></p>
+</section>
+<section class="paper brief" id="dexfly">
+<div class="ref"><span class="indexno">23　/　稀疏提示与自适应抓握　·　2026</span><a href="https://ruoqu.cc/dexfly/">DexFly 项目 ↗</a></div>
+<h3><a href="papers/dexfly.html">DexFly</a></h3>
+<p class="topic">上层只选抓型、引导手腕并按下抓取按钮，能否让灵巧手自行完成逐指接触？</p>
+<dl><dt>核心贡献</dt><dd>将腕部控制和抓握形成分开。人、规划器或 Agent 可共用手部策略。关节提示版根据终态手型与局部反馈，以 30 Hz 生成 22 个关节目标。</dd>
+<dt>数据来源</dt><dd>Dexonomy 衍生的手部参考轨迹、仿真教师和学生蒸馏。镜像右手训练数据得到左手策略。公开子集小于原研究数据规模。</dd>
+<dt>关键结果</dt><dd>固定 Agent 选择的腕部位置，五种物体上开环闭合成功 29/60，DexFly 成功 44/60。</dd></dl>
+<p class="take"><b>D05</b>　分别测量腕部与手指对上层的依赖。一次抓型提示可以引导闭合，书写笔画仍由上层规划。</p>
+<p class="entry"><a href="papers/dexfly.html" aria-label="阅读 DexFly 解析">阅读解析 →</a><a href="https://github.com/gcfy63821/dexfly-code/tree/main/interface/agent_tools">Agent 工具接口 ↗</a></p>
 </section>
 <details class="more" id="hand-prior-test"><summary>换指实验　·　怎样排除只靠动作历史预测的捷径？</summary>
 <p>从换指前的同一仿真状态出发，执行相同指令。一次让中指正常接住物体，另一次在接力时改变外载或摩擦。记录关节运动与指尖力何时出现差异，检查食指能否在接力失败时推迟卸力。另测主动释放，避免把一味收紧误判成纠偏。</p>

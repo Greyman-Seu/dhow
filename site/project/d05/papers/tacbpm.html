@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../assets/styles.css">
 <link rel="stylesheet" href="../../project.css">
 <link rel="stylesheet" href="../d05.css?v=1">
-<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="reading.css?v=3">
 <script defer src="../../nav.js"></script>
 </head>
 <body>
@@ -30,6 +30,8 @@
 <a href="pwam.html">20　PWAM</a>
 <a href="catfa.html">21　CATFA</a>
 <a href="fbi.html">22　FBI</a>
+<a href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
 <div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
 </nav></details>
 <article class="reading">
@@ -41,6 +43,14 @@
 <p class="intro">转球时反复出现的换指、卸力和支撑动作，可能也是转动异形物体需要的基本动作。TacBPM 让先验学习这些共性，把旋转方向留给下游策略。</p>
 <figure class="route"><ol aria-label="方法流程"><li>三帧交互历史</li><li>16 维潜变量先验</li><li>目标相关偏移</li><li>22 维关节目标</li></ol>
 <figcaption>方法示意　·　把八个专家蒸馏为触觉与本体条件下的动作先验。下游只需在潜空间里给出目标相关的偏移。</figcaption></figure>
+<section class="io-block" aria-labelledby="interface">
+<h2 id="interface">控制接口 · 目标引导先验</h2>
+<dl class="io-list"><dt>上层目标</dt><dd><strong>任务稀疏，控制逐步</strong>　任务层给相对目标朝向，或在定轴任务里选 ±X、±Y、±Z。下游策略逐步生成 16 维潜变量偏移。</dd>
+<dt>观测输入</dt><dd>三帧关节、历史目标、接触强度与位置。</dd>
+<dt>输出</dt><dd>先验加偏移，经解码得到 22 维关节目标。</dd>
+<dt>典型用法</dt><dd>选 +Z 后持续转动物体，策略自行换指。</dd></dl>
+<p>任务目标送给下游策略，冻结的先验只读交互历史。目标姿态和带符号的旋转轴对应两种实验。后者指定方向，不指定何时转够角度。</p>
+<p class="fine"><a href="https://arxiv.org/pdf/2609.18174">原文 §III-D/E、§IV-D ↗</a>　·　<a href="../papers.html#policy-io">对照全部 11 项工作</a></p></section>
 <h2 id="data">数据从哪里来？</h2>
 <p>Isaac Sim / Isaac Lab 中八种球体尺度的 PPO 专家。另在复杂物体和真机指令旋转上测试。</p><p>球体标称直径为 8 cm，尺度系数从 0.3 到 1.0，每隔 0.1 训练一个专家。蒸馏时学生在线执行，再由对应专家在学生访问到的状态上提供动作标签。这个过程能覆盖学生自己造成的偏差。</p>
 <h2 id="method">模型如何工作？</h2>

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../assets/styles.css">
 <link rel="stylesheet" href="../../project.css">
 <link rel="stylesheet" href="../d05.css?v=1">
-<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="reading.css?v=3">
 <script defer src="../../nav.js"></script>
 </head>
 <body>
@@ -30,6 +30,8 @@
 <a href="pwam.html">20　PWAM</a>
 <a href="catfa.html">21　CATFA</a>
 <a href="fbi.html">22　FBI</a>
+<a href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
 <div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
 </nav></details>
 <article class="reading">
@@ -41,6 +43,14 @@
 <p class="intro">同一条换指指令，食指可以立刻抬起，也可以等中指承重后再抬。DexFLEX 将问题拆成两步，先提出接触条件允许的动作，再判断哪一步最符合上层意图。</p>
 <figure class="route"><ol aria-label="方法流程"><li>触觉与本体</li><li>候选指尖轨迹</li><li>预测末端接触</li><li>排序并解码</li></ol>
 <figcaption>方法示意　·　用流匹配生成多种短时动作，预测它们对接触的影响，再按上层意图和支撑稳定性选择动作。</figcaption></figure>
+<section class="io-block" aria-labelledby="interface">
+<h2 id="interface">控制接口 · 轨迹修正</h2>
+<dl class="io-list"><dt>上层目标</dt><dd><strong>滚动短轨迹</strong>　手套、重定向模块或视觉策略提供未来 H 步各指尖位移 Δx 的序列。</dd>
+<dt>观测输入</dt><dd>近期关节与指尖触觉，较长历史估计操作阶段。</dd>
+<dt>输出</dt><dd>筛选短轨迹并解码关节目标，只执行前段。</dd>
+<dt>典型用法</dt><dd>倒水时修正指尖运动，避免提前松开杯柄。</dd></dl>
+<p>上层已画出指尖怎么走，底层可以改变动作以保住接触。它能接在人手重定向或视觉规划之后。论文没有把一句“倒水”直接送入这个控制器。</p>
+<p class="fine"><a href="https://arxiv.org/html/2610.14372v1">原文 §3.1–3.2、§4.4 ↗</a>　·　<a href="../papers.html#policy-io">对照全部 11 项工作</a></p></section>
 <h2 id="data">数据从哪里来？</h2>
 <p>Isaac Gym 中的位姿到达专家生成轨迹，使用 LEAP 和 SHARPA 手。另在六项真机工具遥操作任务上评估。</p><p>专家给出指尖轨迹和关节目标。训练后果模型时，作者从同一仿真状态回放专家动作、局部扰动动作和先验采样动作，用执行后的观测编码监督预测。这让模型见到偏离示范后会发生什么。</p>
 <h2 id="method">模型如何工作？</h2>

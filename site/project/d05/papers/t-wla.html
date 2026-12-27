@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../assets/styles.css">
 <link rel="stylesheet" href="../../project.css">
 <link rel="stylesheet" href="../d05.css?v=1">
-<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="reading.css?v=3">
 <script defer src="../../nav.js"></script>
 </head>
 <body>
@@ -30,6 +30,8 @@
 <a href="pwam.html">20　PWAM</a>
 <a href="catfa.html">21　CATFA</a>
 <a href="fbi.html">22　FBI</a>
+<a href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
 <div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
 </nav></details>
 <article class="reading">
@@ -41,6 +43,14 @@
 <p class="intro">一次视觉规划会覆盖多次触觉更新。T-WLA 每次都回到同一段原始计划计算修正，避免上一轮的偏移在后续周期中反复累积。</p>
 <figure class="route"><ol aria-label="方法流程"><li>视觉与语言记忆</li><li>缓存基础轨迹</li><li>读取最新触觉</li><li>修正未执行段</li></ol>
 <figcaption>方法示意　·　把视觉记忆和原始动作段缓存起来，轻量触觉分支只改尚未执行的轨迹。未来图像和压力作为训练监督。</figcaption></figure>
+<section class="io-block" aria-labelledby="interface">
+<h2 id="interface">控制接口 · 局部动作修正</h2>
+<dl class="io-list"><dt>上层目标</dt><dd><strong>语言到动作段</strong>　人给任务指令。视觉分支向触觉编辑器传入缓存记忆和当前基础动作段。</dd>
+<dt>观测输入</dt><dd>编辑器读取近期压力和动作段执行进度。</dd>
+<dt>输出</dt><dd>给尚未执行的动作加残差。</dd>
+<dt>典型用法</dt><dd>搬鸡蛋时根据新压力微调夹持。</dd></dl>
+<p>整机可以接收语言，触觉编辑器依赖上层生成的连续动作段。判断它能否处理稀疏目标，要看去掉动作段后它是否仍能完成动作。原文的编辑器保留了动作段。</p>
+<p class="fine"><a href="https://arxiv.org/html/2610.28814v1">原文 §3、附录 B.3 ↗</a>　·　<a href="../papers.html#policy-io">对照全部 11 项工作</a></p></section>
 <h2 id="data">数据从哪里来？</h2>
 <p>先用人手数据训练，触觉动作预测在 EgoTouch、Tachin 上评测。四项真机任务各用 30 条遥操作示范适配。</p><p>EgoTouch 覆盖家庭、工作台、办公室、零售和户外五种环境，Tachin 使用留出的测试集。真机闭环覆盖移蛋、单张纸拾取、套纸杯和纸袋操作。以下数字均按链接中的 v1 版本。</p>
 <h2 id="method">模型如何工作？</h2>

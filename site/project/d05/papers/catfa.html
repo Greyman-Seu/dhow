@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../assets/styles.css">
 <link rel="stylesheet" href="../../project.css">
 <link rel="stylesheet" href="../d05.css?v=1">
-<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="reading.css?v=3">
 <script defer src="../../nav.js"></script>
 </head>
 <body>
@@ -30,6 +30,8 @@
 <a href="pwam.html">20　PWAM</a>
 <a aria-current="page" href="catfa.html">21　CATFA</a>
 <a href="fbi.html">22　FBI</a>
+<a href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
 <div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
 </nav></details>
 <article class="reading">
@@ -41,6 +43,14 @@
 <p class="intro">手掌需要稳定工具，手指还要允许工具内部的铰链运动。CATFA 把仿真学到的开合动作保留下来，让真机反馈调整其中受摩擦和间隙影响的部分。</p>
 <figure class="route"><ol aria-label="方法流程"><li>仿真专家</li><li>蒸馏基础策略</li><li>意图查询力触特征</li><li>修正开合动作</li></ol>
 <figcaption>方法示意　·　冻结仿真中学到的基础策略，以动作意图为查询，结合全手触觉和电机力矩做局部修正。</figcaption></figure>
+<section class="io-block" aria-labelledby="interface">
+<h2 id="interface">控制接口 · 稀疏开合</h2>
+<dl class="io-list"><dt>上层目标</dt><dd><strong>二类状态切换</strong>　上层选择开或合，用两维独热向量表示。保持到下一次切换。</dd>
+<dt>观测输入</dt><dd>关节状态、全手触觉、电机力矩。</dd>
+<dt>输出</dt><dd>输出 6 个主动关节的绝对角度目标。</dd>
+<dt>典型用法</dt><dd>握住夹柄，按命令张开夹口。</dd></dl>
+<p>上层给出工具的离散目标状态。手指协调、持握力度和过渡由策略处理。这个接口没有给出任意开口宽度或完整的拿取路径。</p>
+<p class="fine"><a href="https://arxiv.org/pdf/2509.23075">原文 §III-A、III-C ↗</a>　·　<a href="../papers.html#policy-io">对照全部 11 项工作</a></p></section>
 <h2 id="data">数据从哪里来？</h2>
 <p>Isaac Lab 训练五种铰接工具的策略。Inspire 手在随机扰动下执行，作者用人工筛选的不到 50 条成功真机轨迹训练适配模块。</p><p>五种工具包括手术钳、夹子、钳子、腹腔镜工具和订书机。用动作捕捉手套采集初始握姿，随后在硬件上让策略反复执行开合。每段适配轨迹有 2,000 个时间步，开合目标随机切换。手有 6 个主动自由度，指令为 30 Hz，触觉采样为 75 Hz。</p>
 <h2 id="method">模型如何工作？</h2>

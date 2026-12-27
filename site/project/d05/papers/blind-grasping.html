@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../assets/styles.css">
 <link rel="stylesheet" href="../../project.css">
 <link rel="stylesheet" href="../d05.css?v=1">
-<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="reading.css?v=3">
 <script defer src="../../nav.js"></script>
 </head>
 <body>
@@ -30,6 +30,8 @@
 <a href="pwam.html">20　PWAM</a>
 <a href="catfa.html">21　CATFA</a>
 <a href="fbi.html">22　FBI</a>
+<a href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
 <div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
 </nav></details>
 <article class="reading">
@@ -41,6 +43,14 @@
 <p class="intro">两个传感器都被按下，可能是两指对捏，也可能是物体偏到了手掌一侧。作者为每个触觉通道加入空间位置，先让模型学会从触点推断物体与手的相对关系。</p>
 <figure class="route"><ol aria-label="方法流程"><li>接触标定</li><li>触点空间坐标</li><li>几何监督预训练</li><li>扩散策略抓取</li></ol>
 <figcaption>方法示意　·　先校准接触发生的时间和位置，再用仿真几何标签预训练触觉编码器，最后蒸馏多物体专家轨迹。</figcaption></figure>
+<section class="io-block" aria-labelledby="interface">
+<h2 id="interface">控制接口 · 固定抓取技能</h2>
+<dl class="io-list"><dt>上层目标</dt><dd><strong>无显式可变目标</strong>　抓取并提起已写入专家示范和任务设置。执行策略没有独立目标槽位。</dd>
+<dt>观测输入</dt><dd>5 步触觉窗口和本体状态，无外部视觉。</dd>
+<dt>输出</dt><dd>预测 8 步臂手关节增量，每步 22 维，执行 3 步后重算。</dd>
+<dt>典型用法</dt><dd>从接触中调整手型并提起物体。</dd></dl>
+<p>不输入任务目标也能有完整行为，前提是任务已固定。换物体和换任务是两个问题。论文的接口不能直接在提起、放下和旋转之间切换。</p>
+<p class="fine"><a href="https://arxiv.org/pdf/2606.11767">原文 §3.3、表 15 ↗</a>　·　<a href="../papers.html#policy-io">对照全部 11 项工作</a></p></section>
 <h2 id="data">数据从哪里来？</h2>
 <p>真机受控接触用于标定，1 万条 MuJoCo 仿真专家轨迹用于策略学习。LEAP Hand 在 10 个见过和 10 个未见物体上测试。</p><p>真实机器人执行受控按压以获得传感器响应，训练抓取策略的示范由仿真专家提供。真机评测每件物体 5 次，合计 100 次。标定轨迹和成功抓取示范在训练中承担不同角色。</p>
 <h2 id="method">模型如何工作？</h2>

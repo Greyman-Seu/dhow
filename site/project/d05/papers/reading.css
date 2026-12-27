@@ -58,3 +58,38 @@
 .reading .test{padding:15px}
 }
 @media print{.route,.test,.results{break-inside:avoid}}
+
+/* D05 5.6 · policy interfaces */
+.policy-comparison{margin:30px 0}
+.policy-comparison h3{font-size:1.2rem;margin:0 0 8px}
+.policy-table{font-size:.86rem;line-height:1.64;table-layout:fixed}
+.policy-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:8px}
+.policy-table td,.policy-table th{padding:11px 8px;vertical-align:top;min-width:0}
+.policy-table th:nth-child(1){width:17%}
+.policy-table th:nth-child(2){width:28%}
+.policy-table th:nth-child(3){width:19%}
+.policy-table th:nth-child(4){width:18%}
+.policy-table td:first-child small{color:var(--muted);display:block;font-size:.8rem;margin-top:4px;font-weight:400}
+.policy-table td strong{display:block;color:#176055;font-weight:600;margin-bottom:4px}
+.policy-table a{color:#205475;font-weight:630}
+.policy-table tr:nth-child(2n){background:#f0f5fa}
+.policy-table tr:hover{background:#eaf3f1}
+.io-decision,.io-block{border-left:3px solid #398b78;background:#edf7f4;padding:14px 17px;margin:18px 0;font-size:.93rem}
+.io-decision p:last-child,.io-block p:last-child{margin-bottom:0}
+.io-list{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:8px 14px;font-size:.94rem;margin:10px 0}
+.io-list dd{margin:0}
+.io-list dt{font-weight:600;color:#215579}
+.reading .io-block h2{font-size:1.05rem;margin:0 0 8px}
+@media(max-width:940px){
+ .policy-table,.policy-table tbody,.policy-table td,.policy-table tr,.policy-table caption{display:block}
+ .policy-table thead{display:none}
+ .policy-table tr{padding:13px;border-top:1px solid var(--rule)}
+ .policy-table td,.policy-table td:first-child{border:0;padding:4px 0;font-size:.92rem}
+ .policy-table td:first-child a{font-size:1.05rem}
+ .policy-table td:first-child small{display:inline;margin-left:10px}
+ .policy-table td:not(:first-child):before{content:attr(data-col);font-size:.82rem;margin-right:9px;color:var(--accent)}
+ .policy-table td strong{display:inline;margin-right:8px}
+ .io-list{display:block}
+ .io-list dt{margin-top:10px}
+}
+@media print{.policy-table tr,.io-block{break-inside:avoid}}

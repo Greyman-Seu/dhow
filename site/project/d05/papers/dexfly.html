@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>DexFly · 稀疏抓型提示与手指控制 · D05 · Dhow</title>
+<meta name="description" content="比较抓型 ID、关节终态和触觉反馈，拆解 DexFly 的手指闭合接口与上层腕部规划。">
+<link rel="icon" href="../../../assets/dhow.svg">
+<link rel="stylesheet" href="../../../assets/styles.css">
+<link rel="stylesheet" href="../../project.css">
+<link rel="stylesheet" href="../d05.css?v=1">
+<link rel="stylesheet" href="reading.css?v=3">
+<script defer src="../../nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top wrap"><a class="wordmark" href="../../../" aria-label="Dhow 首页">Dhow<span class="wordmark-dot">.</span></a>
+<div class="crumb"><a href="../">D05</a><i>/</i><a href="../papers.html#dexfly">← 相关工作</a></div></header>
+<main id="main" class="wrap"><div class="layout">
+<details class="side" open><summary>论文目录　/　5.6　手部动作先验</summary>
+<nav aria-label="手部动作先验论文"><a href="../papers.html#hand-prior">← 5.6　手部动作先验</a>
+<div class="group">动作先验与触觉反馈</div>
+<a href="dexflex.html">13　DexFLEX</a>
+<a href="tacbpm.html">14　TacBPM</a>
+<a href="lamp.html">15　LAMP</a>
+<a href="blind-grasping.html">16　Blind Dexterous Grasping</a>
+<a href="ttp.html">17　TTP</a>
+<a href="dextouch-wm.html">18　DexTouch-WM</a>
+<a href="t-wla.html">19　T-WLA</a>
+<a href="pwam.html">20　PWAM</a>
+<a href="catfa.html">21　CATFA</a>
+<a href="fbi.html">22　FBI</a>
+<a aria-current="page" href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
+<div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
+</nav></details>
+<article class="reading">
+<div class="kicker">D05　/　技术报告解析　·　23　/　2026</div>
+<h1>DexFly</h1>
+<p class="original" lang="en">DexFly: Learning Interaction-Centric Dexterous Control with Sparse Prompts</p>
+<nav class="sources" aria-label="原始资料"><a href="https://ruoqu.cc/dexfly/">项目和演示 ↗</a><a href="https://github.com/gcfy63821/dexfly-code">作者代码 ↗</a><a href="https://github.com/gcfy63821/dexfly-code/tree/main/interface/agent_tools">Agent 工具 ↗</a></nav>
+<h2>说一句“写字”，谁决定每根手指怎么动？</h2>
+<p class="intro">写字演示把两个控制问题分开了。Agent 选择握笔方式，外部控制器规划手腕如何接近笔、怎样写出笔画。DexFly 在抓握阶段根据接触调整每根手指的闭合动作。</p>
+<figure class="route"><ol aria-label="手指控制流程"><li>选择抓型</li><li>腕部就位并触发</li><li>根据接触闭合</li><li>保持目标至释放</li></ol><figcaption>手部只需一次抓型选择和触发信号。腕部仍需独立的运动控制，笔画轨迹没有被压缩到抓型 ID 中。</figcaption></figure>
+<h2 id="interface">从抓型 ID 到 22 维指令</h2>
+<dl class="io-list">
+<dt>人或 Agent</dt><dd>选择抓型，设置预抓闭合比例，腕部到位后触发。工具示例提供 31 个参考抓型和 3 个通用右手姿态。</dd>
+<dt>目标编码</dt><dd>关节提示版把抓型映射成 22 维终态关节角。预抓百分比只在初始预抓姿态与目标手型之间插值，改变起手姿态，不会改写终态目标。</dd>
+<dt>策略观测</dt><dd>最近 8 帧，每帧由 107 维局部反馈与 22 维目标组成，共 8 × 129。反馈含关节位置、速度、前一拍手指目标、掌部运动及五指接触力等。无需物体位姿。</dd>
+<dt>执行输出</dt><dd>抓握形成时每秒输出 30 次、每次 22 个以弧度表示的绝对关节目标。按项目演示的说明，形成抓握后保持目标直至释放。</dd>
+</dl>
+<p class="fine">核对接口　<a href="https://github.com/gcfy63821/dexfly-code/blob/main/interface/agent_tools/README.md">工具调用</a> · <a href="https://github.com/gcfy63821/dexfly-code/blob/main/src/dexfly_interface/observations.py">观测构造</a> · <a href="https://github.com/gcfy63821/dexfly-code/blob/main/checkpoints/README.md">各模型输入</a> · <a href="../papers.html#policy-io">比较 11 项工作</a></p>
+<h2 id="prompts">目标可以稀疏到什么程度？</h2>
+<p>一次下发终态手型省去了逐帧指定关节轨迹的工作。若只指定拇指和食指，另外三指如何支撑也可以交给策略。公开仓库区分了不同提示格式的模型，选用时需匹配对应权重。</p>
+<table class="results"><caption>项目说明与公开模型支持的手部条件</caption><thead><tr><th>目标</th><th>上层指定</th><th>留给策略</th></tr></thead><tbody>
+<tr><td>关节目标 J</td><td>终态关节角，可选手指掩码</td><td>接触顺序和闭合过程</td></tr>
+<tr><td>指尖目标 F</td><td>指定指尖的位置和有效位</td><td>关节配合与其余手指运动</td></tr>
+<tr><td>混合目标</td><td>组合关节、指尖和接触目标 C</td><td>补足未指定手指并建立接触</td></tr>
+</tbody></table>
+<p>项目还展示了无抓型提示的闭合。只凭反馈形成抓握，仍然有固定的抓握任务。对部分手指与混合提示，项目页面明确给出仿真用法，真机示例的结果不能直接推广到每种掩码组合。</p>
+<h2 id="data">从哪里学到闭合动作？</h2>
+<p>右手仿真教师根据参考轨迹学习手物交互。学生通过蒸馏学习从本地反馈与目标生成动作，部分关节提示模型再用抓取强化学习继续训练。左手训练利用镜像后的提示、观测历史和教师动作。左右手分别使用自己的传感器与策略权重。</p>
+<p>项目页提到教师使用超过 2 万条参考轨迹。<a href="https://github.com/gcfy63821/dexfly-code/blob/main/training/DATA.md">仓库数据说明</a>单列了早期纯手参考池的 8,871 条参考和 867 个物体，公开的 DexX-Force 子集含 2,954 条独立参考和 767 个物体。三处数字统计口径不同，使用公开子集无法直接复现原始规模。</p>
+<h2 id="results">固定腕部落点，手指策略贡献了多少？</h2>
+<table class="results"><caption><a href="https://ruoqu.cc/dexfly/#autonomy">项目页 Agent 抓取对照</a> · 五种物体，使用相同的 Agent 所选腕部位置</caption>
+<thead><tr><th>闭合方式</th><th>成功次数</th><th>抓取成功率</th></tr></thead>
+<tbody><tr><td>开环闭合</td><td>29 / 60</td><td>48.3%</td></tr><tr><td>DexFly</td><td>44 / 60</td><td>73.3%</td></tr></tbody></table>
+<p>在相同腕部位置下，DexFly 多完成 15 次抓取，提升 25 个百分点。另一个单人遥操作实验覆盖插销、锤击和切豆腐，DexFly 成功 42/45。两组实验的控制者和成功标准不同。</p>
+<p class="note"><strong>能力边界。</strong> 这组结果支持稀疏手型条件下的自适应抓握。要证明策略可以只凭目标完成多轮换指、转笔或整段书写，还需将这些动作的规划也交给策略，并明确上层保留的控制量。</p>
+<section class="test" id="d05"><div class="kicker">D05　/　拟议实验</div>
+<h2>拿走指尖轨迹后，还能完成多少？</h2>
+<p>固定手腕路径、起始握姿、物体和训练预算。依次给出完整指尖轨迹、一次终态手型、两指目标和抓型 ID。记录上层实际更新次数、需要人工补发的指令、抓握成功率和外载扰动后的恢复率。另设转方块任务，只给目标转角，检查模型能否自行安排换指并停稳。</p>
+<p class="fine">关联阅读　<a href="dexflex.html">DexFLEX</a> · <a href="pwam.html">PWAM</a> · <a href="../training.html#pretrain">手部预训练</a></p></section>
+<p><a href="../papers.html#dexfly">返回 DexFly 总览条目 ↑</a></p>
+<nav class="pages" aria-label="相邻论文"><a href="fbi.html">← FBI</a><a href="../papers.html#policy-io">上层指令对照 →</a></nav>
+</article></div>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-27">2026.12.27</time></footer>
+</main></body></html>

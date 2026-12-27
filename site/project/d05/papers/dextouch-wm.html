@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../assets/styles.css">
 <link rel="stylesheet" href="../../project.css">
 <link rel="stylesheet" href="../d05.css?v=1">
-<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="reading.css?v=3">
 <script defer src="../../nav.js"></script>
 </head>
 <body>
@@ -30,6 +30,8 @@
 <a href="pwam.html">20　PWAM</a>
 <a href="catfa.html">21　CATFA</a>
 <a href="fbi.html">22　FBI</a>
+<a href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
 <div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
 </nav></details>
 <article class="reading">
@@ -41,6 +43,14 @@
 <p class="intro">从同一握姿出发，松开食指与继续捏紧会带来不同的接触变化。DexTouch-WM 把动作作为已知条件，用下一段视觉和触觉来检验模型理解了多少物理后果。</p>
 <figure class="route"><ol aria-label="方法流程"><li>人手动作重定向</li><li>手掌与指尖分区</li><li>注入候选动作</li><li>预测视觉与接触</li></ol>
 <figcaption>方法示意　·　对齐人手和机器人的动作、传感器布局，按手指与手掌分区编码，联合预测未来视频和双手触觉。</figcaption></figure>
+<section class="io-block" aria-labelledby="interface">
+<h2 id="interface">控制接口 · 后果预测</h2>
+<dl class="io-list"><dt>上层目标</dt><dd><strong>给定完整候选轨迹</strong>　提供语言和未来每帧姿态。腕与相机运动相对首帧，双手关节角为绝对值。</dd>
+<dt>观测输入</dt><dd>起始 RGB 与双手触觉图。</dd>
+<dt>输出</dt><dd>生成未来视频与触觉序列，不输出控制指令。</dd>
+<dt>典型用法</dt><dd>给定放手机的轨迹，预测何时脱离接触。</dd></dl>
+<p>上层先给出动作，再由模型预测可能出现的接触。若要让它做动作决策，还需要候选生成器、任务评分和选择机制。</p>
+<p class="fine"><a href="https://arxiv.org/pdf/2609.20649">原文 §III-A、III-D、式 1 ↗</a>　·　<a href="../papers.html#policy-io">对照全部 11 项工作</a></p></section>
 <h2 id="data">数据从哪里来？</h2>
 <p>约 100 小时、50 项人类双手任务，加上天机机械臂与 20 自由度 Wuji 手的 5 小时真机数据。另留四项机器人任务做下游验证。</p><p>人手和机器人手使用相同布局的压阻手套。人手运动先映射到机器人的动作空间，再与 RGB 和全手读数同步。十项机器人任务中六项用于预训练，其余四项用于适配与评估。</p>
 <h2 id="method">模型如何工作？</h2>

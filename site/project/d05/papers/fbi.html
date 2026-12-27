@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../assets/styles.css">
 <link rel="stylesheet" href="../../project.css">
 <link rel="stylesheet" href="../d05.css?v=1">
-<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="reading.css?v=3">
 <script defer src="../../nav.js"></script>
 </head>
 <body>
@@ -30,6 +30,8 @@
 <a href="pwam.html">20　PWAM</a>
 <a href="catfa.html">21　CATFA</a>
 <a aria-current="page" href="fbi.html">22　FBI</a>
+<a href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
 <div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
 </nav></details>
 <article class="reading">
@@ -41,6 +43,14 @@
 <p class="intro">手指有没有碰到物体和碰到后用了多大力，是两个可以分开检验的问题。FBI 在同一组仿真任务中改变接触覆盖范围和读数形式，给出了设计触觉通道时很有用的对照。</p>
 <figure class="route"><ol aria-label="方法流程"><li>相邻两帧点云</li><li>物体运动估计</li><li>推断局部接触</li><li>融合并预测动作</li></ol>
 <figcaption>方法示意　·　Flow2Tactile 从相邻点云估计物体运动，再推断稠密接触。策略可接入预测触觉或真实触觉，论文分别比较接触覆盖和数值精度。</figcaption></figure>
+<section class="io-block" aria-labelledby="interface">
+<h2 id="interface">控制接口 · 几何目标控制</h2>
+<dl class="io-list"><dt>上层目标</dt><dd><strong>给定目标点云</strong>　在手内旋转与推动任务中，将物体点云变换到期望位姿，拼入当前场景点云。</dd>
+<dt>观测输入</dt><dd>两帧关节状态与点云，实测或根据运动推断的接触。</dd>
+<dt>输出</dt><dd>生成多步动作序列，真机执行关节目标。</dd>
+<dt>典型用法</dt><dd>把手中的方块转到目标点云所示朝向。</dd></dl>
+<p>这里的目标点云表达物体应该到哪里。点数可以很多，时间上仍可只设一次目标。该接口针对论文自建的推动和旋转任务，Adroit 的目标处理另有设置。</p>
+<p class="fine"><a href="https://arxiv.org/pdf/2508.14441">原文 §III、§IV-A.4 ↗</a>　·　<a href="../papers.html#policy-io">对照全部 11 项工作</a></p></section>
 <h2 id="data">数据从哪里来？</h2>
 <p>Isaac Sim 中两种手内任务用 PPO 专家按物体采集成功轨迹，ZeMa 回放生成接触标签。另有 MuJoCo 的 Adroit 任务与 Shadow Hand 真机测试。</p><p>手内旋转和手内推动两项任务每个物体采集 5,000 条成功轨迹。给触觉预测器生成标签时，每个物体选取 1,000 条回放。Adroit 由 MuJoCo 中的 VRL3 每任务提供 10 条成功轨迹。真机使用深度相机和覆盖指节、手掌的触觉传感器。</p>
 <h2 id="method">模型如何工作？</h2>
@@ -59,7 +69,7 @@
 <p>用同一批手部轨迹比较无触觉、逐指接触标志、逐指力幅值和三轴力。若另有指节或掌面阵列，再固定二值表示改变空间覆盖。按换指、持握和主动释放分别报告收益，避免把覆盖范围与力值精度混在一起。</p>
 <p class="fine">关联阅读　<a href="blind-grasping.html">Blind Dexterous Grasping</a>　·　<a href="../training.html#pretrain">手部先验与触觉消融</a></p></section>
 <p><a href="../papers.html#p250814441">返回 FBI 总览条目 ↑</a></p>
-<nav class="pages" aria-label="相邻论文"><a href="catfa.html">← CATFA</a><a href="../papers.html#hand-prior-test">换指实验 →</a></nav>
+<nav class="pages" aria-label="相邻论文"><a href="catfa.html">← CATFA</a><a href="dexfly.html">DexFly →</a></nav>
 </article></div>
 <footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
 </main></body></html>

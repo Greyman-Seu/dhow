@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../assets/styles.css">
 <link rel="stylesheet" href="../../project.css">
 <link rel="stylesheet" href="../d05.css?v=1">
-<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="reading.css?v=3">
 <script defer src="../../nav.js"></script>
 </head>
 <body>
@@ -30,6 +30,8 @@
 <a aria-current="page" href="pwam.html">20　PWAM</a>
 <a href="catfa.html">21　CATFA</a>
 <a href="fbi.html">22　FBI</a>
+<a href="dexfly.html">23　DexFly</a>
+<a href="../papers.html#policy-io">上层指令对照</a>
 <div class="group">研究方案</div><a href="../training.html#pretrain">3.4　手部预训练</a><a href="../experiments.html#matrix">04　下游消融</a>
 </nav></details>
 <article class="reading">
@@ -41,6 +43,14 @@
 <p class="intro">手指被挡住时，实际运动会偏离预测。PWAM 利用这种偏差推断接触，给 D05 提出了一个更严格的问题。模型已经读到关节反馈时，显式触觉还能增加多少信息？</p>
 <figure class="route"><ol aria-label="方法流程"><li>动作与关节历史</li><li>预测关节和物体运动</li><li>估计接触隐变量</li><li>更新旋转动作</li></ol>
 <figcaption>方法示意　·　联合预测物体转动和手指关节变化，再用关节预测误差等历史信号估计训练时才能直接读取的物体属性与接触状态。</figcaption></figure>
+<section class="io-block" aria-labelledby="interface">
+<h2 id="interface">控制接口 · 目标姿态控制</h2>
+<dl class="io-list"><dt>上层目标</dt><dd><strong>一次指定轴角</strong>　指定旋转轴 k 和角度 θ。按初始姿态求目标四元数，策略每步读取轴和剩余旋转误差。</dd>
+<dt>观测输入</dt><dd>关节与指令历史，模型估计的物体转动。部署不用视觉或触觉。</dd>
+<dt>输出</dt><dd>多指控制动作，同时预测物体旋转和关节运动。</dd>
+<dt>典型用法</dt><dd>让手中方块绕指定轴转到目标角度并停稳。</dd></dl>
+<p>操作者给一次相对旋转就能定义任务。控制器持续更新的是估计姿态与目标姿态之间的差值。它处理转动，不要求上层给每个手指的运动轨迹。</p>
+<p class="fine"><a href="https://arxiv.org/pdf/2612.30207">原文 §III-B–D ↗</a>　·　<a href="../papers.html#policy-io">对照全部 11 项工作</a></p></section>
 <h2 id="data">数据从哪里来？</h2>
 <p>Isaac Gym 中用 22 自由度 Sharpa 手与多种几何体训练。作者还在真实 Sharpa 手上测试六个物体的旋转。</p><p>仿真频率 120 Hz，控制策略 20 Hz。从稳定抓握状态开始，训练物体包括球体、胶囊体、长方体、圆角方块与圆柱。部署时使用预设初始朝向，物体旋转目标仍由外部给定。</p>
 <h2 id="method">模型如何工作？</h2>
