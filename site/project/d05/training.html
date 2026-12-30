@@ -8,6 +8,15 @@
 <link rel="stylesheet" href="../../assets/styles.css">
 <link rel="stylesheet" href="../project.css">
 <link rel="stylesheet" href="d05.css?v=1">
+<style>
+.d05-replay{margin:18px 0 10px}
+.d05-replay iframe{display:block;box-sizing:border-box;border:1px solid var(--rule);border-radius:12px;background:#f3f5f8;width:100%;height:1190px}
+.d05-replay figcaption{margin-top:8px}
+.d05-sources td a{color:var(--accent)}
+@media(max-width:760px){.d05-replay iframe{height:1550px}}
+@media print{.d05-replay{display:none}}
+</style>
+<script defer src="replay/inline.js"></script>
 <script defer src="../nav.js"></script>
 </head><body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -22,12 +31,13 @@
 <a class="sub" href="#simulation">3.2　仿真与采样</a>
 <a class="sub" href="#training">3.3　参考与监督</a>
 <a class="sub" href="#pretrain">3.4　手部动作先验</a>
+<a class="sub" href="#data-review">3.5　数据整理</a>
 <a href="experiments.html">04　下游任务与消融</a>
 <div class="group">文献与实现</div><a href="papers.html">05　相关工作</a>
 <a href="code.html">06　参考代码</a>
 </nav></details>
 <article><div class="kicker">03　/　PRETRAINING　·　D05</div>
-<h1>手部动作头预训练</h1><p class="intro">以 D0 为起点，用 SharpaDex 和仿真轨迹预训练手部分支，先学习维持夹持、交替换指和接触后的关节修正，再用少量下游示教适配工具和物体。以下为训练方案，尚未启动训练。</p>
+<h1>手部动作头预训练</h1><p class="intro">以 D0 为起点，用 SharpaDex 和仿真轨迹预训练手部分支，先学习维持夹持、交替换指和接触后的关节修正，再用少量下游示教适配工具和物体。前四节介绍训练方案，<a href="#data-review">3.5 节</a>提供已整理的数据样例与策略验证回放。</p>
 
 <h2 id="data">Sharpa 数据接口</h2>
 <p>优先使用灵巧手原生输出的指尖力。每只手保留五根手指各自的三轴力，第一版用 15 个连续值描述一只手的受力，双手共 30 个。腕部六维力和力矩沿用独立传感器通道。</p>
@@ -57,6 +67,7 @@ x_tau  = (1 - tau) * y + tau * noise
 target = noise - y</code></pre>
 <p class="fine">参考必须在决策时已知。禁止从未来示教命令低通滤波得到输入参考。若需要利用近期指令，须与实际部署的指令缓存和时间戳一致。<a href="code.html#contact">查看数据切片与参考构造代码 →</a></p>
 <h2 id="pretrain">从下一步动作预测学习手部先验</h2>
+<p class="fine">想先对照真实动作和触觉信号，可以跳到 <a href="#data-review">3.5　数据整理与交互回放 ↓</a>。</p>
 <p>转动方块时，拇指还在推，食指开始卸力，中指刚接住方块。仅凭这段历史，能否预判下一次换指？我们希望 Hand System 0 从这样的片段中学到可复用的“肌肉记忆”。</p>
 <p><strong>两次缩小动作解空间。</strong> 预训练时，历史动作给出运动趋势和多指协同的线索，历史触觉反映接触和载荷如何变化。我们希望模型将概率集中到几种合理的后续动作上，保留继续转动、减速握稳等不同选择。后训练时，System 1 再根据视觉和语言提供任务意图，进一步缩小选择范围。整个过程保留完整的关节动作维度。</p>
 
@@ -91,7 +102,30 @@ target = noise - y</code></pre>
 <details class="more"><summary>后续探索　·　Hand Action Completion</summary>
 <p>第一阶段暂不训练动作补全。后续可给定部分手指的未来动作或稀疏关键帧，让模型结合历史触觉补全其余手指的协同动作，检验更少的上层提示能否引导完整操作。</p></details>
 
+<h2 id="data-review">3.5　数据整理</h2>
+<p>拧开瓶盖后，右手食指用了多久卸力？把相机画面、关节角和指尖受力放在同一条时间轴上，可以逐帧核对接触如何转移。下面选了 <strong>21 条示范，共 10,481 个动作与观测配对</strong>。其中 15 条来自四个公开数据集，另 6 条是圆柱旋转验证轨迹。</p>
+<figure class="d05-replay">
+<iframe title="Sharpa Wave 交互回放，含相机、双手关节及触觉曲线" loading="lazy" allowfullscreen src="replay/index.html?inline=1#sharpadex"></iframe>
+<figcaption>从真机旋拧瓶盖的第 468 帧开始，点两次“下一帧”。右手食指的合力模长从 9.19 N 降到 1.58 N，间隔约 67 ms。点选其他手指可对比同一时刻的曲线。选择“受力变化”，可以跳到各指分担的力变化最明显的时刻。橙圈标记选中指尖。</figcaption>
+</figure>
+<p class="actions"><a href="replay/index.html#sharpadex" target="_blank" rel="noopener">在新窗口打开完整回放 ↗</a><a href="replay/index.html#dexjoco2" target="_blank" rel="noopener">看双手旋开安全盖 ↗</a></p>
+<h3>动作和反馈怎样配对？</h3>
+<p>以实际下发的关节目标为起点，取执行后第一个控制边界的关节位置、触觉和对应画面。例如，DexJoCo2 的安全盖示范中，第 517 条命令对应第 518 帧观测。切换“动作目标”和“实测关节”，就能看到同一条命令下，手指想去的位置和实际到达的位置。末条命令没有后继观测时直接舍弃，不跨回合取帧。</p>
+<p>双手六轴样本按左手、右手排列。每手 22 个绝对关节目标，单位 rad。每手从拇指到小指，每指按 <code>Fx, Fy, Fz, Tx, Ty, Tz</code> 记录力和力矩，单位分别为 N 和 N·m。完整样本共 <strong>44 维动作和 60 维触觉</strong>。单手、缺测或无效通道用掩码标记，不能将占位的零当作测量结果。只有力模长的记录无法恢复方向和力矩。</p>
+<h3>每组数据能看见什么？</h3>
+<table class="d05-sources">
+<thead><tr><th scope="col">回放</th><th scope="col">示范与频率</th><th scope="col">可核对的信号</th></tr></thead>
+<tbody>
+<tr><td><a href="replay/index.html#sharpadex">SharpaDex 真机</a></td><td data-col="示范与频率">4 条 · 30 Hz</td><td data-col="信号">头部和腕部视角、指尖局部六轴。形变图表示视频灰度，不能直接换算成毫米。</td></tr>
+<tr><td><a href="replay/index.html#dexjoco2">DexJoCo2</a></td><td data-col="示范与频率">4 条 · 30 Hz</td><td data-col="信号">标准仿真画面、指尖形变深度与局部六轴。六轴包含手指自接触，形变图不包含。</td></tr>
+<tr><td><a href="replay/index.html#flexphysics">FlexPhysics</a></td><td data-col="示范与频率">4 条 · 20 Hz</td><td data-col="信号">手内转动圆柱，比较五指平滑力模长与圆柱角速度。模长为相对值，近景按轨迹重建，腕部配准为近似值。</td></tr>
+<tr><td><a href="replay/index.html#dexsuite">DexSuite</a></td><td data-col="示范与频率">3 条 · 20 Hz</td><td data-col="信号">正面和腕部视角。整根手指在世界系的三维合外力，不含自接触。</td></tr>
+<tr><td><a href="replay/index.html#ppo">PPO 微调验证</a></td><td data-col="示范与频率">3 条 · 30 Hz</td><td data-col="信号">右手旋转圆柱，按执行后关节角渲染。查看五指局部六轴，已剔除 3 步预热。</td></tr>
+<tr><td><a href="replay/index.html#unilab">UniLab 验证</a></td><td data-col="示范与频率">3 条 · 20 Hz</td><td data-col="信号">比较 32、40、60 mm 圆柱。记录远端指骨局部三维力和圆柱转速，小指通道无效。</td></tr>
+</tbody></table>
+<p class="fine">表中数量只统计入选回放。验证轨迹单独展示，不计入训练集。比较不同来源时按秒对齐，并核对受力部位、坐标系和单位。各组原始数据及许可见<a href="replay/index.html#credits">回放来源说明</a>。</p>
+
 <nav class="pages" aria-label="相邻章节"><a href="heads.html">← 动作头设计</a><a href="experiments.html">下游任务与消融 →</a></nav>
 </article></div>
-<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-24">2026.12.24</time></footer>
+<footer class="foot"><span>DHOW / PROJECT　·　D05</span><time datetime="2026-12-30">2026.12.30</time></footer>
 </main></body></html>

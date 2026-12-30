@@ -1,0 +1,169 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><meta name="robots" content="noindex,nofollow,noarchive"><title>Sharpa Wave · 触觉回放 · D05</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#172637;font:14px/1.45 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1520px;margin:auto;padding:0 3.2vw 14px}
+header,.row,.group,footer,.transport,.title,nav,.tools{display:flex;align-items:center}header,.row,footer,.title{justify-content:space-between;gap:10px}header{padding:19px 0}h1,h2,p{margin:0}h1{font-size:21px;font-weight:650;letter-spacing:.1px}h2{font-size:15px;font-weight:650}small,.sub{color:#657688;font-size:12px}.group,.transport,.tools{gap:10px}.mark{display:flex;gap:3px;align-items:center;justify-content:center;background:#063c42;width:38px;height:38px;border-radius:11px}.mark b{width:3px;border-radius:2px;background:#6ae6cd}.mark b:nth-child(1){height:9px}.mark b:nth-child(2){height:18px}.mark b:nth-child(3){height:23px}.mark b:nth-child(4){height:13px}
+button,select,input{font:inherit;font-variant-numeric:tabular-nums;accent-color:#02796c}button,select,a.offline{color:inherit;cursor:pointer;border:1px solid #d9e0e8;background:#fff;border-radius:8px;padding:7px 12px;white-space:nowrap;font-size:13px}button:hover,select:hover,a.offline:hover{border-color:#088b7c}button:disabled{opacity:.4;cursor:default}
+a{color:#326d76;text-decoration:none}a:hover{text-decoration:underline}.offline{text-decoration:none!important}select{padding-right:5px}button:focus-visible,select:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #ffb843}nav{background:#edf1f5;border-radius:8px;padding:3px;gap:1px}nav button{border:0;background:none;color:#53667b;padding:5px 14px;border-radius:6px}nav button[aria-pressed=true]{background:white;color:#006e64;font-weight:600;box-shadow:0 1px 4px #0725381a}nav button:disabled{display:none}
+.box{background:white;border:1px solid #dfe5ec;border-radius:15px;box-shadow:0 2px 4px #19354a04}
+#bar{padding:14px 18px;margin-bottom:15px;display:flex;align-items:center;gap:18px}.transport{gap:6px}.transport button{display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;font-weight:550}#play{background:#02786a;color:white;border:none;justify-content:center;width:40px;font-size:17px}#speed{border:0;padding:5px 0;color:#4e6176}#frame{width:60px;text-align:center;padding:5px 0 5px 6px;border:1px solid #dbe1e8;border-radius:6px;color:#163845;font-weight:600}#track{position:relative;flex:1;min-width:100px;height:48px}#track canvas{width:100%;height:100%}#seek{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}#track:focus-within{outline:2px solid #8ecfc5}#clock{min-width:104px;font-family:Consolas,monospace;font-size:13px}#framebox{display:flex;gap:6px;align-items:center}#framebox small{font-size:13px}
+#layout{display:grid;grid-template-columns:41fr 59fr;gap:15px}#sidepanel{display:grid;gap:14px;min-width:0}
+#scene{background:radial-gradient(ellipse at 52% 42%,#344859 0,#1e3042 48%,#111e2b 100%);border-radius:15px;min-height:490px;overflow:hidden;position:relative;color:#fff}
+#viewport{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}#viewport:active{cursor:grabbing}#viewport canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#scene .title,#scene .row{position:absolute;left:18px;right:18px;z-index:2}#scene .title{top:16px}#scene .row{bottom:16px}.darktext{color:#b8c7d4;font-size:12px}#scene button,#scene select{background:#24384b;border:1px solid #587083;color:#edf7ff;font-size:12px;padding:6px 9px}#scene button:hover,#scene button[aria-pressed=true]{background:#345365;border-color:#86dacb}#modelname{color:#87e2d2;font-size:12px;letter-spacing:1.8px}#scene .tools{gap:6px}#sceneTitle{font-size:17px;margin-top:3px}#status{position:absolute;top:46%;width:100%;text-align:center;padding:12px;pointer-events:none}#scene label{font-size:12px;color:#d6e5ee;display:flex;align-items:center;gap:3px}
+#touch,#curves{padding:15px 18px}#fingers{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:12px 0 10px}.tip{padding:4px 4px 7px;min-width:0;border-radius:10px;white-space:normal;border:1px solid #e0e6eb}.tip[aria-pressed=true]{border-color:#008b78;box-shadow:0 0 0 1px #008b78;background:#ebfaf6;color:#00685c}.tip canvas{width:100%;aspect-ratio:1;display:block;border-radius:6px}.tip strong,.tip span{display:block}.tip strong{font-size:13px;font-weight:550;margin-top:5px}.tip span{font:12px/1.45 Consolas,monospace;color:#566b7e}.scale{height:7px;width:105px;background:linear-gradient(90deg,#101e32,#225193,#0bc9c7,#ffe069,#ff744b);border-radius:3px}.key{font-size:11px;color:#647689;gap:6px}#openmap{font-size:12px;padding:4px 8px;border:0;color:#00766a;background:#edf8f6}.plothead{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 2px;font-size:12px}.plothead b{font-weight:600}.legend{display:flex;gap:14px}.legend span{font:12px Consolas,monospace;white-space:pre;display:flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;display:inline-block;background:var(--c);border-radius:50%}.legend span:nth-child(2) i{border-radius:1px}.legend span:nth-child(3) i{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}.graph{display:block;width:100%;height:clamp(95px,13.5vh,175px);cursor:crosshair;touch-action:none}#curves .title{margin-bottom:4px}
+footer{font-size:11.5px;color:#667585;padding:12px 0 0;flex-wrap:wrap}.info{color:#536578;font-size:12px;padding-top:10px}.info summary{cursor:pointer}.info p{line-height:1.9;overflow-wrap:anywhere;padding:3px 0}
+dialog{border:0;background:white;color:inherit;border-radius:14px;width:min(480px,94vw);padding:18px}dialog::backdrop{background:#071526a8}#large{width:100%;display:block;border-radius:10px;image-rendering:pixelated;margin:12px 0}
+@media(max-width:1080px){main{padding:0 15px 16px}#layout{grid-template-columns:39fr 61fr}#bar{gap:9px;padding:10px}.transport button{padding:0 9px}#touch,#curves{padding:14px}.darktext{display:none}#scene .row{flex-wrap:wrap}#scene .title,#scene .row{left:12px;right:12px}.legend{gap:8px}#fingers{gap:6px}.key .scale{width:65px}}
+@media(max-width:890px){#layout{display:flex;flex-direction:column}#scene{height:min(60vh,500px);min-height:390px}#bar{flex-wrap:wrap;justify-content:space-between}#track{flex-basis:100%;order:5;height:32px}header{flex-wrap:wrap;padding:12px 0}.darktext{display:block}#fingers{gap:9px}.graph{height:126px}}
+@media(max-width:580px){main{padding:0 9px 10px}#bar{gap:6px}.transport{gap:4px}.transport button{padding:0 6px;height:34px}#play{width:32px}#clock{display:none}#frame{width:43px;padding:4px 0}#framebox{gap:3px}#framebox small{font-size:11px}#speed{font-size:12px}#touch,#curves{padding:11px 9px}#fingers{gap:5px}.tip{padding:2px 2px 4px}.tip span{font-size:10px}.tip strong{font-size:12px}.plothead{align-items:start;flex-wrap:wrap;gap:4px}.legend{gap:9px}.legend span{font-size:11px}#scene{height:390px}.darktext,.sub.hint{display:none}.scale{width:65px}.title h2{font-size:14px}header .tools{width:100%;justify-content:space-between}#episode{min-width:0;flex:1}h1{font-size:18px}#touch .row{flex-wrap:wrap}.group{gap:6px}#scene .title{flex-wrap:wrap}#sceneTitle{font-size:14px}}
+#quick{position:absolute;bottom:56px;display:flex;align-items:center;gap:6px;left:16px;color:#bbcfdf;font-size:11px}
+#quick button{background:#182838a6;padding:4px 8px;border:1px solid #607686;border-radius:16px}
+#sources{background:#e4ebf0;gap:2px;padding:4px}#sources button{font-size:13px;padding:7px 11px}
+#sources button[aria-pressed=true]{background:#086e64;color:white}#episode{max-width:225px}
+#sourceNote{max-width:100%}#chartMode{font-size:12px;padding:4px 6px}.legend{gap:10px}
+#key{font-size:11px}.tip[aria-pressed=true] canvas{outline:1px solid #39b7a3}
+@media(max-width:1200px){header{flex-wrap:wrap;padding:12px 0}#sources{order:3;width:100%}#sources button{flex:1}.darktext{display:none}#quick{left:12px}}
+@media(max-width:560px){#sources{display:grid;grid-template-columns:1fr 1fr}#episode{max-width:none}#quick{left:10px;bottom:53px}#quick button{font-size:11px}#curves .title{flex-wrap:wrap}.plothead{flex-wrap:wrap}#scene .title{top:10px}#scene .row{bottom:10px}#scene .title .tools{gap:4px}.darktext{display:none}}
+
+main{max-width:1810px;padding-inline:2vw}
+#layout{grid-template-columns:30fr 29fr 41fr;gap:13px}
+#camera{background:#162535;color:#fbfeff;position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:15px;min-width:0}
+#camera .cap,#camera .note{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:15px;min-height:58px}
+#camera .cap{flex-wrap:wrap}
+#camera .note{color:#bad1df;font-size:12px;flex-wrap:wrap}
+#camera nav{background:#26394a}
+#camera nav button{color:#cee2ec;padding:6px 9px;font-size:12px}
+#camera nav button[aria-pressed=true]{color:#153849;background:#d6f2ef}
+#camBox{position:relative;flex:1;background:#101e2a;min-height:0}
+#camBox>*{position:absolute;inset:0;margin:auto;display:block;width:100%;height:100%;object-fit:contain}
+#camBox #camLoading{display:grid;place-items:center;font-size:13px;pointer-events:none;background:#122332d9}
+#camera [hidden]{display:none!important}
+#camera #enlarge{color:#e0f3fd;border:1px solid #54687a;background:transparent;padding:5px 9px;font-size:12px}
+#camera.expanded{position:fixed;top:3vh;left:50%;transform:translateX(-50%);width:min(95vw,1100px);height:88vh;z-index:30;box-shadow:0 0 0 100vmax #020f1dda}
+#layout:has(.expanded){grid-template-columns:41fr 59fr}
+#scene .darktext,.hint{display:none}
+#quick{left:14px}
+#scene .title,#scene .row{left:14px;right:14px}
+#scene .title{flex-wrap:wrap;gap:4px}
+#scene .tools{gap:4px}
+#touch,#curves{padding:14px}
+#fingers{gap:6px}
+#touch .row,#curves .title,.plothead{flex-wrap:wrap}
+#quick button{font-size:11px;padding-inline:7px}
+@media(max-width:1150px){
+ #layout{display:grid;grid-template-columns:1fr 1fr}
+ #sidepanel{grid-column:1/-1;align-items:stretch;grid-template-columns:43fr 57fr}
+ #scene{min-height:390px;height:clamp(390px,45vw,505px)}
+ .graph{height:97px}
+ #touch{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:8px}
+ #camera.expanded+#scene{grid-column:1/-1}
+}
+@media(max-width:900px){
+ #sidepanel{grid-template-columns:1fr}
+ #layout{gap:10px}
+ #touch{display:block}
+ #quick{left:10px}
+ #camera .cap{padding:10px}
+}
+@media(max-width:670px){
+ #layout{display:flex;flex-direction:column}
+ #camera{height:min(97vw,490px);min-height:355px}
+ #scene{height:365px;min-height:365px}
+ #camera .note,#camera .cap{padding:9px 12px;min-height:42px}
+}
+
+@media(max-width:1450px){header{flex-wrap:wrap;padding:12px 0}#sources{order:3;width:100%}#sources button{flex:1}}#sources button[hidden]{display:none}
+.inline main{padding:0 10px 12px}
+.inline header{gap:8px}
+.inline #sources button{font-size:12px;padding:6px 3px}
+.inline #camera .cap,.inline #camera .note{padding:8px 11px;min-height:40px}
+.inline #scene{min-height:350px;height:350px}
+.inline #camera .cap{gap:4px}
+.inline #scene .title{top:12px}
+.inline #scene .row{bottom:10px}
+.inline #quick{bottom:51px}
+.inline .graph{height:108px}
+.inline #fingers{margin:7px 0}
+.inline #touch{padding:10px}
+.inline #touch .tip canvas{max-width:104px;margin:auto}
+.inline #bar{margin-bottom:10px}
+.inline #sourceNote{max-width:100%}
+.inline .info,.inline .mark{display:none}
+.inline #save{font-size:12px}
+.inline .title h2,.inline #camTitle{font-size:14px}
+.inline header h1{font-size:17px}
+.inline .sub{font-size:11px}
+.inline #camera.expanded{top:1%;height:600px;max-height:94vh}
+@media(min-width:690px) and (max-width:900px){
+ .inline #sidepanel{display:grid;grid-template-columns:1fr}
+ .inline .tip{padding:3px 3px 6px}
+ .inline #bar{flex-wrap:nowrap}
+ .inline #track{flex-basis:80px;order:0}
+ .inline #clock{display:none}
+}
+@media(max-width:670px){
+ .inline #camera{min-height:292px;height:min(104vw,428px)}
+ .inline header .tools{width:100%}
+ .inline #episode{min-width:0;flex:1}
+ .inline #sources{display:grid;grid-template-columns:repeat(3,1fr)}
+ .inline #scene{height:326px;min-height:326px}
+ .inline #camera .cap{min-height:42px}
+ .inline #touch .tip canvas{max-width:100%}
+}
+@media(max-width:390px){
+ #quick span{display:none}
+ #quick{gap:3px}
+ .inline main{padding-inline:4px}
+ #camViews button{padding:6px}
+ .inline #framebox{margin-left:auto}
+ #bar{padding:7px}
+ .transport button{padding:0 4px}
+}
+@media(max-width:390px){
+ #sidepanel{grid-template-columns:minmax(0,1fr)}
+ #touch,#curves{min-width:0}
+ #touch .title,.legend{flex-wrap:wrap}
+ #curves .legend{gap:4px 7px}
+ #touch .title h2{font-size:13px}
+ #touch nav button{padding:5px 9px}
+ #fingers{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+</style></head><body>
+<main>
+<header><div class="group"><div class="mark"><b></b><b></b><b></b><b></b></div><div><h1>Sharpa Wave · 触觉回放</h1><div class="sub"><span id="source"></span></div></div></div>
+<nav id="sources" aria-label="数据集"><button data-type="scalar">FlexPhysics</button><button data-type="real">SharpaDex 真机</button><button data-type="sim">DexJoCo2</button><button data-type="world">DexSuite</button><button data-type="ppo">PPO 验证</button><button data-type="warp">UniLab 验证</button></nav><div class="tools"><select id="episode" aria-label="选择示范"><option>加载示范…</option></select><a id="save" class="offline" href="../training.html#data-review">返回 3.5</a></div></header>
+<div id="bar" class="box">
+<div class="transport"><button id="prev">‹ 上一帧</button><button id="play" aria-label="播放">▶</button><button id="next">下一帧 ›</button>
+<select id="speed" aria-label="播放倍速"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+<div id="track"><canvas id="spark"></canvas><input id="seek" type="range" min="0" aria-label="示范时间轴"></div>
+<div id="framebox"><label for="frame">帧</label><input type="number" id="frame" min="0" value="594"><small id="end"></small></div><span id="clock"></span>
+</div>
+<div id="layout"><section id="camera"><div class="cap"><h2 id="camTitle">同步画面</h2><nav id="camViews" aria-label="相机视角"></nav></div>
+<div id="camBox"><video muted playsinline preload="auto" id="rgb" hidden></video><canvas id="alt" width="672" height="672" hidden></canvas><span id="camLoading" hidden>正在同步画面…</span></div>
+<div class="note"><span id="camTime"></span><button id="enlarge">放大画面 ↗</button></div></section>
+<section id="scene"><div id="viewport" aria-label="三维机械手，可拖动旋转，滚轮缩放"></div><div class="title"><div><div id="modelname">SHARPA WAVE</div><h2 id="sceneTitle"></h2></div>
+<div class="tools"><select id="pose" aria-label="关节数据"><option value="44">实测关节</option><option value="0">动作目标</option></select><button id="dual" aria-pressed="false">双手</button></div></div>
+<div id="quick"><span>跳转</span><button id="motion">关节快动</button><button id="shift">受力变化</button><button id="peak">单指峰值</button></div><div id="status" role="status">正在载入模型与指尖数据…</div>
+<div class="row"><div class="tools"><button id="reset">掌面</button><button id="back">手背</button><button id="object" hidden>圆柱</button><button id="arrows" aria-pressed="false">力向量</button></div><span class="darktext">拖动旋转 · 滚轮缩放</span></div></section>
+<div id="sidepanel">
+<section id="touch" class="box"><div class="title"><h2 id="touchTitle"></h2><nav><button id="left" aria-pressed="false">左手</button><button id="right" aria-pressed="true">右手</button></nav></div>
+<div id="fingers"></div><div class="row"><div id="key" class="group key">0 <div class="scale"></div><span id="maxD">3 mm</span></div><span class="sub hint">点击切换手指</span><button id="openmap">放大当前图 ↗</button></div></section>
+<section id="curves" class="box"><div class="title"><h2 id="which"></h2><div class="tools"><select id="chartMode" aria-label="切换图表"><option value="touch">接触</option><option value="joint">关节角</option></select><select id="span" aria-label="曲线范围" style="padding:4px 6px;font-size:12px"><option value="4">局部 4 秒</option><option value="0">整条示范</option></select></div></div>
+<div class="plothead"><b id="topAxis"></b><div class="legend" id="ff"></div></div><canvas class="graph" id="force" aria-label="三轴力变化曲线"></canvas>
+<div class="plothead"><b id="bottomAxis"></b><div class="legend" id="tt"></div></div><canvas class="graph" id="torque" aria-label="三轴力矩变化曲线"></canvas>
+</section></div></div>
+<footer><span id="pair"></span><span id="sourceNote"></span></footer>
+<details class="info" id="credits"><summary>帧编号、数据与模型来源</summary>
+<p id="uuid"></p><p>PPO 和 UniLab 的右手圆柱为独立验证样例，并未加入训练数据。显示原始帧率的执行后关节角和触觉。圆柱相对腕部配准采用与 FlexPhysics 相同的近似变换。侧向、轴向为根据轨迹实时渲染的近景。</p><p>相机画面与实测手势和触觉均对应动作后的观测。SharpaDex 取头部左相机及左右腕，DexJoCo2 取标准渲染和可用腕部相机，DexSuite 取前视与腕部。FlexPhysics 未提供逐帧相机流，第二画面按所选姿态与原始圆柱轨迹同步渲染。双击画面放大，放大后方向键仍可逐帧，Esc 退出。</p>
+<p>编号从 0 开始。以命令帧计时，实测关节、形变和触觉取该命令后的第一个记录边界。FlexPhysics 按 20 Hz 的更新后目标配对。腕部固定，双手分开放置。橙色圆圈标记选中的指尖，青绿色标记其余有形变或力读数的手指。时间轴展示当前手五指的力模长之和，浅色背景为下方曲线范围。点击曲线跳帧。按 ← / → 逐帧、空格播放、Home / End 跳到首尾。</p>
+<p>跳转按钮分别定位当前手 0.4 秒内关节变化最大的时刻、各指模长占比变化明显的时刻及所选手指的整段力模长峰值。关节角按拇指、食指、中指、无名指、小指分组。FE 表示屈伸，AA 表示收展，均为弧度。</p>
+<p>FlexPhysics 的圆柱尺寸与运动取自原轨迹，腕部配准参考 Sharpa RL Lab 的初始位姿，径向彩色条纹只用于辨认旋转。真机形变图来自同步视频的上下两行（左、右手），每行拇指到小指。每指缩至 120 × 120 显示，像素亮度不代表毫米。DexJoCo2 每指 240 × 240，按帧内指尖峰值量化为 8 位，保留浮点峰值。DexSuite 力为世界坐标系中每根手指的外力合矢量，不含自接触。各源量纲和坐标系不可直接混用。</p>
+<p>非商业研究回放 · <a href="https://huggingface.co/datasets/Sharpa-Robotics/SharpaDex-v1.0">Sharpa Robotics · SharpaDex v1.0</a>（<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>，已截取轨迹、缩放与转码） · <a href="https://huggingface.co/datasets/FlexPhysics/sharpa-cylinder-rotation">FlexPhysics</a> · <a href="https://huggingface.co/dexsuite">DexSuite</a>（<a href="apache-2.0.txt">Apache 2.0</a>，选段、转码、关节重排）</p>
+<p><a href="https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw/tree/21a2dfff3b757b124e57c01fbdfe9ee893ebba9c">DexJoCo2 contributors (2026), DexJoCo2 Raw</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/brave-eai/dexjoco/tree/06d8b59a1a827f259e63d0fb158466f93c8ea808/dexjoco2/assets/robots/hands">Sharpa Wave USD</a> · 网格简化、关节重排、时序配对与可视化</p><p>软硬件与素材来源见各数据集原始条款。三维网格采用简化的左右手模型。DexSuite 按公开版本的关节树重排，无法完整复现录制时的软件版本，保留原始关节读数。</p></details>
+<dialog id="zoom"><div class="title"><h2 id="zoomTitle"></h2><button id="close">关闭</button></div><canvas id="large" width="240" height="240"></canvas><div class="row"><span id="zval"></span><span class="sub">240 × 240</span></div></dialog>
+</main>
+<script src="assets/three.min.js"></script>
+<script id="data" type="application/json">{"episodes":[{"mode":"scalar","label":"旋转 · Ø 36.6 mm","single":true,"n":200,"key":"flexphysics-1","index":{"fps":20,"episode_id":"scale_0.457/episodes/episode_000042.npz"},"finger":2,"initial":98,"tex":false},{"mode":"scalar","label":"旋转 · Ø 41.1 mm","single":true,"n":200,"key":"flexphysics-2","index":{"fps":20,"episode_id":"scale_0.514/episodes/episode_000001.npz"},"finger":2,"initial":10,"tex":false},{"mode":"scalar","label":"旋转 · Ø 48.0 mm","single":true,"n":200,"key":"flexphysics-3","index":{"fps":20,"episode_id":"scale_0.600/episodes/episode_000013.npz"},"finger":0,"initial":25,"tex":false},{"mode":"scalar","label":"高度越界 · Ø 32.0 mm","single":true,"n":64,"key":"flexphysics-4","index":{"fps":20,"episode_id":"scale_0.400/episodes/episode_000043.npz"},"finger":2,"initial":34,"tex":false},{"mode":"real","label":"旋拧瓶盖","single":false,"n":664,"key":"sharpadex-1","index":{"fps":30,"episode_id":"rotate_bottle_cap / 36"},"finger":1,"initial":468,"tex":true,"views":{"head":"real_rotate_bottle_cap_head.webm","right":"real_rotate_bottle_cap_right.webm","left":"real_rotate_bottle_cap_left.webm"}},{"mode":"real","label":"换指发牌","single":false,"n":1421,"key":"sharpadex-2","index":{"fps":30,"episode_id":"deal_playing_cards / 2"},"finger":0,"initial":184,"tex":true,"views":{"head":"real_deal_playing_cards_head.webm","right":"real_deal_playing_cards_right.webm","left":"real_deal_playing_cards_left.webm"}},{"mode":"real","label":"调整电池入槽","single":false,"n":728,"key":"sharpadex-3","index":{"fps":30,"episode_id":"insert_batteries_into_device / 13"},"finger":1,"initial":105,"tex":true,"views":{"head":"real_insert_batteries_into_device_head.webm","right":"real_insert_batteries_into_device_right.webm","left":"real_insert_batteries_into_device_left.webm"}},{"mode":"real","label":"翻转杯子","single":false,"n":353,"key":"sharpadex-4","index":{"fps":30,"episode_id":"reorient_cup_upright / 20"},"finger":0,"initial":260,"noTarget":true,"tex":true,"views":{"head":"real_reorient_cup_upright_head.webm","right":"real_reorient_cup_upright_right.webm","left":"real_reorient_cup_upright_left.webm"}},{"mode":"sim","label":"按压旋开安全盖","single":false,"n":587,"key":"dexjoco2-1","index":{"fps":30,"episode_id":"041c97e3-246c-4a82-aaf5-1088cbcdaf8e"},"finger":1,"initial":517,"tex":true,"views":{"ego":"childproof_bottle_ego.webm","right":"childproof_bottle_right.webm","left":"childproof_bottle_left.webm"}},{"mode":"sim","label":"折叠眼镜","single":true,"n":652,"key":"dexjoco2-2","index":{"fps":30,"episode_id":"006ee8b0-1a2e-421f-958a-11eac9d36a12"},"finger":2,"initial":135,"tex":true,"views":{"ego":"fold_glasses_ego.webm","right":"fold_glasses_right.webm"}},{"mode":"sim","label":"零件装配","single":false,"n":878,"key":"dexjoco2-3","index":{"fps":30,"episode_id":"034d2c70-0519-450c-b13c-a54fbf2da762"},"finger":1,"initial":594,"tex":true,"views":{"ego":"assembly_ego.webm","right":"assembly_right.webm","left":"assembly_left.webm"}},{"mode":"sim","label":"移液枪","single":true,"n":762,"key":"dexjoco2-4","index":{"fps":30,"episode_id":"0bf5dc38-d1ab-4b8b-8991-ccb37df53167"},"finger":2,"initial":381,"tex":true,"views":{"ego":"pipette_transfer_ego.webm","right":"pipette_transfer_right.webm"}},{"mode":"world","label":"食指按压喷罐","single":true,"n":466,"key":"dexsuite-1","index":{"fps":20,"episode_id":"spray_graffiti/27"},"finger":1,"initial":131,"tex":false,"views":{"front":"suite_spray_graffiti_front.webm","wrist":"suite_spray_graffiti_wrist.webm"}},{"mode":"world","label":"关窗与喷雾","single":true,"n":878,"key":"dexsuite-2","index":{"fps":20,"episode_id":"close_window_spray/31"},"finger":2,"initial":727,"tex":false,"views":{"front":"suite_close_window_spray_front.webm","wrist":"suite_close_window_spray_wrist.webm"}},{"mode":"world","label":"捏取面包片","single":true,"n":328,"key":"dexsuite-3","index":{"fps":20,"episode_id":"put_bread_toaster/48"},"finger":0,"initial":68,"tex":false,"views":{"front":"suite_put_bread_toaster_front.webm","wrist":"suite_put_bread_toaster_wrist.webm"}},{"mode":"ppo","label":"验证 01 · 中位转数","single":true,"n":300,"key":"ppo-1","index":{"fps":30,"episode_id":"ppo_01"},"finger":2,"initial":48,"available":[true,true,true,true,true],"tex":false,"views":{"render":"ppo1_render.webm"}},{"mode":"ppo","label":"验证 02 · 多指协同","single":true,"n":300,"key":"ppo-2","index":{"fps":30,"episode_id":"ppo_02"},"finger":2,"initial":17,"available":[true,true,true,true,true],"tex":false,"views":{"render":"ppo2_render.webm"}},{"mode":"ppo","label":"验证 03 · 五指均有接触","single":true,"n":300,"key":"ppo-3","index":{"fps":30,"episode_id":"ppo_03"},"finger":4,"initial":2,"available":[true,true,true,true,true],"tex":false,"views":{"render":"ppo3_render.webm"}},{"mode":"warp","label":"验证 01 · 圆柱 Ø 40.0 mm","single":true,"n":400,"key":"unilab-1","index":{"fps":20,"episode_id":"warp501/1/10001/1"},"finger":2,"initial":2,"available":[true,true,true,true,false],"tex":false,"views":{"render":"warp1_render.webm"}},{"mode":"warp","label":"验证 02 · 圆柱 Ø 32.0 mm","single":true,"n":400,"key":"unilab-2","index":{"fps":20,"episode_id":"warp501/0.8/10001/1"},"finger":3,"initial":24,"available":[true,true,true,true,false],"tex":false,"views":{"render":"warp2_render.webm"}},{"mode":"warp","label":"验证 03 · 圆柱 Ø 60.0 mm","single":true,"n":400,"key":"unilab-3","index":{"fps":20,"episode_id":"warp501/1.5/10001/0"},"finger":3,"initial":45,"available":[true,true,true,true,false],"tex":false,"views":{"render":"warp3_render.webm"}}]}</script>
+<script src="player.js"></script></body></html>
