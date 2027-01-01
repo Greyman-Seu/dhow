@@ -51,14 +51,14 @@
 <p class="intro">给机器人一双能测距的眼睛。优先验证 20–100 cm 内的操作定位和行走防抖，再复用同一套双目采集做 VR180 拍摄和 RC 实时临场。</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#next">下一轮实验</a><a href="#scope">三种用途</a><a href="#history">决策与证据</a></nav>
 
-<section class="record"><div class="recordtop"><span>原装 Q3U · Mac 短测</span><time>2026.12.19</time></div>
-<div class="numbers"><div><b>8,344 帧</b>14 段分次采集</div><div><b>24 fps</b>4K / 7K 合图</div><div><b>59.5 ms</b>4K 解码可用 P95</div><div><b>141.4 ms</b>7K 解码可用 P95</div></div>
-<p>USB 已传回双鱼眼 HEVC、曝光与 IMU。延迟取自两段同屏测试，从逻辑帧时间戳计至 Mac 硬解可用。原机两眼朝向相反，未检出固定整帧错位。逐眼曝光时差和同向测深待验。</p>
-<a href="q3u.html#capture">查看实测数据与失败记录 →</a></section>
+<section class="record"><div class="recordtop"><span>同向双目 · Dhow Eyes 2.0</span><time>2027.01.01</time></div>
+<div class="numbers"><div><b>3472² px</b>7K 每眼画布</div><div><b>24 fps</b>4K / 7K 目标</div><div><b>332 帧</b>7K USB 连续短测</div><div><b>80 帧</b>加密回环原码核对</div></div>
+<p>Q3U 已完成同向改装。两眼有共同视场，尚需用标定板确定尺度，再独立测量曝光偏差。Mac 可直录上下合图，切换预览不会改变母版。</p>
+<a href="tests.html#ud2">改装后测试与限制 →</a>　<a href="q3u.html#capture">原装机历史数据 →</a></section>
 <h2 id="next">下一轮先做什么</h2>
 <ol class="route">
-<li><b>拆机前留样</b><p>录静置、三轴转动、横摇、主动转头和步行。留存原码流与逐样本 IMU，复测 Ubuntu 断网 USB 接入。<a href="stereo.html#start">S0–S4 清单</a> · <a href="tests.html#q3u">接入验收</a></p></li>
-<li><b>两眼改为同向</b><p>保留完整光学模组，做可逆改装，目标基线约 65 mm。重标双眼与 IMU，先排除眼序、时差和安装偏差。<a href="q3u.html#handoff">改装与复测</a> · <a href="prototype.html#budget">¥3,000 预算</a></p></li>
+<li><b>确认眼序和尺度</b><p>分别遮挡镜头，核对 A/B 与物理左右。用实测格长标定 4K 和 7K，用独立姿态验证边缘残差。<a href="fisheye-depth.html#rectify">立体校正</a></p></li>
+<li><b>复测时序与运动</b><p>检查 USB 连续运行、逐眼曝光偏差、IMU 对时和转动补偿。<a href="stereo.html#start">S0–S4 动作清单</a> · <a href="tests.html#q3u">接入验收</a></p></li>
 <li><b>先定位杯柄，再测移动</b><p>用 Fast-FoundationStereo 跑粗匹配，仅在夹爪接触处恢复原图细节。用独立几何测量验精度，与 RealSense 对照空洞和噪声。<a href="tests.html#near">近场实验</a> · <a href="tests.html#e02">行走防抖</a></p></li>
 </ol>
 <h2 id="scope">三种用途，共用一份原片</h2>
@@ -72,7 +72,7 @@
 </div>
 <p class="experiment"><b>观看实验 · 生成式 VR180</b>　用 Q3U 单目和 RTX 5090 连续换提示词，再验证双眼一致性。编辑效果只给观看者，机器人和驾驶端始终取原始观测。<a href="generative.html#demo">单目变身实验 →</a></p>
 <h2 id="history">决策与证据</h2>
-<div class="jump"><a href="log.html#depth"><span class="indexno">01</span><span><b>12.21　明确深度数据来源</b><small>仿真提供几何真值，实拍双目筛选伪标签，首轮不添置扫描仪。</small></span><span class="arrow">→</span></a><a href="log.html#dec19"><span class="indexno">02</span><span><b>12.19　Q3U 取流与改装决定</b><small>查看采集、曝光、IMU、局域网图传和生成式实验的记录。</small></span><span class="arrow">→</span></a><a href="d1.html#gate"><span class="indexno">03</span><span><b>什么时候考虑自研 D1</b><small>先识别硬件限制，再看外部试点与供应商样片。</small></span><span class="arrow">→</span></a></div><p class="related"><a href="prd.html">产品需求</a><a href="tests.html">实验门槛</a><a href="sources.html">资料与下载</a><a href="log.html">全部进展</a></p>
+<div class="jump"><a href="log.html#ud2"><span class="indexno">00</span><span><b>01.01　同向样机与 2.0 直录</b><small>从拍摄转入标定、时序和操作定位。</small></span><span class="arrow">→</span></a><a href="log.html#depth"><span class="indexno">01</span><span><b>12.21　明确深度数据来源</b><small>仿真提供几何真值，实拍双目筛选伪标签，首轮不添置扫描仪。</small></span><span class="arrow">→</span></a><a href="log.html#dec19"><span class="indexno">02</span><span><b>12.19　Q3U 取流与改装决定</b><small>查看采集、曝光、IMU、局域网图传和生成式实验的记录。</small></span><span class="arrow">→</span></a><a href="d1.html#gate"><span class="indexno">03</span><span><b>什么时候考虑自研 D1</b><small>先识别硬件限制，再看外部试点与供应商样片。</small></span><span class="arrow">→</span></a></div><p class="related"><a href="prd.html">产品需求</a><a href="tests.html">实验门槛</a><a href="sources.html">资料与下载</a><a href="log.html">全部进展</a></p>
 <nav class="pages" aria-label="翻页"><a href="../">← 全部项目</a><a href="#main">回到顶部</a><a href="prd.html">产品需求 →</a></nav>
 </article></div>
 <footer class="foot"><span>DHOW EYES　/　项目记录</span><time datetime="2026-12-21">2026.12.21</time></footer></main></body></html>

@@ -49,7 +49,7 @@
 <article id="content">
 <div class="kicker">样机与系统<i></i>E01 · Mac 短测</div>
 <h1>Q3U 改装前实测</h1>
-<p class="intro">原装前后双鱼眼已能通过 USB 把画面、曝光记录和惯性数据送到 Mac。下一步做可逆同向改装，重点验证 1 米内的抓取定位。</p>
+<p class="intro">原装前后双鱼眼已能通过 USB 把画面、曝光记录和惯性数据送到 Mac。本页保留 2026 年 12 月的原装机结果。同向改装已完成，见<a href="tests.html#ud2">改装后记录</a>。</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#capture">取流与延迟</a><a href="#sync">双眼同步</a><a class="sub" href="#transition">亮度阈值对照</a><a href="#exposure">曝光与锁定</a><a href="#imu">防抖与 IMU</a><a href="#lens">原厂内参</a><a href="#handoff">改装复测</a></nav>
 
 <div class="q-stats"><div><b>8,344</b><span>14 段合图总帧数</span></div><div><b>24 fps</b><span>两档实测帧率</span></div><div><b>1,000 Hz</b><span>IMU 事件频率</span></div></div>
@@ -137,7 +137,7 @@
 <p>同一机位取 7K、4K 各一帧，7K 缩至 4K 后，两半图匹配内点坐标差的中位数约 0.33 和 0.52 px。该对照只支持两档相对缩放，不能确定绝对标定精度。镜头编号与改装后的左右眼仍需核对。</p>
 <p><a href="q3u-intrinsics.json" download>下载逐镜头原始参数与三档视频初值（JSON）↓</a></p>
 <div class="note"><b>拆机前留样</b>　先按<a href="stereo.html#start">防抖采集清单</a>录完原装基线，保留两眼码流与逐样本 IMU。改装后复拍同一动作，重新估计外参。</div><h2 id="handoff">06　可逆改装与复测</h2>
-<ol><li>计划以约 65 mm 为目标基线。整体转向，保留镜头和传感器的相对位置、原拆件、固件与 IMU 安装记录。保持两眼等高、刚性固定，记录实际光心距离。</li>
+<ol><li>原计划以约 65 mm 为目标基线。当前仍需测量实际光心距离。整体转向，保留镜头和传感器的相对位置、原拆件、固件与 IMU 安装记录。保持两眼等高、刚性固定，记录实际光心距离。</li>
 <li>交替遮镜核对眼序、旋转、镜像和重叠视场。复核内参，重标双目 R、T 和相机到 IMU、机身与机械手的变换。每档先取 30–50 对棋盘图排查眼序与装配，再按<a href="fisheye-depth.html#geometry">完整标定方案</a>扩充姿态和覆盖，独立留出中心与边缘样本。</li>
 <li>复测光学同步、断线恢复和连续运行，再在 20–100 cm 内评估 <a href="fisheye-depth.html#focus">视点驱动的局部点云</a>。按 <a href="tests.html#near">近场方案</a> 对照 RealSense。尚未取得同向双目深度或抓取成功率。</li></ol>
 <p><a href="depth-models.html#estimate">估算不同基线下的深度误差 →</a>　<a href="tests.html#q3u">查看 E01 验收口径 →</a></p>

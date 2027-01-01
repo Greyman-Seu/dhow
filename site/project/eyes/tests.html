@@ -49,9 +49,16 @@
 <div class="kicker">项目<i></i>验收计划</div>
 <h1>实验与验收</h1>
 <p class="intro">E01 已完成 Mac 分段短测，Ubuntu 和光学时差仍待复验。E02 行走防抖、近场测深与 E03 外部试点尚未验收。</p>
-<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#latency">计时口径</a><a href="#q3u">E01 接入</a><a href="#e02">E02 防抖</a><a href="#near">近场精度</a><a href="#failure">故障与回放</a><a href="#motion">整机定位</a><a href="#limits">验收门槛</a><a href="#edit">生成式体验</a><a href="#pilot">E03 试点</a></nav>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#ud2">同向样机</a><a href="#latency">计时口径</a><a href="#q3u">E01 接入</a><a href="#e02">E02 防抖</a><a href="#near">近场精度</a><a href="#failure">故障与回放</a><a href="#motion">整机定位</a><a href="#limits">验收门槛</a><a href="#edit">生成式体验</a><a href="#pilot">E03 试点</a></nav>
 
-<div class="note"><b>读数规则</b>　接入初筛看 200 ms，机身坐标超 150 ms 计失败，Sys1 候选另计 400 ms。近场测距看毫米误差，行走定位看有效帧占比。下列门槛均待实测。</div><h2 id="latency">四个计时口径</h2><table><thead><tr><th>阶段</th><th>起止事件</th><th>判定</th></tr></thead><tbody><tr><td data-col="阶段">接入初筛</td><td data-col="起止事件">曝光参考时刻 → 同帧双眼均解码可用</td><td data-col="判定">建议 P95 ≤ 200 ms。只判断低速预研能否继续。</td></tr>
+<div class="note"><b>读数规则</b>　接入初筛看 200 ms，机身坐标超 150 ms 计失败，Sys1 候选另计 400 ms。近场测距看毫米误差，行走定位看有效帧占比。下列门槛均待实测。</div><h2 id="ud2">同向样机 · 2.0 短测</h2>
+<p>2027.01.01 · Apple Silicon Mac、V1.1.4.2、Q3Probe 2.0-UD。12 月原装机的时延统计仅作历史对照。</p>
+<table><thead><tr><th>环节</th><th>已验证</th><th>还需实测</th></tr></thead><tbody>
+<tr><td data-col="环节">7K USB</td><td data-col="已验证">相机、Mac 接收和硬解各 332 帧。24.008 fps，78.77 Mb/s，帧号无缺口。</td><td data-col="还需实测">长时热稳定、逐眼光学同步、Ubuntu 有线接入。</td></tr>
+<tr><td data-col="环节">原码直录</td><td data-col="已验证">本机 TLS 回环两端各录 80 帧，34,887,767 字节，文件摘要一致。</td><td data-col="还需实测">真实跨机带宽、冻结、接收端性能。</td></tr>
+<tr><td data-col="环节">导出</td><td data-col="已验证">50 帧样本导出上下母版、左右鱼眼、VR180、仿生与正视。五份 MP4 均可解码，源时间间隔一致。</td><td data-col="还需实测">校正后立体观看、头显舒适度。</td></tr>
+</tbody></table><p>2.0 的系统 Python 与原生解码器使用不同计时起点。保留原始数据，剔除该路径的跨进程延迟结论，重新统一时钟后再测。</p>
+<h2 id="latency">四个计时口径</h2><table><thead><tr><th>阶段</th><th>起止事件</th><th>判定</th></tr></thead><tbody><tr><td data-col="阶段">接入初筛</td><td data-col="起止事件">曝光参考时刻 → 同帧双眼均解码可用</td><td data-col="判定">建议 P95 ≤ 200 ms。只判断低速预研能否继续。</td></tr>
 <tr><td data-col="阶段">几何定位</td><td data-col="起止事件">曝光参考时刻 → 对应目标机身系三维点可用</td><td data-col="判定">每次超过 150 ms 计入失败。单列已知目标的定位测试与首次语义搜索，后者包含等待。</td></tr>
 <tr><td data-col="阶段">Sys1</td><td data-col="起止事件">上下文齐备 → 模型返回候选</td><td data-col="判定">建议 P95 ≤ 400 ms。记录源帧年龄，过期候选须在新帧重新确认。</td></tr>
 <tr><td data-col="阶段">头显</td><td data-col="起止事件">场景灯亮 → 目镜显示该事件</td><td data-col="判定">独立测量 P50、P95、最长冻结和恢复时间。另测本地头动响应。</td></tr></tbody></table><p>按同一会话、同一帧计算收包、解码、排队、测深与坐标变换各段耗时。端到端分位数直接从逐帧总耗时计算。若某帧解码完成时已用 160 ms，该帧即使立即完成定位也已超时。</p><h2 id="q3u">E01　Q3U 接入测试</h2><p><a href="prototype.html#check">验机清单</a> · <a href="q3u.html">12 月 19 日原装机记录</a>。首轮允许超过 100 ms，建议先以采集到主机图像可用 P95 ≤ 200 ms 筛查低速场景。通过后仍需满足下文采集到定位 ≤ 150 ms 的产品目标。</p><ol><li>读取原片，记录固件、分辨率、眼序、帧号、曝光和 IMU 时间轴。用计时标靶检验左右曝光偏差，并估算设备时钟相对机器人时钟的偏移和漂移。</li><li>局域网与 USB 分开测。USB 测试关闭无线，连续遮挡左、右镜头验证实时性。记录实际每眼尺寸、帧率、码率、丢帧率、温度和断线重连表现。</li><li>各档跑 30 分钟，通过后延长到 1 小时。保留设备采集、主机收包和解码完成时间，报告 P50、P95 和最大停顿。无法对时则只报告可测分段，禁止用收包时间替代采集时间。</li><li>同场景与 RealSense 对照，比较近距离细节、深度误差、有效覆盖和运动时目标丢失率。Vision Pro 另测场景到显示延迟。</li></ol><h2 id="e02">E02　双目防抖 · 待采集</h2>

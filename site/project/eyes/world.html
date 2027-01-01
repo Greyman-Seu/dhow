@@ -60,11 +60,11 @@
 <p class="intro">先将 Q3U 原始码流经有线主机送到路由器，Vision Pro 通过 Wi-Fi 接收。分别测场景到显示的延迟和头显本地转头响应，再引入 5090 重绘。</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#live">原画直通</a><a href="#ai">5090 重绘</a><a href="#budget">延迟计算</a><a href="#trial">实验顺序</a></nav>
 
-<div class="note"><b>2026.12.19　验证到 Mac 解码</b><br>Q3U 仍为前后双鱼眼。改装前取同一颗镜头供双眼观看，先测单目临场感。Vision Pro 接收、5090 重绘和同向立体显示均待验证。</div>
+<div class="note"><b>同向样机 · 当前进度</b><br>已在 Mac 上完成原始码流的加密回环接收。Vision Pro 客户端、真实无线链路与 RTX 5090 重绘仍待验证。下表保留原装机历史延迟。</div>
 
 <p><a href="generative.html">生成式 VR180 · 六个场景与人物变身 →</a>　<a href="generative.html#cost">Lucy 费用估算</a></p><h2 id="live">01　原画直通</h2>
-<div class="flowline">Q3Probe 1.8 <i>→</i> USB / ADB <i>→</i> Mac 转发 HEVC <i>→</i> 局域网 <i>→</i> Vision Pro</div>
-<p>复用逻辑相机 ID 2 的左右并排码流。Mac 在解码前分出一路，保留帧号、采集时间戳、眼序和标定版本。先用 TCP 单播，发送解码参数和关键帧。队列积压时请求新关键帧，丢弃过时的整组画面。再对照 RTP/UDP 的丢包恢复和尾延迟。</p>
+<div class="flowline">Q3Probe 2.0-UD <i>→</i> USB / ADB <i>→</i> Mac 转发 HEVC <i>→</i> 局域网 <i>→</i> Vision Pro</div>
+<p>复用逻辑相机 ID 2 的上下合图码流。Mac 在解码前分出一路，保留帧号、采集时间戳、眼序和标定版本。先用 TCP 单播，发送解码参数和关键帧。队列积压时请求新关键帧，丢弃过时的整组画面。再对照 RTP/UDP 的丢包恢复和尾延迟。</p>
 <p>头显端用 Swift 和 Network.framework 收流，<a href="https://developer.apple.com/documentation/videotoolbox/kvtdecompressionpropertykey_realtime">VideoToolbox</a> 解码。先在窗口检查左右半图，再用 <a href="https://developer.apple.com/documentation/compositorservices/drawing-fully-immersive-content-using-metal">Metal 与 Compositor Services</a> 按每眼视线反查鱼眼纹理。转头时在头显本地更新视角。相机固定时，身体平移无法直接看到遮挡物背后。</p>
 <table><thead><tr><th>合图 · 24 fps</th><th>单眼画布</th><th>目标码率</th><th>Mac 解码可用 P50 / P95</th></tr></thead><tbody>
 <tr><td data-col="合图 · 24 fps">3840 × 1920</td><td data-col="单眼">1920² px</td><td data-col="码率">40 Mb/s</td><td data-col="P50 / P95">45.0 / 59.5 ms</td></tr>

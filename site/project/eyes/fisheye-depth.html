@@ -60,7 +60,7 @@ article [id]{scroll-margin-top:20px}article h3{margin-top:20px}</style>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#focus">视点查询</a><a href="#matching">全局与局部</a><a href="#geometry">鱼眼适配</a><a class="sub" href="#rectify">改装后校正</a><a href="#gt">获取真值</a><a class="sub" href="#sim">仿真样本</a><a class="sub" href="#pseudo">伪标签筛选</a><a href="#training">训练与资源</a><a href="#eval">实验对照</a><a href="#papers">论文与代码</a></nav>
 
 
-<div class="note"><strong>首轮不新增采集硬件</strong>　原装前后镜头先做仿真与成像测试。改成同向双目后再采实拍伪标签。扫描仪仅作备选。　先标定真实模组，在中央视场验证预训练模型，再决定是否训练局部细化网络。下文的 3840 × 3840 表按单眼 4K 假设计算。<a href="q3u.html">本机 USB 实测</a>的 7K 合图每眼为 3472 × 3472，4K 合图每眼为 1920 × 1920。</div>
+<div class="note"><strong>首轮不新增采集硬件</strong>　同向改装已完成，实测标定和独立验收后再收集实拍伪标签。扫描仪仅作备选。　先标定真实模组，在中央视场验证预训练模型，再决定是否训练局部细化网络。下文的 3840 × 3840 表按单眼 4K 假设计算。<a href="q3u.html">本机 USB 实测</a>的 7K 合图每眼为 3472 × 3472，4K 合图每眼为 1920 × 1920。</div>
 <h2 id="focus">从杯柄到机身坐标</h2>
 <p>抓杯时，粗视图要能找回整只杯子。高分辨率匹配集中在杯柄和夹爪的接触边缘。视点可以来自鼠标、注视射线、语义模型或机械臂末端投影。第一轮先固定目标点，避免把选错目标与深度估计失败混在一起。</p>
 <ol>

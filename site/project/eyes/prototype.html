@@ -51,7 +51,7 @@
 <p class="intro">第一代原型采用看到 QooCam 3 Ultra（Q3U），计划从原装前后布局改为同向双目。先验证机器人采集和在线推理，再评估 VR180 回看、Vision Pro 实时观看和低速 RC 图传。</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#choice">选型依据</a><a href="#budget">预算</a><a href="#check">交接与验机</a><a href="#data">实时接入</a><a href="#part-5">六周计划</a></nav>
 
-<div class="note"><b>2026.12.19　原装机已短测，计划可逆改装</b><br><a href="q3u.html">Mac 已收到双鱼眼 HEVC 和 IMU</a>。同向改装后再测 1 米内深度质量，Ubuntu 接入、长期运行和替代 RealSense 的可行性仍待验证。</div>
+<div class="note"><b>2027.01.01　已改为同向双目</b><br><a href="q3u.html">Mac 已收到双鱼眼 HEVC 和 IMU</a>。下一步实测 1 米内深度质量，Ubuntu 接入、长期运行和替代 RealSense 的可行性仍待验证。</div>
 
 <h2 id="choice">为什么先用 Q3U</h2><p>目标是在约 65 mm 基线上保留双眼大视场和单眼 4K 级录像，同时探索高分辨率实时传输。X4 更容易接入 USB 预览，Q3U 已有高分辨率无线直播案例。本次采用独立 Camera2 应用，先在 USB 上验证取流。</p>
 <table><thead><tr><th>平台</th><th>已有证据</th><th>待验证与取舍</th></tr></thead><tbody><tr><td data-col="平台">Q3U · 已选</td><td data-col="已有证据"><a href="https://github.com/silverqsy/VR180-Silver-Bullet/blob/main/CHANGELOG.md">Silver Bullet</a> 解析了上下排列的 3840 × 7680 HEVC 原片、镜头参数、时间戳、曝光及 IMU。<a href="https://www.reddit.com/r/VR180Film/comments/1yh30hv/q3u_live_streaming_is_getting_better/">VRadical 作者</a>报告了 8K30 F135 无线直播测试。</td><td data-col="待验证与取舍">每眼 3840 × 3840 是录像画布。边缘细节、180° 全视场实时输出和延迟待测。直播测试中 USB 用于供电。</td></tr>

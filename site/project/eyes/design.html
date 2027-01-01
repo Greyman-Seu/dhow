@@ -51,7 +51,7 @@
 <p class="intro">首轮要回答一个问题。Q3U 装上机器人后，电脑能否持续拿到同一时刻的左右图，并把图上的目标定位到当时的机器人坐标系？</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#rig">安装与热测</a><a href="#input">接入与录制</a><a href="#clock">采集时钟</a><a href="#frame">帧结构与回放</a><a href="#vision">分路处理</a><a href="#output">应用输出</a><a href="#review">评审材料</a></nav>
 
-<div class="note"><b>2026.12.19 · Mac 采集已初验</b><br><a href="q3u.html#capture">Camera2 → HEVC → USB / ADB → Mac 硬解</a>已跑通。Ubuntu、无人值守重连与局域网仍待测。只有断开无线后仍能从 USB 实时读取双眼、校验时间并复现机器人状态，才进入有线定位测试。</div>
+<div class="note"><b>当前架构 · 同向双目</b><br>Q3Probe 2.0-UD 经 USB 传输上 A 下 B 的原始 HEVC。Mac 在解码前分出原码直录和可选的 TLS 转发，VideoToolbox 硬解后将 A 放左、B 放右，用于预览与本机共享。显示排列与物理眼序分别记录。<a href="tests.html#ud2">实测范围</a> · <a href="q3u.html">原装机对照</a></div>
 
 <h2 id="rig">01　整机安装与热稳定</h2>
 <p>固定整机，给 USB 线留弯曲余量并在支架上固定。登记机身、镜头朝向、固件、安装位置和结构版本。记录冷机标定结果，按以下顺序排查问题。</p>
