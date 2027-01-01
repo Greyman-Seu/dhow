@@ -48,10 +48,19 @@
 <article id="content">
 <div class="kicker">项目<i></i>验收计划</div>
 <h1>实验与验收</h1>
-<p class="intro">E01 已完成 Mac 分段短测，Ubuntu 和光学时差仍待复验。E02 行走防抖、近场测深与 E03 外部试点尚未验收。</p>
-<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#ud2">同向样机</a><a href="#latency">计时口径</a><a href="#q3u">E01 接入</a><a href="#e02">E02 防抖</a><a href="#near">近场精度</a><a href="#failure">故障与回放</a><a href="#motion">整机定位</a><a href="#limits">验收门槛</a><a href="#edit">生成式体验</a><a href="#pilot">E03 试点</a></nav>
+<p class="intro">E01 已完成 Mac 7K 连续 30 分钟采集与硬解，Ubuntu 和光学时差仍待复验。E02 行走防抖、近场测深与 E03 外部试点尚未验收。</p>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#usb3">3.0 长测</a><a href="#ud2">同向样机</a><a href="#latency">计时口径</a><a href="#q3u">E01 接入</a><a href="#e02">E02 防抖</a><a href="#near">近场精度</a><a href="#failure">故障与回放</a><a href="#motion">整机定位</a><a href="#limits">验收门槛</a><a href="#edit">生成式体验</a><a href="#pilot">E03 试点</a></nav>
 
-<div class="note"><b>读数规则</b>　接入初筛看 200 ms，机身坐标超 150 ms 计失败，Sys1 候选另计 400 ms。近场测距看毫米误差，行走定位看有效帧占比。下列门槛均待实测。</div><h2 id="ud2">同向样机 · 2.0 短测</h2>
+<div class="note"><b>读数规则</b>　接入初筛看 200 ms，机身坐标超 150 ms 计失败，Sys1 候选另计 400 ms。近场测距看毫米误差，行走定位看有效帧占比。各项按实测条件单独判断。</div><h2 id="usb3">同向样机 · 3.0 USB 持续采集</h2>
+<p>2027.01.01 · Apple M2、固件 V1.1.4.2、Q3Probe 3.0-UD。静置暗场、自动曝光、24 fps，USB 供电，保留 43 °C 保护及 1,800 秒会话上限。保存逐帧索引、惯性事件、时钟与健康日志。本次 7K 测试未持续写入视频。</p>
+<p>7K 上下合图 3472 × 6944，目标 80 Mb/s，实际平均 18.17 Mb/s。相机编码、曝光结果、USB 接收和 VideoToolbox 硬解各 43,210 帧，24.008 fps。首尾 PTS 相隔 1,799.789 秒，主机任务 1,801.3 秒。序号无缺口，队列损失为 0，各眼相邻采样哈希均无重复。电量全程 100%，电池 21.0 → 27.2 °C，接收与解码进程合计 RSS 峰值约 152 MiB。</p>
+<table><thead><tr><th>7K 时延 / ms</th><th>P50</th><th>P95</th><th>最大</th></tr></thead><tbody>
+<tr><td data-col="7K 时延 / ms">相机 PTS → 解码完成</td><td data-col="P50">107.30</td><td data-col="P95">123.86</td><td data-col="最大">700.48</td></tr>
+<tr><td data-col="7K 时延 / ms">估计中心行曝光中点 → 解码完成</td><td data-col="P50">74.87</td><td data-col="P95">91.42</td><td data-col="最大">671.97</td></tr>
+<tr><td data-col="7K 时延 / ms">相邻解码完成间隔</td><td data-col="P50">41.58</td><td data-col="P95">53.68</td><td data-col="最大">489.70</td></tr>
+</tbody></table>
+<p>主机使用统一单调时钟，取各轮最小往返时延的探针做线性插值。中心时刻按逻辑相机曝光起点加一半曝光时长和一半读出时长估算。接入通过 200 ms 初筛，仍有 535 帧仅到解码就超出定位的 150 ms 预算。需进一步查明积压，验证明亮运动场景、逐眼光学时差与 Ubuntu 直连。</p>
+<h2 id="ud2">同向样机 · 2.0 短测</h2>
 <p>2027.01.01 · Apple Silicon Mac、V1.1.4.2、Q3Probe 2.0-UD。12 月原装机的时延统计仅作历史对照。</p>
 <table><thead><tr><th>环节</th><th>已验证</th><th>还需实测</th></tr></thead><tbody>
 <tr><td data-col="环节">7K USB</td><td data-col="已验证">相机、Mac 接收和硬解各 332 帧。24.008 fps，78.77 Mb/s，帧号无缺口。</td><td data-col="还需实测">长时热稳定、逐眼光学同步、Ubuntu 有线接入。</td></tr>
