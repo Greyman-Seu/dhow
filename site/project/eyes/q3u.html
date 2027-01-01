@@ -49,12 +49,15 @@
 <article id="content">
 <div class="kicker">样机与系统<i></i>E01 · Mac 短测</div>
 <h1>Q3U 改装前实测</h1>
-<p class="intro">原装前后双鱼眼已能通过 USB 把画面、曝光记录和惯性数据送到 Mac。本页保留 2026 年 12 月的原装机结果。同向改装已完成，见<a href="tests.html#ud2">改装后记录</a>。</p>
+<p class="intro">原装前后双鱼眼已能通过 USB 把画面、曝光记录和惯性数据送到 Mac。本页保留 2026 年 12 月的原装机结果。同向改装已完成，见<a href="tests.html#usb3">改装后记录</a>。</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#capture">取流与延迟</a><a href="#sync">双眼同步</a><a class="sub" href="#transition">亮度阈值对照</a><a href="#exposure">曝光与锁定</a><a href="#imu">防抖与 IMU</a><a href="#lens">原厂内参</a><a href="#handoff">改装复测</a></nav>
 
 <div class="q-stats"><div><b>8,344</b><span>14 段合图总帧数</span></div><div><b>24 fps</b><span>两档实测帧率</span></div><div><b>1,000 Hz</b><span>IMU 事件频率</span></div></div>
 <div class="note"><strong>E01 部分完成</strong>　未检出固定整帧错位。逐眼曝光偏差、长时稳定性和 Ubuntu 接入仍待验收。此时两镜头朝向相反，尚无同向双目测深结果。</div>
 
+<h2 id="controls3">同向双目 · 3.0 参数回读</h2>
+<p>4K 24 fps 实机测试中，1/120、1/250、1/500 秒分别回读 8.333、4.000、2.000 ms，对应 ISO 800、1600、3200。设备报告 ISO 100–6400、补偿 −2 至 +2 EV、步进 1/6 EV。±1 EV 与 8 种白平衡模式均有回读。自动曝光和自动白平衡可分别锁定。</p>
+<p>当前接口只报告固定焦距模式和光学防抖关闭。相机固件提供一组逻辑曝光记录，实际两眼的偏差仍需独立计时靶。<a href="tests.html#usb3">7K 持续运行记录</a>。</p>
 <h2 id="capture">01　USB 取流与延迟</h2>
 <p>QooCam 3 Ultra，固件 V1.1.4.2，Android 10 / API 29，QCS8250，arm64。只安装独立的 Q3Probe，版本更新至 1.8。保留原厂应用和固件。Camera2 分开打开 ID 0 和 1 时遇到占用冲突，显式使用厂商逻辑相机 ID 2 后获得一条左右并排的 HEVC 合图流。每眼占一个含黑角的方形区域。两眼共用一套曝光请求，未取得两路独立 RAW。</p>
 <div class="flowline">Camera2 ID 2 <i>→</i> MediaCodec HEVC <i>→</i> USB / ADB <i>→</i> VideoToolbox <i>→</i> NV12</div>

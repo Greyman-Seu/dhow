@@ -48,11 +48,13 @@
 <article id="content">
 <div class="kicker">项目<i></i>PRD v0.2</div>
 <h1>产品需求</h1>
-<p class="intro">先验证机器人采集与定位，再评估拍摄和车载临场。点击能力名称查看实现与实验。各项指标均为目标，当前证据见<a href="tests.html#ud2">同向样机测试</a>。</p>
+<p class="intro">先验证机器人采集与定位，再评估拍摄和车载临场。点击能力名称查看实现与实验。各项指标均为目标，当前证据见<a href="tests.html#usb3">同向样机测试</a>。</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#robot">机器人视觉</a><a href="#view">拍摄与临场</a><a href="#later">后续版本</a></nav>
 
 <div class="note"><b>本轮验证重点</b>　优先做 20–100 cm 操作感知。R04 增加<a href="tests.html#near">抓取区域质量对照</a>，R05 试验<a href="sys1.html#query">指定视点返回局部点云</a>。保留原有行走实验与时序门槛，机械臂闭环控制仍属后续工作。</div>
 <p><b>同向样机阶段</b>　R00、R01 已具备 Mac 双目采集与原码记录。R02 优先核实眼序、有效视场、实测基线和时序。R03–R05 分别验收运动补偿、近场定位与机身坐标。R06 要求在线和回放处理同一帧时可以复查每个来源。</p>
+<h2 id="progress3">版本状态 · 3.0 实验室</h2>
+<p>R00、R01、R06 已在 Mac 验证原码分段直录、统一回放和加密接收。R02–R05 可离线复验，实拍仍缺合格的改装后标定和机身变换。V01 已有独立导出，C01 已有同机加密接收与交互取景。Ubuntu 真机、机器人、头显和外部试点继续单列。</p><p><a href="tests.html#lab3">查看逐项证据与条件</a></p>
 <h2 id="robot">P0　机器人采集与定位</h2><table><thead><tr><th>编号与优先级</th><th>用户需要的能力</th><th>交付与异常处理</th></tr></thead><tbody><tr id="r00"><td data-col="编号与优先级">R00 · P0</td><td data-col="用户需要的能力"><a href="design.html#input">机器人采集和在线推理共用同一接口</a></td><td data-col="交付与异常处理">Ubuntu 经 USB 连续读取未拼接双目，能与本体状态对时。Wi‑Fi 可先验证实时性，单独记录有线验收结果。<a href="tests.html#q3u">Q3U 接入测试</a></td></tr><tr id="r01"><td data-col="编号与优先级">R01 · P0</td><td data-col="用户需要的能力"><a href="design.html#frame">双目输入可追溯</a></td><td data-col="交付与异常处理">输出左右图、采集时刻、曝光信息、帧号、IMU 样本及标定版本。缺一眼就标记无效，禁止拿上一帧补成一对。</td></tr>
 <tr id="r02"><td data-col="编号与优先级">R02 · P0</td><td data-col="用户需要的能力"><a href="fisheye-depth.html#rectify">安装后能自检</a></td><td data-col="交付与异常处理">检查左右顺序、内外参、时间偏移和共同视场。自检失败时允许预览，暂停输出可执行的三维坐标。</td></tr>
 <tr id="r03"><td data-col="编号与优先级">R03 · P0</td><td data-col="用户需要的能力"><a href="stereo.html#start">行走时看得稳</a></td><td data-col="交付与异常处理">保留原始观测，另外输出稳定画面与虚拟相机姿态。正常转向不能被长期锁住，视场不足时逐步减弱补偿。</td></tr>

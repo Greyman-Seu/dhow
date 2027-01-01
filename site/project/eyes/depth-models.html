@@ -52,7 +52,9 @@
 <h1>4K 双目深度模型</h1>
 <p class="intro">输入左右两张已校正的 4K 图像，先估计视差，再结合相机标定换算为米制深度。</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#baseline">预训练基线</a><a href="#estimate">误差计算器</a><a href="#part-3">RealSense 对照</a><a href="#part-4">候选模型</a><a href="#part-5">4K 基准</a><a href="#part-6">距离换算</a><a href="#part-7">真机验证</a></nav>
-<div class="note"><strong>有 4K 全分辨率实验，实时性能仍待验证。</strong> ORStereo 在每眼 3840 × 2160 的合成数据上报告了视差误差。下列资料尚不能证明目标硬件可持续输出 4K 30 或 60 fps 深度。</div><h2 id="baseline">第一轮用预训练模型</h2>
+<div class="note"><strong>有 4K 全分辨率实验，实时性能仍待验证。</strong> ORStereo 在每眼 3840 × 2160 的合成数据上报告了视差误差。下列资料尚不能证明目标硬件可持续输出 4K 30 或 60 fps 深度。</div><h2 id="mac3">Apple M2 上的双目推理</h2>
+<p>使用同一 7K 实拍帧、960 × 540 非公制校正图与 HITNet ETH3D 320 × 240。ONNX Runtime 1.32，单线程，5 次热测。单向 CPU 中位 / P95 为 535 / 779 ms，Core ML NeuralNetwork 与 CPU 混合为 1,978 / 2,045 ms。ML Program 编译未通过。两条路径均不能满足 24 fps。</p><p>加入相同的双向一致性与画质筛选，单帧全图有效覆盖为 SGBM 4.21%、HITNet 7.28%。缺少真值，覆盖增加不代表更准确。Fast-FoundationStereo 保留外部 ONNX 接口，当前未测官方 CUDA 路径。</p>
+<h2 id="baseline">第一轮用预训练模型</h2>
 <p>先用 <a href="https://github.com/NVlabs/Fast-FoundationStereo">Fast-FoundationStereo 的公开权重</a>，冻结参数，直接推理。将双鱼眼重采样到水平极线对齐的左右视图，使用校正图内参和实测基线生成米制深度。先试宽 960 px 的视图。左右顺序、校正误差、最大视差和图像质量都会影响结果。</p>
 <p>指定视点先由外部程序处理，详见<a href="fisheye-depth.html#focus">局部重匹配方案</a>。对照组包括离线 FoundationStereo、IGEV-Stereo 和 SGBM。尚未在同向 Q3U 上验证精度、吞吐或显存。研究权重、商用模型和推理代码分别核对许可。</p>
 <h2 id="estimate">Q3U · 近距离测深估算</h2>

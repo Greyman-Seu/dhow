@@ -51,6 +51,8 @@
 <p class="intro">Sys2 按任务组织上下文，Sys1 根据当前观测解答空间问题。首轮输出目标位置和可信状态。</p>
 <nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#task">任务示例</a><a href="#part-2">函数约定</a><a href="#query">局部点云</a><a href="#status">坐标与拒答</a><a href="#part-5">后续扩展</a></nav>
 
+<h2 id="sdk3">Mac 原型 · 像素与区域查询</h2>
+<p>现有 Python SDK 以会话号、帧号、标定号绑定观察。支持单点、区域与局部点云。几何图以左眼为原点，机身变换与曝光时刻必须匹配。时间过期、错版标定、孤立异物和无有效视差时拒绝返回坐标。</p><p>真实改装机未完成标定，当前返回 BAD_CALIB，坐标留空。窗口几何、单位转换与机身变换的成功路径已用合成夹具核对。尚未验证货架语义任务或真实执行。</p>
 <h2 id="task">示例任务</h2><p>“找到货架第二层左边的蓝色周转箱。”结合候选框、层级和双目深度，返回箱体正面中心在机身系中的三维坐标。遮挡时报告不可见，重现后重新确认目标身份。</p><p><a href="design.html#frame">统一帧结构</a>　下列 frame_id 在当前会话内有效，跨会话引用必须携带 session_id。重连后清空旧缓存。</p><h2 id="part-2">接口草案</h2><table><thead><tr><th>接口草案</th><th>输出与约束</th></tr></thead><tbody><tr><td data-col="接口草案">observe()</td><td data-col="输出与约束">返回左右图、frame_id、左右眼曝光中点、IMU 时间段、时钟域和 calib_id。t_ns 取左眼中心行曝光中点映射到机器人时钟后的值，未对时留空。</td></tr>
 <tr><td data-col="接口草案">depth(frame_id)</td><td data-col="输出与约束">返回校正左目坐标系的轴向深度 Z，单位 m。附内参、有效掩码和置信度。无效深度用 NaN 表示。</td></tr>
 <tr><td data-col="接口草案">stabilize(frame_id)</td><td data-col="输出与约束">返回稳定视图、虚拟内参、逐眼重映射及有效视场。指定 T_base_camera 表示从相机系到机身系的变换。</td></tr>
