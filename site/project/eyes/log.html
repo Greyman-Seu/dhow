@@ -25,7 +25,7 @@
 <a href="tests.html">实验与验收</a>
 <div class="group">样机与系统</div>
 <a href="prototype.html">原型与预算</a>
-<a href="q3u.html">Q3U 改装前实测</a>
+<a href="q3u.html">Q3U 改装前后实测</a>
 <a href="design.html">采集、对时与回放</a>
 <a href="d1.html">D1 硬件与算法</a>
 <div class="group">机器人视觉</div>
@@ -49,8 +49,12 @@
 <div class="kicker">项目<i></i>按日期归档</div>
 <h1>进展记录</h1>
 <p class="intro">按时间倒序记录已做的决定、依据和未解决的问题。</p>
-<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#lab3">实验室</a><a href="#usb3">3.0 持续采集</a><a href="#ud2">同向双目</a><a href="#depth">深度数据</a><a href="#edit">生成式 VR180</a><a href="#d1">D1 与防抖</a><a href="#world">头显图传</a><a href="#dec19">Q3U 实测</a><a href="#part-6">检查 USB</a><a href="#design">系统评审</a><a href="#q3u">原型选型</a><a href="#part-9">场景调研</a><a href="#part-10">待验证</a></nav>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#live33">3.3 实时校正</a><a href="#lab3">实验室</a><a href="#usb3">3.0 持续采集</a><a href="#ud2">同向双目</a><a href="#depth">深度数据</a><a href="#edit">生成式 VR180</a><a href="#d1">D1 与防抖</a><a href="#world">头显图传</a><a href="#dec19">Q3U 实测</a><a href="#part-6">检查 USB</a><a href="#design">系统评审</a><a href="#q3u">原型选型</a><a href="#part-9">场景调研</a><a href="#part-10">待验证</a></nav>
 
+<h2 id="live33">2027.01.02　7K 双目实时校正</h2>
+<p><b>3.3</b>　Mac 主窗口支持五种校正投影、左右眼交换和水平参考线。真机短测收齐 423 帧，切换时显示低于 24 fps 输入。直录保留原码，校正导出单独选择。<a href="q3u.html#live33">预览操作</a> · <a href="tests.html#live33">验证范围</a></p>
+<p><b>3.2</b>　固定镜头参数，比较 6 组同帧角点。自适应窗口在中等棋盘跨度下减小了大误差，最需要验证的近摄仍缺样本。<a href="tests.html#corner32">查看对照</a></p>
+<p><b>3.1</b>　用 Mac 屏幕显示不同大小的标定板，收集 238 组训练和 41 组独立验证。7K 正视图垂直误差 P95 为 3.20 px。保留非公制预览，暂不启用测距。<a href="tests.html#cal31">查看标定结果</a></p>
 <h2 id="write4">2027.01.02　4K 持续写盘与应用复验</h2>
 <p>4K 原始视频连续写入 30 分钟，43,203 帧完整。PTS 至解码 P95 51.64 ms，出现过 1.32 秒的长延迟。<a href="tests.html#write4">查看记录与后续排查</a>。</p>
 <p>新版 Mac 应用分两档完成直录、交互、导出、转发开关与主机停止测试。四段母版均通过摘要与首尾帧检查。另一次 7K 联调中，本地和接收端各直录 80 帧，均与 USB 码流及 PTS 一致。</p>

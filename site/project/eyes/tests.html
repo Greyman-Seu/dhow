@@ -25,7 +25,7 @@
 <a href="tests.html" aria-current="page">实验与验收</a>
 <div class="group">样机与系统</div>
 <a href="prototype.html">原型与预算</a>
-<a href="q3u.html">Q3U 改装前实测</a>
+<a href="q3u.html">Q3U 改装前后实测</a>
 <a href="design.html">采集、对时与回放</a>
 <a href="d1.html">D1 硬件与算法</a>
 <div class="group">机器人视觉</div>
@@ -49,9 +49,37 @@
 <div class="kicker">项目<i></i>验收计划</div>
 <h1>实验与验收</h1>
 <p class="intro">E01 已完成 Mac 4K 和 7K 各 30 分钟采集与硬解，Ubuntu 和光学时差仍待复验。E02 行走防抖、近场测深与 E03 外部试点尚未验收。</p>
-<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#lab3">实验室</a><a href="#usb3">3.0 长测</a><a href="#ud2">同向样机</a><a href="#latency">计时口径</a><a href="#q3u">E01 接入</a><a href="#e02">E02 防抖</a><a href="#near">近场精度</a><a href="#failure">故障与回放</a><a href="#motion">整机定位</a><a href="#limits">验收门槛</a><a href="#edit">生成式体验</a><a href="#pilot">E03 试点</a></nav>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#live33">实时校正</a><a href="#cal31">屏幕标定</a><a href="#corner32">近摄复测</a><a href="#lab3">实验室</a><a href="#usb3">3.0 长测</a><a href="#ud2">同向样机</a><a href="#latency">计时口径</a><a href="#q3u">E01 接入</a><a href="#e02">E02 防抖</a><a href="#near">近场精度</a><a href="#failure">故障与回放</a><a href="#motion">整机定位</a><a href="#limits">验收门槛</a><a href="#edit">生成式体验</a><a href="#pilot">E03 试点</a></nav>
 
-<div class="note"><b>读数规则</b>　接入初筛看 200 ms，机身坐标超 150 ms 计失败，Sys1 候选另计 400 ms。近场测距看毫米误差，行走定位看有效帧占比。各项按实测条件单独判断。</div><h2 id="lab3">3.0 实验室 · 2027.01.02</h2>
+<div class="note"><b>读数规则</b>　接入初筛看 200 ms，机身坐标超 150 ms 计失败，Sys1 候选另计 400 ms。近场测距看毫米误差，行走定位看有效帧占比。各项按实测条件单独判断。</div>
+<h2 id="live33">3.3 双目实时校正 · 2027.01.02</h2>
+<p>改装 Q3U、Q3Probe 3.0-UD、Mac 端 Dhow Eyes 3.3。<a href="q3u.html#live33">7K 正视检查</a>与<a href="vr180.html#view33">五种投影</a>共用同一组镜头参数。</p>
+<table><thead><tr><th>验证方法</th><th>结果</th><th>适用范围</th></tr></thead><tbody>
+<tr><td data-col="验证方法">真机短测</td><td data-col="结果">自动匹配并开启校正，切换全部五种投影。相机发送 423 帧，Mac 收到 423 帧，接收队列丢帧为 0。</td><td data-col="适用范围">输入 24 fps，频繁切换时显示约 17.7–23.2 fps。未同时录像、转发或长测。</td></tr>
+<tr><td data-col="验证方法">GPU 坐标对照</td><td data-col="结果">五种投影与独立鱼眼模型计算的采样坐标最大差异小于 0.012 px。</td><td data-col="适用范围">只验证投影计算。实际对齐误差见下表。</td></tr>
+<tr><td data-col="验证方法">合成 7K 视频</td><td data-col="结果">原码逐字节一致，核对了时间戳、眼序交换、原码封装与五种校正导出。</td><td data-col="适用范围">实拍校正成片和头显回看待验。</td></tr>
+</tbody></table>
+<h2 id="cal31">3.1 屏幕标定 · 7K 独立验证</h2>
+<p>三次采集使用同一台改装机和 Mac 内屏。10 × 7 格 ChArUco 板可切换三种大小，按每帧实际格长比例求解。用 238 组训练，另留 41 组验证。在每眼 1920 × 1080、水平视角 90° 的正视图里，37 组有共同可见的角点。</p>
+<p>垂直误差取同一角点在两幅图中的高度差绝对值。P95 表示约 95% 的点不超过该值。</p>
+<table><thead><tr><th>验证区域</th><th>角点对数</th><th>中位数</th><th>垂直误差 P95</th></tr></thead><tbody>
+<tr><td data-col="验证区域">全部</td><td data-col="角点对数">613</td><td data-col="中位数">0.75 px</td><td data-col="垂直误差 P95">3.20 px</td></tr>
+<tr><td data-col="验证区域">中央</td><td data-col="角点对数">338</td><td data-col="中位数">0.79 px</td><td data-col="垂直误差 P95">3.21 px</td></tr>
+<tr><td data-col="验证区域">边缘</td><td data-col="角点对数">275</td><td data-col="中位数">0.72 px</td><td data-col="垂直误差 P95">3.13 px</td></tr>
+</tbody></table>
+<p>仅取与出厂初值共同可见的 562 对点，垂直误差 P95 从 8.51 降至 3.21 px。中央和边缘均未达到 1 px 目标。原图重投影误差 P95 分别为 A 眼 2.84 px、B 眼 2.08 px，也超过 1.5 px 验收线。现有参数仅用于非公制校正。</p>
+<h2 id="corner32">3.2 角点定位与近摄复测</h2>
+<p>保持镜头参数不变，对 6 组未参与拟合的同帧数据比较固定窗口与自适应窗口。后者按局部格距的 12% 取半径，限制在 5–21 px。249 对同名角点中，有 132 对在两种方法的左右输出内都可见。</p>
+<table><thead><tr><th>垂直误差</th><th>固定半径 5 px</th><th>自适应半径</th></tr></thead><tbody>
+<tr><td data-col="垂直误差">中位数</td><td data-col="固定半径 5 px">0.331 px</td><td data-col="自适应半径">0.349 px</td></tr>
+<tr><td data-col="垂直误差">全部 132 对 P95</td><td data-col="固定半径 5 px">0.807 px</td><td data-col="自适应半径">0.610 px</td></tr>
+<tr><td data-col="垂直误差">中央 64 对 P95</td><td data-col="固定半径 5 px">0.890 px</td><td data-col="自适应半径">0.657 px</td></tr>
+<tr><td data-col="垂直误差">边缘 68 对 P95</td><td data-col="固定半径 5 px">0.691 px</td><td data-col="自适应半径">0.592 px</td></tr>
+</tbody></table>
+<p>4 组 P95 下降，2 组略升。这 6 组只覆盖中等大小的棋盘，评估的是角点读数的一致性。整体验证仍按上表的 3.20 px 报告。</p>
+<div class="note"><b>下一步补特写</b>　独立验证中有 41 对角点的垂直误差超过 3 px，其中 33 对来自棋盘跨度 ≥ 0.20 的画面。保持安装和显示缩放不变，补 3–5 组这类姿态，每次轻微改变角度。跨度为内角点区域面积的平方根除以单眼图宽。</div>
+<p>需要测距时，按 1 显示大板，用毫米尺量橙线间 10 格总宽和 7 格总高，不含白边。确认眼序和尺度后重新求解，独立验证达标后再用<a href="#near">已知距离实物复核</a>。</p>
+<h2 id="lab3">3.0 实验室 · 2027.01.02</h2>
 <p>Mac M2、同向 Q3U、Q3Probe 3.0-UD。明确区分真实设备记录、同机多进程测试和算法单元测试。</p>
 <table><thead><tr><th>对象</th><th>本轮记录</th><th>边界</th></tr></thead><tbody>
 <tr><td data-col="对象">相机设置</td><td data-col="本轮记录">17 组请求与 Camera2 逐帧回读相符。手动曝光、ISO、±1 EV、独立 AE / AWB 锁和白平衡模式。</td><td data-col="边界">不说明两眼物理同步。<a href="q3u.html#controls3">查看实测值</a>。</td></tr>

@@ -25,7 +25,7 @@
 <a href="tests.html">实验与验收</a>
 <div class="group">样机与系统</div>
 <a href="prototype.html">原型与预算</a>
-<a href="q3u.html">Q3U 改装前实测</a>
+<a href="q3u.html">Q3U 改装前后实测</a>
 <a href="design.html">采集、对时与回放</a>
 <a href="d1.html">D1 硬件与算法</a>
 <div class="group">机器人视觉</div>
@@ -49,11 +49,21 @@
 <div class="kicker">拍摄与临场<i></i>离线方案</div>
 <h1>VR180 拍摄与回放</h1>
 <p class="intro">拍完一段近景和一段远景，导入 Vision Pro 或 Quest，验证能否直接看到对齐的立体画面。保留双鱼眼原片，随时可按新标定重做。</p>
-<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#shoot">拍摄归档</a><a href="#export">校正导出</a><a href="#review">头显回看</a></nav>
+<nav class="chapters" aria-label="本页章节"><b>本页</b><a href="#view33">3.3 实时预览</a><a href="#export3">导出范围</a><a href="#shoot">拍摄归档</a><a href="#export">校正导出</a><a href="#review">头显回看</a></nav>
 
 <div class="note"><b>V01 · 投影已验证</b>　同向样机已有左右鱼眼和 VR180 经纬导出，FFmpeg 可识别左右布局与球面裁切标签。实际头显回看需复核标定、眼序和逐眼时差。</div>
+<h2 id="view33">3.3 · 同一份原片的五种看法</h2>
+<p>7K 机身与参数匹配后，⌘K 切换双目校正。开启时两眼联动，双击回正，滚轮或捏合缩放。检查对齐用<a href="q3u.html#live33">⌘0 正视和水平参考线</a>。</p>
+<table><thead><tr><th>快捷键</th><th>投影</th><th>适合查看</th></tr></thead><tbody>
+<tr><td data-col="快捷键">⌘1</td><td data-col="投影">仿生视野</td><td data-col="适合查看">中央保持透视，外围逐渐压缩，同时看清操作目标和周边环境。</td></tr>
+<tr><td data-col="快捷键">⌘2</td><td data-col="投影">双目鱼眼</td><td data-col="适合查看">关闭校正看完整原图，开启后查看圆形校正视图。</td></tr>
+<tr><td data-col="快捷键">⌘3</td><td data-col="投影">标准透视</td><td data-col="适合查看">正视时检查同一物体在左右画面中的高度差。</td></tr>
+<tr><td data-col="快捷键">⌘4</td><td data-col="投影">VR180 经纬</td><td data-col="适合查看">查看前半球，放大后拖动取景。</td></tr>
+<tr><td data-col="快捷键">⌘5</td><td data-col="投影">双目正方形</td><td data-col="适合查看">把圆形视场展开到方形，检查边缘内容。</td></tr>
+</tbody></table>
+<p>⌘R 直录上下双鱼眼 HEVC。预览裁切、交换和参考线都不写进母版。⌘E 选择匹配的原始母版目录，勾选「使用本机 7K 双目校正」可另存五种左右并排 MP4。导出开关与预览独立，原码封装保留上下布局。</p>
 <h2 id="export3">当前导出范围</h2>
-<p>保留上下双鱼眼 HEVC 母版。50 帧真实样本的上下封装、左右鱼眼、正视、仿生和 VR180 均已逐帧核对时间戳，VR180 回读了左右立体与经纬投影元数据。基础展开仍需验证实际眼序和几何。</p><p>实测标定与稳定姿态齐备后可重复生成校正版本。已用合成夹具验证非等间隔视频与投影标记，未用无尺度样本冒充校正成片。头显观看仍待测试。</p>
+<p>保留上下双鱼眼 HEVC 母版。3.0 的 50 帧真实样本的上下封装、左右鱼眼、正视、仿生和 VR180 均已逐帧核对时间戳，VR180 回读了左右立体与经纬投影元数据。基础展开仍需验证实际眼序和几何。</p><p>3.3 的五种校正导出已用合成 7K 视频核对。下一步确认物理眼序，录制近远景实拍样本，检查导出和头显回看。</p>
 <h2 id="shoot">拍摄与归档</h2>
 <ol><li>固定机位，分别遮挡镜头确认眼序。用近处人物的手指挡住杯沿，远处保留门框和水平线，再拍一次慢速转头。</li><li>保存双鱼眼原片、眼序、旋转与裁切、IMU、曝光时刻、标定版本。按原始时间轴检查缺帧，不能拿上一帧补一眼。</li><li>按同一场景比较机内原片与 USB 两档。单眼 3840² 是目标画布。现有 USB 7K 合图单眼 3472²，4K 合图单眼 1920²，仍要检查实际可辨细节。</li></ol>
 <h2 id="export">校正与导出</h2>
